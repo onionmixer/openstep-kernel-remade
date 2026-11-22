@@ -1,0 +1,73 @@
+--- 07_kernel/src/bsd/ufs/ufs_vfsops.c
++++ 07_kernel/v183.34/sparc/src/bsd/ufs/ufs_vfsops.c
+@@ -254,8 +254,10 @@
+ 		if (mp->m_bufp != 0 && (*devvpp)->v_rdev == mp->m_dev) {
+ 			if (vfsp->vfs_flag & VFS_REMOUNT) {
+ 				bp = mp->m_bufp;
++#ifndef	sparc	/* plan 865 (SPARC): i386 byte swap (plan 216) not in the SPARC original */
+ 				fsp = tp->b_un.b_fs;	/* plan 216 (original 0x1433d4) */
+ 				byte_swap_superblock(fsp);
++#endif	/* plan 865 (SPARC) */
+ 				goto modify_now;
+ 			} else {
+ 				mp = 0;
+@@ -305,7 +307,9 @@
+ 	mp->m_dev = NODEV;
+ 	mp->m_devvp = *devvpp;
+ 	fsp = tp->b_un.b_fs;
++#ifndef	sparc	/* plan 865 (SPARC): i386 byte swap (plan 216) not in the SPARC original */
+ 	byte_swap_superblock(fsp);	/* plan 216 (original 0x1433a0) */
++#endif	/* plan 865 (SPARC) */
+ 	if (fsp->fs_magic != FS_MAGIC || fsp->fs_bsize > MAXBSIZE ||
+ 	    fsp->fs_bsize < sizeof (struct fs)) {
+ 		error = EINVAL;	/* also needs translation */
+@@ -326,7 +330,9 @@
+ 	 */
+ 	if ((vfsp->vfs_flag & VFS_RDONLY) == 0) {
+ 		u.u_error = 0;		/* XXX */
++#ifndef	sparc	/* plan 865 (SPARC): i386 byte swap (plan 216) not in the SPARC original */
+ 		byte_swap_superblock(fsp);	/* plan 216 (original 0x143427) */
++#endif	/* plan 865 (SPARC) */
+ 		bwrite(tp);
+ 		if (u.u_error == EROFS) {
+ 			u.u_error = 0;
+@@ -334,7 +340,9 @@
+ 				panic("Root device is physically write protected.  It must be writeable.");
+ 			vfsp->vfs_flag |= VFS_RDONLY;
+ 		}
++#ifndef	sparc	/* plan 865 (SPARC): i386 byte swap (plan 216) not in the SPARC original */
+ 		byte_swap_superblock(fsp);	/* plan 216 (original 0x143469) */
++#endif	/* plan 865 (SPARC) */
+ 	} else
+ 		brelse(tp);
+ #else	NeXT
+@@ -413,7 +421,9 @@
+ 			goto out;
+ 		}
+ 		bcopy((caddr_t)tp->b_un.b_addr, space, (u_int)size);
++#ifndef	sparc	/* plan 865 (SPARC): i386 byte swap (plan 216) not in the SPARC original */
+ 		byte_swap_ints(space, size / sizeof (int));	/* plan 216 (original 0x1435d7) */
++#endif	/* plan 865 (SPARC) */
+ 		fsp->fs_csp[fragstoblks(fsp, i)] = (struct csum *)space;
+ 		space += size;
+ 		brelse(tp);
+@@ -688,7 +698,9 @@
+ 		return;
+ 	bp = getblk(mp->m_devvp, SBLOCK / size, (int)fs->fs_sbsize);
+ 	bcopy((caddr_t)fs, bp->b_un.b_addr, (u_int)fs->fs_sbsize);
++#ifndef	sparc	/* plan 865 (SPARC): i386 byte swap (plan 216) not in the SPARC original */
+ 	byte_swap_superblock(bp->b_un.b_fs);
++#endif	/* plan 865 (SPARC) */
+ /* BEGIN CS_RPAUSE */
+ 	/*
+ 	 *  These fields are supposed to be zero in 4.2 super-blocks and are
+@@ -712,7 +724,9 @@
+ 		bp = getblk(mp->m_devvp, (daddr_t)fsbtodb(fs, fs->fs_csaddr+i),
+ 		    size);
+ 		bcopy(space, bp->b_un.b_addr, (u_int)size);
++#ifndef	sparc	/* plan 865 (SPARC): i386 byte swap (plan 216) not in the SPARC original */
+ 		byte_swap_ints(bp->b_un.b_addr, size / sizeof (int));	/* plan 216 (original 0x143b3a) */
++#endif	/* plan 865 (SPARC) */
+ 		space += size;
+ 		bwrite(bp);
+ 	}

@@ -1,0 +1,35 @@
+--- 07_kernel/src/bsd/rpc/xdr_mem.c
++++ 07_kernel/v183.34/sparc/src/bsd/rpc/xdr_mem.c
+@@ -77,7 +77,10 @@
+ 
+ 	if ((xdrs->x_handy -= sizeof(long)) < 0)
+ 		return (FALSE);
+-	*lp = (long)ntohl((u_long)(*((long *)(xdrs->x_private))));
++	if (((int)xdrs->x_private & 3) || ((int)lp & 3))	/* plan 850 (SPARC) */
++		bcopy(xdrs->x_private, (caddr_t)lp, sizeof(long));	/* plan 850 (SPARC) */
++	else	/* plan 850 (SPARC) */
++		*lp = (long)ntohl((u_long)(*((long *)(xdrs->x_private))));	/* plan 850 (SPARC) */
+ 	xdrs->x_private += sizeof(long);
+ 	return (TRUE);
+ }
+@@ -90,7 +93,10 @@
+ 
+ 	if ((xdrs->x_handy -= sizeof(long)) < 0)
+ 		return (FALSE);
+-	*(long *)xdrs->x_private = (long)htonl((u_long)(*lp));
++	if (((int)xdrs->x_private & 3) || ((int)lp & 3))	/* plan 850 (SPARC) */
++		bcopy((caddr_t)lp, xdrs->x_private, sizeof(long));	/* plan 850 (SPARC) */
++	else	/* plan 850 (SPARC) */
++		*(long *)xdrs->x_private = (long)htonl((u_long)(*lp));	/* plan 850 (SPARC) */
+ 	xdrs->x_private += sizeof(long);
+ 	return (TRUE);
+ }
+@@ -154,6 +160,8 @@
+ 	long *buf = 0;
+ 
+ 	if (xdrs->x_handy >= len) {
++		if ((int)xdrs->x_private & 3)	/* plan 850 (SPARC) */
++			return (0);	/* plan 850 (SPARC) */
+ 		xdrs->x_handy -= len;
+ 		buf = (long *) xdrs->x_private;
+ 		xdrs->x_private += len;

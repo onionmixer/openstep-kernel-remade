@@ -1,0 +1,25 @@
+--- 07_kernel/src/bsd/kern/kern_proc.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/kern_proc.c
+@@ -408,7 +408,9 @@
+ 	panic(buf);
+ }
+ 
++#ifndef	sparc	/* plan 884 (SPARC): the SPARC original has no constant template */
+ static const struct posix_proc posix_proc_zero = { 0 };
++#endif	/* plan 884 (SPARC) */
+ 
+ struct posix_proc *
+ alloc_posix_proc()
+@@ -416,7 +418,12 @@
+ 	register struct posix_proc *px;
+ 
+ 	px = (struct posix_proc *)kalloc(sizeof (struct posix_proc));
++#if	sparc	/* plan 884 (SPARC) begin: original _alloc_posix_proc 0xf000eb8c: memset, then p_pid (authored, D024) */
++	memset((caddr_t)px, 0, sizeof (struct posix_proc));
++	px->p_pid = 0;
++#else	/* plan 884 (SPARC) end */
+ 	*px = posix_proc_zero;
++#endif	/* plan 884 (SPARC) */
+ 	return (px);
+ }
+ 

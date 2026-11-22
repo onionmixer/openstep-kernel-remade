@@ -1,0 +1,14 @@
+--- 07_kernel/src/kern/callout.c
++++ 07_kernel/v183.34/common/src/kern/callout.c
+@@ -263,7 +263,11 @@
+ calloutDeadlineFromInterval(
+ 	callout_time_t		interval)
+ {
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 	return (clock_value(SYSTEM_CLOCK) + interval);
++#else	/* plan 822 (183.34) */
++	return (interval + clock_value(SYSTEM_CLOCK));	/* plan 822 (183.34): plan 821 V4 */
++#endif	/* plan 822 (183.34) */
+ }
+ 
+ void

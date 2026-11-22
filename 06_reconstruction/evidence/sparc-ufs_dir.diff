@@ -1,0 +1,23 @@
+--- 07_kernel/src/bsd/ufs/ufs_dir.c
++++ 07_kernel/v183.34/sparc/src/bsd/ufs/ufs_dir.c
+@@ -75,6 +75,7 @@
+ void byte_swap_dir_block_in();
+ void byte_swap_dir_block_out();
+ 
++#ifndef	sparc	/* plan 859 (SPARC): i386 directory byte swap helper (plan 355) not in the SPARC original (plan 858) */
+ /*
+  * plan 355 (authored, D024; original 0x13de14): blkatoff swaps a
+  * directory block to host byte order after reading it; swap it back to
+@@ -89,6 +90,12 @@
+ 		brelse(bp);
+ 	}
+ }
++#endif	/* plan 859 (SPARC) */
++#if	sparc	/* plan 859 (SPARC): no directory byte swap; NeXTMach brelse() at the plan 355 call sites */
++#define	brelse_and_swap(bp)		brelse(bp)	/* plan 859 (SPARC) */
++#define	byte_swap_dir_block_out(bp)	/* plan 859 (SPARC) */
++#define	byte_swap_dir_block_in(addr, n)	/* plan 859 (SPARC) */
++#endif	/* plan 859 (SPARC) */
+ 
+ int dirchk = 0;
+ 

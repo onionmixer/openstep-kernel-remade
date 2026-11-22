@@ -1,0 +1,112 @@
+--- 07_kernel/src/kern/ns_timer.c
++++ 07_kernel/v183.34/sparc/src/kern/ns_timer.c
+@@ -5,6 +5,45 @@
+  * x86 kernel object [0x160478, 0x160adc).  The function list follows
+  * the original symbol order; no reference text was copied.
+  */
++/* plan 923 (SPARC) begin: notice for the lines marked "plan 923 (Darwin)" (D061 precedent) */
++/*
++ * The lines marked "plan 923 (Darwin)" follow Darwin 0.1 (kernel-1)
++ * kernel/machdep/ppc/longlong.h:46,48,49,57 and kernel/kern/ns_timer.c:110,
++ * whose notices are:
++ */
++/*
++ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
++ *
++ * @APPLE_LICENSE_HEADER_START@
++ * 
++ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
++ * Reserved.  This file contains Original Code and/or Modifications of
++ * Original Code as defined in and that are subject to the Apple Public
++ * Source License Version 1.0 (the 'License').  You may not use this file
++ * except in compliance with the License.  Please obtain a copy of the
++ * License at http://www.apple.com/publicsource and read it before using
++ * this file.
++ * 
++ * The Original Code and all software distributed under the License are
++ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
++ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
++ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
++ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
++ * License for the specific language governing rights and limitations
++ * under the License."
++ * 
++ * @APPLE_LICENSE_HEADER_END@
++ */
++/*
++ * kernel/machdep/ppc/longlong.h:28:
++ * Copyright (c) 1992-1993 NeXT, Inc.
++ */
++/* kernel/kern/ns_timer.c:25,27-29: */
++/*	@(#)ns_timer.c	1.0	12/8/87		(c) 1987 NeXT	*/
++/* 
++ * Copyright (c) 1992 NeXT, Inc.
++ */ 
++/* plan 923 (SPARC) end */
+ 
+ #import <sys/param.h>
+ #import <sys/kernel.h>
+@@ -28,6 +67,19 @@
+  * Divide the 64-bit value *ll by divisor in place, one 32-bit word at
+  * a time with divl, and return the remainder through *remain.
+  */
++#if	sparc	/* plan 923 (SPARC): the SPARC original divides with __udivdi3 and __umoddi3 */
++static inline void
++ns_div(ll, divisor, remain)
++	ns_time_t	*ll;
++	unsigned int	divisor;
++	unsigned int	*remain;
++{
++	unsigned long long	copy = *ll;	/* plan 923 (Darwin): Darwin 0.1 machdep/ppc/longlong.h:46 */
++
++	*ll = copy / divisor;	/* plan 923 (Darwin): longlong.h:48 */
++	*remain = (unsigned int) (copy % divisor);	/* plan 923 (Darwin): longlong.h:49 */
++}
++#else	/* plan 923 (SPARC) */
+ static inline void
+ ns_div(ll, divisor, remain)
+ 	ns_time_t	*ll;
+@@ -49,6 +101,7 @@
+ 	    : "rm" (divisor), "0" (*lsw), "1" (rem));
+ 	*lsw = quo;
+ }
++#endif	/* plan 923 (SPARC) */
+ 
+ void
+ ns_hardclock_init()
+@@ -90,7 +143,11 @@
+ 	extern void	wakeup();
+ 
+ 	s = splnet();
++#if	sparc	/* plan 923 (SPARC): CALLOUT_PRI_SOFTINT1 (the SPARC original passes 1) */
++	ns_timeout((func)wakeup, &delay, delay, CALLOUT_PRI_SOFTINT1);	/* plan 923 (Darwin): Darwin 0.1 kern/ns_timer.c:110 */
++#else	/* plan 923 (SPARC) */
+ 	ns_timeout((func)wakeup, &delay, delay, 0);
++#endif	/* plan 923 (SPARC) */
+ 	sleep((caddr_t)&delay, PZERO - 1);
+ 	splx(s);
+ }
+@@ -133,6 +190,15 @@
+  * Divide the 64-bit value ll by divisor and return the low word of
+  * the quotient.
+  */
++#if	sparc	/* plan 923 (SPARC): the SPARC original divides with __udivdi3 */
++static inline unsigned int
++ns_div_val(ll, divisor)
++	ns_time_t	ll;
++	unsigned int	divisor;
++{
++	return (unsigned int) (ll / divisor);	/* plan 923 (Darwin): Darwin 0.1 machdep/ppc/longlong.h:57 */
++}
++#else	/* plan 923 (SPARC) */
+ static inline unsigned int
+ ns_div_val(ll, divisor)
+ 	ns_time_t	ll;
+@@ -152,6 +218,7 @@
+ 	    : "rm" (divisor), "0" (*lsw), "d" (rem));
+ 	return (quo);
+ }
++#endif	/* plan 923 (SPARC) */
+ 
+ /*
+  * Microseconds since the previous call (system clock).

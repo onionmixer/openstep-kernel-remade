@@ -1,0 +1,50 @@
+--- 07_kernel/src/bsd/kern/kern_descrip.c
++++ 07_kernel/v183.34/common/src/bsd/kern/kern_descrip.c
+@@ -90,7 +90,11 @@
+ 		return;
+ #if	NeXT
+ 	/* plan 204 (authored; original 0x103eb6-0x103ed9): ufalloc may block */
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 	if (u.u_ofile[uap->i] != fp) {
++#else	/* plan 822 (183.34) */
++	if (fp != u.u_ofile[uap->i]) {	/* plan 822 (183.34): plan 821 V1 */
++#endif	/* plan 822 (183.34) */
+ 		u.u_ofile[j] = NULL;
+ 		u.u_error = EBADF;
+ 		return;
+@@ -117,7 +121,11 @@
+ #if	NeXT
+ 	expand_fdlist(current_task()->u_address, uap->j);
+ 	/* plan 204 (authored; original 0x103f7c-0x103f8c) */
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 	if (u.u_ofile[uap->i] != fp ||
++#else	/* plan 822 (183.34) */
++	if (fp != u.u_ofile[uap->i] ||	/* plan 822 (183.34): plan 821 V1 */
++#endif	/* plan 822 (183.34) */
+ 	    u.u_ofile[uap->j] == (struct file *)FPINPROGRESS) {
+ 		u.u_error = EBADF;
+ 		return;
+@@ -142,7 +150,11 @@
+ 		u.u_error = 0;
+ 	}
+ #if	NeXT
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 	if (u.u_ofile[uap->i] != fp) {	/* plan 204 (original 0x103fe9) */
++#else	/* plan 822 (183.34) */
++	if (fp != u.u_ofile[uap->i]) {	/* plan 204 (original 0x103fe9) */	/* plan 822 (183.34): plan 821 V1 */
++#endif	/* plan 822 (183.34) */
+ 		u.u_error = EBADF;
+ 		return;
+ 	}
+@@ -200,7 +212,11 @@
+ 			return;
+ #if	NeXT
+ 		/* plan 204 (authored; original 0x10413c-0x10415b) */
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 		if (u.u_ofile[uap->fdes] != fp) {
++#else	/* plan 822 (183.34) */
++		if (fp != u.u_ofile[uap->fdes]) {	/* plan 822 (183.34): plan 821 V1 */
++#endif	/* plan 822 (183.34) */
+ 			u.u_ofile[i] = NULL;
+ 			u.u_error = EBADF;
+ 			return;

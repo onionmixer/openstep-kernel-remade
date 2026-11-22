@@ -1,0 +1,31 @@
+--- 07_kernel/src/machdep/i386/libc/memchr.c
++++ 07_kernel/v183.34/sparc/src/machdep/i386/libc/memchr.c
+@@ -35,20 +35,14 @@
+  *	Created.
+  */
+ 
+-void *memchr(const void *str, int sm, unsigned long n)
++void *memchr(const void *str, int sm, unsigned long n)	/* plan 935 (SPARC): the x86 asm body replaced; authored from the SPARC original bytes (D024) */
+ {
+-    void *res;
++    const char *p = str;
++    char c = sm;
++    int i = n;
+ 
+-    if (n == 0)
+-	return (void *) 0;
+-
+-    asm("	repne; scasb
+-		jnz 1f
+-		leal -1(%2), %1
+-	1:	movl %1, %0
+-	"
+-	: "=r" (res)
+-	: "c" (n), "D" (str), "a" (sm)
+-	: "ecx", "edi", "eax");
+-    return res;
++    while (--i >= 0)
++	if (*p++ == c)
++	    return (void *) (p - 1);
++    return (void *) 0;
+ }

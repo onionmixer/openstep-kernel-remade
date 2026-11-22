@@ -1,0 +1,102 @@
+--- 07_kernel/src/bsd/ufs/ufs_vnodeops.c
++++ 07_kernel/v183.34/sparc/src/bsd/ufs/ufs_vnodeops.c
+@@ -396,11 +396,15 @@
+ 			brelse(bp);
+ 			goto out;
+ 		}
++#ifndef	sparc	/* plan 857 (SPARC): i386 directory byte swap (plan 217) not in the SPARC original (plan 856) */
+ 		if ((ip->i_mode & IFMT) == IFDIR)	/* plan 217 (original 0x144138) */
+ 			byte_swap_dir_block_in(bp->b_un.b_addr, bp->b_bcount);
++#endif	/* plan 857 (SPARC) */
+ 		u.u_error = uiomove(bp->b_un.b_addr+on, n, rw, uio);
++#ifndef	sparc	/* plan 857 (SPARC): i386 directory byte swap (plan 217) not in the SPARC original (plan 856) */
+ 		if ((ip->i_mode & IFMT) == IFDIR)	/* plan 217 (original 0x144173) */
+ 			byte_swap_dir_block_out(bp);
++#endif	/* plan 857 (SPARC) */
+ 		if ((ioflag & IO_SYNC) && (ip->i_mode & ISVTX) && stickyhack
+ 		  && (ip->i_mode & execmask) == 0)
+ 		      bp->b_flags |= B_NOCACHE;
+@@ -1637,57 +1641,32 @@
+ 		 *	cached for some reason.
+ 		 *
+ 		 */
+-		if (size == page_size && p_offset == 0 && on == 0) {
+-		
+-			if (ip->i_lastr + 1 != lbn) {	/* should we read ahead? */
+-				rablock = 0;
+-				rasize = 0;
+-			}
+-
+-			error = 0;
+-			numBytes = breadDirect(devvp, m, bn, size, n,
+-						rablock, rasize, &error);
+-						
+-			ip->i_lastr = lbn;
+-						
+-			if (error != 0) {
+-			    vp->vm_info->error = error;
+-			    IUNLOCK(ip);
+-			    printf("IO error on pagein (breadDirect)\n");
+-			    XPR(XPR_FS,("ufs_pagein exiting ERROR vp=0x%x\n",vp));
+-			    return(PAGER_ERROR);
+-			}
+-			
+-			n = MIN(n, numBytes);
+-			
+-		} else {
+-
+-			if ((ip->i_lastr + 1) == lbn)
+-				bp = breada(devvp, bn, size, rablock, rasize);
+-			else
+-				bp = bread(devvp, bn, size);
+-			ip->i_lastr = lbn;
+-	
+-			n = MIN(n, size - bp->b_resid);
+-			if (bp->b_flags & B_ERROR) {
+-				vp->vm_info->error = bp->b_error;
+-				brelse(bp);
+-				printf("IO error on pagein (bread)\n");
+-				IUNLOCK(ip);
+-				XPR(XPR_FS,("ufs_pagein exiting ERROR vp=0x%x\n",vp));
+-				return(PAGER_ERROR);
+-			}
+-	
+-			copy_to_phys(bp->b_un.b_addr+on,
+-					VM_PAGE_TO_PHYS(m) + p_offset,
+-					n);
+-	
+-			/* if we read entire block, throw it away now */
+-	
+-			if (n == bsize)
+-				bp->b_flags |= B_NOCACHE;
+-			brelse(bp);
+-		}
++		/* plan 857 (SPARC): the buffer-cache read only, no breadDirect branch (plan 856) */
++		if ((ip->i_lastr + 1) == lbn)	/* plan 857 (SPARC) */
++			bp = breada(devvp, bn, size, rablock, rasize);	/* plan 857 (SPARC) */
++		else	/* plan 857 (SPARC) */
++			bp = bread(devvp, bn, size);	/* plan 857 (SPARC) */
++		ip->i_lastr = lbn;	/* plan 857 (SPARC) */
++
++		n = MIN(n, size - bp->b_resid);	/* plan 857 (SPARC) */
++		if (bp->b_flags & B_ERROR) {	/* plan 857 (SPARC) */
++			vp->vm_info->error = bp->b_error;	/* plan 857 (SPARC) */
++			brelse(bp);	/* plan 857 (SPARC) */
++			printf("IO error on pagein (bread)\n");	/* plan 857 (SPARC) */
++			IUNLOCK(ip);	/* plan 857 (SPARC) */
++			XPR(XPR_FS,("ufs_pagein exiting ERROR vp=0x%x\n",vp));	/* plan 857 (SPARC) */
++			return(PAGER_ERROR);	/* plan 857 (SPARC) */
++		}	/* plan 857 (SPARC) */
++
++		copy_to_phys(bp->b_un.b_addr+on,	/* plan 857 (SPARC) */
++				VM_PAGE_TO_PHYS(m) + p_offset,	/* plan 857 (SPARC) */
++				n);	/* plan 857 (SPARC) */
++
++		/* if we read entire block, throw it away now */	/* plan 857 (SPARC) */
++
++		if (n == bsize)	/* plan 857 (SPARC) */
++			bp->b_flags |= B_NOCACHE;	/* plan 857 (SPARC) */
++		brelse(bp);	/* plan 857 (SPARC) */
+ 
+ 		/*
+ 		 *	Account for how much we've read this time

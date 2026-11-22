@@ -1,0 +1,18 @@
+--- 07_kernel/src/bsd/kern/vfs_syscalls.c
++++ 07_kernel/v183.34/common/src/bsd/kern/vfs_syscalls.c
+@@ -928,9 +928,15 @@
+ 		time_t	*tptr;
+ 	} *uap = (struct a *)u.u_ap;
+ 	struct posix_proc *px = get_posix_proc(u.u_procp->p_pid);
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 	struct vattr vattr;
+ 	struct timeval tv;
+ 	time_t times[2];
++#else	/* plan 822 (183.34) */
++	time_t times[2];	/* plan 822 (183.34): plan 821 V9.4 */
++	struct vattr vattr;	/* plan 822 (183.34): plan 821 V9.4 */
++	struct timeval tv;	/* plan 822 (183.34): plan 821 V9.4 */
++#endif	/* plan 822 (183.34) */
+ 	int error;
+ 
+ 	getthetime(&tv);

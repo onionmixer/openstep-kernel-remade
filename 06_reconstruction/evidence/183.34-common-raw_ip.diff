@@ -1,0 +1,29 @@
+--- 07_kernel/src/bsd/netinet/raw_ip.c
++++ 07_kernel/v183.34/common/src/bsd/netinet/raw_ip.c
+@@ -68,6 +68,7 @@
+ 	int error;
+ 	int len = 0;
+ 	struct rawcb *rp = sotorawcb(so);
++	short proto = rp->rcb_proto.sp_protocol;	/* plan 822 (183.34): plan 821 V8a */
+ 	struct sockaddr_in *sin;
+ #ifdef	MULTICAST
+ 	struct ifnet *ifp;	/* plan 168 */
+@@ -77,9 +78,17 @@
+ 	 * complete IP packet.  Otherwise, allocate an mbuf for a
+ 	 * header and fill it in as needed.
+ 	 */
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 	if (rp->rcb_proto.sp_protocol != IPPROTO_RAW
+-#ifdef	MULTICAST
++#else	/* plan 822 (183.34) */
++	if (proto != IPPROTO_RAW	/* plan 822 (183.34): plan 821 V8a */
++#endif	/* plan 822 (183.34) */
++#ifdef	MULTICAST
++#if	!m68k && !sparc	/* plan 822 (183.34) */
+ 	    && rp->rcb_proto.sp_protocol != IPPROTO_IGMP	/* plan 168 (authored; original bytes) */
++#else	/* plan 822 (183.34) */
++	    && proto != IPPROTO_IGMP	/* plan 168 (authored; original bytes) */	/* plan 822 (183.34): plan 821 V8a */
++#endif	/* plan 822 (183.34) */
+ #endif	MULTICAST
+ 	    ) {
+ 		/*

@@ -1,0 +1,1586 @@
+{
+ "plan": 898,
+ "base": "08_build/runs/tools/m3p896-stage",
+ "main_file": [
+  "07_kernel/src/bsd/ufs/ufs_lockf.c",
+  "1f5346c1becf7cb753fd5a92ac102f3db0f792404bd84c84a125927dc80d9e1c"
+ ],
+ "control": [
+  "08_build/runs/m3p832-cc/out/V832__L2_309__ufs_lockf.o",
+  "1570615b708af6c7e8c880157c4f27c8ca48df88b2a4de849128deede7026296"
+ ],
+ "control_stderr": [
+  "08_build/runs/m3p832-cc/out/_log/134.err",
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ ],
+ "image": {
+  "path": "03_original/sparc/binaries/mach_kernel",
+  "sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1"
+ },
+ "fingerprints": {
+  "08_build/artifacts/m5p898/tools-pre.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "08_build/artifacts/m5p898/tools-post.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "08_build/artifacts/m5p897/tools-post.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7"
+ },
+ "tag": "plan 898 (SPARC)",
+ "arms": {
+  "n01": [
+   "#if\tsparc\t/* plan 898 (SPARC): the SPARC original compares vp first, links the moved shadow vnode in place and takes the new one in its own variable */",
+   "\tregister struct lf_svnode **hp, **svpp, *svp, *nsvp;",
+   "",
+   "\thp = &lf_svnode_hash[LF_SVNODE_HASH((int)vp)];",
+   "\tfor (svpp = hp; *svpp; svpp = &svp->lf_next) {",
+   "\t\tsvp = *svpp;",
+   "\t\tif (vp == svp->lf_vnodep) {",
+   "\t\t\tif (svpp == hp)",
+   "\t\t\t\tgoto out;",
+   "\t\t\t*svpp = svp->lf_next;\t/* move it to the front */",
+   "\t\t\tsvp->lf_next = *hp;",
+   "\t\t\t*hp = svp;",
+   "\t\t\tgoto out;",
+   "\t\t}",
+   "\t}",
+   "\tnsvp = (struct lf_svnode *)kalloc(sizeof (struct lf_svnode));",
+   "\tnsvp->lf_vnodep = vp;",
+   "\tnsvp->lf_lockfp = NOLOCKF;",
+   "\tnsvp->lf_refcnt = 0;",
+   "\tvp->v_count++;",
+   "\tnsvp->lf_next = *hp;",
+   "\t*hp = nsvp;",
+   "out:",
+   "\treturn (*hp);"
+  ],
+  "n02": [
+   "#if\tsparc\t/* plan 898 (SPARC): the SPARC original compares vp first, links the moved shadow vnode in place and takes the new one in its own variable */",
+   "\tregister struct lf_svnode **hp, **svpp, *svp;",
+   "",
+   "\thp = &lf_svnode_hash[LF_SVNODE_HASH((int)vp)];",
+   "\tfor (svpp = hp; *svpp; svpp = &svp->lf_next) {",
+   "\t\tsvp = *svpp;",
+   "\t\tif (vp == svp->lf_vnodep) {",
+   "\t\t\tif (svpp == hp)",
+   "\t\t\t\tgoto out;",
+   "\t\t\t*svpp = svp->lf_next;\t/* move it to the front */",
+   "\t\t\tsvp->lf_next = *hp;",
+   "\t\t\t*hp = svp;",
+   "\t\t\tgoto out;",
+   "\t\t}",
+   "\t}",
+   "\t{",
+   "\t\tregister struct lf_svnode *nsvp;",
+   "",
+   "\t\tnsvp = (struct lf_svnode *)kalloc(sizeof (struct lf_svnode));",
+   "\t\tnsvp->lf_vnodep = vp;",
+   "\t\tnsvp->lf_lockfp = NOLOCKF;",
+   "\t\tnsvp->lf_refcnt = 0;",
+   "\t\tvp->v_count++;",
+   "\t\tnsvp->lf_next = *hp;",
+   "\t\t*hp = nsvp;",
+   "\t}",
+   "out:",
+   "\treturn (*hp);"
+  ],
+  "n03": [
+   "#if\tsparc\t/* plan 898 (SPARC): the SPARC original compares vp first, links the moved shadow vnode in place and takes the new one in its own variable */",
+   "\tregister struct lf_svnode **hp, **svpp, *svp;",
+   "\tstruct lf_svnode *nsvp;",
+   "",
+   "\thp = &lf_svnode_hash[LF_SVNODE_HASH((int)vp)];",
+   "\tfor (svpp = hp; *svpp; svpp = &svp->lf_next) {",
+   "\t\tsvp = *svpp;",
+   "\t\tif (vp == svp->lf_vnodep) {",
+   "\t\t\tif (svpp == hp)",
+   "\t\t\t\tgoto out;",
+   "\t\t\t*svpp = svp->lf_next;\t/* move it to the front */",
+   "\t\t\tsvp->lf_next = *hp;",
+   "\t\t\t*hp = svp;",
+   "\t\t\tgoto out;",
+   "\t\t}",
+   "\t}",
+   "\tnsvp = (struct lf_svnode *)kalloc(sizeof (struct lf_svnode));",
+   "\tnsvp->lf_vnodep = vp;",
+   "\tnsvp->lf_lockfp = NOLOCKF;",
+   "\tnsvp->lf_refcnt = 0;",
+   "\tvp->v_count++;",
+   "\tnsvp->lf_next = *hp;",
+   "\t*hp = nsvp;",
+   "out:",
+   "\treturn (*hp);"
+  ]
+ },
+ "tools": {
+  "m5_sparc_lockf.py": "41a275acf80cb1183388517b6d4b07935a5838b77b1c297eb12ea8f738d8a842",
+  "m5_sparc_kfork.py": "ab8dfbaf7e26b991834ab0aa3567ca5b35d6a41b5454c5324779f44de33cad38",
+  "m5_sparc_vmkern.py": "3ab1467410959fc424a66ab85ce1bbf7817b091d3a5ff482b4a7cdc8f36d13a3",
+  "m5_sparc_probe.py": "bc5ea0650c66a2b166c65d9d9a8d870e159751a5dbc2b0480dd363083f38f616",
+  "l1_sparc.py": "bddd0f35ff81887dea110d5e2c02422c32f630ca3dae14b4606c0d43c5bc0b69",
+  "l1_compare.py": "97dfb607813f3fc3c4c7f2c9893f1d6a6351f56d99e37adc6af7e34daa00f8ad",
+  "sparc_reloc.py": "554772cd90d04b5c10a333083115da323298aa437c30c3fb9a85921409181467",
+  "macho_obj.py": "34469e842b7e291adb4aff18b4a275c537a46422b1b3242ea9a3361bc908df8b"
+ },
+ "limits": "SPARC only (m68k and x86 compile the 07 main file); probe stages only, 07 unchanged; the control is not recompiled (same base file, same tools); STABS not judged; the #if sparc arm is inferred from the bytes; byte agreement is not proof of the original source (the variable name nsvp and its declaration, goto out, the compare order)",
+ "summary": {
+  "control_sha_ok": true,
+  "main_sha_ok": true,
+  "image_sha_ok": true,
+  "fingerprints_ok": true,
+  "global_ok": true,
+  "rows": [
+   {
+    "vid": "n01",
+    "run": "m5p898-sparc-n01",
+    "status_line": [
+     "00",
+     "0"
+    ],
+    "stderr": "",
+    "stage": {
+     "path": "08_build/runs/tools/m5p898-n01-stage",
+     "manifest_sha256": "7ea9a9108f3fc381f424f71658525905919defbb59356e605d1cd2bdcdd4c35b",
+     "file_sha256": "026638f40b152d486f43928f117b2d1982b41855bd6fcf9b512c5f524228737e"
+    },
+    "command": [
+     "08_build/runs/tools/m5p898-sparc-n01.cmd",
+     "1e12bf3e12d0b0ecda64e246ebb630532a7532293ef0d7b22fa1899fd96bd005"
+    ],
+    "object": [
+     "08_build/runs/m5p898-sparc-n01/out/P898n01__L2_309__ufs_lockf.o",
+     "afad2df235058712efffbe0d55b50269253c8e3db025a50a5dfe1122e30f540c"
+    ],
+    "run_checks": {
+     "no_FAILED": true,
+     "DONE_id": true,
+     "inputs": true,
+     "input_files_now": true,
+     "tools": true,
+     "prepare_src": true,
+     "regular_only": true,
+     "stage_file": true,
+     "output_manifest": true
+    },
+    "stderr_as_control": true,
+    "sections": [
+     [
+      "__TEXT",
+      "__text",
+      2760
+     ],
+     [
+      "__DATA",
+      "__data",
+      80
+     ]
+    ],
+    "symbols": {
+     "text_ext": [
+      "_lf_lockctl"
+     ],
+     "local": [
+      [
+       "_lf_addblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_clearlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_findoverlap",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_free",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_free_svnode",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_get_svnode",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_getblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_getlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_rmblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_setlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_split",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_wakelock",
+       "SECT",
+       "__text"
+      ]
+     ],
+     "data_ext": [],
+     "common": [
+      [
+       "_file_list",
+       true,
+       8
+      ],
+      [
+       "_lf_svnode_hash",
+       true,
+       256
+      ]
+     ],
+     "undefined": [
+      [
+       "_active_u",
+       true
+      ],
+      [
+       "_bcopy",
+       true
+      ],
+      [
+       "_get_posix_proc",
+       true
+      ],
+      [
+       "_kalloc",
+       true
+      ],
+      [
+       "_kfree",
+       true
+      ],
+      [
+       "_panic",
+       true
+      ],
+      [
+       "_sleep",
+       true
+      ],
+      [
+       "_vn_rele",
+       true
+      ],
+      [
+       "_wakeup",
+       true
+      ]
+     ],
+     "other": [],
+     "ok": true
+    },
+    "local_places": [
+     [
+      "_lf_addblock",
+      2348
+     ],
+     [
+      "_lf_clearlock",
+      1356
+     ],
+     [
+      "_lf_findoverlap",
+      1868
+     ],
+     [
+      "_lf_free",
+      2720
+     ],
+     [
+      "_lf_free_svnode",
+      412
+     ],
+     [
+      "_lf_get_svnode",
+      244
+     ],
+     [
+      "_lf_getblock",
+      1772
+     ],
+     [
+      "_lf_getlock",
+      1664
+     ],
+     [
+      "_lf_rmblock",
+      2416
+     ],
+     [
+      "_lf_setlock",
+      544
+     ],
+     [
+      "_lf_split",
+      2488
+     ],
+     [
+      "_lf_wakelock",
+      2660
+     ]
+    ],
+    "function_sizes": [
+     [
+      "_lf_lockctl",
+      244
+     ],
+     [
+      "_lf_get_svnode",
+      168
+     ],
+     [
+      "_lf_free_svnode",
+      132
+     ],
+     [
+      "_lf_setlock",
+      812
+     ],
+     [
+      "_lf_clearlock",
+      308
+     ],
+     [
+      "_lf_getlock",
+      108
+     ],
+     [
+      "_lf_getblock",
+      96
+     ],
+     [
+      "_lf_findoverlap",
+      480
+     ],
+     [
+      "_lf_addblock",
+      68
+     ],
+     [
+      "_lf_rmblock",
+      72
+     ],
+     [
+      "_lf_split",
+      172
+     ],
+     [
+      "_lf_wakelock",
+      60
+     ],
+     [
+      "_lf_free",
+      40
+     ]
+    ],
+    "l1": {
+     "verdict": "OBJECT_MATCH",
+     "reasons": []
+    },
+    "placements": {
+     "__TEXT,__text": "0xf004f240",
+     "__DATA,__data": "0xf010ecd8"
+    },
+    "functions": [
+     {
+      "names": [
+       "_lf_lockctl"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       0,
+       244
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_get_svnode"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       244,
+       412
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_free_svnode"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       412,
+       544
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {
+       "2": "ok"
+      }
+     },
+     {
+      "names": [
+       "_lf_setlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       544,
+       1356
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_clearlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1356,
+       1664
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_getlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1664,
+       1772
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_getblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1772,
+       1868
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_findoverlap"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1868,
+       2348
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {
+       "2": "ok"
+      }
+     },
+     {
+      "names": [
+       "_lf_addblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2348,
+       2416
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_rmblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2416,
+       2488
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_split"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2488,
+       2660
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_wakelock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2660,
+       2720
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_free"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2720,
+       2760
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     }
+    ],
+    "status": "supported",
+    "gates_ok": true,
+    "supported": true,
+    "text_supported_data_unverified": false
+   },
+   {
+    "vid": "n02",
+    "run": "m5p898-sparc-n02",
+    "status_line": [
+     "00",
+     "0"
+    ],
+    "stderr": "",
+    "stage": {
+     "path": "08_build/runs/tools/m5p898-n02-stage",
+     "manifest_sha256": "0f566080cbd0fc245640c6c9ae1b118078c6db774bc4a3b0845186a3dbf0b096",
+     "file_sha256": "5d59d98c118879398477bccebdfeb796cb4461120c9a77da33446e3045638742"
+    },
+    "command": [
+     "08_build/runs/tools/m5p898-sparc-n02.cmd",
+     "20b15fc996975c726e58e3286106f66f63ebb16c4afcb31591df321c2279a719"
+    ],
+    "object": [
+     "08_build/runs/m5p898-sparc-n02/out/P898n02__L2_309__ufs_lockf.o",
+     "2f4f91aea35ba0f42c1620ed6468fa47da0e875c4b34214c5af73928c0b15aca"
+    ],
+    "run_checks": {
+     "no_FAILED": true,
+     "DONE_id": true,
+     "inputs": true,
+     "input_files_now": true,
+     "tools": true,
+     "prepare_src": true,
+     "regular_only": true,
+     "stage_file": true,
+     "output_manifest": true
+    },
+    "stderr_as_control": true,
+    "sections": [
+     [
+      "__TEXT",
+      "__text",
+      2760
+     ],
+     [
+      "__DATA",
+      "__data",
+      80
+     ]
+    ],
+    "symbols": {
+     "text_ext": [
+      "_lf_lockctl"
+     ],
+     "local": [
+      [
+       "_lf_addblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_clearlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_findoverlap",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_free",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_free_svnode",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_get_svnode",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_getblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_getlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_rmblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_setlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_split",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_wakelock",
+       "SECT",
+       "__text"
+      ]
+     ],
+     "data_ext": [],
+     "common": [
+      [
+       "_file_list",
+       true,
+       8
+      ],
+      [
+       "_lf_svnode_hash",
+       true,
+       256
+      ]
+     ],
+     "undefined": [
+      [
+       "_active_u",
+       true
+      ],
+      [
+       "_bcopy",
+       true
+      ],
+      [
+       "_get_posix_proc",
+       true
+      ],
+      [
+       "_kalloc",
+       true
+      ],
+      [
+       "_kfree",
+       true
+      ],
+      [
+       "_panic",
+       true
+      ],
+      [
+       "_sleep",
+       true
+      ],
+      [
+       "_vn_rele",
+       true
+      ],
+      [
+       "_wakeup",
+       true
+      ]
+     ],
+     "other": [],
+     "ok": true
+    },
+    "local_places": [
+     [
+      "_lf_addblock",
+      2348
+     ],
+     [
+      "_lf_clearlock",
+      1356
+     ],
+     [
+      "_lf_findoverlap",
+      1868
+     ],
+     [
+      "_lf_free",
+      2720
+     ],
+     [
+      "_lf_free_svnode",
+      412
+     ],
+     [
+      "_lf_get_svnode",
+      244
+     ],
+     [
+      "_lf_getblock",
+      1772
+     ],
+     [
+      "_lf_getlock",
+      1664
+     ],
+     [
+      "_lf_rmblock",
+      2416
+     ],
+     [
+      "_lf_setlock",
+      544
+     ],
+     [
+      "_lf_split",
+      2488
+     ],
+     [
+      "_lf_wakelock",
+      2660
+     ]
+    ],
+    "function_sizes": [
+     [
+      "_lf_lockctl",
+      244
+     ],
+     [
+      "_lf_get_svnode",
+      168
+     ],
+     [
+      "_lf_free_svnode",
+      132
+     ],
+     [
+      "_lf_setlock",
+      812
+     ],
+     [
+      "_lf_clearlock",
+      308
+     ],
+     [
+      "_lf_getlock",
+      108
+     ],
+     [
+      "_lf_getblock",
+      96
+     ],
+     [
+      "_lf_findoverlap",
+      480
+     ],
+     [
+      "_lf_addblock",
+      68
+     ],
+     [
+      "_lf_rmblock",
+      72
+     ],
+     [
+      "_lf_split",
+      172
+     ],
+     [
+      "_lf_wakelock",
+      60
+     ],
+     [
+      "_lf_free",
+      40
+     ]
+    ],
+    "l1": {
+     "verdict": "OBJECT_MATCH",
+     "reasons": []
+    },
+    "placements": {
+     "__TEXT,__text": "0xf004f240",
+     "__DATA,__data": "0xf010ecd8"
+    },
+    "functions": [
+     {
+      "names": [
+       "_lf_lockctl"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       0,
+       244
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_get_svnode"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       244,
+       412
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_free_svnode"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       412,
+       544
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {
+       "2": "ok"
+      }
+     },
+     {
+      "names": [
+       "_lf_setlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       544,
+       1356
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_clearlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1356,
+       1664
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_getlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1664,
+       1772
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_getblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1772,
+       1868
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_findoverlap"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1868,
+       2348
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {
+       "2": "ok"
+      }
+     },
+     {
+      "names": [
+       "_lf_addblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2348,
+       2416
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_rmblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2416,
+       2488
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_split"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2488,
+       2660
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_wakelock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2660,
+       2720
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_free"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2720,
+       2760
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     }
+    ],
+    "status": "supported",
+    "gates_ok": true,
+    "supported": true,
+    "text_supported_data_unverified": false
+   },
+   {
+    "vid": "n03",
+    "run": "m5p898-sparc-n03",
+    "status_line": [
+     "00",
+     "0"
+    ],
+    "stderr": "",
+    "stage": {
+     "path": "08_build/runs/tools/m5p898-n03-stage",
+     "manifest_sha256": "90b1a5ca698e5a1a1cfc8968422b34766f0499238ea54145bb9e9bb5857302f7",
+     "file_sha256": "58e1f9fab278f29f0e4ac4a2fdc73b7c5eed2687528c05d79ef142ea00271db8"
+    },
+    "command": [
+     "08_build/runs/tools/m5p898-sparc-n03.cmd",
+     "ec9d46534a29fc2f082ee546a36462135ae06876adb48cb25e13216ffb635040"
+    ],
+    "object": [
+     "08_build/runs/m5p898-sparc-n03/out/P898n03__L2_309__ufs_lockf.o",
+     "b5ca7aafcae160d0efdc8f4d59b29993f9b0110ca077daa2fe76bcc570148bf8"
+    ],
+    "run_checks": {
+     "no_FAILED": true,
+     "DONE_id": true,
+     "inputs": true,
+     "input_files_now": true,
+     "tools": true,
+     "prepare_src": true,
+     "regular_only": true,
+     "stage_file": true,
+     "output_manifest": true
+    },
+    "stderr_as_control": true,
+    "sections": [
+     [
+      "__TEXT",
+      "__text",
+      2760
+     ],
+     [
+      "__DATA",
+      "__data",
+      80
+     ]
+    ],
+    "symbols": {
+     "text_ext": [
+      "_lf_lockctl"
+     ],
+     "local": [
+      [
+       "_lf_addblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_clearlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_findoverlap",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_free",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_free_svnode",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_get_svnode",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_getblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_getlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_rmblock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_setlock",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_split",
+       "SECT",
+       "__text"
+      ],
+      [
+       "_lf_wakelock",
+       "SECT",
+       "__text"
+      ]
+     ],
+     "data_ext": [],
+     "common": [
+      [
+       "_file_list",
+       true,
+       8
+      ],
+      [
+       "_lf_svnode_hash",
+       true,
+       256
+      ]
+     ],
+     "undefined": [
+      [
+       "_active_u",
+       true
+      ],
+      [
+       "_bcopy",
+       true
+      ],
+      [
+       "_get_posix_proc",
+       true
+      ],
+      [
+       "_kalloc",
+       true
+      ],
+      [
+       "_kfree",
+       true
+      ],
+      [
+       "_panic",
+       true
+      ],
+      [
+       "_sleep",
+       true
+      ],
+      [
+       "_vn_rele",
+       true
+      ],
+      [
+       "_wakeup",
+       true
+      ]
+     ],
+     "other": [],
+     "ok": true
+    },
+    "local_places": [
+     [
+      "_lf_addblock",
+      2348
+     ],
+     [
+      "_lf_clearlock",
+      1356
+     ],
+     [
+      "_lf_findoverlap",
+      1868
+     ],
+     [
+      "_lf_free",
+      2720
+     ],
+     [
+      "_lf_free_svnode",
+      412
+     ],
+     [
+      "_lf_get_svnode",
+      244
+     ],
+     [
+      "_lf_getblock",
+      1772
+     ],
+     [
+      "_lf_getlock",
+      1664
+     ],
+     [
+      "_lf_rmblock",
+      2416
+     ],
+     [
+      "_lf_setlock",
+      544
+     ],
+     [
+      "_lf_split",
+      2488
+     ],
+     [
+      "_lf_wakelock",
+      2660
+     ]
+    ],
+    "function_sizes": [
+     [
+      "_lf_lockctl",
+      244
+     ],
+     [
+      "_lf_get_svnode",
+      168
+     ],
+     [
+      "_lf_free_svnode",
+      132
+     ],
+     [
+      "_lf_setlock",
+      812
+     ],
+     [
+      "_lf_clearlock",
+      308
+     ],
+     [
+      "_lf_getlock",
+      108
+     ],
+     [
+      "_lf_getblock",
+      96
+     ],
+     [
+      "_lf_findoverlap",
+      480
+     ],
+     [
+      "_lf_addblock",
+      68
+     ],
+     [
+      "_lf_rmblock",
+      72
+     ],
+     [
+      "_lf_split",
+      172
+     ],
+     [
+      "_lf_wakelock",
+      60
+     ],
+     [
+      "_lf_free",
+      40
+     ]
+    ],
+    "l1": {
+     "verdict": "OBJECT_MATCH",
+     "reasons": []
+    },
+    "placements": {
+     "__TEXT,__text": "0xf004f240",
+     "__DATA,__data": "0xf010ecd8"
+    },
+    "functions": [
+     {
+      "names": [
+       "_lf_lockctl"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       0,
+       244
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_get_svnode"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       244,
+       412
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_free_svnode"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       412,
+       544
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {
+       "2": "ok"
+      }
+     },
+     {
+      "names": [
+       "_lf_setlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       544,
+       1356
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_clearlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1356,
+       1664
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_getlock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1664,
+       1772
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_getblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1772,
+       1868
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_findoverlap"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       1868,
+       2348
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {
+       "2": "ok"
+      }
+     },
+     {
+      "names": [
+       "_lf_addblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2348,
+       2416
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_rmblock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2416,
+       2488
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_split"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2488,
+       2660
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_wakelock"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2660,
+       2720
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     },
+     {
+      "names": [
+       "_lf_free"
+      ],
+      "section": "__TEXT,__text",
+      "range": [
+       2720,
+       2760
+      ],
+      "verdict": "MATCH",
+      "bytes": 0,
+      "refs_differ": 0,
+      "refs_unverified": 0,
+      "data_sections": {}
+     }
+    ],
+    "status": "supported",
+    "gates_ok": true,
+    "supported": true,
+    "text_supported_data_unverified": false
+   }
+  ],
+  "statuses": {
+   "n01": "supported",
+   "n02": "supported",
+   "n03": "supported"
+  },
+  "chosen": "n01"
+ }
+}

@@ -1,0 +1,42 @@
+--- 07_kernel/src/bsd/ufs/ufs_lockf.c
++++ 07_kernel/v183.34/sparc/src/bsd/ufs/ufs_lockf.c
+@@ -130,6 +130,31 @@
+ lf_get_svnode(vp)
+ 	register struct vnode *vp;
+ {
++#if	sparc	/* plan 899 (SPARC): the SPARC original compares vp first, links the moved shadow vnode in place and takes the new one in its own variable */
++	register struct lf_svnode **hp, **svpp, *svp, *nsvp;
++
++	hp = &lf_svnode_hash[LF_SVNODE_HASH((int)vp)];
++	for (svpp = hp; *svpp; svpp = &svp->lf_next) {
++		svp = *svpp;
++		if (vp == svp->lf_vnodep) {
++			if (svpp == hp)
++				goto out;
++			*svpp = svp->lf_next;	/* move it to the front */
++			svp->lf_next = *hp;
++			*hp = svp;
++			goto out;
++		}
++	}
++	nsvp = (struct lf_svnode *)kalloc(sizeof (struct lf_svnode));
++	nsvp->lf_vnodep = vp;
++	nsvp->lf_lockfp = NOLOCKF;
++	nsvp->lf_refcnt = 0;
++	vp->v_count++;
++	nsvp->lf_next = *hp;
++	*hp = nsvp;
++out:
++	return (*hp);
++#else	/* plan 899 (SPARC) */
+ 	register struct lf_svnode **hp, **svpp, *svp;
+ 
+ 	hp = &lf_svnode_hash[LF_SVNODE_HASH((int)vp)];
+@@ -152,6 +177,7 @@
+ 	*hp = svp;
+ out:
+ 	return (*hp);
++#endif	/* plan 899 (SPARC) */
+ }
+ 
+ /*

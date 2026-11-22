@@ -1,0 +1,93 @@
+--- 07_kernel/src/vm/vm_kern.c
++++ 07_kernel/v183.34/sparc/src/vm/vm_kern.c
+@@ -121,10 +121,17 @@
+  *	kmem_alloc_wired and kmem_alloc_zone).
+  */
+ static kern_return_t
++#if	sparc	/* plan 886 (SPARC) begin: fourth argument find_space of the SPARC original (D024, D078) */
++kmem_alloc_prim(map, addrp, size, find_space, object, canblock)
++#else	/* plan 886 (SPARC) end */
+ kmem_alloc_prim(map, addrp, size, object, canblock)
++#endif	/* plan 886 (SPARC) */
+ 	register vm_map_t	map;
+ 	vm_offset_t		*addrp;
+ 	register vm_size_t	size;
++#if	sparc	/* plan 886 (SPARC) */
++	boolean_t		find_space;	/* plan 886 (SPARC): name as NeXTMach vm/vm_map.c:534 vm_map_find */
++#endif	/* plan 886 (SPARC) */
+ 	vm_object_t		object;
+ 	boolean_t		canblock;
+ {
+@@ -132,13 +139,24 @@
+ 	kern_return_t		result;
+ 	vm_offset_t		offset = 0;
+ 
++#if	sparc	/* plan 886 (SPARC) begin: fourth argument find_space of the SPARC original (D024, D078) */
++	if (find_space)
++		addr = vm_map_min(map);
++	else
++		addr = *addrp;
++#else	/* plan 886 (SPARC) end */
+ 	addr = vm_map_min(map);
++#endif	/* plan 886 (SPARC) */
+ 	size = round_page(size);
+ 
+ 	if (result = vm_map_find(map,
+ 				 (object != kernel_object) ?
+ 					object : VM_OBJECT_NULL,
++#if	sparc	/* plan 886 (SPARC) begin: fourth argument find_space of the SPARC original (D024, D078) */
++				 offset, &addr, size, find_space)
++#else	/* plan 886 (SPARC) end */
+ 				 (vm_offset_t) 0, &addr, size, TRUE)
++#endif	/* plan 886 (SPARC) */
+ 			!= KERN_SUCCESS) {
+ 		if (object != kernel_object)
+ 			vm_object_deallocate(object);
+@@ -186,7 +204,11 @@
+ {
+ 	vm_object_t	object = vm_object_allocate(size);
+ 
++#if	sparc	/* plan 886 (SPARC) begin: fourth argument find_space of the SPARC original (D024, D078) */
++	return(kmem_alloc_prim(map, addrp, size, TRUE, object, TRUE));
++#else	/* plan 886 (SPARC) end */
+ 	return(kmem_alloc_prim(map, addrp, size, object, TRUE));
++#endif	/* plan 886 (SPARC) */
+ }
+ 
+ /*
+@@ -248,7 +270,11 @@
+ 	vm_offset_t	*addrp;
+ 	vm_size_t	size;
+ {
++#if	sparc	/* plan 886 (SPARC) begin: fourth argument find_space of the SPARC original (D024, D078) */
++	return(kmem_alloc_prim(map, addrp, size, TRUE, kernel_object, TRUE));
++#else	/* plan 886 (SPARC) end */
+ 	return(kmem_alloc_prim(map, addrp, size, kernel_object, TRUE));
++#endif	/* plan 886 (SPARC) */
+ }
+ 
+ /*
+@@ -487,7 +513,11 @@
+ 	vm_size_t	size;
+ 	boolean_t	canblock;
+ {
++#if	sparc	/* plan 886 (SPARC) begin: fourth argument find_space of the SPARC original (D024, D078) */
++	return(kmem_alloc_prim(map, addrp, size, TRUE, kernel_object, canblock));
++#else	/* plan 886 (SPARC) end */
+ 	return(kmem_alloc_prim(map, addrp, size, kernel_object, canblock));
++#endif	/* plan 886 (SPARC) */
+ }
+ 
+ /*
+@@ -508,7 +538,11 @@
+ 	/*
+ 	 *	Only do this on the mb_map (plan 243: or the swapfs maps).
+ 	 */
++#if	sparc	/* plan 886 (SPARC): the SPARC original checks mb_map only, as NeXTMach mk-108.1/vm/vm_kern.c:454 (no swapfs) */
++	if (map != mb_map)
++#else	/* plan 886 (SPARC) */
+ 	if (map != mb_map && map != swapfs_bit_map && map != swapfs_rem_map)
++#endif	/* plan 886 (SPARC) */
+ 		panic("You fool!");
+ 
+ 	size = round_page(size);

@@ -1,0 +1,20 @@
+--- 07_kernel/src/bsd/netinet/tcp_input.c
++++ 07_kernel/v183.34/sparc/src/bsd/netinet/tcp_input.c
+@@ -299,10 +299,17 @@
+ 	/*
+ 	 * Convert TCP protocol specific fields to host format.
+ 	 */
++#if	sparc	/* plan 867 (SPARC) begin: host-format conversion as assignments (as NeXTMach mk-108.1/netinet/tcp_input.c:281-284) */
++	ti->ti_seq = ntohl(ti->ti_seq);
++	ti->ti_ack = ntohl(ti->ti_ack);
++	ti->ti_win = ntohs(ti->ti_win);
++	ti->ti_urp = ntohs(ti->ti_urp);
++#else	/* plan 867 (SPARC) end */
+ 	NTOHL(ti->ti_seq);
+ 	NTOHL(ti->ti_ack);
+ 	NTOHS(ti->ti_win);
+ 	NTOHS(ti->ti_urp);
++#endif	/* plan 867 (SPARC) */
+ 
+ 	/*
+ 	 * Locate pcb for segment.

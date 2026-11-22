@@ -1,0 +1,105 @@
+--- 07_kernel/src/bsd/net/if_vtrip.c
++++ 07_kernel/v183.34/sparc/src/bsd/net/if_vtrip.c
+@@ -159,6 +159,61 @@
+ 	return (error);
+ }
+ 
++#if	sparc	/* plan 912 (SPARC): the SPARC original defines vtrip_control and vtrip_getbuf before vtrip_input */
++static int
++vtrip_control(
++	      netif_t ifp,
++	      const char *command,
++	      void *data
++	      )
++{
++	netif_t rifp = VTRIP_RIF(ifp);
++	struct sockaddr_in *sin = (struct sockaddr_in *)data;
++
++	if (strcmp(command, IFCONTROL_AUTOADDR) == 0) {
++		if (sin->sin_family != AF_INET) {
++			return (EAFNOSUPPORT);
++		}
++		return (in_bootp(ifp, sin, VTRIP_TRADDRP(ifp)));
++	} else if (strcmp(command, IFCONTROL_SETADDR) == 0) {
++		if (sin->sin_family != AF_INET) {
++			return (EAFNOSUPPORT);
++		}
++		if_flags_set(ifp, if_flags(ifp) | IFF_UP | IFF_AUTODONE);
++		if (if_init(rifp) == 0)
++			if_flags_set(ifp, if_flags(ifp) | IFF_RUNNING);
++		VTRIP_PRIVATE(ifp)->vp_ipaddr = sin->sin_addr;
++		if (!(if_flags(ifp) & IFF_AUTOCONF)) {
++			arpwhohas(ifp, VTRIP_TRADDRP(ifp),
++				  VTRIP_IPADDR(ifp),
++				  &sin->sin_addr);
++		}
++	} else {
++		return (if_control(rifp, command, data));
++	}
++	return (0);
++}
++
++static netbuf_t
++vtrip_getbuf(
++	     netif_t ifp
++	     )
++{
++	netif_t rifp = VTRIP_RIF(ifp);
++	unsigned mtu = if_mtu(ifp);
++	netbuf_t nb;
++
++	nb = if_getbuf(rifp);
++	if (nb == NULL) {
++		return (NULL);
++	}
++	nb_shrink_top(nb, LLC_SNAP_LEN);
++	if (nb_size(nb) > mtu)
++		nb_shrink_bot(nb, nb_size(nb) - mtu);
++	return (nb);
++}
++
++#endif	/* plan 912 (SPARC) */
+ static int
+ vtrip_input(
+ 	    netif_t ifp,
+@@ -241,12 +296,23 @@
+ 		return;
+ 	}
+ 	unit = if_unit(rifp);
++#if	sparc	/* plan 912 (SPARC): the SPARC original compares unit first */
++	if (unit != vp->vunit) {
++#else	/* plan 912 (SPARC) */
+ 	if (vp->vunit != unit) {
++#endif	/* plan 912 (SPARC) */
+ 		return;
+ 	}
+ 	name = if_name(rifp);
+ 	mtu = if_mtu(rifp) - LLC_SNAP_LEN;
++#if	sparc	/* plan 912 (SPARC): the SPARC original chooses vmtu with an if/else */
++	if (vp->vmtu)
++		vmtu = vp->vmtu;
++	else
++		vmtu = vtrip_mtu;
++#else	/* plan 912 (SPARC) */
+ 	vmtu = vp->vmtu ? vp->vmtu : vtrip_mtu;
++#endif	/* plan 912 (SPARC) */
+ 	mtu = MIN(vmtu, mtu);
+ 	ifp = if_attach(NULL, vtrip_input, vtrip_output, vtrip_getbuf,
+ 			vtrip_control, name, unit, IFTYPE_IP, mtu,
+@@ -284,6 +350,8 @@
+ 	vp.vtokpri = tokpri;
+ 	if_registervirtual(vtrip_attach, &vp);
+ }
++#if	sparc	/* plan 912 (SPARC): vtrip_control and vtrip_getbuf are defined before vtrip_input */
++#else	/* plan 912 (SPARC) */
+ 
+ static int
+ vtrip_control(
+@@ -337,6 +405,7 @@
+ 		nb_shrink_bot(nb, nb_size(nb) - mtu);
+ 	return (nb);
+ }
++#endif	/* plan 912 (SPARC) */
+ 
+ int
+ nullsap_input(

@@ -1,0 +1,29 @@
+--- 07_kernel/src/vm/vm_mem_region.c
++++ 07_kernel/v183.34/sparc/src/vm/vm_mem_region.c
+@@ -115,9 +115,13 @@
+ 	mem_region_t	rp;
+ 	extern
+ 	    vm_offset_t	virtual_avail;
++	extern boolean_t	pmap_initialized;	/* plan 834 (SPARC) */
++	extern vm_offset_t	econtig;	/* plan 834 (SPARC) */
+ 
+ 	/* Alignment must be power of 2 */
+ 	ASSERT((align & (align - 1)) == 0);
++	if (pmap_initialized)	/* plan 834 (SPARC) */
++		panic("vm_mem_alloc_from_regions: pmap_initialized");	/* plan 834 (SPARC) */
+ 
+ 	/*
+ 	 * Search for region with enough space.
+@@ -136,6 +140,12 @@
+ 			    virtual_avail = round_page(rp->first_phys_addr);
+ #endif
+ 
++			econtig = (econtig + (align - 1)) & ~(align - 1);	/* plan 834 (SPARC) */
++			pmap_map(econtig, first_addr, 0, size,	/* plan 834 (SPARC) */
++			    VM_PROT_READ|VM_PROT_WRITE, TRUE);	/* plan 834 (SPARC) */
++			first_addr = econtig;	/* plan 834 (SPARC) */
++			econtig += size;	/* plan 834 (SPARC) */
++			virtual_avail = econtig;	/* plan 834 (SPARC) */
+ 			return (vm_offset_t) first_addr;
+ 		}
+ 	}

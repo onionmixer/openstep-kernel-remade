@@ -1,0 +1,32 @@
+--- 07_kernel/src/ipc/ipc_kmsg.c
++++ 07_kernel/v183.34/sparc/src/ipc/ipc_kmsg.c
+@@ -1432,9 +1432,13 @@
+ 	ipc_object_t dest;
+ 	vm_offset_t saddr, eaddr;
+ 	boolean_t complex;
++#if	sparc	/* plan 906 (SPARC): D226 candidate (plan 905 e01): the Mach4 use_page_lists / steal_pages lines kept (dead with MACH_OLD_VM_COPY 1) */
++	boolean_t use_page_lists, steal_pages;
++#else	/* plan 906 (SPARC) */
+ #if	!MACH_OLD_VM_COPY	/* plan 269 */
+ 	boolean_t use_page_lists, steal_pages;
+ #endif
++#endif	/* plan 906 (SPARC) */
+ 
+ 	mach_msg_return_t mr;
+ 
+@@ -1448,10 +1452,15 @@
+ 	/* plan 269: body copyin done here (no ipc_kmsg_copyin_body in the original) */
+ 	dest = (ipc_object_t) kmsg->ikm_header.msgh_remote_port;
+ 	complex = FALSE;
++#if	sparc	/* plan 906 (SPARC): D226 candidate (plan 905 e01): the Mach4 use_page_lists / steal_pages lines kept (dead with MACH_OLD_VM_COPY 1) */
++	use_page_lists = ipc_kobject_vm_page_list(ip_kotype((ipc_port_t)dest));
++	steal_pages = ipc_kobject_vm_page_steal(ip_kotype((ipc_port_t)dest));
++#else	/* plan 906 (SPARC) */
+ #if	!MACH_OLD_VM_COPY	/* plan 269 */
+ 	use_page_lists = ipc_kobject_vm_page_list(ip_kotype((ipc_port_t)dest));
+ 	steal_pages = ipc_kobject_vm_page_steal(ip_kotype((ipc_port_t)dest));
+ #endif
++#endif	/* plan 906 (SPARC) */
+ 
+ #if	NORMA_IPC
+ 	if (IP_NORMA_IS_PROXY((ipc_port_t) dest)) {

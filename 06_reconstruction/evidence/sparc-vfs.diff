@@ -1,0 +1,32 @@
+--- 07_kernel/src/bsd/kern/vfs.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/vfs.c
+@@ -142,6 +142,21 @@
+ 		 * Check that this vnode is not the root of a mounted
+ 		 * filesystem
+ 		 */
++#if	sparc	/* plan 901 (SPARC): the SPARC original does the NeXTMach VROOT test, then tests again whether the access check is needed */
++		if ((vp->v_flag & VROOT) && !(uap->flags & M_REMOUNT)) {
++			VN_RELE(vp);
++			u.u_error = EBUSY;
++			return;
++		}
++		if (!(vp->v_flag & VROOT) || !(uap->flags & M_REMOUNT)) {
++			error = VOP_ACCESS(vp, VWRITE, u.u_cred);
++			if (error) {
++				VN_RELE(vp);
++				u.u_error = error;
++				return;
++			}
++		}
++#else	/* plan 901 (SPARC) */
+ 		if (vp->v_flag & VROOT) {	/* plan 164 (authored; original bytes) */
+ 			if (!(uap->flags & M_REMOUNT)) {
+ 				VN_RELE(vp);
+@@ -156,6 +171,7 @@
+ 				return;
+ 			}
+ 		}
++#endif	/* plan 901 (SPARC) */
+ 	} else {
+ 		/*
+ 		 * Technically, this can't happen.  Lookupname will return

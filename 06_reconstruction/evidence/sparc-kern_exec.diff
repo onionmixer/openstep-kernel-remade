@@ -1,0 +1,58 @@
+--- 07_kernel/src/bsd/kern/kern_exec.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/kern_exec.c
+@@ -32,6 +32,9 @@
+  */
+ 
+ #import <machine/reg.h>
++#if	sparc	/* plan 888 (SPARC): SA() and WINDOWSIZE of the SDK header */
++#import <architecture/sparc/asm_linkage.h>
++#endif	/* plan 888 (SPARC) */
+ 
+ #import <sys/param.h>
+ #import <sys/systm.h>
+@@ -440,11 +443,26 @@
+ 	 * Copy back arglist if necessary.
+ 	 */
+ 	ucp = utask->uu_procp->user_stack;	/* plan 210/291 */
++#if	sparc	/* plan 888 (SPARC): the SPARC original rounds the argument area with SA(), puts SP a window save area below it and writes the dyld word inside the unixproc group */
++	if (load_result.unixproc) {
++		if (load_result.dynlinker) {
++			ap = ucp - SA(nc + na*NBPW + 5*NBPW);
++			(void) suword((caddr_t)ap, load_result.mach_header);
++			u.u_ar0[SP] = ap - WINDOWSIZE;
++			ap += NBPW;
++		} else {
++			ap = ucp - SA(nc + na*NBPW + 4*NBPW);
++			u.u_ar0[SP] = ap - WINDOWSIZE;
++		}
++		ucp = ap + na*NBPW + 3*NBPW;
++		(void) suword((caddr_t)ap, na-ne);
++#else	/* plan 888 (SPARC) */
+ 	if (load_result.unixproc) {
+ 		ucp = ucp - nc - NBPW;
+ 		ap = ucp - na*NBPW - 3*NBPW;
+ 		u.u_ar0[SP] = ap;
+ 		(void) suword((caddr_t)ap, na-ne);
++#endif	/* plan 888 (SPARC) */
+ 		nc = 0;
+ 		cc = 0;
+ 		cp = (char *) exec_args;
+@@ -472,6 +490,10 @@
+ 		}
+ 		(void) suword((caddr_t)ap, 0);
+ 	}
++#if	sparc	/* plan 888 (SPARC): the SPARC original sets PC and nPC; the dyld word is written above */
++	u.u_ar0[PC] = load_result.entry_point;
++	u.u_ar0[nPC] = load_result.entry_point + 4;
++#else	/* plan 888 (SPARC) */
+ 	if (load_result.dynlinker) {		/* plan 291 (0x1055e3-0x105609) */
+ 		int	sp;
+ 
+@@ -480,6 +502,7 @@
+ 		(void) suword((caddr_t)sp, load_result.mach_header);
+ 	}
+ 	u.u_ar0[PC] = load_result.entry_point;	/* plan 291 */
++#endif	/* plan 888 (SPARC) */
+ 
+ 	/*
+ 	 * Reset caught signals.  Held signals

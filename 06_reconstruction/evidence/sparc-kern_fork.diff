@@ -1,0 +1,33 @@
+--- 07_kernel/src/bsd/kern/kern_fork.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/kern_fork.c
+@@ -193,7 +193,14 @@
+ 	int isvfork;
+ {
+ #if	POSIX_KERN
++#if	sparc	/* plan 896 (SPARC): the SPARC original calls alloc_posix_proc before it reads u.u_procp */
++	struct posix_proc *pp;
++
++	pp = alloc_posix_proc();
++	return (cloneproc(u.u_procp, isvfork, pp));
++#else	/* plan 896 (SPARC) */
+ 	return (cloneproc(u.u_procp, isvfork, alloc_posix_proc()));	/* plan 202 */
++#endif	/* plan 896 (SPARC) */
+ #else	POSIX_KERN
+ 	return (cloneproc(u.u_procp, isvfork));
+ #endif	POSIX_KERN
+@@ -267,8 +274,15 @@
+ 	}
+ #if	POSIX_KERN
+ 	/* plan 202 (authored; original 0x106a84-0x106a99) */
++#if	sparc	/* plan 896 (SPARC): the SPARC original increments mpid here and branches to retry (no branch back to newpid) */
++	if (!insert_posix_proc(pp, mpid)) {
++		mpid++;
++		goto retry;
++	}
++#else	/* plan 896 (SPARC) */
+ 	if (!insert_posix_proc(pp, mpid))
+ 		goto newpid;
++#endif	/* plan 896 (SPARC) */
+ #endif	POSIX_KERN
+ #if	NeXT
+ 	if ((rpp = freeproc) == NULL) {

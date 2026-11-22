@@ -1,0 +1,14 @@
+--- 07_kernel/v183.34/common/src/vm/vnode_pager.c
++++ 07_kernel/v183.34/sparc/src/vm/vnode_pager.c
+@@ -1120,7 +1120,11 @@
+ 	long		truncpage;
+ 	int		i;
+ 
++#if	sparc	/* plan 893 (SPARC): the SPARC original has no swapfs_enabled test (no swapfs symbol or object in the SPARC original) */
++	if (mapEntry.offset < pf->pf_hipage)
++#else	/* plan 893 (SPARC) */
+ 	if (mapEntry.offset < pf->pf_hipage || swapfs_enabled)
++#endif	/* plan 893 (SPARC) */
+ 		return;
+ 
+ 	lock_write(&pf->pf_lock);

@@ -1,0 +1,26 @@
+--- 07_kernel/src/bsd/kern/tty.c
++++ 07_kernel/v183.34/common/src/bsd/kern/tty.c
+@@ -821,7 +821,11 @@
+ 			enterpgrp(pp, pp->p_pid, 1);
+ 			np->t_posix_pgrp = px->p_posix_pgrp;
+ 			tp->t_pgrp = px->p_pgid;
++#if	!m68k && !sparc	/* plan 824 (183.34) */
+ 		} else if (pp->p_pgrp != tp->t_pgrp)
++#else	/* plan 824 (183.34) */
++		} else if (tp->t_pgrp != pp->p_pgrp)	/* plan 824 (183.34): plan 821 V2 */
++#endif	/* plan 824 (183.34) */
+ 			enterpgrp(pp, tp->t_pgrp, 0);
+ 		pp->p_flag |= SCTTY;
+ 	}
+@@ -861,7 +865,11 @@
+ 	int s;
+ 
+ #if	NeXT
++#if	!m68k && !sparc	/* plan 824 (183.34) */
+ 	if (cons_tp == tp) {
++#else	/* plan 824 (183.34) */
++	if (tp == cons_tp) {	/* plan 824 (183.34): plan 821 V2 */
++#endif	/* plan 824 (183.34) */
+ 		cons_tp = &cons;
+ 
+ 		/* plan 245: tell the old console device */

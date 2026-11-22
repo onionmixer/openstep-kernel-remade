@@ -1,0 +1,52 @@
+--- 07_kernel/src/bsd/kern/init_main.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/init_main.c
+@@ -224,6 +224,13 @@
+ 			length + 1);
+ }
+ 
++#if	sparc	/* plan 870 (SPARC): classHandler defined before main (SPARC original order) */
++static int
++classHandler()
++{
++	return (0);
++}
++#endif	/* plan 870 (SPARC) */
+ /* To allow these values to be patched, they're globals here */
+ #import <machine/vmparam.h>
+ struct rlimit vm_initial_limit_stack = { DFLSSIZ, MAXSSIZ };
+@@ -290,8 +297,12 @@
+ 	 * (original 0x102aa4-0x102b6e).
+ 	 */
+ 	for (i = 0; i < 64; i++) {
++#if	sparc	/* plan 870 (SPARC) begin: hash clearing as in the SPARC original */
++		posix_proc_hash[i] = (struct posix_proc *)(pgrphash[i] = 0);
++#else	/* plan 870 (SPARC) end */
+ 		pgrphash[i] = 0;
+ 		posix_proc_hash[i] = 0;
++#endif	/* plan 870 (SPARC) */
+ 	}
+ 	px = new_posix_proc(0);
+ 	px->p_posix_pgrp = &pgrp0;
+@@ -405,6 +416,9 @@
+ 	th = newproc(0);
+ 	th->task->kernel_privilege = FALSE;
+ 	init_proc = pfind(1);			/* now that it is set */
++#if	sparc	/* plan 870 (SPARC): original _main calls _kmDisableAnimation after _pfind (D024) */
++	kmDisableAnimation();
++#endif	/* plan 870 (SPARC) */
+ 
+ 	/*
+ 	 *	Default exception server
+@@ -536,6 +550,7 @@
+ 	}
+ }
+ 
++#ifndef	sparc	/* plan 870 (SPARC): defined before main */
+ /*
+  * plan 232 (authored, D024; original 0x10307c, no symbol): the
+  * Objective-C class handler installed by main(); it accepts nothing.
+@@ -545,3 +560,4 @@
+ {
+ 	return (0);
+ }
++#endif	/* plan 870 (SPARC) */

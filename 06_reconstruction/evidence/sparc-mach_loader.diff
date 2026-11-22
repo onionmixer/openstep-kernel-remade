@@ -1,0 +1,41 @@
+--- 07_kernel/src/kern/mach_loader.c
++++ 07_kernel/v183.34/sparc/src/kern/mach_loader.c
+@@ -722,6 +722,9 @@
+ 		struct fat_header	fat_header;
+ 	} header;
+ 
++#if	sparc	/* plan 904 (SPARC): the SPARC original initializes error (clr %l1) */
++	error = LOAD_SUCCESS;
++#endif	/* plan 904 (SPARC) */
+ 	if (lookupname(path, UIO_SYSSPACE, FOLLOW_LINK,
+ 	    (struct vnode **)0, &vp))
+ 		return(LOAD_FAILURE);
+@@ -765,6 +768,20 @@
+ 			goto bad;
+ 		}
+ 
++#if	sparc	/* plan 904 (SPARC): the SPARC original ends each branch with its own *vpp = vp; return(error) */
++		*mach_header = header.mach_header;
++		*file_offset = fat_arch.offset;
++		*macho_size = fat_arch.size;
++		*vpp = vp;
++		return(error);
++	} else {
++		*mach_header = header.mach_header;
++		*file_offset = 0;
++		*macho_size = vp->vm_info->vnode_size;
++		*vpp = vp;
++		return(error);
++	}
++#else	/* plan 904 (SPARC) */
+ 		*mach_header = header.mach_header;
+ 		*file_offset = fat_arch.offset;
+ 		*macho_size = fat_arch.size;
+@@ -776,6 +793,7 @@
+ 
+ 	*vpp = vp;
+ 	return(LOAD_SUCCESS);
++#endif	/* plan 904 (SPARC) */
+ 
+ bad:
+ 	vn_rele(vp);

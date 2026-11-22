@@ -1,0 +1,80 @@
+--- 07_kernel/src/bsd/netinet/tcp_output.c
++++ 07_kernel/v183.34/common/src/bsd/netinet/tcp_output.c
+@@ -17,6 +17,42 @@
+  *
+  *	@(#)tcp_output.c	7.13.1.3 (Berkeley) 3/24/88
+  */
++/* plan 837 (183.34) begin: Net/2 notice of the opt pointer lines (sys/netinet/tcp_output.c 7.22, D196) */
++/*
++ * Copyright (c) 1982, 1986, 1988, 1990 Regents of the University of California.
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ * 3. All advertising materials mentioning features or use of this software
++ *    must display the following acknowledgement:
++ *	This product includes software developed by the University of
++ *	California, Berkeley and its contributors.
++ * 4. Neither the name of the University nor the names of its contributors
++ *    may be used to endorse or promote products derived from this software
++ *    without specific prior written permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
++ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
++ * ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
++ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
++ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
++ * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
++ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
++ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
++ * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
++ * SUCH DAMAGE.
++ *
++ *	@(#)tcp_output.c	7.22 (Berkeley) 8/31/90
++ */
++/* plan 837 (183.34) end */
+ 
+ #import <sys/param.h>
+ #import <sys/systm.h>
+@@ -66,6 +102,7 @@
+ 	int off, flags, error;
+ 	register struct mbuf *m;
+ 	register struct tcpiphdr *ti;
++	u_char *opt;	/* plan 837 (183.34): plan 836 y01 */
+ 	unsigned optlen, hdrlen;
+ 	int idle, sendalot;
+ 
+@@ -230,9 +267,14 @@
+ 	optlen = 0;
+ 	hdrlen = sizeof (struct tcpiphdr);
+ 	if (flags & TH_SYN && (tp->t_flags & TF_NOOPT) == 0) {
++		opt = tcp_initopt;	/* plan 837 (183.34): plan 836 y01 */
+ 		optlen = sizeof (tcp_initopt);
+ 		hdrlen += sizeof (tcp_initopt);
++#if	!m68k && !sparc	/* plan 837 (183.34) */
+ 		*(u_short *)(tcp_initopt + 2) = htons((u_short) tcp_mss(tp, 0));
++#else	/* plan 837 (183.34) */
++		*(u_short *)(opt + 2) = htons((u_short) tcp_mss(tp, 0));	/* plan 837 (183.34): plan 836 y01 */
++#endif	/* plan 837 (183.34) */
+ 	}
+ 
+ 	/*
+@@ -290,7 +332,11 @@
+ 	ti->ti_seq = htonl(tp->snd_nxt);
+ 	ti->ti_ack = htonl(tp->rcv_nxt);
+ 	if (optlen) {
++#if	!m68k && !sparc	/* plan 837 (183.34) */
+ 		bcopy((caddr_t)tcp_initopt, (caddr_t)(ti + 1), optlen);
++#else	/* plan 837 (183.34) */
++		bcopy((caddr_t)opt, (caddr_t)(ti + 1), optlen);	/* plan 837 (183.34): plan 836 y01 */
++#endif	/* plan 837 (183.34) */
+ 		ti->ti_off = (sizeof (struct tcphdr) + optlen) >> 2;
+ 	}
+ 	ti->ti_flags = flags;

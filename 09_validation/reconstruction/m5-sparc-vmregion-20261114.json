@@ -1,0 +1,130 @@
+{
+ "plan": 833,
+ "run": "m5p833-sparc-1",
+ "stage": {
+  "path": "08_build/runs/tools/m5p833-stage",
+  "manifest_sha256": "106e8dcd5b0261280a65f95a2a5ea2d59aa453e7aeb19a3e9098535cb3d7809c"
+ },
+ "edits": [
+  [
+   "block",
+   "src/vm/vm_mem_region.c",
+   "116",
+   "['\\textern', '\\t    vm_offset_t\\tvirtual_avail;']",
+   "['\\textern', '\\t    vm_offset_t\\tvirtual_avail;', '\\textern boolean_t\\tpmap_initialized;\\t/* plan 833 (SPARC) */', '\\textern vm_offset_t\\tecontig;\\t/* plan 833 (SPARC) */']",
+   "None"
+  ],
+  [
+   "block",
+   "src/vm/vm_mem_region.c",
+   "120",
+   "['\\tASSERT((align & (align - 1)) == 0);']",
+   "['\\tASSERT((align & (align - 1)) == 0);', '\\tif (pmap_initialized)\\t/* plan 833 (SPARC) */', '\\t\\tpanic(\"vm_mem_alloc_from_regions: pmap_initialized\");\\t/* plan 833 (SPARC) */']",
+   "None"
+  ],
+  [
+   "block",
+   "src/vm/vm_mem_region.c",
+   "139",
+   "['\\t\\t\\treturn (vm_offset_t) first_addr;']",
+   "['\\t\\t\\tecontig = (econtig + (align - 1)) & ~(align - 1);\\t/* plan 833 (SPARC) */', '\\t\\t\\tpmap_map(econtig, first_addr, 0, size,\\t/* plan 833 (SPARC) */', '\\t\\t\\t    VM_PROT_READ|VM_PROT_WRITE, TRUE);\\t/* plan 833 (SPARC) */', '\\t\\t\\tfirst_addr = econtig;\\t/* plan 833 (SPARC) */', '\\t\\t\\tecontig += size;\\t/* plan 833 (SPARC) */', '\\t\\t\\tvirtual_avail = econtig;\\t/* plan 833 (SPARC) */', '\\t\\t\\treturn (vm_offset_t) first_addr;']",
+   "None"
+  ]
+ ],
+ "objects": {
+  "probe": [
+   "08_build/runs/m5p833-sparc-1/out/P833__L2_032__vm_mem_region.o",
+   "03c77dc300de2fefc7bb884811d99999eea302099cec9d1104bcec4dbccbe93b"
+  ],
+  "control": [
+   "08_build/runs/m3p815-cc/out/V815__L2_032__vm_mem_region.o",
+   "3e04f7faa95d932ebeaff17cbd716b55b50c5d998ab01441d254b57dc8a936f2"
+  ]
+ },
+ "image": {
+  "path": "03_original/sparc/binaries/mach_kernel",
+  "sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1"
+ },
+ "tools": {
+  "m5_sparc_vmregion.py": "17ddfbed42e4b55ada5935caa423d8a8e3e27d9477b5c7d04167039836f72819",
+  "m5_sparc_probe.py": "bc5ea0650c66a2b166c65d9d9a8d870e159751a5dbc2b0480dd363083f38f616",
+  "m5_sparc_probe2.py": "0016bf8cc8402ac7d1ae595f5725ab5218e9c9f38e4b1942866ec6ba7963f591",
+  "l1_sparc.py": "bddd0f35ff81887dea110d5e2c02422c32f630ca3dae14b4606c0d43c5bc0b69",
+  "macho_obj.py": "34469e842b7e291adb4aff18b4a275c537a46422b1b3242ea9a3361bc908df8b"
+ },
+ "limits": "SPARC only: the x86 mk-183.34 and m68k originals have neither path; written from the original bytes (D024), not proof of the original source; the conditional form of the original source is not determined",
+ "summary": {
+  "stderr": "",
+  "l1": {
+   "verdict": "OBJECT_MATCH",
+   "reasons": [],
+   "not_match_functions": []
+  },
+  "functions": {
+   "_vm_mem_ppi": {
+    "before": "size-equal-MATCH_UNVERIFIED",
+    "after": "same",
+    "byte_differences": 0,
+    "refs_differ": 0,
+    "refs_unverified": []
+   },
+   "_vm_valid_page": {
+    "before": "same",
+    "after": "same",
+    "byte_differences": 0,
+    "refs_differ": 0,
+    "refs_unverified": []
+   },
+   "_vm_phys_to_vm_page": {
+    "before": "same",
+    "after": "same",
+    "byte_differences": 0,
+    "refs_differ": 0,
+    "refs_unverified": []
+   },
+   "_vm_region_to_vm_page": {
+    "before": "same",
+    "after": "same",
+    "byte_differences": 0,
+    "refs_differ": 0,
+    "refs_unverified": []
+   },
+   "_vm_alloc_from_regions": {
+    "before": "size-differs",
+    "after": "same",
+    "byte_differences": 0,
+    "refs_differ": 0,
+    "refs_unverified": []
+   }
+  },
+  "other_functions_raw_equal": {
+   "_vm_mem_ppi": false,
+   "_vm_valid_page": true,
+   "_vm_phys_to_vm_page": true,
+   "_vm_region_to_vm_page": true
+  },
+  "other_functions_not_worse": {
+   "_vm_mem_ppi": true,
+   "_vm_valid_page": true,
+   "_vm_phys_to_vm_page": true,
+   "_vm_region_to_vm_page": true
+  },
+  "data": {
+   "size": 82,
+   "equal_to_original": true,
+   "original_size": 82,
+   "text": "mem_ppi\u0000vm_mem_alloc_from_regions: pmap_initialized\u0000\u0000\u0000\u0000\u0000vm_mem_alloc_from_regions\u0000"
+  },
+  "undefined": [
+   "_econtig",
+   "_mem_region",
+   "_num_regions",
+   "_page_shift",
+   "_panic",
+   "_pmap_initialized",
+   "_pmap_map",
+   "_virtual_avail"
+  ],
+  "expected": true
+ }
+}

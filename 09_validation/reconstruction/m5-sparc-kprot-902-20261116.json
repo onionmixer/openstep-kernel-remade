@@ -1,0 +1,1689 @@
+{
+ "plan": 902,
+ "base": "08_build/runs/tools/m3p901-stage",
+ "main_file": [
+  "07_kernel/src/bsd/kern/kern_prot.c",
+  "2218dd463e398ecb6298b77270324d50274de19f1df11cfb690a9a6bcdfb4472"
+ ],
+ "control": [
+  "08_build/runs/m3p832-cc/out/V832__L2_153__kern_prot.o",
+  "9e76c64e6f6de89c1577820c775c566cb6eb123c98a6c5ccaa24305dfd451c94"
+ ],
+ "control_stderr": [
+  "08_build/runs/m3p832-cc/out/_log/310.err",
+  "3eaed0b0357e6cc1c4032066756d15bef55675b173ad3007e8a09932b783281b"
+ ],
+ "image": {
+  "path": "03_original/sparc/binaries/mach_kernel",
+  "sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1"
+ },
+ "fingerprints": {
+  "08_build/artifacts/m5p902/tools-pre.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "08_build/artifacts/m5p902/tools-post.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "08_build/artifacts/m3p901/tools-post-m3p901-cc.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7"
+ },
+ "tag": "plan 902 (SPARC)",
+ "arms": {
+  "k01": [
+   "/* plan 212 (authored, D024; original __setuid 0x107e60) */",
+   "_setuid()",
+   "{",
+   "\tstruct a {",
+   "\t\tint\tuid;",
+   "\t} *uap = (struct a *)u.u_ap;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tregister uid_t ruid, svuid, uid;",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tregister uid_t uid, svuid, ruid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tstruct posix_proc *px;",
+   "",
+   "\truid = u.u_ruid;",
+   "\tuid = (uid_t)uap->uid;",
+   "\tpx = get_posix_proc(u.u_procp->p_pid);",
+   "\tif (uid < 0) {",
+   "\t\tu.u_error = EINVAL;",
+   "\t\treturn;",
+   "\t}",
+   "\tsvuid = px->p_svuid;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tif (suser())",
+   "\t\truid = svuid = uid;",
+   "\telse if (uid != ruid && uid != svuid) {",
+   "\t\tu.u_error = EPERM;",
+   "\t\treturn;",
+   "\t}",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tif (!suser()) {",
+   "\t\tif (uid != ruid && uid != svuid) {",
+   "\t\t\tu.u_error = EPERM;",
+   "\t\t\treturn;",
+   "\t\t}",
+   "\t} else",
+   "\t\truid = svuid = uid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tu.u_error = 0;",
+   "\tu_cred_lock();",
+   "\tu.u_cred = crcopy(u.u_cred);",
+   "\tu.u_ruid = px->p_ruid = ruid;\t/* plan 212.1: variant s1 (s5p186-v1) */",
+   "\tu.u_procp->p_uid = u.u_uid = uid;",
+   "\tu_cred_unlock();",
+   "\tpx->p_svuid = svuid;",
+   "}",
+   "",
+   "/* plan 212 (authored, D024; original __setgid 0x107f48) */",
+   "_setgid()",
+   "{",
+   "\tstruct a {",
+   "\t\tint\tgid;",
+   "\t} *uap = (struct a *)u.u_ap;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tregister gid_t rgid, svgid, gid;",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tregister gid_t gid, rgid, svgid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tstruct posix_proc *px;",
+   "",
+   "\trgid = u.u_rgid;",
+   "\tgid = (gid_t)uap->gid;",
+   "\tpx = get_posix_proc(u.u_procp->p_pid);",
+   "\tif (gid < 0) {",
+   "\t\tu.u_error = EINVAL;",
+   "\t\treturn;",
+   "\t}",
+   "\tsvgid = px->p_svgid;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tif (suser())",
+   "\t\trgid = svgid = gid;",
+   "\telse if (gid != rgid && gid != svgid) {",
+   "\t\tu.u_error = EPERM;",
+   "\t\treturn;",
+   "\t}",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tif (!suser()) {",
+   "\t\tif (gid != rgid && gid != svgid) {",
+   "\t\t\tu.u_error = EPERM;",
+   "\t\t\treturn;",
+   "\t\t}",
+   "\t} else",
+   "\t\trgid = svgid = gid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tu.u_error = 0;",
+   "\tu_cred_lock();",
+   "\tu.u_cred = crcopy(u.u_cred);",
+   "\tu.u_rgid = rgid;",
+   "\tu.u_gid = gid;",
+   "\tu_cred_unlock();",
+   "\tpx->p_svgid = svgid;"
+  ],
+  "k02": [
+   "/* plan 212 (authored, D024; original __setuid 0x107e60) */",
+   "_setuid()",
+   "{",
+   "\tstruct a {",
+   "\t\tint\tuid;",
+   "\t} *uap = (struct a *)u.u_ap;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tuid_t uid;",
+   "\tregister uid_t svuid, ruid;",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tregister uid_t uid, svuid, ruid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tstruct posix_proc *px;",
+   "",
+   "\truid = u.u_ruid;",
+   "\tuid = (uid_t)uap->uid;",
+   "\tpx = get_posix_proc(u.u_procp->p_pid);",
+   "\tif (uid < 0) {",
+   "\t\tu.u_error = EINVAL;",
+   "\t\treturn;",
+   "\t}",
+   "\tsvuid = px->p_svuid;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tif (suser())",
+   "\t\truid = svuid = uid;",
+   "\telse if (uid != ruid && uid != svuid) {",
+   "\t\tu.u_error = EPERM;",
+   "\t\treturn;",
+   "\t}",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tif (!suser()) {",
+   "\t\tif (uid != ruid && uid != svuid) {",
+   "\t\t\tu.u_error = EPERM;",
+   "\t\t\treturn;",
+   "\t\t}",
+   "\t} else",
+   "\t\truid = svuid = uid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tu.u_error = 0;",
+   "\tu_cred_lock();",
+   "\tu.u_cred = crcopy(u.u_cred);",
+   "\tu.u_ruid = px->p_ruid = ruid;\t/* plan 212.1: variant s1 (s5p186-v1) */",
+   "\tu.u_procp->p_uid = u.u_uid = uid;",
+   "\tu_cred_unlock();",
+   "\tpx->p_svuid = svuid;",
+   "}",
+   "",
+   "/* plan 212 (authored, D024; original __setgid 0x107f48) */",
+   "_setgid()",
+   "{",
+   "\tstruct a {",
+   "\t\tint\tgid;",
+   "\t} *uap = (struct a *)u.u_ap;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tgid_t gid;",
+   "\tregister gid_t rgid, svgid;",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tregister gid_t gid, rgid, svgid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tstruct posix_proc *px;",
+   "",
+   "\trgid = u.u_rgid;",
+   "\tgid = (gid_t)uap->gid;",
+   "\tpx = get_posix_proc(u.u_procp->p_pid);",
+   "\tif (gid < 0) {",
+   "\t\tu.u_error = EINVAL;",
+   "\t\treturn;",
+   "\t}",
+   "\tsvgid = px->p_svgid;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tif (suser())",
+   "\t\trgid = svgid = gid;",
+   "\telse if (gid != rgid && gid != svgid) {",
+   "\t\tu.u_error = EPERM;",
+   "\t\treturn;",
+   "\t}",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tif (!suser()) {",
+   "\t\tif (gid != rgid && gid != svgid) {",
+   "\t\t\tu.u_error = EPERM;",
+   "\t\t\treturn;",
+   "\t\t}",
+   "\t} else",
+   "\t\trgid = svgid = gid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tu.u_error = 0;",
+   "\tu_cred_lock();",
+   "\tu.u_cred = crcopy(u.u_cred);",
+   "\tu.u_rgid = rgid;",
+   "\tu.u_gid = gid;"
+  ],
+  "k03": [
+   "/* plan 212 (authored, D024; original __setuid 0x107e60) */",
+   "_setuid()",
+   "{",
+   "\tstruct a {",
+   "\t\tint\tuid;",
+   "\t} *uap = (struct a *)u.u_ap;",
+   "\tregister uid_t uid, svuid, ruid;",
+   "\tstruct posix_proc *px;",
+   "",
+   "\truid = u.u_ruid;",
+   "\tuid = (uid_t)uap->uid;",
+   "\tpx = get_posix_proc(u.u_procp->p_pid);",
+   "\tif (uid < 0) {",
+   "\t\tu.u_error = EINVAL;",
+   "\t\treturn;",
+   "\t}",
+   "\tsvuid = px->p_svuid;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tif (suser())",
+   "\t\tsvuid = ruid = uid;",
+   "\telse if (uid != ruid && uid != svuid) {",
+   "\t\tu.u_error = EPERM;",
+   "\t\treturn;",
+   "\t}",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tif (!suser()) {",
+   "\t\tif (uid != ruid && uid != svuid) {",
+   "\t\t\tu.u_error = EPERM;",
+   "\t\t\treturn;",
+   "\t\t}",
+   "\t} else",
+   "\t\truid = svuid = uid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tu.u_error = 0;",
+   "\tu_cred_lock();",
+   "\tu.u_cred = crcopy(u.u_cred);",
+   "\tu.u_ruid = px->p_ruid = ruid;\t/* plan 212.1: variant s1 (s5p186-v1) */",
+   "\tu.u_procp->p_uid = u.u_uid = uid;",
+   "\tu_cred_unlock();",
+   "\tpx->p_svuid = svuid;",
+   "}",
+   "",
+   "/* plan 212 (authored, D024; original __setgid 0x107f48) */",
+   "_setgid()",
+   "{",
+   "\tstruct a {",
+   "\t\tint\tgid;",
+   "\t} *uap = (struct a *)u.u_ap;",
+   "\tregister gid_t gid, rgid, svgid;",
+   "\tstruct posix_proc *px;",
+   "",
+   "\trgid = u.u_rgid;",
+   "\tgid = (gid_t)uap->gid;",
+   "\tpx = get_posix_proc(u.u_procp->p_pid);",
+   "\tif (gid < 0) {",
+   "\t\tu.u_error = EINVAL;",
+   "\t\treturn;",
+   "\t}",
+   "\tsvgid = px->p_svgid;",
+   "#if\tsparc\t/* plan 902 (SPARC): the SPARC original tests suser() true first; register allocation probe (D024) */",
+   "\tif (suser())",
+   "\t\tsvgid = rgid = gid;",
+   "\telse if (gid != rgid && gid != svgid) {",
+   "\t\tu.u_error = EPERM;",
+   "\t\treturn;",
+   "\t}",
+   "#else\t/* plan 902 (SPARC) */",
+   "\tif (!suser()) {",
+   "\t\tif (gid != rgid && gid != svgid) {",
+   "\t\t\tu.u_error = EPERM;",
+   "\t\t\treturn;",
+   "\t\t}",
+   "\t} else",
+   "\t\trgid = svgid = gid;",
+   "#endif\t/* plan 902 (SPARC) */",
+   "\tu.u_error = 0;",
+   "\tu_cred_lock();",
+   "\tu.u_cred = crcopy(u.u_cred);",
+   "\tu.u_rgid = rgid;",
+   "\tu.u_gid = gid;",
+   "\tu_cred_unlock();",
+   "\tpx->p_svgid = svgid;",
+   "}",
+   "#endif\tPOSIX_KERN",
+   "",
+   "setregid()",
+   "{",
+   "\tregister struct a {",
+   "\t\tint\trgid;",
+   "\t\tint\tegid;"
+  ]
+ },
+ "tools": {
+  "m5_sparc_kprot2.py": "7001d74fcd3cabd5cbf226b866298758f8e97d989ed57263a04f1a3858c51431",
+  "m5_sparc_kfork.py": "ab8dfbaf7e26b991834ab0aa3567ca5b35d6a41b5454c5324779f44de33cad38",
+  "m5_sparc_vmkern.py": "3ab1467410959fc424a66ab85ce1bbf7817b091d3a5ff482b4a7cdc8f36d13a3",
+  "m5_sparc_probe.py": "bc5ea0650c66a2b166c65d9d9a8d870e159751a5dbc2b0480dd363083f38f616",
+  "l1_sparc.py": "bddd0f35ff81887dea110d5e2c02422c32f630ca3dae14b4606c0d43c5bc0b69",
+  "l1_compare.py": "97dfb607813f3fc3c4c7f2c9893f1d6a6351f56d99e37adc6af7e34daa00f8ad",
+  "sparc_reloc.py": "554772cd90d04b5c10a333083115da323298aa437c30c3fb9a85921409181467",
+  "macho_obj.py": "34469e842b7e291adb4aff18b4a275c537a46422b1b3242ea9a3361bc908df8b"
+ },
+ "limits": "SPARC only (m68k and x86 compile the 07 main file); probe stages only, 07 unchanged; the control is not recompiled (same base file, same tools); STABS not judged; the #if sparc arms are inferred from the bytes; the variants probe register allocation; byte agreement is not proof of the original source (declarations, the chain order)",
+ "summary": {
+  "control_sha_ok": true,
+  "main_sha_ok": true,
+  "image_sha_ok": true,
+  "fingerprints_ok": true,
+  "global_ok": true,
+  "rows": [
+   {
+    "vid": "k01",
+    "run": "m5p902-sparc-k01",
+    "status_line": [
+     "00",
+     "0"
+    ],
+    "stderr": "src/src/bsd/kern/kern_prot.c: In function `crfree':\nsrc/src/bsd/kern/kern_prot.c:537: warning: passing arg 1 of `kfree' makes integer from pointer without a cast\n",
+    "stage": {
+     "path": "08_build/runs/tools/m5p902-k01-stage",
+     "manifest_sha256": "cd52fcbb36aad91a3393e34fffee07d260479342fe1d8f213ef90a5ddcb964a9",
+     "file_sha256": "792edbc1f701ec5e7b4278f7a2713df73327d5bf332948b5df53052fb8340e70"
+    },
+    "command": [
+     "08_build/runs/tools/m5p902-sparc-k01.cmd",
+     "f1813a9b88207164a396605125e5e58ce5f785d6c55e7dd9abf9bf9ca63716bd"
+    ],
+    "object": [
+     "08_build/runs/m5p902-sparc-k01/out/P902k01__L2_153__kern_prot.o",
+     "208f0bd68bef951840395393f22ac216e9afb7d0835c6407155e4f6aa1b05c57"
+    ],
+    "run_checks": {
+     "no_FAILED": true,
+     "DONE_id": true,
+     "inputs": true,
+     "input_files_now": true,
+     "tools": true,
+     "prepare_src": true,
+     "regular_only": true,
+     "stage_file": true,
+     "output_manifest": true
+    },
+    "stderr_as_expected": true,
+    "sections": [
+     [
+      "__TEXT",
+      "__text",
+      3928
+     ],
+     [
+      "__DATA",
+      "__data",
+      4
+     ]
+    ],
+    "symbols": {
+     "text_ext": [
+      "__setgid",
+      "__setuid",
+      "_crcopy",
+      "_crdup",
+      "_crfree",
+      "_crget",
+      "_entergroup",
+      "_getgid",
+      "_getgroups",
+      "_getpgrp",
+      "_getpid",
+      "_getposix",
+      "_getuid",
+      "_groupmember",
+      "_leavegroup",
+      "_proc_from_thread",
+      "_setgroups",
+      "_setpgid",
+      "_setpgrp",
+      "_setposix",
+      "_setprivexec",
+      "_setregid",
+      "_setreuid",
+      "_setsid",
+      "_suser",
+      "_utask_from_thread",
+      "_uthread_from_thread"
+     ],
+     "local": [],
+     "data_ext": [
+      [
+       "_cractive",
+       "__data",
+       0
+      ]
+     ],
+     "common": [
+      [
+       "_bfreelist",
+       true,
+       272
+      ],
+      [
+       "_buf",
+       true,
+       8
+      ],
+      [
+       "_buffers",
+       true,
+       8
+      ],
+      [
+       "_bufhash",
+       true,
+       192
+      ],
+      [
+       "_bufpages",
+       true,
+       8
+      ],
+      [
+       "_master_cpu",
+       true,
+       8
+      ],
+      [
+       "_nbuf",
+       true,
+       8
+      ],
+      [
+       "_nswbuf",
+       true,
+       8
+      ],
+      [
+       "_rootcred",
+       true,
+       8
+      ],
+      [
+       "_swbuf",
+       true,
+       8
+      ],
+      [
+       "_swbuf_cleanlist",
+       true,
+       8
+      ],
+      [
+       "_swbuf_freelist",
+       true,
+       8
+      ]
+     ],
+     "undefined": [
+      [
+       "_active_threads",
+       true
+      ],
+      [
+       "_active_u",
+       true
+      ],
+      [
+       "_bzero",
+       true
+      ],
+      [
+       "_copyin",
+       true
+      ],
+      [
+       "_copyout",
+       true
+      ],
+      [
+       "_enterpgrp",
+       true
+      ],
+      [
+       "_get_posix_proc",
+       true
+      ],
+      [
+       "_inferior",
+       true
+      ],
+      [
+       "_kalloc",
+       true
+      ],
+      [
+       "_kfree",
+       true
+      ],
+      [
+       "_lock_done",
+       true
+      ],
+      [
+       "_lock_write",
+       true
+      ],
+      [
+       "_memcpy",
+       true
+      ],
+      [
+       "_pfind",
+       true
+      ],
+      [
+       "_pgfind",
+       true
+      ],
+      [
+       "_splhigh",
+       true
+      ],
+      [
+       "_splx",
+       true
+      ]
+     ],
+     "other": [],
+     "ok": true
+    },
+    "text_places": [
+     [
+      "__setgid",
+      1784
+     ],
+     [
+      "__setuid",
+      1508
+     ],
+     [
+      "_crcopy",
+      3348
+     ],
+     [
+      "_crdup",
+      3400
+     ],
+     [
+      "_crfree",
+      3260
+     ],
+     [
+      "_crget",
+      3200
+     ],
+     [
+      "_entergroup",
+      2848
+     ],
+     [
+      "_getgid",
+      428
+     ],
+     [
+      "_getgroups",
+      672
+     ],
+     [
+      "_getpgrp",
+      272
+     ],
+     [
+      "_getpid",
+      220
+     ],
+     [
+      "_getposix",
+      488
+     ],
+     [
+      "_getuid",
+      368
+     ],
+     [
+      "_groupmember",
+      2972
+     ],
+     [
+      "_leavegroup",
+      2708
+     ],
+     [
+      "_proc_from_thread",
+      0
+     ],
+     [
+      "_setgroups",
+      2400
+     ],
+     [
+      "_setpgid",
+      3564
+     ],
+     [
+      "_setpgrp",
+      1016
+     ],
+     [
+      "_setposix",
+      536
+     ],
+     [
+      "_setprivexec",
+      104
+     ],
+     [
+      "_setregid",
+      2048
+     ],
+     [
+      "_setreuid",
+      1192
+     ],
+     [
+      "_setsid",
+      3444
+     ],
+     [
+      "_suser",
+      3088
+     ],
+     [
+      "_utask_from_thread",
+      40
+     ],
+     [
+      "_uthread_from_thread",
+      76
+     ]
+    ],
+    "function_sizes": [
+     [
+      "_proc_from_thread",
+      40
+     ],
+     [
+      "_utask_from_thread",
+      36
+     ],
+     [
+      "_uthread_from_thread",
+      28
+     ],
+     [
+      "_setprivexec",
+      116
+     ],
+     [
+      "_getpid",
+      52
+     ],
+     [
+      "_getpgrp",
+      96
+     ],
+     [
+      "_getuid",
+      60
+     ],
+     [
+      "_getgid",
+      60
+     ],
+     [
+      "_getposix",
+      48
+     ],
+     [
+      "_setposix",
+      136
+     ],
+     [
+      "_getgroups",
+      344
+     ],
+     [
+      "_setpgrp",
+      176
+     ],
+     [
+      "_setreuid",
+      316
+     ],
+     [
+      "__setuid",
+      276
+     ],
+     [
+      "__setgid",
+      264
+     ],
+     [
+      "_setregid",
+      352
+     ],
+     [
+      "_setgroups",
+      308
+     ],
+     [
+      "_leavegroup",
+      140
+     ],
+     [
+      "_entergroup",
+      124
+     ],
+     [
+      "_groupmember",
+      116
+     ],
+     [
+      "_suser",
+      112
+     ],
+     [
+      "_crget",
+      60
+     ],
+     [
+      "_crfree",
+      88
+     ],
+     [
+      "_crcopy",
+      52
+     ],
+     [
+      "_crdup",
+      44
+     ],
+     [
+      "_setsid",
+      120
+     ],
+     [
+      "_setpgid",
+      364
+     ]
+    ],
+    "l1": {
+     "verdict": "NOT_MATCH",
+     "reasons": [
+      "__TEXT,__text: unverified"
+     ]
+    },
+    "placements": {
+     "__TEXT,__text": null,
+     "__DATA,__data": "0xf010b1c8"
+    },
+    "functions": [],
+    "status": "not supported",
+    "gates_ok": true,
+    "supported": false
+   },
+   {
+    "vid": "k02",
+    "run": "m5p902-sparc-k02",
+    "status_line": [
+     "00",
+     "0"
+    ],
+    "stderr": "src/src/bsd/kern/kern_prot.c: In function `crfree':\nsrc/src/bsd/kern/kern_prot.c:539: warning: passing arg 1 of `kfree' makes integer from pointer without a cast\n",
+    "stage": {
+     "path": "08_build/runs/tools/m5p902-k02-stage",
+     "manifest_sha256": "9e4358f4aaa881e69b9b84836d275436765b9bedf6fd9c070760b913801f4e99",
+     "file_sha256": "a409609aa5e2aa207668c69d03e5965522d49742449a272624300d3635c03f38"
+    },
+    "command": [
+     "08_build/runs/tools/m5p902-sparc-k02.cmd",
+     "5ea234d2b24a5f16907daea7daa1061e7b4b6cfc0d791c06d963f9e89c71f5df"
+    ],
+    "object": [
+     "08_build/runs/m5p902-sparc-k02/out/P902k02__L2_153__kern_prot.o",
+     "7fd38b29abc0cd07ea74f882ba8e4de5f58ea85fd80d5df987c6dc9d2edba764"
+    ],
+    "run_checks": {
+     "no_FAILED": true,
+     "DONE_id": true,
+     "inputs": true,
+     "input_files_now": true,
+     "tools": true,
+     "prepare_src": true,
+     "regular_only": true,
+     "stage_file": true,
+     "output_manifest": true
+    },
+    "stderr_as_expected": true,
+    "sections": [
+     [
+      "__TEXT",
+      "__text",
+      3928
+     ],
+     [
+      "__DATA",
+      "__data",
+      4
+     ]
+    ],
+    "symbols": {
+     "text_ext": [
+      "__setgid",
+      "__setuid",
+      "_crcopy",
+      "_crdup",
+      "_crfree",
+      "_crget",
+      "_entergroup",
+      "_getgid",
+      "_getgroups",
+      "_getpgrp",
+      "_getpid",
+      "_getposix",
+      "_getuid",
+      "_groupmember",
+      "_leavegroup",
+      "_proc_from_thread",
+      "_setgroups",
+      "_setpgid",
+      "_setpgrp",
+      "_setposix",
+      "_setprivexec",
+      "_setregid",
+      "_setreuid",
+      "_setsid",
+      "_suser",
+      "_utask_from_thread",
+      "_uthread_from_thread"
+     ],
+     "local": [],
+     "data_ext": [
+      [
+       "_cractive",
+       "__data",
+       0
+      ]
+     ],
+     "common": [
+      [
+       "_bfreelist",
+       true,
+       272
+      ],
+      [
+       "_buf",
+       true,
+       8
+      ],
+      [
+       "_buffers",
+       true,
+       8
+      ],
+      [
+       "_bufhash",
+       true,
+       192
+      ],
+      [
+       "_bufpages",
+       true,
+       8
+      ],
+      [
+       "_master_cpu",
+       true,
+       8
+      ],
+      [
+       "_nbuf",
+       true,
+       8
+      ],
+      [
+       "_nswbuf",
+       true,
+       8
+      ],
+      [
+       "_rootcred",
+       true,
+       8
+      ],
+      [
+       "_swbuf",
+       true,
+       8
+      ],
+      [
+       "_swbuf_cleanlist",
+       true,
+       8
+      ],
+      [
+       "_swbuf_freelist",
+       true,
+       8
+      ]
+     ],
+     "undefined": [
+      [
+       "_active_threads",
+       true
+      ],
+      [
+       "_active_u",
+       true
+      ],
+      [
+       "_bzero",
+       true
+      ],
+      [
+       "_copyin",
+       true
+      ],
+      [
+       "_copyout",
+       true
+      ],
+      [
+       "_enterpgrp",
+       true
+      ],
+      [
+       "_get_posix_proc",
+       true
+      ],
+      [
+       "_inferior",
+       true
+      ],
+      [
+       "_kalloc",
+       true
+      ],
+      [
+       "_kfree",
+       true
+      ],
+      [
+       "_lock_done",
+       true
+      ],
+      [
+       "_lock_write",
+       true
+      ],
+      [
+       "_memcpy",
+       true
+      ],
+      [
+       "_pfind",
+       true
+      ],
+      [
+       "_pgfind",
+       true
+      ],
+      [
+       "_splhigh",
+       true
+      ],
+      [
+       "_splx",
+       true
+      ]
+     ],
+     "other": [],
+     "ok": true
+    },
+    "text_places": [
+     [
+      "__setgid",
+      1784
+     ],
+     [
+      "__setuid",
+      1508
+     ],
+     [
+      "_crcopy",
+      3348
+     ],
+     [
+      "_crdup",
+      3400
+     ],
+     [
+      "_crfree",
+      3260
+     ],
+     [
+      "_crget",
+      3200
+     ],
+     [
+      "_entergroup",
+      2848
+     ],
+     [
+      "_getgid",
+      428
+     ],
+     [
+      "_getgroups",
+      672
+     ],
+     [
+      "_getpgrp",
+      272
+     ],
+     [
+      "_getpid",
+      220
+     ],
+     [
+      "_getposix",
+      488
+     ],
+     [
+      "_getuid",
+      368
+     ],
+     [
+      "_groupmember",
+      2972
+     ],
+     [
+      "_leavegroup",
+      2708
+     ],
+     [
+      "_proc_from_thread",
+      0
+     ],
+     [
+      "_setgroups",
+      2400
+     ],
+     [
+      "_setpgid",
+      3564
+     ],
+     [
+      "_setpgrp",
+      1016
+     ],
+     [
+      "_setposix",
+      536
+     ],
+     [
+      "_setprivexec",
+      104
+     ],
+     [
+      "_setregid",
+      2048
+     ],
+     [
+      "_setreuid",
+      1192
+     ],
+     [
+      "_setsid",
+      3444
+     ],
+     [
+      "_suser",
+      3088
+     ],
+     [
+      "_utask_from_thread",
+      40
+     ],
+     [
+      "_uthread_from_thread",
+      76
+     ]
+    ],
+    "function_sizes": [
+     [
+      "_proc_from_thread",
+      40
+     ],
+     [
+      "_utask_from_thread",
+      36
+     ],
+     [
+      "_uthread_from_thread",
+      28
+     ],
+     [
+      "_setprivexec",
+      116
+     ],
+     [
+      "_getpid",
+      52
+     ],
+     [
+      "_getpgrp",
+      96
+     ],
+     [
+      "_getuid",
+      60
+     ],
+     [
+      "_getgid",
+      60
+     ],
+     [
+      "_getposix",
+      48
+     ],
+     [
+      "_setposix",
+      136
+     ],
+     [
+      "_getgroups",
+      344
+     ],
+     [
+      "_setpgrp",
+      176
+     ],
+     [
+      "_setreuid",
+      316
+     ],
+     [
+      "__setuid",
+      276
+     ],
+     [
+      "__setgid",
+      264
+     ],
+     [
+      "_setregid",
+      352
+     ],
+     [
+      "_setgroups",
+      308
+     ],
+     [
+      "_leavegroup",
+      140
+     ],
+     [
+      "_entergroup",
+      124
+     ],
+     [
+      "_groupmember",
+      116
+     ],
+     [
+      "_suser",
+      112
+     ],
+     [
+      "_crget",
+      60
+     ],
+     [
+      "_crfree",
+      88
+     ],
+     [
+      "_crcopy",
+      52
+     ],
+     [
+      "_crdup",
+      44
+     ],
+     [
+      "_setsid",
+      120
+     ],
+     [
+      "_setpgid",
+      364
+     ]
+    ],
+    "l1": {
+     "verdict": "NOT_MATCH",
+     "reasons": [
+      "__TEXT,__text: unverified"
+     ]
+    },
+    "placements": {
+     "__TEXT,__text": null,
+     "__DATA,__data": "0xf010b1c8"
+    },
+    "functions": [],
+    "status": "not supported",
+    "gates_ok": true,
+    "supported": false
+   },
+   {
+    "vid": "k03",
+    "run": "m5p902-sparc-k03",
+    "status_line": [
+     "00",
+     "0"
+    ],
+    "stderr": "src/src/bsd/kern/kern_prot.c: In function `crfree':\nsrc/src/bsd/kern/kern_prot.c:529: warning: passing arg 1 of `kfree' makes integer from pointer without a cast\n",
+    "stage": {
+     "path": "08_build/runs/tools/m5p902-k03-stage",
+     "manifest_sha256": "98d6267e36de88b68e906e322386cb5092eb925bb3e99d67b695f101a8723223",
+     "file_sha256": "f3cb7f86e9f645e90e03c89c43b5f3ea3a70288ba0fbafe45fba1c0512d6f251"
+    },
+    "command": [
+     "08_build/runs/tools/m5p902-sparc-k03.cmd",
+     "906ca8bfee225305106e1e879991b147f65169eb3d34588f88ed3272f32b20a4"
+    ],
+    "object": [
+     "08_build/runs/m5p902-sparc-k03/out/P902k03__L2_153__kern_prot.o",
+     "d89f972b195da72d3e7cda206b28b3d6521fec2bfa350d55e4f203185225b462"
+    ],
+    "run_checks": {
+     "no_FAILED": true,
+     "DONE_id": true,
+     "inputs": true,
+     "input_files_now": true,
+     "tools": true,
+     "prepare_src": true,
+     "regular_only": true,
+     "stage_file": true,
+     "output_manifest": true
+    },
+    "stderr_as_expected": true,
+    "sections": [
+     [
+      "__TEXT",
+      "__text",
+      3928
+     ],
+     [
+      "__DATA",
+      "__data",
+      4
+     ]
+    ],
+    "symbols": {
+     "text_ext": [
+      "__setgid",
+      "__setuid",
+      "_crcopy",
+      "_crdup",
+      "_crfree",
+      "_crget",
+      "_entergroup",
+      "_getgid",
+      "_getgroups",
+      "_getpgrp",
+      "_getpid",
+      "_getposix",
+      "_getuid",
+      "_groupmember",
+      "_leavegroup",
+      "_proc_from_thread",
+      "_setgroups",
+      "_setpgid",
+      "_setpgrp",
+      "_setposix",
+      "_setprivexec",
+      "_setregid",
+      "_setreuid",
+      "_setsid",
+      "_suser",
+      "_utask_from_thread",
+      "_uthread_from_thread"
+     ],
+     "local": [],
+     "data_ext": [
+      [
+       "_cractive",
+       "__data",
+       0
+      ]
+     ],
+     "common": [
+      [
+       "_bfreelist",
+       true,
+       272
+      ],
+      [
+       "_buf",
+       true,
+       8
+      ],
+      [
+       "_buffers",
+       true,
+       8
+      ],
+      [
+       "_bufhash",
+       true,
+       192
+      ],
+      [
+       "_bufpages",
+       true,
+       8
+      ],
+      [
+       "_master_cpu",
+       true,
+       8
+      ],
+      [
+       "_nbuf",
+       true,
+       8
+      ],
+      [
+       "_nswbuf",
+       true,
+       8
+      ],
+      [
+       "_rootcred",
+       true,
+       8
+      ],
+      [
+       "_swbuf",
+       true,
+       8
+      ],
+      [
+       "_swbuf_cleanlist",
+       true,
+       8
+      ],
+      [
+       "_swbuf_freelist",
+       true,
+       8
+      ]
+     ],
+     "undefined": [
+      [
+       "_active_threads",
+       true
+      ],
+      [
+       "_active_u",
+       true
+      ],
+      [
+       "_bzero",
+       true
+      ],
+      [
+       "_copyin",
+       true
+      ],
+      [
+       "_copyout",
+       true
+      ],
+      [
+       "_enterpgrp",
+       true
+      ],
+      [
+       "_get_posix_proc",
+       true
+      ],
+      [
+       "_inferior",
+       true
+      ],
+      [
+       "_kalloc",
+       true
+      ],
+      [
+       "_kfree",
+       true
+      ],
+      [
+       "_lock_done",
+       true
+      ],
+      [
+       "_lock_write",
+       true
+      ],
+      [
+       "_memcpy",
+       true
+      ],
+      [
+       "_pfind",
+       true
+      ],
+      [
+       "_pgfind",
+       true
+      ],
+      [
+       "_splhigh",
+       true
+      ],
+      [
+       "_splx",
+       true
+      ]
+     ],
+     "other": [],
+     "ok": true
+    },
+    "text_places": [
+     [
+      "__setgid",
+      1784
+     ],
+     [
+      "__setuid",
+      1508
+     ],
+     [
+      "_crcopy",
+      3348
+     ],
+     [
+      "_crdup",
+      3400
+     ],
+     [
+      "_crfree",
+      3260
+     ],
+     [
+      "_crget",
+      3200
+     ],
+     [
+      "_entergroup",
+      2848
+     ],
+     [
+      "_getgid",
+      428
+     ],
+     [
+      "_getgroups",
+      672
+     ],
+     [
+      "_getpgrp",
+      272
+     ],
+     [
+      "_getpid",
+      220
+     ],
+     [
+      "_getposix",
+      488
+     ],
+     [
+      "_getuid",
+      368
+     ],
+     [
+      "_groupmember",
+      2972
+     ],
+     [
+      "_leavegroup",
+      2708
+     ],
+     [
+      "_proc_from_thread",
+      0
+     ],
+     [
+      "_setgroups",
+      2400
+     ],
+     [
+      "_setpgid",
+      3564
+     ],
+     [
+      "_setpgrp",
+      1016
+     ],
+     [
+      "_setposix",
+      536
+     ],
+     [
+      "_setprivexec",
+      104
+     ],
+     [
+      "_setregid",
+      2048
+     ],
+     [
+      "_setreuid",
+      1192
+     ],
+     [
+      "_setsid",
+      3444
+     ],
+     [
+      "_suser",
+      3088
+     ],
+     [
+      "_utask_from_thread",
+      40
+     ],
+     [
+      "_uthread_from_thread",
+      76
+     ]
+    ],
+    "function_sizes": [
+     [
+      "_proc_from_thread",
+      40
+     ],
+     [
+      "_utask_from_thread",
+      36
+     ],
+     [
+      "_uthread_from_thread",
+      28
+     ],
+     [
+      "_setprivexec",
+      116
+     ],
+     [
+      "_getpid",
+      52
+     ],
+     [
+      "_getpgrp",
+      96
+     ],
+     [
+      "_getuid",
+      60
+     ],
+     [
+      "_getgid",
+      60
+     ],
+     [
+      "_getposix",
+      48
+     ],
+     [
+      "_setposix",
+      136
+     ],
+     [
+      "_getgroups",
+      344
+     ],
+     [
+      "_setpgrp",
+      176
+     ],
+     [
+      "_setreuid",
+      316
+     ],
+     [
+      "__setuid",
+      276
+     ],
+     [
+      "__setgid",
+      264
+     ],
+     [
+      "_setregid",
+      352
+     ],
+     [
+      "_setgroups",
+      308
+     ],
+     [
+      "_leavegroup",
+      140
+     ],
+     [
+      "_entergroup",
+      124
+     ],
+     [
+      "_groupmember",
+      116
+     ],
+     [
+      "_suser",
+      112
+     ],
+     [
+      "_crget",
+      60
+     ],
+     [
+      "_crfree",
+      88
+     ],
+     [
+      "_crcopy",
+      52
+     ],
+     [
+      "_crdup",
+      44
+     ],
+     [
+      "_setsid",
+      120
+     ],
+     [
+      "_setpgid",
+      364
+     ]
+    ],
+    "l1": {
+     "verdict": "NOT_MATCH",
+     "reasons": [
+      "__TEXT,__text: unverified"
+     ]
+    },
+    "placements": {
+     "__TEXT,__text": null,
+     "__DATA,__data": "0xf010b1c8"
+    },
+    "functions": [],
+    "status": "not supported",
+    "gates_ok": true,
+    "supported": false
+   }
+  ],
+  "statuses": {
+   "k01": "not supported",
+   "k02": "not supported",
+   "k03": "not supported"
+  },
+  "chosen": null
+ }
+}

@@ -1,0 +1,25 @@
+--- 07_kernel/src/bsd/specfs/spec_vnodeops.c
++++ 07_kernel/v183.34/common/src/bsd/specfs/spec_vnodeops.c
+@@ -238,6 +238,7 @@
+ 		 * "lookup", not an "open", and e.g. "stat"ing a block special
+ 		 * file with an illegal major device number should be legal).
+ 		 */
++#if	!m68k && !sparc	/* plan 848 (183.34) */
+ 		if ((u_int)major(dev) >= nblkdev)
+ 			error = ENXIO;
+ 		else {
+@@ -245,6 +246,14 @@
+ 			if (error == 0)				/* plan 354 */
+ 				set_blocksize(sp, dev);		/* plan 354 (original call 0x139cf8) */
+ 		}
++#else	/* plan 848 (183.34) */
++		if ((u_int)major(dev) >= nblkdev)	/* plan 848 (183.34): plan 847 s01 */
++			error = ENXIO;	/* plan 848 (183.34): plan 847 s01 */
++		else	/* plan 848 (183.34): plan 847 s01 */
++			error = (*bdevsw[major(dev)].d_open)(dev, flag);	/* plan 848 (183.34): plan 847 s01 */
++		if (error == 0)				/* plan 354 */	/* plan 848 (183.34): plan 847 s01 */
++			set_blocksize(sp, dev);		/* plan 354 (original call 0x139cf8) */	/* plan 848 (183.34): plan 847 s01 */
++#endif	/* plan 848 (183.34) */
+ 		break;
+ 
+ 	default:

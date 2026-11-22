@@ -1,0 +1,97 @@
+--- 07_kernel/src/bsd/nfs/nfs_vnodeops.c
++++ 07_kernel/v183.34/sparc/src/bsd/nfs/nfs_vnodeops.c
+@@ -483,7 +483,7 @@
+ 			if (rp->r_size < uio->uio_offset) {
+ 				rp->r_size = uio->uio_offset;
+ 				/* plan 282: keep the mapped size in step (original 0x1316b7) */
+-				if (vp->vm_info->vnode_size < rp->r_size)
++				if (rp->r_size > vp->vm_info->vnode_size)	/* plan 853 (SPARC) */
+ 					vp->vm_info->vnode_size = rp->r_size;
+ 			}
+ 			if (vp->v_flag & VNOCACHE) {
+@@ -2224,64 +2224,28 @@
+ 		 *	possible.
+ 		 */
+ 		error = 0;
+-		if (size == page_size && p_offset == 0 && on == 0) {
++		/* plan 853 (SPARC): the buffer-cache read only, no breadDirect branch (plan 851) */
++		if ((rp->r_lastr + 1) == lbn) {	/* plan 853 (SPARC) */
++			VOP_BMAP(vp, lbn + 1, NULL, &mapped_rabn);	/* plan 853 (SPARC) */
++			bp = breada(mapped_vp, mapped_bn, size,	/* plan 853 (SPARC) */
++				    mapped_rabn, size);	/* plan 853 (SPARC) */
++		} else {	/* plan 853 (SPARC) */
++			bp = bread(mapped_vp, mapped_bn, size);	/* plan 853 (SPARC) */
++		}	/* plan 853 (SPARC) */
++		rp->r_lastr = lbn;	/* plan 853 (SPARC) */
++
++		if (bp->b_flags & B_ERROR)	/* plan 853 (SPARC) */
++			error = bp->b_error;	/* plan 853 (SPARC) */
++		else {		    	/* plan 853 (SPARC) */
++			copy_to_phys(bp->b_un.b_addr+on,	/* plan 853 (SPARC) */
++					VM_PAGE_TO_PHYS(m) + p_offset,	/* plan 853 (SPARC) */
++					n);	/* plan 853 (SPARC) */
++
++			if (!(bp->b_flags & ~(B_READ|B_DONE)))	/* plan 853 (SPARC) */
++				bp->b_flags |= B_NOCACHE;	/* plan 853 (SPARC) */
++		}	/* plan 853 (SPARC) */
+ 		
+-			if (rp->r_lastr + 1 == lbn) {	/* should we read ahead? */
+-				VOP_BMAP(vp, lbn + 1, NULL, &mapped_rabn);
+-				if (nfsslowlink) {	/* plan 282: two more blocks */
+-					VOP_BMAP(vp, lbn + 2, NULL, &mapped_rabn2);
+-					VOP_BMAP(vp, lbn + 3, NULL, &mapped_rabn3);
+-				} else {
+-					mapped_rabn2 = 0;
+-					mapped_rabn3 = 0;
+-				}
+-			} else {
+-				mapped_rabn = 0;
+-				mapped_rabn2 = 0;
+-				mapped_rabn3 = 0;
+-			}
+-				
+-			numBytes = breadDirect(mapped_vp, m, mapped_bn, size, n,
+-						mapped_rabn, size, &error);
+-			if (mapped_rabn2)		/* plan 282 */
+-				vnReadAhead(mapped_vp, mapped_rabn2, size);
+-			if (mapped_rabn3)
+-				vnReadAhead(mapped_vp, mapped_rabn3, size);
+-						
+-			if (!error) {
+-				rp->r_lastr = lbn;
+-				n = MIN(n, numBytes);
+-			}
+-			
+-		} else {			/* read through buffer cache */
+-		
+-			if (incore(mapped_vp,mapped_bn)) {
+-				/*
+-				 * plan 282: the caches were checked above.
+-				 */
+-			}
+-			if ((rp->r_lastr + 1) == lbn) {
+-				VOP_BMAP(vp, lbn + 1, NULL, &mapped_rabn);
+-				bp = breada(mapped_vp, mapped_bn, size,
+-					    mapped_rabn, size);
+-			} else {
+-				bp = bread(mapped_vp, mapped_bn, size);
+-			}
+-			rp->r_lastr = lbn;
+-	
+-			if (bp->b_flags & B_ERROR)
+-				error = bp->b_error;
+-			else {		    
+-				copy_to_phys(bp->b_un.b_addr+on,
+-						VM_PAGE_TO_PHYS(m) + p_offset,
+-						n);
+-	
+-				if (!(bp->b_flags & ~(B_READ|B_DONE)))
+-					bp->b_flags |= B_NOCACHE;
+-			}
+-			
+-			brelse(bp);
+-		}
++		brelse(bp);	/* plan 853 (SPARC) */
+ 
+ 		/*
+ 		 *  Check for errors from either access method; they're handled

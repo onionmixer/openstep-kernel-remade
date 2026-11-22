@@ -1,0 +1,145 @@
+--- 07_kernel/v183.34/common/src/bsd/kern/tty.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/tty.c
+@@ -972,7 +972,11 @@
+ /*
+  * plan 245: is c the special character v?  (\377 means "not set"; plan 488 (D101): unsigned test, as the m68k original)
+  */
++#if	sparc	/* plan 915 (SPARC): the SPARC original compares the special characters as unsigned bytes */
++#define	CCEQ(v, c)	((u_char)(c) != 0377 && (u_char)(c) == (u_char)(v))
++#else	/* plan 915 (SPARC) */
+ #define	CCEQ(v, c)	((u_char)(c) != 0377 && (char)(c) == (char)(v))
++#endif	/* plan 915 (SPARC) */
+ 
+ /*
+  * Is c a break char for tp?  (plan 245: a macro in 4.2; plan 488 (D101): u_char casts, as the m68k original)
+@@ -1065,7 +1069,11 @@
+ 		tp->t_flags &= ~FLUSHO;
+ 		if ((np->t_pflags & TP_IEXTEN) &&	/* plan 245 */
+ 		    ((tp->t_flags & DECCTQ) == 0 ||
++#if	sparc	/* plan 915 (SPARC): the SPARC original tests t_stopc first, unsigned */
++		     CCEQ(tp->t_startc, tp->t_stopc)))
++#else	/* plan 915 (SPARC) */
+ 		     ((u_char)tp->t_stopc != 0377 && tp->t_startc == tp->t_stopc)))	/* plan 488 (D101): unsigned test */
++#endif	/* plan 915 (SPARC) */
+ 		   	tp->t_state &= ~TS_TTSTOP;
+ 	} else
+ 		ttcooked(c, np);		/* plan 245: struct nty */
+@@ -1118,7 +1126,11 @@
+ 		 */
+ 		if ((np->t_pflags & TP_IEXTEN) &&	/* plan 245 */
+ 		    ((tp->t_flags & DECCTQ) == 0 ||
++#if	sparc	/* plan 915 (SPARC): the SPARC original tests t_stopc first, unsigned */
++		     CCEQ(tp->t_startc, tp->t_stopc)))
++#else	/* plan 915 (SPARC) */
+ 		     ((u_char)tp->t_stopc != 0377 && tp->t_startc == tp->t_stopc)))	/* plan 488 (D101): unsigned test */
++#endif	/* plan 915 (SPARC) */
+ 			tp->t_state &= ~TS_TTSTOP;
+ 	} else {
+ 		while (--n >= 0)			/* plan 245 */
+@@ -1191,7 +1203,15 @@
+ 	 */
+ 	if ((c & TTY_QUOTE) || (tp->t_state & TS_EXTPROC) ||
+ 	    !ttyspec(tp, c))
++#if	sparc	/* plan 915 (SPARC): the SPARC original has the notspecial lines here */
++	{
++		if (t_flags&(RAW|CBREAK))
++			goto cbreak;
++		goto putit;
++	}
++#else	/* plan 915 (SPARC) */
+ 		goto notspecial;
++#endif	/* plan 915 (SPARC) */
+ 	if ((pflags & (TP_PARMRK|TP_IGNPAR|TP_PARENB)) ==
+ 	    (TP_PARMRK|TP_PARENB) && c == 0377) {
+ 		(void) putc(0377 | TTY_QUOTE, &tp->t_rawq);
+@@ -1279,7 +1299,10 @@
+ 				c = maptab[c];
+ 			c |= TTY_QUOTE;
+ 			tp->t_state &= ~(TS_BKSL|TS_QUOT);
++#if	sparc	/* plan 915 (SPARC): no notspecial label in the SPARC original */
++#else	/* plan 915 (SPARC) */
+ notspecial:
++#endif	/* plan 915 (SPARC) */
+ 			if (t_flags&(RAW|CBREAK))
+ 				goto cbreak;
+ 			goto putit;
+@@ -1686,6 +1709,59 @@
+ 
+ 	s = spltty();
+ 	if (t_flags&(RAW|CBREAK)) {
++#if	sparc	/* plan 915 (SPARC): the SPARC original keeps the remaining time in its own variable */
++		register int min = np->t_min;
++		register int time = np->t_time;
++		int slp;
++
++		qp = &tp->t_rawq;
++		if (time == 0) {
++			if (qp->c_cc < min)
++				goto sleep;
++			goto read;
++		}
++		time *= 100000;			/* tenths of a second to usec */
++		if (min > 0) {
++			if (tp->t_rawq.c_cc <= 0)
++				goto sleep;
++			if (tp->t_rawq.c_cc >= min)
++				goto read;
++			if (!timing) {
++				timing = 1;
++				getthetime(&start);
++				slp = time;
++			} else if (tp->t_rawq.c_cc > lastcc) {
++				getthetime(&start);
++				slp = time;
++			} else {
++				struct timeval now;
++
++				getthetime(&now);
++				slp = time - ((now.tv_sec - start.tv_sec) * 1000000 +
++				    (now.tv_usec - start.tv_usec));
++			}
++			lastcc = qp->c_cc;
++		} else {
++			if (tp->t_rawq.c_cc > 0)
++				goto read;
++			if (!timing) {
++				timing = 1;
++				getthetime(&start);
++				slp = time;
++			} else {
++				struct timeval now;
++
++				getthetime(&now);
++				slp = time - ((now.tv_sec - start.tv_sec) * 1000000 +
++				    (now.tv_usec - start.tv_usec));
++			}
++		}
++		if (slp <= 0)
++			goto read;
++		slp = (slp * hz + 999999) / 1000000;
++		untimeout(wakeup, (caddr_t)qp);
++		timeout(wakeup, (caddr_t)qp, slp);
++#else	/* plan 915 (SPARC) */
+ 		register int min = np->t_min;
+ 		register int time = np->t_time;
+ 
+@@ -1733,6 +1809,7 @@
+ 		time = (time * hz + 999999) / 1000000;
+ 		untimeout(wakeup, (caddr_t)qp);
+ 		timeout(wakeup, (caddr_t)qp, time);
++#endif	/* plan 915 (SPARC) */
+ 	} else {
+ 		qp = &tp->t_canq;
+ 		if (qp->c_cc > 0)
+@@ -1959,7 +2036,11 @@
+ 			while (cc > 0) {
+ 				c = *cp++;
+ 				tp->t_rocount = 0;
++#if	sparc	/* plan 915 (SPARC): the SPARC original assigns the ttyoutput result to c */
++				while ((c = ttyoutput(c, tp)) >= 0) {
++#else	/* plan 915 (SPARC) */
+ 				if (ttyoutput(c, tp) >= 0) {	/* plan 245 */
++#endif	/* plan 915 (SPARC) */
+ 					/* out of clists, wait a bit */
+ 					ttstart(tp);
+ 					sleep((caddr_t)&lbolt, TTOPRI);

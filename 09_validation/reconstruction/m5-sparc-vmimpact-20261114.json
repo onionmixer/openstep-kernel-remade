@@ -1,0 +1,6397 @@
+{
+ "plan": 831,
+ "decision": "D192",
+ "runs": {
+  "sparc": "m5p831-sparc-1",
+  "m68k": "m5p831-m68k-1"
+ },
+ "stages": {
+  "sparc": "08_build/runs/tools/m5p831-sparc-stage",
+  "m68k": "08_build/runs/tools/m5p831-m68k-stage"
+ },
+ "stage_manifest": "060faf93cee93d8867255316dee5a55f298de81af4b9138d1f0d265165297537",
+ "edits": [
+  [
+   "block",
+   "src/vm/vm_pager.c",
+   "92",
+   "['void vm_pager_deallocate(pager)', '\\tvm_pager_t\\tpager;', '{', '\\tif (pager == vm_pager_null)', '\\t\\tpanic(\"vm_pager_deallocate: null pager\");', '\\tif (pager->is_device)', '\\t\\tdevice_dealloc(pager);', '\\telse', '\\t\\tvnode_dealloc(pager);', '}']",
+   "['boolean_t vm_pager_deallocate(pager)', '\\tvm_pager_t\\tpager;', '{', '\\tif (pager == vm_pager_null)', '\\t\\tpanic(\"vm_pager_deallocate: null pager\");', '\\tif (pager->is_device)', '\\t\\treturn(device_dealloc(pager));', '\\treturn(vnode_dealloc(pager));', '}']",
+   "['void vm_pager_deallocate(pager)', '\\tvm_pager_t\\tpager;', '{', '\\tif (pager == vm_pager_null)', '\\t\\tpanic(\"vm_pager_deallocate: null pager\");', '#if\\tm68k\\t/* plan 465 (m68k) begin: vnode case first (original falls through to vnode_dealloc; D081) */', '\\tif (pager->is_device == 0)', '\\t\\tvnode_dealloc(pager);', '\\telse', '\\t\\tdevice_dealloc(pager);', '#else\\t/* plan 465 (m68k) end */', '\\tif (pager->is_device)', '\\t\\tdevice_dealloc(pager);', '\\telse', '\\t\\tvnode_dealloc(pager);', '#endif\\t/* plan 465 (m68k) */', '}']"
+  ],
+  [
+   "line",
+   "src/vm/vm_pager.h",
+   "60",
+   "void\t\tvm_pager_deallocate();",
+   "boolean_t\tvm_pager_deallocate();",
+   "None"
+  ],
+  [
+   "line",
+   "src/vm/vnode_pager.h",
+   "129",
+   "void\t\tvnode_dealloc();",
+   "boolean_t\tvnode_dealloc();",
+   "None"
+  ],
+  [
+   "block",
+   "src/vm/vnode_pager.c",
+   "1188",
+   "['void', 'vnode_dealloc(pager)']",
+   "['boolean_t', 'vnode_dealloc(pager)']",
+   "None"
+  ]
+ ],
+ "image": {
+  "path": "03_original/sparc/binaries/mach_kernel",
+  "sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1"
+ },
+ "tools": {
+  "m5_sparc_vmimpact.py": "fc5a545c7156f2a7f0894fd2e0c91031bae688027cb0ce33527c2f88c50c32d7",
+  "m5_sparc_probe2.py": "0016bf8cc8402ac7d1ae595f5725ab5218e9c9f38e4b1942866ec6ba7963f591",
+  "m5_sparc_probe.py": "bc5ea0650c66a2b166c65d9d9a8d870e159751a5dbc2b0480dd363083f38f616",
+  "l1_sparc.py": "bddd0f35ff81887dea110d5e2c02422c32f630ca3dae14b4606c0d43c5bc0b69",
+  "m3_m68k_diag.py": "7180e258d9f9c06821e1a63eaf06c57e8fd384b6a5b8760198ff1ff3c56946b1",
+  "l2_prefix_diff.py": "c3d2cdcbb675a76a7cc32a6bd5288a12d828c5ae2dba87195f4e34f8d3017bc8"
+ },
+ "limits": "canon/obj_sig compare executable content without STABS; x86 not compiled (D192); 07 unchanged; byte agreement is not proof of the original source",
+ "summary": {
+  "sparc": {
+   "objects": 221,
+   "equal_to_reference": 220,
+   "not_equal": [],
+   "file_identical": 219,
+   "equal_but_file_differs": [
+    "src/vm/vnode_pager.c"
+   ],
+   "stderr_differs": [],
+   "stage_diff_vs_reference_stage": [
+    "src/bsd/kern/kern_clock.c",
+    "src/bsd/kern/kern_descrip.c",
+    "src/bsd/kern/kern_exit.c",
+    "src/bsd/kern/subr_prf.c",
+    "src/bsd/kern/tty.c",
+    "src/bsd/kern/vfs_syscalls.c",
+    "src/bsd/net/if_venip.c",
+    "src/bsd/net/netbuf.c",
+    "src/bsd/netinet/raw_ip.c",
+    "src/kern/callout.c"
+   ],
+   "vm_pager": {
+    "equal_to_w01": true,
+    "l1": {
+     "verdict": "OBJECT_MATCH",
+     "reasons": [],
+     "not_match_functions": []
+    }
+   },
+   "depend_on_changed_files": {
+    "src/bsd/kern/kern_acct.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_export.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/uipc_usrreq.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/vfs_lookup.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_bmap.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/vfs_syscalls.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/vfs_dnlc.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_common.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/vfs_xxx.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_alloc.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_server.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_dir.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_lockf.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/specfs/spec_vfsops.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_pager.c": [
+     "src/vm/vm_pager.c",
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/ipc/ipc_thread.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_table.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/priority.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_init.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/vm/vm_mem_region.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/thread_swap.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_space.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_hash.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_pset.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/ipc_sched.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/lock.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/ipc_host.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_marequest.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_object.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_entry.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_port.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_notify.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_right.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/mach_port.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/mach_debug.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/ipc_tt.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/ipc_xxx.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_user.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/processor.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/machine.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_synchronize.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/timer.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_object.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_policy.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/vm/vm_fault.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_resident.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_pageout.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/syscall_sw.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/task.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/mach_header.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/mach_init.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/thread.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/sched_prim.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_map.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/syscall_subr.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/kern/mfs_prim.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_time.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/subr_xxx.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/net/netisr.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/tty_tty.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/vfs_vnode.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/vfs_io.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/uipc_mbuf.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/uipc_syscalls.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/sys_generic.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_xdr.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/specfs/fifo_vnodeops.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/rpc/clnt_kudp.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/mach_signal.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/ast.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_client.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_mman.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/bsd/kern/kern_resource.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_fork.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/cmu_syscalls.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_descrip.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_synch.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_dsort.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_subr.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/vfs/vfs_bio.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/uipc_socket.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_prot.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_exit.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_inode.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/bsd/ufs/ufs_vfsops.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/ufs/ufs_vnodeops.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/specfs/spec_subr.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_physio.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_shutdown.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_core.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_sig.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/init_main.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_clock.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vm_kern.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/kdp.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/mach_fat.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/kern/mach_loader.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/kern/exception.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/ipc_kobject.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/ipc_mig.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_mqueue.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_init.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/mach_msg.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/ipc/ipc_kmsg.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/driverkit/audio_mulaw.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/driverkit/snd_reply.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_exec.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/driverkit/libDriver/EventServer.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/driverkit/libDriver/audioServer.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/driverkit/libDriver/audioReplyUser.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/mach/exc_server.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/mach/mach_host_server.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/mach/mach_port_server.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/mach/mach_server.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/mach_debug/mach_debug_server.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/zalloc.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kernserv/kern_server_handler.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kernserv/kern_server_reply_user.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kernserv/kern_server.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/netinet/in_bootp.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/specfs/spec_vnodeops.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kernserv/kern_notify.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/kernel_stack.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/vfs.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/rpc/pmap_kgetport.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/kern/kern_proc.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/uxkern/ux_exception.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/mach_clock.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/power.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/vm/vnode_pager.c": [
+     "src/vm/vm_pager.h",
+     "src/vm/vnode_pager.c",
+     "src/vm/vnode_pager.h"
+    ],
+    "src/bsd/kern/tty.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/callout.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/kdp_udp.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/kern/mach_net.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_subr.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_vfsops.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/nfs/nfs_vnodeops.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/driverkit/generalFuncs.c": [
+     "src/vm/vm_pager.h"
+    ],
+    "src/bsd/dev/vol.c": [
+     "src/vm/vm_pager.h"
+    ]
+   },
+   "ok": true
+  },
+  "m68k": {
+   "objects": 296,
+   "equal_to_reference": 296,
+   "not_equal": [],
+   "file_identical": 294,
+   "equal_but_file_differs": [
+    "src/vm/vm_pager.c",
+    "src/vm/vnode_pager.c"
+   ],
+   "stderr_differs": [],
+   "stage_diff_vs_reference_stage": [
+    "src/bsd/kern/kern_clock.c",
+    "src/bsd/kern/kern_descrip.c",
+    "src/bsd/kern/kern_exit.c",
+    "src/bsd/kern/subr_prf.c",
+    "src/bsd/kern/tty.c",
+    "src/bsd/kern/vfs_syscalls.c",
+    "src/bsd/net/if_venip.c",
+    "src/bsd/netinet/raw_ip.c",
+    "src/kern/callout.c"
+   ],
+   "ok": true
+  },
+  "conclusion": "no executable-object impact besides the intended SPARC vm_pager change"
+ },
+ "rows": {
+  "sparc": {
+   "src/kern/mach_factor.c": {
+    "source": "src/kern/mach_factor.c",
+    "object": "P831_V815__L2_021__mach_factor.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_021__mach_factor.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mach_factor.c": {
+    "stderr_equal": true
+   },
+   "src/kern/host.c": {
+    "source": "src/kern/host.c",
+    "object": "P831_V815__L2_023__host.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_023__host.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/host.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/libkern/strtol.c": {
+    "source": "src/bsd/libkern/strtol.c",
+    "object": "P831_V815__L2_062__strtol.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_062__strtol.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/libkern/strtol.c": {
+    "stderr_equal": true
+   },
+   "src/kern/queue.c": {
+    "source": "src/kern/queue.c",
+    "object": "P831_V815__L2_076__queue.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_076__queue.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/queue.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_acct.c": {
+    "source": "src/bsd/kern/kern_acct.c",
+    "object": "P831_V815__L2_079__kern_acct_14.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_079__kern_acct_14.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_acct.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/uipc_pipe.c": {
+    "source": "src/bsd/kern/uipc_pipe.c",
+    "object": "P831_V815__L2_080__uipc_pipe_48.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_080__uipc_pipe_48.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/uipc_pipe.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/clnt_perror.c": {
+    "source": "src/bsd/rpc/clnt_perror.c",
+    "object": "P831_V815__L2_081__clnt_perror_104.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_081__clnt_perror_104.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/clnt_perror.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/subr_kudp.c": {
+    "source": "src/bsd/rpc/subr_kudp.c",
+    "object": "P831_V815__L2_082__subr_kudp_110.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_082__subr_kudp_110.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/subr_kudp.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/svc_auth.c": {
+    "source": "src/bsd/rpc/svc_auth.c",
+    "object": "P831_V815__L2_083__svc_auth_112.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_083__svc_auth_112.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/svc_auth.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/svc_auth_unix.c": {
+    "source": "src/bsd/rpc/svc_auth_unix.c",
+    "object": "P831_V815__L2_084__svc_auth_unix_113.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_084__svc_auth_unix_113.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/svc_auth_unix.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/xdr_mbuf.c": {
+    "source": "src/bsd/rpc/xdr_mbuf.c",
+    "object": "P831_V815__L2_085__xdr_mbuf_117.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_085__xdr_mbuf_117.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/xdr_mbuf.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/xdr_mem.c": {
+    "source": "src/bsd/rpc/xdr_mem.c",
+    "object": "P831_V815__L2_086__xdr_mem_118.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_086__xdr_mem_118.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/xdr_mem.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/af.c": {
+    "source": "src/bsd/net/af.c",
+    "object": "P831_V815__L2_087__af.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_087__af.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/af.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/netbuf.c": {
+    "source": "src/bsd/net/netbuf.c",
+    "object": "P831_V815__L2_088__netbuf.o",
+    "reference": "08_build/runs/m3p828-cc/out/V828__L2_088__netbuf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/netbuf.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/rpc_prot.c": {
+    "source": "src/bsd/rpc/rpc_prot.c",
+    "object": "P831_V815__L2_089__rpc_prot.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_089__rpc_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/rpc_prot.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/rpc_callmsg.c": {
+    "source": "src/bsd/rpc/rpc_callmsg.c",
+    "object": "P831_V815__L2_090__rpc_callmsg.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_090__rpc_callmsg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/rpc_callmsg.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_export.c": {
+    "source": "src/bsd/nfs/nfs_export.c",
+    "object": "P831_V815__L2_091__nfs_export.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_091__nfs_export.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_export.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/xdr_array.c": {
+    "source": "src/bsd/rpc/xdr_array.c",
+    "object": "P831_V815__L2_092__xdr_array.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_092__xdr_array.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/xdr_array.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/xdr_reference.c": {
+    "source": "src/bsd/rpc/xdr_reference.c",
+    "object": "P831_V815__L2_093__xdr_reference.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_093__xdr_reference.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/xdr_reference.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/uipc_domain.c": {
+    "source": "src/bsd/kern/uipc_domain.c",
+    "object": "P831_V815__L2_095__uipc_domain.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_095__uipc_domain.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/uipc_domain.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/authunix_prot.c": {
+    "source": "src/bsd/rpc/authunix_prot.c",
+    "object": "P831_V815__L2_097__authunix_prot.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_097__authunix_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/authunix_prot.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_subr.c": {
+    "source": "src/bsd/kern/kern_subr.c",
+    "object": "P831_V815__L2_099__kern_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_099__kern_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_subr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/raw_cb.c": {
+    "source": "src/bsd/net/raw_cb.c",
+    "object": "P831_V815__L2_102__raw_cb.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_102__raw_cb.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/raw_cb.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/tcp_debug.c": {
+    "source": "src/bsd/netinet/tcp_debug.c",
+    "object": "P831_V815__L2_104__tcp_debug.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_104__tcp_debug.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/tcp_debug.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs_pathname.c": {
+    "source": "src/bsd/kern/vfs_pathname.c",
+    "object": "P831_V815__L2_108__vfs_pathname.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_108__vfs_pathname.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs_pathname.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/auth_kern.c": {
+    "source": "src/bsd/rpc/auth_kern.c",
+    "object": "P831_V815__L2_109__auth_kern.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_109__auth_kern.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/auth_kern.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/uipc_usrreq.c": {
+    "source": "src/bsd/kern/uipc_usrreq.c",
+    "object": "P831_V815__L2_112__uipc_usrreq.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_112__uipc_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/uipc_usrreq.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/tcp_subr.c": {
+    "source": "src/bsd/netinet/tcp_subr.c",
+    "object": "P831_V815__L2_115__tcp_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_115__tcp_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/tcp_subr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/raw_ip.c": {
+    "source": "src/bsd/netinet/raw_ip.c",
+    "object": "P831_V815__L2_117__raw_ip.o",
+    "reference": "08_build/runs/m3p822-cc/out/V822__L2_117__raw_ip.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/raw_ip.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/ip_icmp.c": {
+    "source": "src/bsd/netinet/ip_icmp.c",
+    "object": "P831_V815__L2_119__ip_icmp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_119__ip_icmp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/ip_icmp.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/if_venip.c": {
+    "source": "src/bsd/net/if_venip.c",
+    "object": "P831_V815__L2_122__if_venip.o",
+    "reference": "08_build/runs/m3p830-cc/out/V830__L2_122__if_venip.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/if_venip.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs_lookup.c": {
+    "source": "src/bsd/kern/vfs_lookup.c",
+    "object": "P831_V815__L2_123__vfs_lookup.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_123__vfs_lookup.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs_lookup.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_bmap.c": {
+    "source": "src/bsd/ufs/ufs_bmap.c",
+    "object": "P831_V815__L2_124__ufs_bmap.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_124__ufs_bmap.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_bmap.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs_syscalls.c": {
+    "source": "src/bsd/kern/vfs_syscalls.c",
+    "object": "P831_V815__L2_125__vfs_syscalls.o",
+    "reference": "08_build/runs/m3p822-cc/out/V822__L2_125__vfs_syscalls.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs_syscalls.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs_dnlc.c": {
+    "source": "src/bsd/kern/vfs_dnlc.c",
+    "object": "P831_V815__L2_130__vfs_dnlc.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_130__vfs_dnlc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs_dnlc.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/pmap_prot.c": {
+    "source": "src/bsd/rpc/pmap_prot.c",
+    "object": "P831_V815__L2_134__pmap_prot.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_134__pmap_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/pmap_prot.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_common.c": {
+    "source": "src/bsd/nfs/nfs_common.c",
+    "object": "P831_V815__L2_136__nfs_common.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_136__nfs_common.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_common.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs_xxx.c": {
+    "source": "src/bsd/kern/vfs_xxx.c",
+    "object": "P831_V815__L2_137__vfs_xxx.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_137__vfs_xxx.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs_xxx.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_alloc.c": {
+    "source": "src/bsd/ufs/ufs_alloc.c",
+    "object": "P831_V815__L2_155__ufs_alloc.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_155__ufs_alloc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_alloc.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/bootparam_xdr.c": {
+    "source": "src/bsd/rpc/bootparam_xdr.c",
+    "object": "P831_V815__L2_162__bootparam_xdr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_162__bootparam_xdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/bootparam_xdr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/mountxdr.c": {
+    "source": "src/bsd/rpc/mountxdr.c",
+    "object": "P831_V815__L2_163__mountxdr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_163__mountxdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/mountxdr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/if_loop.c": {
+    "source": "src/bsd/net/if_loop.c",
+    "object": "P831_V815__L2_164__if_loop.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_164__if_loop.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/if_loop.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/pmap_krmt.c": {
+    "source": "src/bsd/rpc/pmap_krmt.c",
+    "object": "P831_V815__L2_173__pmap_krmt.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_173__pmap_krmt.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/pmap_krmt.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_uname.c": {
+    "source": "src/bsd/kern/kern_uname.c",
+    "object": "P831_V815__L2_174__kern_uname.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_174__kern_uname.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_uname.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/ip_mroute.c": {
+    "source": "src/bsd/netinet/ip_mroute.c",
+    "object": "P831_V815__L2_179__ip_mroute.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_179__ip_mroute.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/ip_mroute.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/qsort.c": {
+    "source": "src/bsd/kern/qsort.c",
+    "object": "P831_V815__L2_193__qsort.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_193__qsort.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/qsort.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_server.c": {
+    "source": "src/bsd/nfs/nfs_server.c",
+    "object": "P831_V815__L2_199__nfs_server.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_199__nfs_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_server.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/label_subr.c": {
+    "source": "src/driverkit/label_subr.c",
+    "object": "P831_V815__L2_202__label_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_202__label_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/label_subr.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/disk_label.c": {
+    "source": "src/driverkit/disk_label.c",
+    "object": "P831_V815__L2_203__disk_label.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_203__disk_label.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/disk_label.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/audio_peak.c": {
+    "source": "src/driverkit/audio_peak.c",
+    "object": "P831_V815__L2_205__audio_peak.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_205__audio_peak.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/audio_peak.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/audio_mix.c": {
+    "source": "src/driverkit/audio_mix.c",
+    "object": "P831_V815__L2_206__audio_mix.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_206__audio_mix.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/audio_mix.c": {
+    "stderr_equal": true
+   },
+   "src/mach/port_allocate.c": {
+    "source": "src/mach/port_allocate.c",
+    "object": "P831_V815__L2_288__port_allocate.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_288__port_allocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/port_allocate.c": {
+    "stderr_equal": true
+   },
+   "src/mach/port_deallocate.c": {
+    "source": "src/mach/port_deallocate.c",
+    "object": "P831_V815__L2_289__port_deallocate.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_289__port_deallocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/port_deallocate.c": {
+    "stderr_equal": true
+   },
+   "src/mach/port_set_add.c": {
+    "source": "src/mach/port_set_add.c",
+    "object": "P831_V815__L2_290__port_set_add.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_290__port_set_add.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/port_set_add.c": {
+    "stderr_equal": true
+   },
+   "src/mach/port_set_allocate.c": {
+    "source": "src/mach/port_set_allocate.c",
+    "object": "P831_V815__L2_291__port_set_allocate.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_291__port_set_allocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/port_set_allocate.c": {
+    "stderr_equal": true
+   },
+   "src/mach/port_set_deallocate.c": {
+    "source": "src/mach/port_set_deallocate.c",
+    "object": "P831_V815__L2_292__port_set_deallocate.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_292__port_set_deallocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/port_set_deallocate.c": {
+    "stderr_equal": true
+   },
+   "src/mach/task_set_special_port.c": {
+    "source": "src/mach/task_set_special_port.c",
+    "object": "P831_V815__L2_293__task_set_special_port.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_293__task_set_special_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/task_set_special_port.c": {
+    "stderr_equal": true
+   },
+   "src/mach/thread_get_special_port.c": {
+    "source": "src/mach/thread_get_special_port.c",
+    "object": "P831_V815__L2_294__thread_get_special_port.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_294__thread_get_special_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/thread_get_special_port.c": {
+    "stderr_equal": true
+   },
+   "src/mach/thread_set_special_port.c": {
+    "source": "src/mach/thread_set_special_port.c",
+    "object": "P831_V815__L2_295__thread_set_special_port.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_295__thread_set_special_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/thread_set_special_port.c": {
+    "stderr_equal": true
+   },
+   "src/mach/vm_deallocate.c": {
+    "source": "src/mach/vm_deallocate.c",
+    "object": "P831_V815__L2_296__vm_deallocate.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_296__vm_deallocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/vm_deallocate.c": {
+    "stderr_equal": true
+   },
+   "src/mach/vm_read.c": {
+    "source": "src/mach/vm_read.c",
+    "object": "P831_V815__L2_297__vm_read.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_297__vm_read.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/vm_read.c": {
+    "stderr_equal": true
+   },
+   "src/mach/port_set_backlog.c": {
+    "source": "src/mach/port_set_backlog.c",
+    "object": "P831_V815__L2_298__port_set_backlog.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_298__port_set_backlog.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/port_set_backlog.c": {
+    "stderr_equal": true
+   },
+   "src/mach/vm_allocate.c": {
+    "source": "src/mach/vm_allocate.c",
+    "object": "P831_V815__L2_299__vm_allocate.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_299__vm_allocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/vm_allocate.c": {
+    "stderr_equal": true
+   },
+   "src/mach/vm_protect.c": {
+    "source": "src/mach/vm_protect.c",
+    "object": "P831_V815__L2_300__vm_protect.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_300__vm_protect.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/vm_protect.c": {
+    "stderr_equal": true
+   },
+   "src/mach/vm_write.c": {
+    "source": "src/mach/vm_write.c",
+    "object": "P831_V815__L2_301__vm_write.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_301__vm_write.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/vm_write.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/tcp_input.c": {
+    "source": "src/bsd/netinet/tcp_input.c",
+    "object": "P831_V815__L2_306__tcp_input.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_306__tcp_input.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/tcp_input.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_dir.c": {
+    "source": "src/bsd/ufs/ufs_dir.c",
+    "object": "P831_V815__L2_308__ufs_dir.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_308__ufs_dir.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_dir.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_lockf.c": {
+    "source": "src/bsd/ufs/ufs_lockf.c",
+    "object": "P831_V815__L2_309__ufs_lockf.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_309__ufs_lockf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_lockf.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/if_vtrip.c": {
+    "source": "src/bsd/net/if_vtrip.c",
+    "object": "P831_V815__L2_313__if_vtrip.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_313__if_vtrip.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/if_vtrip.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/xdr.c": {
+    "source": "src/bsd/rpc/xdr.c",
+    "object": "P831_V815__L2_326__xdr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_326__xdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/xdr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/netif.c": {
+    "source": "src/bsd/net/netif.c",
+    "object": "P831_V815__L2_327__netif.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_327__netif.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/netif.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/specfs/spec_vfsops.c": {
+    "source": "src/bsd/specfs/spec_vfsops.c",
+    "object": "P831_V815__L2_336__spec_vfsops.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_336__spec_vfsops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/specfs/spec_vfsops.c": {
+    "stderr_equal": true
+   },
+   "src/kern/miniMon.c": {
+    "source": "src/kern/miniMon.c",
+    "object": "P831_V815__L2_341__miniMon.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_341__miniMon.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/miniMon.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_pager.c": {
+    "source": "src/vm/vm_pager.c",
+    "object": "P831_V815__L2_004__vm_pager.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_004__vm_pager.o",
+    "file_equal": false,
+    "canon_equal": false,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null,
+    "w01": {
+     "object": "08_build/runs/m5p829-sparc-w01/out/p829_w01__V815__L2_004__vm_pager.o",
+     "canon_equal": true,
+     "sig_equal": true
+    },
+    "l1": {
+     "verdict": "OBJECT_MATCH",
+     "reasons": [],
+     "not_match_functions": []
+    }
+   },
+   "-M src/vm/vm_pager.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_thread.c": {
+    "source": "src/ipc/ipc_thread.c",
+    "object": "P831_V815__L2_005__ipc_thread.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_005__ipc_thread.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_thread.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_table.c": {
+    "source": "src/ipc/ipc_table.c",
+    "object": "P831_V815__L2_022__ipc_table.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_022__ipc_table.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_table.c": {
+    "stderr_equal": true
+   },
+   "src/kern/priority.c": {
+    "source": "src/kern/priority.c",
+    "object": "P831_V815__L2_024__priority.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_024__priority.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/priority.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_init.c": {
+    "source": "src/vm/vm_init.c",
+    "object": "P831_V815__L2_025__vm_init.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_025__vm_init.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_init.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_mem_region.c": {
+    "source": "src/vm/vm_mem_region.c",
+    "object": "P831_V815__L2_032__vm_mem_region.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_032__vm_mem_region.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_mem_region.c": {
+    "stderr_equal": true
+   },
+   "src/kern/thread_swap.c": {
+    "source": "src/kern/thread_swap.c",
+    "object": "P831_V815__L2_033__thread_swap.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_033__thread_swap.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/thread_swap.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_space.c": {
+    "source": "src/ipc/ipc_space.c",
+    "object": "P831_V815__L2_034__ipc_space.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_034__ipc_space.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_space.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_hash.c": {
+    "source": "src/ipc/ipc_hash.c",
+    "object": "P831_V815__L2_035__ipc_hash.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_035__ipc_hash.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_hash.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_pset.c": {
+    "source": "src/ipc/ipc_pset.c",
+    "object": "P831_V815__L2_036__ipc_pset.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_036__ipc_pset.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_pset.c": {
+    "stderr_equal": true
+   },
+   "src/kern/time_stamp.c": {
+    "source": "src/kern/time_stamp.c",
+    "object": "P831_V815__L2_037__time_stamp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_037__time_stamp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/time_stamp.c": {
+    "stderr_equal": true
+   },
+   "src/kern/ipc_sched.c": {
+    "source": "src/kern/ipc_sched.c",
+    "object": "P831_V815__L2_038__ipc_sched.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_038__ipc_sched.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/ipc_sched.c": {
+    "stderr_equal": true
+   },
+   "src/kern/lock.c": {
+    "source": "src/kern/lock.c",
+    "object": "P831_V815__L2_039__lock.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_039__lock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/lock.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_splay.c": {
+    "source": "src/ipc/ipc_splay.c",
+    "object": "P831_V815__L2_040__ipc_splay.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_040__ipc_splay.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_splay.c": {
+    "stderr_equal": true
+   },
+   "src/kern/ipc_host.c": {
+    "source": "src/kern/ipc_host.c",
+    "object": "P831_V815__L2_041__ipc_host.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_041__ipc_host.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/ipc_host.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_marequest.c": {
+    "source": "src/ipc/ipc_marequest.c",
+    "object": "P831_V815__L2_042__ipc_marequest.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_042__ipc_marequest.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_marequest.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_object.c": {
+    "source": "src/ipc/ipc_object.c",
+    "object": "P831_V815__L2_043__ipc_object.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_043__ipc_object.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_object.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_entry.c": {
+    "source": "src/ipc/ipc_entry.c",
+    "object": "P831_V815__L2_044__ipc_entry.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_044__ipc_entry.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_entry.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_port.c": {
+    "source": "src/ipc/ipc_port.c",
+    "object": "P831_V815__L2_045__ipc_port.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_045__ipc_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_port.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_notify.c": {
+    "source": "src/ipc/ipc_notify.c",
+    "object": "P831_V815__L2_046__ipc_notify.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_046__ipc_notify.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_notify.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_right.c": {
+    "source": "src/ipc/ipc_right.c",
+    "object": "P831_V815__L2_047__ipc_right.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_047__ipc_right.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_right.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/mach_port.c": {
+    "source": "src/ipc/mach_port.c",
+    "object": "P831_V815__L2_048__mach_port.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_048__mach_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/mach_port.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/mach_debug.c": {
+    "source": "src/ipc/mach_debug.c",
+    "object": "P831_V815__L2_049__mach_debug.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_049__mach_debug.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/mach_debug.c": {
+    "stderr_equal": true
+   },
+   "src/kern/ipc_tt.c": {
+    "source": "src/kern/ipc_tt.c",
+    "object": "P831_V815__L2_050__ipc_tt.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_050__ipc_tt.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/ipc_tt.c": {
+    "stderr_equal": true
+   },
+   "src/kern/ipc_xxx.c": {
+    "source": "src/kern/ipc_xxx.c",
+    "object": "P831_V815__L2_051__ipc_xxx.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_051__ipc_xxx.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/ipc_xxx.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_user.c": {
+    "source": "src/vm/vm_user.c",
+    "object": "P831_V815__L2_052__vm_user.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_052__vm_user.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_user.c": {
+    "stderr_equal": true
+   },
+   "src/kern/processor.c": {
+    "source": "src/kern/processor.c",
+    "object": "P831_V815__L2_055__processor.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_055__processor.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/processor.c": {
+    "stderr_equal": true
+   },
+   "src/kern/machine.c": {
+    "source": "src/kern/machine.c",
+    "object": "P831_V815__L2_056__machine.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_056__machine.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/machine.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_synchronize.c": {
+    "source": "src/vm/vm_synchronize.c",
+    "object": "P831_V815__L2_059__vm_synchronize.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_059__vm_synchronize.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_synchronize.c": {
+    "stderr_equal": true
+   },
+   "src/kern/timer.c": {
+    "source": "src/kern/timer.c",
+    "object": "P831_V815__L2_060__timer.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_060__timer.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/timer.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_object.c": {
+    "source": "src/vm/vm_object.c",
+    "object": "P831_V815__L2_064__vm_object.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_064__vm_object.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_object.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_policy.c": {
+    "source": "src/vm/vm_policy.c",
+    "object": "P831_V815__L2_065__vm_policy.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_065__vm_policy.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_policy.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_fault.c": {
+    "source": "src/vm/vm_fault.c",
+    "object": "P831_V815__L2_066__vm_fault.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_066__vm_fault.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_fault.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_resident.c": {
+    "source": "src/vm/vm_resident.c",
+    "object": "P831_V815__L2_067__vm_resident.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_067__vm_resident.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_resident.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_pageout.c": {
+    "source": "src/vm/vm_pageout.c",
+    "object": "P831_V815__L2_068__vm_pageout.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_068__vm_pageout.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_pageout.c": {
+    "stderr_equal": true
+   },
+   "src/kern/syscall_sw.c": {
+    "source": "src/kern/syscall_sw.c",
+    "object": "P831_V815__L2_069__syscall_sw.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_069__syscall_sw.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/syscall_sw.c": {
+    "stderr_equal": true
+   },
+   "src/kern/task.c": {
+    "source": "src/kern/task.c",
+    "object": "P831_V815__L2_070__task.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_070__task.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/task.c": {
+    "stderr_equal": true
+   },
+   "src/kern/mach_header.c": {
+    "source": "src/kern/mach_header.c",
+    "object": "P831_V815__L2_071__mach_header.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_071__mach_header.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mach_header.c": {
+    "stderr_equal": true
+   },
+   "src/kern/mach_init.c": {
+    "source": "src/kern/mach_init.c",
+    "object": "P831_V815__L2_072__mach_init.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_072__mach_init.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mach_init.c": {
+    "stderr_equal": true
+   },
+   "src/kern/thread.c": {
+    "source": "src/kern/thread.c",
+    "object": "P831_V815__L2_073__thread.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_073__thread.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/thread.c": {
+    "stderr_equal": true
+   },
+   "src/kern/sched_prim.c": {
+    "source": "src/kern/sched_prim.c",
+    "object": "P831_V815__L2_074__sched_prim.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_074__sched_prim.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/sched_prim.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_map.c": {
+    "source": "src/vm/vm_map.c",
+    "object": "P831_V815__L2_075__vm_map.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_075__vm_map.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_map.c": {
+    "stderr_equal": true
+   },
+   "src/kern/syscall_subr.c": {
+    "source": "src/kern/syscall_subr.c",
+    "object": "P831_V815__L2_077__syscall_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_077__syscall_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/syscall_subr.c": {
+    "stderr_equal": true
+   },
+   "src/kern/mfs_prim.c": {
+    "source": "src/kern/mfs_prim.c",
+    "object": "P831_V815__L2_078__mfs_prim.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_078__mfs_prim.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mfs_prim.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/svc_kudp.c": {
+    "source": "src/bsd/rpc/svc_kudp.c",
+    "object": "P831_V815__L2_094__svc_kudp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_094__svc_kudp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/svc_kudp.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/route.c": {
+    "source": "src/bsd/net/route.c",
+    "object": "P831_V815__L2_096__route.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_096__route.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/route.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_time.c": {
+    "source": "src/bsd/kern/kern_time.c",
+    "object": "P831_V815__L2_098__kern_time.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_098__kern_time.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_time.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/subr_xxx.c": {
+    "source": "src/bsd/kern/subr_xxx.c",
+    "object": "P831_V815__L2_100__subr_xxx.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_100__subr_xxx.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/subr_xxx.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/raw_usrreq.c": {
+    "source": "src/bsd/net/raw_usrreq.c",
+    "object": "P831_V815__L2_101__raw_usrreq.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_101__raw_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/raw_usrreq.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/tcp_timer.c": {
+    "source": "src/bsd/netinet/tcp_timer.c",
+    "object": "P831_V815__L2_103__tcp_timer.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_103__tcp_timer.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/tcp_timer.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/netisr.c": {
+    "source": "src/bsd/net/netisr.c",
+    "object": "P831_V815__L2_105__netisr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_105__netisr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/netisr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/sys_socket.c": {
+    "source": "src/bsd/kern/sys_socket.c",
+    "object": "P831_V815__L2_106__sys_socket.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_106__sys_socket.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/sys_socket.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/tty_tty.c": {
+    "source": "src/bsd/kern/tty_tty.c",
+    "object": "P831_V815__L2_107__tty_tty.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_107__tty_tty.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/tty_tty.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs_vnode.c": {
+    "source": "src/bsd/kern/vfs_vnode.c",
+    "object": "P831_V815__L2_110__vfs_vnode.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_110__vfs_vnode.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs_vnode.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs_io.c": {
+    "source": "src/bsd/kern/vfs_io.c",
+    "object": "P831_V815__L2_111__vfs_io.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_111__vfs_io.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs_io.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/uipc_mbuf.c": {
+    "source": "src/bsd/kern/uipc_mbuf.c",
+    "object": "P831_V815__L2_113__uipc_mbuf.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_113__uipc_mbuf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/uipc_mbuf.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/tcp_usrreq.c": {
+    "source": "src/bsd/netinet/tcp_usrreq.c",
+    "object": "P831_V815__L2_114__tcp_usrreq.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_114__tcp_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/tcp_usrreq.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/in_pcb.c": {
+    "source": "src/bsd/netinet/in_pcb.c",
+    "object": "P831_V815__L2_116__in_pcb.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_116__in_pcb.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/in_pcb.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/udp_usrreq.c": {
+    "source": "src/bsd/netinet/udp_usrreq.c",
+    "object": "P831_V815__L2_118__udp_usrreq.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_118__udp_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/udp_usrreq.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/net/if.c": {
+    "source": "src/bsd/net/if.c",
+    "object": "P831_V815__L2_120__if.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_120__if.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/net/if.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/tcp_output.c": {
+    "source": "src/bsd/netinet/tcp_output.c",
+    "object": "P831_V815__L2_121__tcp_output.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_121__tcp_output.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/tcp_output.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/uipc_syscalls.c": {
+    "source": "src/bsd/kern/uipc_syscalls.c",
+    "object": "P831_V815__L2_126__uipc_syscalls.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_126__uipc_syscalls.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/uipc_syscalls.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/subr_log.c": {
+    "source": "src/bsd/kern/subr_log.c",
+    "object": "P831_V815__L2_127__subr_log.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_127__subr_log.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/subr_log.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/sys_generic.c": {
+    "source": "src/bsd/kern/sys_generic.c",
+    "object": "P831_V815__L2_128__sys_generic.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_128__sys_generic.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/sys_generic.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/tty_subr.c": {
+    "source": "src/bsd/kern/tty_subr.c",
+    "object": "P831_V815__L2_129__tty_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_129__tty_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/tty_subr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_xdr.c": {
+    "source": "src/bsd/nfs/nfs_xdr.c",
+    "object": "P831_V815__L2_131__nfs_xdr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_131__nfs_xdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_xdr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/uipc_socket2.c": {
+    "source": "src/bsd/kern/uipc_socket2.c",
+    "object": "P831_V815__L2_132__uipc_socket2.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_132__uipc_socket2.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/uipc_socket2.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/specfs/fifo_vnodeops.c": {
+    "source": "src/bsd/specfs/fifo_vnodeops.c",
+    "object": "P831_V815__L2_133__fifo_vnodeops.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_133__fifo_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/specfs/fifo_vnodeops.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/clnt_kudp.c": {
+    "source": "src/bsd/rpc/clnt_kudp.c",
+    "object": "P831_V815__L2_135__clnt_kudp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_135__clnt_kudp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/clnt_kudp.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/mach_signal.c": {
+    "source": "src/bsd/kern/mach_signal.c",
+    "object": "P831_V815__L2_139__mach_signal.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_139__mach_signal.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/mach_signal.c": {
+    "stderr_equal": true
+   },
+   "src/kern/ast.c": {
+    "source": "src/kern/ast.c",
+    "object": "P831_V815__L2_141__ast.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_141__ast.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/ast.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_client.c": {
+    "source": "src/bsd/nfs/nfs_client.c",
+    "object": "P831_V815__L2_142__nfs_client.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_142__nfs_client.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_client.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_mman.c": {
+    "source": "src/bsd/kern/kern_mman.c",
+    "object": "P831_V815__L2_143__kern_mman.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_143__kern_mman.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_mman.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_resource.c": {
+    "source": "src/bsd/kern/kern_resource.c",
+    "object": "P831_V815__L2_144__kern_resource.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_144__kern_resource.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_resource.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_fork.c": {
+    "source": "src/bsd/kern/kern_fork.c",
+    "object": "P831_V815__L2_145__kern_fork.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_145__kern_fork.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_fork.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/cmu_syscalls.c": {
+    "source": "src/bsd/kern/cmu_syscalls.c",
+    "object": "P831_V815__L2_146__cmu_syscalls.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_146__cmu_syscalls.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/cmu_syscalls.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_descrip.c": {
+    "source": "src/bsd/kern/kern_descrip.c",
+    "object": "P831_V815__L2_147__kern_descrip.o",
+    "reference": "08_build/runs/m3p822-cc/out/V822__L2_147__kern_descrip.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_descrip.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_synch.c": {
+    "source": "src/bsd/kern/kern_synch.c",
+    "object": "P831_V815__L2_148__kern_synch.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_148__kern_synch.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_synch.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_dsort.c": {
+    "source": "src/bsd/ufs/ufs_dsort.c",
+    "object": "P831_V815__L2_149__ufs_dsort.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_149__ufs_dsort.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_dsort.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_subr.c": {
+    "source": "src/bsd/ufs/ufs_subr.c",
+    "object": "P831_V815__L2_150__ufs_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_150__ufs_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_subr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/vfs/vfs_bio.c": {
+    "source": "src/bsd/vfs/vfs_bio.c",
+    "object": "P831_V815__L2_151__vfs_bio.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_151__vfs_bio.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/vfs/vfs_bio.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/uipc_socket.c": {
+    "source": "src/bsd/kern/uipc_socket.c",
+    "object": "P831_V815__L2_152__uipc_socket.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_152__uipc_socket.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/uipc_socket.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_prot.c": {
+    "source": "src/bsd/kern/kern_prot.c",
+    "object": "P831_V815__L2_153__kern_prot.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_153__kern_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_prot.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_exit.c": {
+    "source": "src/bsd/kern/kern_exit.c",
+    "object": "P831_V815__L2_154__kern_exit.o",
+    "reference": "08_build/runs/m3p822-cc/out/V822__L2_154__kern_exit.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_exit.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_inode.c": {
+    "source": "src/bsd/ufs/ufs_inode.c",
+    "object": "P831_V815__L2_156__ufs_inode.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_156__ufs_inode.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_inode.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_vfsops.c": {
+    "source": "src/bsd/ufs/ufs_vfsops.c",
+    "object": "P831_V815__L2_157__ufs_vfsops.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_157__ufs_vfsops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_vfsops.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/ufs/ufs_vnodeops.c": {
+    "source": "src/bsd/ufs/ufs_vnodeops.c",
+    "object": "P831_V815__L2_158__ufs_vnodeops.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_158__ufs_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/ufs/ufs_vnodeops.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/subr_prf.c": {
+    "source": "src/bsd/kern/subr_prf.c",
+    "object": "P831_V815__L2_159__subr_prf.o",
+    "reference": "08_build/runs/m3p822-cc/out/V822__L2_159__subr_prf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/subr_prf.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/specfs/spec_subr.c": {
+    "source": "src/bsd/specfs/spec_subr.c",
+    "object": "P831_V815__L2_161__spec_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_161__spec_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/specfs/spec_subr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_physio.c": {
+    "source": "src/bsd/kern/kern_physio.c",
+    "object": "P831_V815__L2_167__kern_physio.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_167__kern_physio.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_physio.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_shutdown.c": {
+    "source": "src/bsd/kern/kern_shutdown.c",
+    "object": "P831_V815__L2_168__kern_shutdown.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_168__kern_shutdown.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_shutdown.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_core.c": {
+    "source": "src/bsd/kern/kern_core.c",
+    "object": "P831_V815__L2_169__kern_core.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_169__kern_core.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_core.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_sig.c": {
+    "source": "src/bsd/kern/kern_sig.c",
+    "object": "P831_V815__L2_170__kern_sig.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_170__kern_sig.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_sig.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/init_main.c": {
+    "source": "src/bsd/kern/init_main.c",
+    "object": "P831_V815__L2_171__init_main.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_171__init_main.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/init_main.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_clock.c": {
+    "source": "src/bsd/kern/kern_clock.c",
+    "object": "P831_V815__L2_172__kern_clock.o",
+    "reference": "08_build/runs/m3p822-cc/out/V822__L2_172__kern_clock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_clock.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vm_kern.c": {
+    "source": "src/vm/vm_kern.c",
+    "object": "P831_V815__L2_175__vm_kern.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_175__vm_kern.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vm_kern.c": {
+    "stderr_equal": true
+   },
+   "src/kern/kdp.c": {
+    "source": "src/kern/kdp.c",
+    "object": "P831_V815__L2_181__kdp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_181__kdp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/kdp.c": {
+    "stderr_equal": true
+   },
+   "src/kern/mach_fat.c": {
+    "source": "src/kern/mach_fat.c",
+    "object": "P831_V815__L2_184__mach_fat.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_184__mach_fat.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mach_fat.c": {
+    "stderr_equal": true
+   },
+   "src/kern/mach_loader.c": {
+    "source": "src/kern/mach_loader.c",
+    "object": "P831_V815__L2_185__mach_loader.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_185__mach_loader.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mach_loader.c": {
+    "stderr_equal": true
+   },
+   "src/kern/exception.c": {
+    "source": "src/kern/exception.c",
+    "object": "P831_V815__L2_186__exception.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_186__exception.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/exception.c": {
+    "stderr_equal": true
+   },
+   "src/kern/ipc_kobject.c": {
+    "source": "src/kern/ipc_kobject.c",
+    "object": "P831_V815__L2_187__ipc_kobject.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_187__ipc_kobject.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/ipc_kobject.c": {
+    "stderr_equal": true
+   },
+   "src/kern/ipc_mig.c": {
+    "source": "src/kern/ipc_mig.c",
+    "object": "P831_V815__L2_188__ipc_mig.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_188__ipc_mig.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/ipc_mig.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_mqueue.c": {
+    "source": "src/ipc/ipc_mqueue.c",
+    "object": "P831_V815__L2_189__ipc_mqueue.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_189__ipc_mqueue.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_mqueue.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_init.c": {
+    "source": "src/ipc/ipc_init.c",
+    "object": "P831_V815__L2_190__ipc_init.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_190__ipc_init.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_init.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/mach_msg.c": {
+    "source": "src/ipc/mach_msg.c",
+    "object": "P831_V815__L2_191__mach_msg.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_191__mach_msg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/mach_msg.c": {
+    "stderr_equal": true
+   },
+   "src/ipc/ipc_kmsg.c": {
+    "source": "src/ipc/ipc_kmsg.c",
+    "object": "P831_V815__L2_192__ipc_kmsg.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_192__ipc_kmsg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/ipc/ipc_kmsg.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/audio_mulaw.c": {
+    "source": "src/driverkit/audio_mulaw.c",
+    "object": "P831_V815__L2_204__audio_mulaw.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_204__audio_mulaw.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/audio_mulaw.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/snd_reply.c": {
+    "source": "src/driverkit/snd_reply.c",
+    "object": "P831_V815__L2_207__snd_reply.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_207__snd_reply.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/snd_reply.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_exec.c": {
+    "source": "src/bsd/kern/kern_exec.c",
+    "object": "P831_V815__L2_208__kern_exec.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_208__kern_exec.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_exec.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/libDriver/EventServer.c": {
+    "source": "src/driverkit/libDriver/EventServer.c",
+    "object": "P831_V815__L2_254__EventServer.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_254__EventServer.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/libDriver/EventServer.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/libDriver/audioServer.c": {
+    "source": "src/driverkit/libDriver/audioServer.c",
+    "object": "P831_V815__L2_255__audioServer.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_255__audioServer.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/libDriver/audioServer.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/libDriver/audioReplyUser.c": {
+    "source": "src/driverkit/libDriver/audioReplyUser.c",
+    "object": "P831_V815__L2_256__audioReplyUser.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_256__audioReplyUser.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/libDriver/audioReplyUser.c": {
+    "stderr_equal": true
+   },
+   "src/mach/exc_server.c": {
+    "source": "src/mach/exc_server.c",
+    "object": "P831_V815__L2_265__exc_server.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_265__exc_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/exc_server.c": {
+    "stderr_equal": true
+   },
+   "src/mach/mach_host_server.c": {
+    "source": "src/mach/mach_host_server.c",
+    "object": "P831_V815__L2_266__mach_host_server.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_266__mach_host_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/mach_host_server.c": {
+    "stderr_equal": true
+   },
+   "src/mach/mach_port_server.c": {
+    "source": "src/mach/mach_port_server.c",
+    "object": "P831_V815__L2_267__mach_port_server.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_267__mach_port_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/mach_port_server.c": {
+    "stderr_equal": true
+   },
+   "src/mach/mach_server.c": {
+    "source": "src/mach/mach_server.c",
+    "object": "P831_V815__L2_268__mach_server.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_268__mach_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach/mach_server.c": {
+    "stderr_equal": true
+   },
+   "src/mach_debug/mach_debug_server.c": {
+    "source": "src/mach_debug/mach_debug_server.c",
+    "object": "P831_V815__L2_269__mach_debug_server.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_269__mach_debug_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/mach_debug/mach_debug_server.c": {
+    "stderr_equal": true
+   },
+   "src/kern/zalloc.c": {
+    "source": "src/kern/zalloc.c",
+    "object": "P831_V815__L2_270__zalloc.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_270__zalloc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/zalloc.c": {
+    "stderr_equal": true
+   },
+   "src/kernserv/kern_server_handler.c": {
+    "source": "src/kernserv/kern_server_handler.c",
+    "object": "P831_V815__L2_271__kern_server_handler.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_271__kern_server_handler.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kernserv/kern_server_handler.c": {
+    "stderr_equal": true
+   },
+   "src/kernserv/kern_server_reply_user.c": {
+    "source": "src/kernserv/kern_server_reply_user.c",
+    "object": "P831_V815__L2_272__kern_server_reply_user.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_272__kern_server_reply_user.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kernserv/kern_server_reply_user.c": {
+    "stderr_equal": true
+   },
+   "src/kernserv/kern_server.c": {
+    "source": "src/kernserv/kern_server.c",
+    "object": "P831_V815__L2_273__kern_server.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_273__kern_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kernserv/kern_server.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/in_bootp.c": {
+    "source": "src/bsd/netinet/in_bootp.c",
+    "object": "P831_V815__L2_305__in_bootp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_305__in_bootp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/in_bootp.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/specfs/spec_vnodeops.c": {
+    "source": "src/bsd/specfs/spec_vnodeops.c",
+    "object": "P831_V815__L2_307__spec_vnodeops.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_307__spec_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/specfs/spec_vnodeops.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/ip_output.c": {
+    "source": "src/bsd/netinet/ip_output.c",
+    "object": "P831_V815__L2_314__ip_output.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_314__ip_output.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/ip_output.c": {
+    "stderr_equal": true
+   },
+   "src/kernserv/kern_notify.c": {
+    "source": "src/kernserv/kern_notify.c",
+    "object": "P831_V815__L2_317__kern_notify.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_317__kern_notify.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kernserv/kern_notify.c": {
+    "stderr_equal": true
+   },
+   "src/kern/kernel_stack.c": {
+    "source": "src/kern/kernel_stack.c",
+    "object": "P831_V815__L2_325__kernel_stack.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_325__kernel_stack.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/kernel_stack.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/vfs.c": {
+    "source": "src/bsd/kern/vfs.c",
+    "object": "P831_V815__L2_328__vfs.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_328__vfs.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/vfs.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/in.c": {
+    "source": "src/bsd/netinet/in.c",
+    "object": "P831_V815__L2_329__in.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_329__in.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/in.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/if_ether.c": {
+    "source": "src/bsd/netinet/if_ether.c",
+    "object": "P831_V815__L2_330__if_ether.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_330__if_ether.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/if_ether.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/tty_pty.c": {
+    "source": "src/bsd/kern/tty_pty.c",
+    "object": "P831_V815__L2_331__tty_pty.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_331__tty_pty.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/tty_pty.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/pmap_kgetport.c": {
+    "source": "src/bsd/rpc/pmap_kgetport.c",
+    "object": "P831_V815__L2_332__pmap_kgetport.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_332__pmap_kgetport.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/pmap_kgetport.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/rpc/svc.c": {
+    "source": "src/bsd/rpc/svc.c",
+    "object": "P831_V815__L2_333__svc.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_333__svc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/rpc/svc.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/kern_proc.c": {
+    "source": "src/bsd/kern/kern_proc.c",
+    "object": "P831_V815__L2_334__kern_proc.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_334__kern_proc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/kern_proc.c": {
+    "stderr_equal": true
+   },
+   "src/uxkern/ux_exception.c": {
+    "source": "src/uxkern/ux_exception.c",
+    "object": "P831_V815__L2_335__ux_exception.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_335__ux_exception.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/uxkern/ux_exception.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/ip_input.c": {
+    "source": "src/bsd/netinet/ip_input.c",
+    "object": "P831_V815__L2_337__ip_input.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_337__ip_input.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/ip_input.c": {
+    "stderr_equal": true
+   },
+   "src/kern/mach_clock.c": {
+    "source": "src/kern/mach_clock.c",
+    "object": "P831_V815__L2_339__mach_clock.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_339__mach_clock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mach_clock.c": {
+    "stderr_equal": true
+   },
+   "src/kern/power.c": {
+    "source": "src/kern/power.c",
+    "object": "P831_V815__L2_340__power.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_340__power.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/power.c": {
+    "stderr_equal": true
+   },
+   "src/vm/vnode_pager.c": {
+    "source": "src/vm/vnode_pager.c",
+    "object": "P831_V815__L2_343__vnode_pager.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_343__vnode_pager.o",
+    "file_equal": false,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/vm/vnode_pager.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/kern/tty.c": {
+    "source": "src/bsd/kern/tty.c",
+    "object": "P831_V815__L2_345__tty.o",
+    "reference": "08_build/runs/m3p824-cc/out/V824__L2_345__tty.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/kern/tty.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/netinet/igmp.c": {
+    "source": "src/bsd/netinet/igmp.c",
+    "object": "P831_V815__L2_347__igmp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_347__igmp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/netinet/igmp.c": {
+    "stderr_equal": true
+   },
+   "src/kern/callout.c": {
+    "source": "src/kern/callout.c",
+    "object": "P831_V815__L2_350__callout.o",
+    "reference": "08_build/runs/m3p822-cc/out/V822__L2_350__callout.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/callout.c": {
+    "stderr_equal": true
+   },
+   "src/kern/kdp_udp.c": {
+    "source": "src/kern/kdp_udp.c",
+    "object": "P831_V815__L2_351__kdp_udp.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_351__kdp_udp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/kdp_udp.c": {
+    "stderr_equal": true
+   },
+   "src/kern/mach_net.c": {
+    "source": "src/kern/mach_net.c",
+    "object": "P831_V815__L2_352__mach_net.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_352__mach_net.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/kern/mach_net.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_subr.c": {
+    "source": "src/bsd/nfs/nfs_subr.c",
+    "object": "P831_V815__L2_355__nfs_subr.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_355__nfs_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_subr.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_vfsops.c": {
+    "source": "src/bsd/nfs/nfs_vfsops.c",
+    "object": "P831_V815__L2_356__nfs_vfsops.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_356__nfs_vfsops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_vfsops.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/nfs/nfs_vnodeops.c": {
+    "source": "src/bsd/nfs/nfs_vnodeops.c",
+    "object": "P831_V815__L2_357__nfs_vnodeops.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_357__nfs_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/nfs/nfs_vnodeops.c": {
+    "stderr_equal": true
+   },
+   "src/driverkit/generalFuncs.c": {
+    "source": "src/driverkit/generalFuncs.c",
+    "object": "P831_V815__L2_358__generalFuncs.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_358__generalFuncs.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/driverkit/generalFuncs.c": {
+    "stderr_equal": true
+   },
+   "src/bsd/dev/vol.c": {
+    "source": "src/bsd/dev/vol.c",
+    "object": "P831_V815__L2_373__vol.o",
+    "reference": "08_build/runs/m3p815-cc/out/V815__L2_373__vol.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "-M src/bsd/dev/vol.c": {
+    "stderr_equal": true
+   }
+  },
+  "m68k": {
+   "src/machdep/m68k/conf.c": {
+    "source": "src/machdep/m68k/conf.c",
+    "object": "P831_D_conf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_conf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/counters.c": {
+    "source": "src/kern/counters.c",
+    "object": "P831_D_counters.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_counters.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/fd_global.c": {
+    "source": "src/machdep/m68k/fd_global.c",
+    "object": "P831_D_fd_global.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_fd_global.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/in_proto.c": {
+    "source": "src/bsd/netinet/in_proto.c",
+    "object": "P831_D_in_proto.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_in_proto.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/init_sysent.c": {
+    "source": "src/bsd/kern/init_sysent.c",
+    "object": "P831_D_init_sysent.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_init_sysent.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/ioconf.c": {
+    "source": "src/machdep/m68k/ioconf.c",
+    "object": "P831_D_ioconf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_ioconf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/conf/param.c": {
+    "source": "src/conf/param.c",
+    "object": "P831_D_param.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_param.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/scsiconf.c": {
+    "source": "src/machdep/m68k/scsiconf.c",
+    "object": "P831_D_scsiconf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_scsiconf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/tty_conf.c": {
+    "source": "src/bsd/kern/tty_conf.c",
+    "object": "P831_D_tty_conf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_tty_conf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_tables.c": {
+    "source": "src/bsd/ufs/ufs_tables.c",
+    "object": "P831_D_ufs_tables.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_ufs_tables.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_proto.c": {
+    "source": "src/bsd/kern/uipc_proto.c",
+    "object": "P831_D_uipc_proto.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_uipc_proto.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/vers.c": {
+    "source": "src/machdep/m68k/vers.c",
+    "object": "P831_D_vers.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_vers.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/vfs/vfs_conf.c": {
+    "source": "src/bsd/vfs/vfs_conf.c",
+    "object": "P831_D_vfs_conf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/D_vfs_conf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/APM.c": {
+    "source": "src/machdep/m68k/APM.c",
+    "object": "P831_M4_APM.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_APM.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/adb.c": {
+    "source": "src/machdep/m68k/adb.c",
+    "object": "P831_M4_adb.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_adb.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/ashldi3.c": {
+    "source": "src/machdep/m68k/ashldi3.c",
+    "object": "P831_M4_ashldi3.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_ashldi3.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/autoconf.c": {
+    "source": "src/machdep/m68k/autoconf.c",
+    "object": "P831_M4_autoconf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_autoconf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/bdiv.c": {
+    "source": "src/machdep/m68k/bdiv.c",
+    "object": "P831_M4_bdiv.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_bdiv.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/bus.c": {
+    "source": "src/machdep/m68k/bus.c",
+    "object": "P831_M4_bus.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_bus.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/checksum_16.c": {
+    "source": "src/machdep/m68k/checksum_16.c",
+    "object": "P831_M4_checksum_16.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_checksum_16.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/clock.c": {
+    "source": "src/machdep/m68k/clock.c",
+    "object": "P831_M4_clock.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_clock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/cons.c": {
+    "source": "src/machdep/m68k/cons.c",
+    "object": "P831_M4_cons.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_cons.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/dkbad.c": {
+    "source": "src/machdep/m68k/dkbad.c",
+    "object": "P831_M4_dkbad.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_dkbad.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/dma.c": {
+    "source": "src/machdep/m68k/dma.c",
+    "object": "P831_M4_dma.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_dma.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/ev.c": {
+    "source": "src/machdep/m68k/ev.c",
+    "object": "P831_M4_ev.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_ev.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/ev_ioctl.c": {
+    "source": "src/machdep/m68k/ev_ioctl.c",
+    "object": "P831_M4_ev_ioctl.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_ev_ioctl.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/ev_kbd.c": {
+    "source": "src/machdep/m68k/ev_kbd.c",
+    "object": "P831_M4_ev_kbd.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_ev_kbd.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/ev_mouse.c": {
+    "source": "src/machdep/m68k/ev_mouse.c",
+    "object": "P831_M4_ev_mouse.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_ev_mouse.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/fd_cmds.c": {
+    "source": "src/machdep/m68k/fd_cmds.c",
+    "object": "P831_M4_fd_cmds.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_fd_cmds.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/fd_driver.c": {
+    "source": "src/machdep/m68k/fd_driver.c",
+    "object": "P831_M4_fd_driver.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_fd_driver.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/fd_io.c": {
+    "source": "src/machdep/m68k/fd_io.c",
+    "object": "P831_M4_fd_io.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_fd_io.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/fd_subr.c": {
+    "source": "src/machdep/m68k/fd_subr.c",
+    "object": "P831_M4_fd_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_fd_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/fpsp.s": {
+    "source": "src/machdep/m68k/fpsp.s",
+    "object": "P831_M4_fpsp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_fpsp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/if_bus.c": {
+    "source": "src/machdep/m68k/if_bus.c",
+    "object": "P831_M4_if_bus.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_if_bus.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/if_en.c": {
+    "source": "src/machdep/m68k/if_en.c",
+    "object": "P831_M4_if_en.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_if_en.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/in_bootp.c": {
+    "source": "src/machdep/m68k/in_bootp.c",
+    "object": "P831_M4_in_bootp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_in_bootp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/in_cksum.c": {
+    "source": "src/machdep/m68k/in_cksum.c",
+    "object": "P831_M4_in_cksum.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_in_cksum.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/kdp_machdep.c": {
+    "source": "src/machdep/m68k/kdp_machdep.c",
+    "object": "P831_M4_kdp_machdep.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_kdp_machdep.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/kern_machdep.c": {
+    "source": "src/machdep/m68k/kern_machdep.c",
+    "object": "P831_M4_kern_machdep.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_kern_machdep.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/kernel_pmon.c": {
+    "source": "src/machdep/m68k/kernel_pmon.c",
+    "object": "P831_M4_kernel_pmon.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_kernel_pmon.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/km.c": {
+    "source": "src/machdep/m68k/km.c",
+    "object": "P831_M4_km.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_km.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/libc.s": {
+    "source": "src/machdep/m68k/libc.s",
+    "object": "P831_M4_libc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_libc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/locore.s": {
+    "source": "src/machdep/m68k/locore.s",
+    "object": "P831_M4_locore.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_locore.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/lshldi3.c": {
+    "source": "src/machdep/m68k/lshldi3.c",
+    "object": "P831_M4_lshldi3.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_lshldi3.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/lshrdi3.c": {
+    "source": "src/machdep/m68k/lshrdi3.c",
+    "object": "P831_M4_lshrdi3.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_lshrdi3.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/m68k_init.c": {
+    "source": "src/machdep/m68k/m68k_init.c",
+    "object": "P831_M4_m68k_init.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_m68k_init.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/machargs.c": {
+    "source": "src/machdep/m68k/machargs.c",
+    "object": "P831_M4_machargs.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_machargs.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/machdep.c": {
+    "source": "src/machdep/m68k/machdep.c",
+    "object": "P831_M4_machdep.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_machdep.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/machine_clock.c": {
+    "source": "src/machdep/m68k/machine_clock.c",
+    "object": "P831_M4_machine_clock.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_machine_clock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/mem.c": {
+    "source": "src/machdep/m68k/mem.c",
+    "object": "P831_M4_mem.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_mem.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/miniMonMachdep.c": {
+    "source": "src/machdep/m68k/miniMonMachdep.c",
+    "object": "P831_M4_miniMonMachdep.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_miniMonMachdep.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/monitor.s": {
+    "source": "src/machdep/m68k/monitor.s",
+    "object": "P831_M4_monitor.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_monitor.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/nbic.c": {
+    "source": "src/machdep/m68k/nbic.c",
+    "object": "P831_M4_nbic.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_nbic.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/next_exception.c": {
+    "source": "src/machdep/m68k/next_exception.c",
+    "object": "P831_M4_next_exception.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_next_exception.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/next_table.c": {
+    "source": "src/machdep/m68k/next_table.c",
+    "object": "P831_M4_next_table.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_next_table.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/nextdbg.c": {
+    "source": "src/machdep/m68k/nextdbg.c",
+    "object": "P831_M4_nextdbg.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_nextdbg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/nextdbgasm.s": {
+    "source": "src/machdep/m68k/nextdbgasm.s",
+    "object": "P831_M4_nextdbgasm.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_nextdbgasm.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/np.c": {
+    "source": "src/machdep/m68k/np.c",
+    "object": "P831_M4_np.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_np.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/od.c": {
+    "source": "src/machdep/m68k/od.c",
+    "object": "P831_M4_od.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_od.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/pcb.c": {
+    "source": "src/machdep/m68k/pcb.c",
+    "object": "P831_M4_pcb.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_pcb.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/pmap.c": {
+    "source": "src/machdep/m68k/pmap.c",
+    "object": "P831_M4_pmap.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_pmap.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/sc.c": {
+    "source": "src/machdep/m68k/sc.c",
+    "object": "P831_M4_sc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_sc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/scsi.c": {
+    "source": "src/machdep/m68k/scsi.c",
+    "object": "P831_M4_scsi.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_scsi.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/sd.c": {
+    "source": "src/machdep/m68k/sd.c",
+    "object": "P831_M4_sd.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_sd.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/sf_access.c": {
+    "source": "src/machdep/m68k/sf_access.c",
+    "object": "P831_M4_sf_access.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_sf_access.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/sg.c": {
+    "source": "src/machdep/m68k/sg.c",
+    "object": "P831_M4_sg.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_sg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/shutdown.c": {
+    "source": "src/machdep/m68k/shutdown.c",
+    "object": "P831_M4_shutdown.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_shutdown.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_device.c": {
+    "source": "src/machdep/m68k/snd_device.c",
+    "object": "P831_M4_snd_device.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_device.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_dspcmd.c": {
+    "source": "src/machdep/m68k/snd_dspcmd.c",
+    "object": "P831_M4_snd_dspcmd.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_dspcmd.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_dspdev.c": {
+    "source": "src/machdep/m68k/snd_dspdev.c",
+    "object": "P831_M4_snd_dspdev.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_dspdev.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_dspqueue.c": {
+    "source": "src/machdep/m68k/snd_dspqueue.c",
+    "object": "P831_M4_snd_dspqueue.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_dspqueue.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_link.c": {
+    "source": "src/machdep/m68k/snd_link.c",
+    "object": "P831_M4_snd_link.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_link.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_rcv.c": {
+    "source": "src/machdep/m68k/snd_rcv.c",
+    "object": "P831_M4_snd_rcv.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_rcv.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_reply.c": {
+    "source": "src/machdep/m68k/snd_reply.c",
+    "object": "P831_M4_snd_reply.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_reply.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_server.c": {
+    "source": "src/machdep/m68k/snd_server.c",
+    "object": "P831_M4_snd_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_stream.c": {
+    "source": "src/machdep/m68k/snd_stream.c",
+    "object": "P831_M4_snd_stream.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_stream.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/snd_unix.c": {
+    "source": "src/machdep/m68k/snd_unix.c",
+    "object": "P831_M4_snd_unix.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_snd_unix.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/st.c": {
+    "source": "src/machdep/m68k/st.c",
+    "object": "P831_M4_st.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_st.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/swapgeneric.c": {
+    "source": "src/machdep/m68k/swapgeneric.c",
+    "object": "P831_M4_swapgeneric.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_swapgeneric.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/trap.c": {
+    "source": "src/machdep/m68k/trap.c",
+    "object": "P831_M4_trap.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_trap.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/tty_pty.c": {
+    "source": "src/bsd/kern/tty_pty.c",
+    "object": "P831_M4_tty_pty.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_tty_pty.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/udivdi3.c": {
+    "source": "src/machdep/m68k/udivdi3.c",
+    "object": "P831_M4_udivdi3.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_udivdi3.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/ufs_machdep.c": {
+    "source": "src/machdep/m68k/ufs_machdep.c",
+    "object": "P831_M4_ufs_machdep.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_ufs_machdep.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/umoddi3.c": {
+    "source": "src/machdep/m68k/umoddi3.c",
+    "object": "P831_M4_umoddi3.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_umoddi3.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/video.c": {
+    "source": "src/machdep/m68k/video.c",
+    "object": "P831_M4_video.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_video.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/vm_machdep.c": {
+    "source": "src/machdep/m68k/vm_machdep.c",
+    "object": "P831_M4_vm_machdep.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_vm_machdep.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_unix.c": {
+    "source": "src/vm/vm_unix.c",
+    "object": "P831_M4_vm_unix.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_vm_unix.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/zs.c": {
+    "source": "src/machdep/m68k/zs.c",
+    "object": "P831_M4_zs.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_zs.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/machdep/m68k/zscom.c": {
+    "source": "src/machdep/m68k/zscom.c",
+    "object": "P831_M4_zscom.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M4_zscom.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/af.c": {
+    "source": "src/bsd/net/af.c",
+    "object": "P831_M5_af.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_af.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ast.c": {
+    "source": "src/kern/ast.c",
+    "object": "P831_M5_ast.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ast.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/auth_kern.c": {
+    "source": "src/bsd/rpc/auth_kern.c",
+    "object": "P831_M5_auth_kern.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_auth_kern.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/authunix_prot.c": {
+    "source": "src/bsd/rpc/authunix_prot.c",
+    "object": "P831_M5_authunix_prot.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_authunix_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/bootparam_xdr.c": {
+    "source": "src/bsd/rpc/bootparam_xdr.c",
+    "object": "P831_M5_bootparam_xdr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_bootparam_xdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/callout.c": {
+    "source": "src/kern/callout.c",
+    "object": "P831_M5_callout.o",
+    "reference": "08_build/runs/m4p822-cc/out/M822_callout.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/clnt_kudp.c": {
+    "source": "src/bsd/rpc/clnt_kudp.c",
+    "object": "P831_M5_clnt_kudp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_clnt_kudp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/clnt_perror.c": {
+    "source": "src/bsd/rpc/clnt_perror.c",
+    "object": "P831_M5_clnt_perror.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_clnt_perror.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/cmu_syscalls.c": {
+    "source": "src/bsd/kern/cmu_syscalls.c",
+    "object": "P831_M5_cmu_syscalls.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_cmu_syscalls.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/exc_server.c": {
+    "source": "src/mach/exc_server.c",
+    "object": "P831_M5_exc_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_exc_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/exception.c": {
+    "source": "src/kern/exception.c",
+    "object": "P831_M5_exception.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_exception.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/specfs/fifo_vnodeops.c": {
+    "source": "src/bsd/specfs/fifo_vnodeops.c",
+    "object": "P831_M5_fifo_vnodeops.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_fifo_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/host.c": {
+    "source": "src/kern/host.c",
+    "object": "P831_M5_host.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_host.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/if.c": {
+    "source": "src/bsd/net/if.c",
+    "object": "P831_M5_if.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_if.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/if_ether.c": {
+    "source": "src/bsd/netinet/if_ether.c",
+    "object": "P831_M5_if_ether.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_if_ether.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/if_loop.c": {
+    "source": "src/bsd/net/if_loop.c",
+    "object": "P831_M5_if_loop.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_if_loop.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/if_venip.c": {
+    "source": "src/bsd/net/if_venip.c",
+    "object": "P831_M5_if_venip.o",
+    "reference": "08_build/runs/m4p830-cc/out/M830_if_venip.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/igmp.c": {
+    "source": "src/bsd/netinet/igmp.c",
+    "object": "P831_M5_igmp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_igmp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/in.c": {
+    "source": "src/bsd/netinet/in.c",
+    "object": "P831_M5_in.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_in.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/in_pcb.c": {
+    "source": "src/bsd/netinet/in_pcb.c",
+    "object": "P831_M5_in_pcb.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_in_pcb.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/init_main.c": {
+    "source": "src/bsd/kern/init_main.c",
+    "object": "P831_M5_init_main.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_init_main.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/ip_icmp.c": {
+    "source": "src/bsd/netinet/ip_icmp.c",
+    "object": "P831_M5_ip_icmp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ip_icmp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/ip_input.c": {
+    "source": "src/bsd/netinet/ip_input.c",
+    "object": "P831_M5_ip_input.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ip_input.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/ip_mroute.c": {
+    "source": "src/bsd/netinet/ip_mroute.c",
+    "object": "P831_M5_ip_mroute.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ip_mroute.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/ip_output.c": {
+    "source": "src/bsd/netinet/ip_output.c",
+    "object": "P831_M5_ip_output.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ip_output.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_entry.c": {
+    "source": "src/ipc/ipc_entry.c",
+    "object": "P831_M5_ipc_entry.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_entry.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_hash.c": {
+    "source": "src/ipc/ipc_hash.c",
+    "object": "P831_M5_ipc_hash.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_hash.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ipc_host.c": {
+    "source": "src/kern/ipc_host.c",
+    "object": "P831_M5_ipc_host.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_host.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_init.c": {
+    "source": "src/ipc/ipc_init.c",
+    "object": "P831_M5_ipc_init.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_init.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_kmsg.c": {
+    "source": "src/ipc/ipc_kmsg.c",
+    "object": "P831_M5_ipc_kmsg.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_kmsg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ipc_kobject.c": {
+    "source": "src/kern/ipc_kobject.c",
+    "object": "P831_M5_ipc_kobject.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_kobject.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_marequest.c": {
+    "source": "src/ipc/ipc_marequest.c",
+    "object": "P831_M5_ipc_marequest.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_marequest.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ipc_mig.c": {
+    "source": "src/kern/ipc_mig.c",
+    "object": "P831_M5_ipc_mig.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_mig.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_mqueue.c": {
+    "source": "src/ipc/ipc_mqueue.c",
+    "object": "P831_M5_ipc_mqueue.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_mqueue.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_notify.c": {
+    "source": "src/ipc/ipc_notify.c",
+    "object": "P831_M5_ipc_notify.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_notify.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_object.c": {
+    "source": "src/ipc/ipc_object.c",
+    "object": "P831_M5_ipc_object.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_object.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_port.c": {
+    "source": "src/ipc/ipc_port.c",
+    "object": "P831_M5_ipc_port.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_pset.c": {
+    "source": "src/ipc/ipc_pset.c",
+    "object": "P831_M5_ipc_pset.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_pset.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_right.c": {
+    "source": "src/ipc/ipc_right.c",
+    "object": "P831_M5_ipc_right.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_right.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ipc_sched.c": {
+    "source": "src/kern/ipc_sched.c",
+    "object": "P831_M5_ipc_sched.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_sched.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_space.c": {
+    "source": "src/ipc/ipc_space.c",
+    "object": "P831_M5_ipc_space.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_space.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_splay.c": {
+    "source": "src/ipc/ipc_splay.c",
+    "object": "P831_M5_ipc_splay.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_splay.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_table.c": {
+    "source": "src/ipc/ipc_table.c",
+    "object": "P831_M5_ipc_table.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_table.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/ipc_thread.c": {
+    "source": "src/ipc/ipc_thread.c",
+    "object": "P831_M5_ipc_thread.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_thread.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ipc_tt.c": {
+    "source": "src/kern/ipc_tt.c",
+    "object": "P831_M5_ipc_tt.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_tt.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ipc_xxx.c": {
+    "source": "src/kern/ipc_xxx.c",
+    "object": "P831_M5_ipc_xxx.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ipc_xxx.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/kalloc.c": {
+    "source": "src/kern/kalloc.c",
+    "object": "P831_M5_kalloc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kalloc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/kdp.c": {
+    "source": "src/kern/kdp.c",
+    "object": "P831_M5_kdp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kdp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/kdp_udp.c": {
+    "source": "src/kern/kdp_udp.c",
+    "object": "P831_M5_kdp_udp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kdp_udp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_acct.c": {
+    "source": "src/bsd/kern/kern_acct.c",
+    "object": "P831_M5_kern_acct.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_acct.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_clock.c": {
+    "source": "src/bsd/kern/kern_clock.c",
+    "object": "P831_M5_kern_clock.o",
+    "reference": "08_build/runs/m4p822-cc/out/M822_kern_clock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_core.c": {
+    "source": "src/bsd/kern/kern_core.c",
+    "object": "P831_M5_kern_core.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_core.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_descrip.c": {
+    "source": "src/bsd/kern/kern_descrip.c",
+    "object": "P831_M5_kern_descrip.o",
+    "reference": "08_build/runs/m4p822-cc/out/M822_kern_descrip.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_exit.c": {
+    "source": "src/bsd/kern/kern_exit.c",
+    "object": "P831_M5_kern_exit.o",
+    "reference": "08_build/runs/m4p822-cc/out/M822_kern_exit.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_fork.c": {
+    "source": "src/bsd/kern/kern_fork.c",
+    "object": "P831_M5_kern_fork.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_fork.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_mman.c": {
+    "source": "src/bsd/kern/kern_mman.c",
+    "object": "P831_M5_kern_mman.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_mman.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kernserv/kern_notify.c": {
+    "source": "src/kernserv/kern_notify.c",
+    "object": "P831_M5_kern_notify.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_notify.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_physio.c": {
+    "source": "src/bsd/kern/kern_physio.c",
+    "object": "P831_M5_kern_physio.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_physio.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_proc.c": {
+    "source": "src/bsd/kern/kern_proc.c",
+    "object": "P831_M5_kern_proc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_proc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_prot.c": {
+    "source": "src/bsd/kern/kern_prot.c",
+    "object": "P831_M5_kern_prot.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_resource.c": {
+    "source": "src/bsd/kern/kern_resource.c",
+    "object": "P831_M5_kern_resource.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_resource.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kernserv/kern_server.c": {
+    "source": "src/kernserv/kern_server.c",
+    "object": "P831_M5_kern_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kernserv/kern_server_handler.c": {
+    "source": "src/kernserv/kern_server_handler.c",
+    "object": "P831_M5_kern_server_handler.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_server_handler.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kernserv/kern_server_reply_user.c": {
+    "source": "src/kernserv/kern_server_reply_user.c",
+    "object": "P831_M5_kern_server_reply_user.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_server_reply_user.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_shutdown.c": {
+    "source": "src/bsd/kern/kern_shutdown.c",
+    "object": "P831_M5_kern_shutdown.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_shutdown.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_sig.c": {
+    "source": "src/bsd/kern/kern_sig.c",
+    "object": "P831_M5_kern_sig.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_sig.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_subr.c": {
+    "source": "src/bsd/kern/kern_subr.c",
+    "object": "P831_M5_kern_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_synch.c": {
+    "source": "src/bsd/kern/kern_synch.c",
+    "object": "P831_M5_kern_synch.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_synch.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_time.c": {
+    "source": "src/bsd/kern/kern_time.c",
+    "object": "P831_M5_kern_time.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_time.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_uname.c": {
+    "source": "src/bsd/kern/kern_uname.c",
+    "object": "P831_M5_kern_uname.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_uname.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_xxx.c": {
+    "source": "src/bsd/kern/kern_xxx.c",
+    "object": "P831_M5_kern_xxx.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kern_xxx.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/kernel_stack.c": {
+    "source": "src/kern/kernel_stack.c",
+    "object": "P831_M5_kernel_stack.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_kernel_stack.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/lock.c": {
+    "source": "src/kern/lock.c",
+    "object": "P831_M5_lock.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_lock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mach_clock.c": {
+    "source": "src/kern/mach_clock.c",
+    "object": "P831_M5_mach_clock.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_clock.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/mach_debug.c": {
+    "source": "src/ipc/mach_debug.c",
+    "object": "P831_M5_mach_debug.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_debug.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach_debug/mach_debug_server.c": {
+    "source": "src/mach_debug/mach_debug_server.c",
+    "object": "P831_M5_mach_debug_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_debug_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mach_factor.c": {
+    "source": "src/kern/mach_factor.c",
+    "object": "P831_M5_mach_factor.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_factor.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mach_fat.c": {
+    "source": "src/kern/mach_fat.c",
+    "object": "P831_M5_mach_fat.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_fat.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mach_header.c": {
+    "source": "src/kern/mach_header.c",
+    "object": "P831_M5_mach_header.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_header.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/mach_host_server.c": {
+    "source": "src/mach/mach_host_server.c",
+    "object": "P831_M5_mach_host_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_host_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mach_init.c": {
+    "source": "src/kern/mach_init.c",
+    "object": "P831_M5_mach_init.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_init.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mach_loader.c": {
+    "source": "src/kern/mach_loader.c",
+    "object": "P831_M5_mach_loader.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_loader.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/mach_msg.c": {
+    "source": "src/ipc/mach_msg.c",
+    "object": "P831_M5_mach_msg.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_msg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mach_net.c": {
+    "source": "src/kern/mach_net.c",
+    "object": "P831_M5_mach_net.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_net.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/ipc/mach_port.c": {
+    "source": "src/ipc/mach_port.c",
+    "object": "P831_M5_mach_port.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/mach_port_server.c": {
+    "source": "src/mach/mach_port_server.c",
+    "object": "P831_M5_mach_port_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_port_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/mach_server.c": {
+    "source": "src/mach/mach_server.c",
+    "object": "P831_M5_mach_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/mach_signal.c": {
+    "source": "src/bsd/kern/mach_signal.c",
+    "object": "P831_M5_mach_signal.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mach_signal.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/machine.c": {
+    "source": "src/kern/machine.c",
+    "object": "P831_M5_machine.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_machine.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/mfs_prim.c": {
+    "source": "src/kern/mfs_prim.c",
+    "object": "P831_M5_mfs_prim.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mfs_prim.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/miniMon.c": {
+    "source": "src/kern/miniMon.c",
+    "object": "P831_M5_miniMon.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_miniMon.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/mountxdr.c": {
+    "source": "src/bsd/rpc/mountxdr.c",
+    "object": "P831_M5_mountxdr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_mountxdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/netbuf.c": {
+    "source": "src/bsd/net/netbuf.c",
+    "object": "P831_M5_netbuf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_netbuf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/netif.c": {
+    "source": "src/bsd/net/netif.c",
+    "object": "P831_M5_netif.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_netif.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/netisr.c": {
+    "source": "src/bsd/net/netisr.c",
+    "object": "P831_M5_netisr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_netisr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_client.c": {
+    "source": "src/bsd/nfs/nfs_client.c",
+    "object": "P831_M5_nfs_client.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_client.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_common.c": {
+    "source": "src/bsd/nfs/nfs_common.c",
+    "object": "P831_M5_nfs_common.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_common.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_export.c": {
+    "source": "src/bsd/nfs/nfs_export.c",
+    "object": "P831_M5_nfs_export.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_export.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_server.c": {
+    "source": "src/bsd/nfs/nfs_server.c",
+    "object": "P831_M5_nfs_server.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_server.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_subr.c": {
+    "source": "src/bsd/nfs/nfs_subr.c",
+    "object": "P831_M5_nfs_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_vfsops.c": {
+    "source": "src/bsd/nfs/nfs_vfsops.c",
+    "object": "P831_M5_nfs_vfsops.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_vfsops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_vnodeops.c": {
+    "source": "src/bsd/nfs/nfs_vnodeops.c",
+    "object": "P831_M5_nfs_vnodeops.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/nfs/nfs_xdr.c": {
+    "source": "src/bsd/nfs/nfs_xdr.c",
+    "object": "P831_M5_nfs_xdr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_nfs_xdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/pmap_kgetport.c": {
+    "source": "src/bsd/rpc/pmap_kgetport.c",
+    "object": "P831_M5_pmap_kgetport.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_pmap_kgetport.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/pmap_krmt.c": {
+    "source": "src/bsd/rpc/pmap_krmt.c",
+    "object": "P831_M5_pmap_krmt.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_pmap_krmt.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/pmap_prot.c": {
+    "source": "src/bsd/rpc/pmap_prot.c",
+    "object": "P831_M5_pmap_prot.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_pmap_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/port_allocate.c": {
+    "source": "src/mach/port_allocate.c",
+    "object": "P831_M5_port_allocate.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_port_allocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/port_deallocate.c": {
+    "source": "src/mach/port_deallocate.c",
+    "object": "P831_M5_port_deallocate.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_port_deallocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/port_set_add.c": {
+    "source": "src/mach/port_set_add.c",
+    "object": "P831_M5_port_set_add.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_port_set_add.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/port_set_allocate.c": {
+    "source": "src/mach/port_set_allocate.c",
+    "object": "P831_M5_port_set_allocate.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_port_set_allocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/port_set_deallocate.c": {
+    "source": "src/mach/port_set_deallocate.c",
+    "object": "P831_M5_port_set_deallocate.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_port_set_deallocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/power.c": {
+    "source": "src/kern/power.c",
+    "object": "P831_M5_power.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_power.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/priority.c": {
+    "source": "src/kern/priority.c",
+    "object": "P831_M5_priority.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_priority.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/processor.c": {
+    "source": "src/kern/processor.c",
+    "object": "P831_M5_processor.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_processor.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/queue.c": {
+    "source": "src/kern/queue.c",
+    "object": "P831_M5_queue.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_queue.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/raw_cb.c": {
+    "source": "src/bsd/net/raw_cb.c",
+    "object": "P831_M5_raw_cb.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_raw_cb.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/raw_ip.c": {
+    "source": "src/bsd/netinet/raw_ip.c",
+    "object": "P831_M5_raw_ip.o",
+    "reference": "08_build/runs/m4p822-cc/out/M822_raw_ip.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/raw_usrreq.c": {
+    "source": "src/bsd/net/raw_usrreq.c",
+    "object": "P831_M5_raw_usrreq.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_raw_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/net/route.c": {
+    "source": "src/bsd/net/route.c",
+    "object": "P831_M5_route.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_route.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/rpc_callmsg.c": {
+    "source": "src/bsd/rpc/rpc_callmsg.c",
+    "object": "P831_M5_rpc_callmsg.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_rpc_callmsg.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/rpc_prot.c": {
+    "source": "src/bsd/rpc/rpc_prot.c",
+    "object": "P831_M5_rpc_prot.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_rpc_prot.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/sched_prim.c": {
+    "source": "src/kern/sched_prim.c",
+    "object": "P831_M5_sched_prim.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_sched_prim.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/specfs/spec_subr.c": {
+    "source": "src/bsd/specfs/spec_subr.c",
+    "object": "P831_M5_spec_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_spec_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/specfs/spec_vfsops.c": {
+    "source": "src/bsd/specfs/spec_vfsops.c",
+    "object": "P831_M5_spec_vfsops.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_spec_vfsops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/specfs/spec_vnodeops.c": {
+    "source": "src/bsd/specfs/spec_vnodeops.c",
+    "object": "P831_M5_spec_vnodeops.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_spec_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/subr_kudp.c": {
+    "source": "src/bsd/rpc/subr_kudp.c",
+    "object": "P831_M5_subr_kudp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_subr_kudp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/subr_log.c": {
+    "source": "src/bsd/kern/subr_log.c",
+    "object": "P831_M5_subr_log.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_subr_log.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/subr_prf.c": {
+    "source": "src/bsd/kern/subr_prf.c",
+    "object": "P831_M5_subr_prf.o",
+    "reference": "08_build/runs/m4p822-cc/out/M822_subr_prf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/subr_xxx.c": {
+    "source": "src/bsd/kern/subr_xxx.c",
+    "object": "P831_M5_subr_xxx.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_subr_xxx.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/svc.c": {
+    "source": "src/bsd/rpc/svc.c",
+    "object": "P831_M5_svc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_svc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/svc_auth.c": {
+    "source": "src/bsd/rpc/svc_auth.c",
+    "object": "P831_M5_svc_auth.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_svc_auth.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/svc_auth_unix.c": {
+    "source": "src/bsd/rpc/svc_auth_unix.c",
+    "object": "P831_M5_svc_auth_unix.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_svc_auth_unix.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/svc_kudp.c": {
+    "source": "src/bsd/rpc/svc_kudp.c",
+    "object": "P831_M5_svc_kudp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_svc_kudp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/swapfs/swapfs.c": {
+    "source": "src/bsd/swapfs/swapfs.c",
+    "object": "P831_M5_swapfs.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_swapfs.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/sys_generic.c": {
+    "source": "src/bsd/kern/sys_generic.c",
+    "object": "P831_M5_sys_generic.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_sys_generic.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/sys_socket.c": {
+    "source": "src/bsd/kern/sys_socket.c",
+    "object": "P831_M5_sys_socket.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_sys_socket.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/syscall_subr.c": {
+    "source": "src/kern/syscall_subr.c",
+    "object": "P831_M5_syscall_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_syscall_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/syscall_sw.c": {
+    "source": "src/kern/syscall_sw.c",
+    "object": "P831_M5_syscall_sw.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_syscall_sw.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/task.c": {
+    "source": "src/kern/task.c",
+    "object": "P831_M5_task.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_task.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/task_set_special_port.c": {
+    "source": "src/mach/task_set_special_port.c",
+    "object": "P831_M5_task_set_special_port.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_task_set_special_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/tcp_debug.c": {
+    "source": "src/bsd/netinet/tcp_debug.c",
+    "object": "P831_M5_tcp_debug.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tcp_debug.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/tcp_input.c": {
+    "source": "src/bsd/netinet/tcp_input.c",
+    "object": "P831_M5_tcp_input.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tcp_input.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/tcp_output.c": {
+    "source": "src/bsd/netinet/tcp_output.c",
+    "object": "P831_M5_tcp_output.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tcp_output.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/tcp_subr.c": {
+    "source": "src/bsd/netinet/tcp_subr.c",
+    "object": "P831_M5_tcp_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tcp_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/tcp_timer.c": {
+    "source": "src/bsd/netinet/tcp_timer.c",
+    "object": "P831_M5_tcp_timer.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tcp_timer.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/tcp_usrreq.c": {
+    "source": "src/bsd/netinet/tcp_usrreq.c",
+    "object": "P831_M5_tcp_usrreq.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tcp_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/thread.c": {
+    "source": "src/kern/thread.c",
+    "object": "P831_M5_thread.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_thread.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/thread_get_special_port.c": {
+    "source": "src/mach/thread_get_special_port.c",
+    "object": "P831_M5_thread_get_special_port.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_thread_get_special_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/thread_set_special_port.c": {
+    "source": "src/mach/thread_set_special_port.c",
+    "object": "P831_M5_thread_set_special_port.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_thread_set_special_port.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/thread_swap.c": {
+    "source": "src/kern/thread_swap.c",
+    "object": "P831_M5_thread_swap.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_thread_swap.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/time_stamp.c": {
+    "source": "src/kern/time_stamp.c",
+    "object": "P831_M5_time_stamp.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_time_stamp.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/timer.c": {
+    "source": "src/kern/timer.c",
+    "object": "P831_M5_timer.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_timer.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/tty.c": {
+    "source": "src/bsd/kern/tty.c",
+    "object": "P831_M5_tty.o",
+    "reference": "08_build/runs/m4p824-cc/out/M824_tty.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/tty_subr.c": {
+    "source": "src/bsd/kern/tty_subr.c",
+    "object": "P831_M5_tty_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tty_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/tty_tty.c": {
+    "source": "src/bsd/kern/tty_tty.c",
+    "object": "P831_M5_tty_tty.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_tty_tty.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/netinet/udp_usrreq.c": {
+    "source": "src/bsd/netinet/udp_usrreq.c",
+    "object": "P831_M5_udp_usrreq.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_udp_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_alloc.c": {
+    "source": "src/bsd/ufs/ufs_alloc.c",
+    "object": "P831_M5_ufs_alloc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_alloc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_bmap.c": {
+    "source": "src/bsd/ufs/ufs_bmap.c",
+    "object": "P831_M5_ufs_bmap.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_bmap.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_dir.c": {
+    "source": "src/bsd/ufs/ufs_dir.c",
+    "object": "P831_M5_ufs_dir.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_dir.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_dsort.c": {
+    "source": "src/bsd/ufs/ufs_dsort.c",
+    "object": "P831_M5_ufs_dsort.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_dsort.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_inode.c": {
+    "source": "src/bsd/ufs/ufs_inode.c",
+    "object": "P831_M5_ufs_inode.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_inode.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_lockf.c": {
+    "source": "src/bsd/ufs/ufs_lockf.c",
+    "object": "P831_M5_ufs_lockf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_lockf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_subr.c": {
+    "source": "src/bsd/ufs/ufs_subr.c",
+    "object": "P831_M5_ufs_subr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_subr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_vfsops.c": {
+    "source": "src/bsd/ufs/ufs_vfsops.c",
+    "object": "P831_M5_ufs_vfsops.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_vfsops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/ufs/ufs_vnodeops.c": {
+    "source": "src/bsd/ufs/ufs_vnodeops.c",
+    "object": "P831_M5_ufs_vnodeops.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ufs_vnodeops.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_domain.c": {
+    "source": "src/bsd/kern/uipc_domain.c",
+    "object": "P831_M5_uipc_domain.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_uipc_domain.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_mbuf.c": {
+    "source": "src/bsd/kern/uipc_mbuf.c",
+    "object": "P831_M5_uipc_mbuf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_uipc_mbuf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_pipe.c": {
+    "source": "src/bsd/kern/uipc_pipe.c",
+    "object": "P831_M5_uipc_pipe.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_uipc_pipe.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_socket.c": {
+    "source": "src/bsd/kern/uipc_socket.c",
+    "object": "P831_M5_uipc_socket.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_uipc_socket.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_socket2.c": {
+    "source": "src/bsd/kern/uipc_socket2.c",
+    "object": "P831_M5_uipc_socket2.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_uipc_socket2.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_syscalls.c": {
+    "source": "src/bsd/kern/uipc_syscalls.c",
+    "object": "P831_M5_uipc_syscalls.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_uipc_syscalls.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/uipc_usrreq.c": {
+    "source": "src/bsd/kern/uipc_usrreq.c",
+    "object": "P831_M5_uipc_usrreq.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_uipc_usrreq.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/uxkern/ux_exception.c": {
+    "source": "src/uxkern/ux_exception.c",
+    "object": "P831_M5_ux_exception.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_ux_exception.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs.c": {
+    "source": "src/bsd/kern/vfs.c",
+    "object": "P831_M5_vfs.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/vfs/vfs_bio.c": {
+    "source": "src/bsd/vfs/vfs_bio.c",
+    "object": "P831_M5_vfs_bio.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs_bio.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs_dnlc.c": {
+    "source": "src/bsd/kern/vfs_dnlc.c",
+    "object": "P831_M5_vfs_dnlc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs_dnlc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs_io.c": {
+    "source": "src/bsd/kern/vfs_io.c",
+    "object": "P831_M5_vfs_io.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs_io.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs_lookup.c": {
+    "source": "src/bsd/kern/vfs_lookup.c",
+    "object": "P831_M5_vfs_lookup.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs_lookup.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs_pathname.c": {
+    "source": "src/bsd/kern/vfs_pathname.c",
+    "object": "P831_M5_vfs_pathname.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs_pathname.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs_syscalls.c": {
+    "source": "src/bsd/kern/vfs_syscalls.c",
+    "object": "P831_M5_vfs_syscalls.o",
+    "reference": "08_build/runs/m4p822-cc/out/M822_vfs_syscalls.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs_vnode.c": {
+    "source": "src/bsd/kern/vfs_vnode.c",
+    "object": "P831_M5_vfs_vnode.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs_vnode.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/vfs_xxx.c": {
+    "source": "src/bsd/kern/vfs_xxx.c",
+    "object": "P831_M5_vfs_xxx.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vfs_xxx.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/vm_deallocate.c": {
+    "source": "src/mach/vm_deallocate.c",
+    "object": "P831_M5_vm_deallocate.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_deallocate.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_fault.c": {
+    "source": "src/vm/vm_fault.c",
+    "object": "P831_M5_vm_fault.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_fault.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_init.c": {
+    "source": "src/vm/vm_init.c",
+    "object": "P831_M5_vm_init.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_init.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_kern.c": {
+    "source": "src/vm/vm_kern.c",
+    "object": "P831_M5_vm_kern.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_kern.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_map.c": {
+    "source": "src/vm/vm_map.c",
+    "object": "P831_M5_vm_map.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_map.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_mem_region.c": {
+    "source": "src/vm/vm_mem_region.c",
+    "object": "P831_M5_vm_mem_region.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_mem_region.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_object.c": {
+    "source": "src/vm/vm_object.c",
+    "object": "P831_M5_vm_object.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_object.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_pageout.c": {
+    "source": "src/vm/vm_pageout.c",
+    "object": "P831_M5_vm_pageout.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_pageout.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_pager.c": {
+    "source": "src/vm/vm_pager.c",
+    "object": "P831_M5_vm_pager.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_pager.o",
+    "file_equal": false,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_policy.c": {
+    "source": "src/vm/vm_policy.c",
+    "object": "P831_M5_vm_policy.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_policy.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/mach/vm_read.c": {
+    "source": "src/mach/vm_read.c",
+    "object": "P831_M5_vm_read.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_read.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_resident.c": {
+    "source": "src/vm/vm_resident.c",
+    "object": "P831_M5_vm_resident.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_resident.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_synchronize.c": {
+    "source": "src/vm/vm_synchronize.c",
+    "object": "P831_M5_vm_synchronize.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_synchronize.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vm_user.c": {
+    "source": "src/vm/vm_user.c",
+    "object": "P831_M5_vm_user.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vm_user.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/vm/vnode_pager.c": {
+    "source": "src/vm/vnode_pager.c",
+    "object": "P831_M5_vnode_pager.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vnode_pager.o",
+    "file_equal": false,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/dev/vol.c": {
+    "source": "src/bsd/dev/vol.c",
+    "object": "P831_M5_vol.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_vol.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/xdr.c": {
+    "source": "src/bsd/rpc/xdr.c",
+    "object": "P831_M5_xdr.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_xdr.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/xdr_array.c": {
+    "source": "src/bsd/rpc/xdr_array.c",
+    "object": "P831_M5_xdr_array.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_xdr_array.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/xdr_mbuf.c": {
+    "source": "src/bsd/rpc/xdr_mbuf.c",
+    "object": "P831_M5_xdr_mbuf.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_xdr_mbuf.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/xdr_mem.c": {
+    "source": "src/bsd/rpc/xdr_mem.c",
+    "object": "P831_M5_xdr_mem.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_xdr_mem.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/rpc/xdr_reference.c": {
+    "source": "src/bsd/rpc/xdr_reference.c",
+    "object": "P831_M5_xdr_reference.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_xdr_reference.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/zalloc.c": {
+    "source": "src/kern/zalloc.c",
+    "object": "P831_M5_zalloc.o",
+    "reference": "08_build/runs/m7p787-cc1/out/M5_zalloc.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/kern_exec.c": {
+    "source": "src/bsd/kern/kern_exec.c",
+    "object": "P831_R_kern_exec.o",
+    "reference": "08_build/runs/m7p787-cc1/out/R_kern_exec.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/bsd/kern/mach_process.c": {
+    "source": "src/bsd/kern/mach_process.c",
+    "object": "P831_R_mach_process.o",
+    "reference": "08_build/runs/m7p787-cc1/out/R_mach_process.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   },
+   "src/kern/ns_timer.c": {
+    "source": "src/kern/ns_timer.c",
+    "object": "P831_R_ns_timer.o",
+    "reference": "08_build/runs/m7p787-cc1/out/R_ns_timer.o",
+    "file_equal": true,
+    "canon_equal": true,
+    "sig_equal": true,
+    "stderr_equal": true,
+    "stderr": null
+   }
+  }
+ }
+}

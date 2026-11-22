@@ -1,0 +1,39 @@
+--- 07_kernel/src/bsd/ufs/ufs_inode.c
++++ 07_kernel/v183.34/sparc/src/bsd/ufs/ufs_inode.c
+@@ -468,7 +468,11 @@
+ 	}
+ 	dp = bp->b_un.b_dino;
+ 	dp += itoo(fs, ino);
++#if	sparc	/* plan 861 (SPARC): NeXTMach ufs_inode.c structure assignment (original _memcpy, 0x80) */
++	ip->i_ic = dp->di_ic;	/* plan 861 (SPARC) */
++#else	/* plan 861 (SPARC) */
+ 	byte_swap_inode_in(dp, ip);	/* plan 215 (original 0x140b29) */
++#endif	/* plan 861 (SPARC) */
+ 	VN_INIT(ITOV(ip), mp->m_vfsp, IFTOVT(ip->i_mode), ip->i_rdev);
+ 	if (ino == (ino_t)ROOTINO) {
+ 		ITOV(ip)->v_flag |= VROOT;
+@@ -643,15 +647,24 @@
+ 			|| ((dp->di_gen + 1 == ip->i_gen)
+ 			&& (ip->i_flag & IFREE)));
+ 		ip->i_flag &= ~IFREE;
++#if	sparc	/* plan 861 (SPARC): NeXTMach ufs_inode.c structure assignment (original _memcpy, 0x80) */
++		dp->di_ic = ip->i_ic;	/* plan 861 (SPARC) */
++#else	/* plan 861 (SPARC) */
+ 		byte_swap_inode_out(ip, dp);	/* plan 215 (original 0x140fc7) */
++#endif	/* plan 861 (SPARC) */
+ 		/*
+ 		 * If this is a user mounted filesystem, we need to
+ 		 * restore the real uid and gid before updating the inode.
+ 		 */
+ 		 if (ITOV(ip)->v_vfsp->vfs_uid) {
+ 			 /* plan 215 (original 0x140fdc): 32-bit swap stored in 16 bits */
++#if	sparc	/* plan 861 (SPARC): NeXTMach ufs_inode.c uid/gid assignment (original lduh) */
++			 dp->di_uid = ip->i_ruid;	/* plan 861 (SPARC) */
++			 dp->di_gid = ip->i_rgid;	/* plan 861 (SPARC) */
++#else	/* plan 861 (SPARC) */
+ 			 dp->di_uid = NXSwapHostLongToBig(ip->i_ruid);
+ 			 dp->di_gid = NXSwapHostLongToBig(ip->i_rgid);
++#endif	/* plan 861 (SPARC) */
+ 		 }
+ #else
+ 		dp->di_ic = ip->i_ic;		/* structure assignment */

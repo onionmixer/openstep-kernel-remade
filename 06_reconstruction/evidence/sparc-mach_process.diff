@@ -1,0 +1,26 @@
+--- 07_kernel/src/bsd/kern/mach_process.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/mach_process.c
+@@ -166,8 +166,11 @@
+ #else	NeXT
+ 		locr0 = thread->u_address.uthread->uu_ar0;
+ #endif	NeXT
++#if	sparc	/* plan 930 (SPARC): the SPARC original _ptrace never reads uap->addr (no PC write; 0xf0013acc-0xf0013d2c); authored from the bytes (D024) */
++#else	/* plan 930 (SPARC) */
+ 		if ((int)uap->addr != 1)
+ 			locr0[PC] = (int)uap->addr;
++#endif	/* plan 930 (SPARC) */
+ 		if ((unsigned)uap->data > NSIG)
+ 			goto error;
+ 
+@@ -185,8 +188,11 @@
+ 		    thread->u_address.uthread->uu_cursig = uap->data;
+ #endif	NeXT
+ 
++#if	sparc	/* plan 930 (SPARC): no PSL_T on SPARC (the SDK sparc psl.h has none); the original has no PT_STEP test here; authored from the bytes (D024) */
++#else	/* plan 930 (SPARC) */
+ 		if (uap->req == PT_STEP) 
+ 			locr0[PS] |= PSL_T;
++#endif	/* plan 930 (SPARC) */
+ 	resume:
+ 		p->p_stat = SRUN;
+ 		if (p->thread && p->p_cursig)

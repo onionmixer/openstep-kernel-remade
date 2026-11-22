@@ -1,0 +1,12 @@
+--- 07_kernel/src/vm/vm_unix.c
++++ 07_kernel/v183.34/sparc/src/vm/vm_unix.c
+@@ -316,6 +316,9 @@
+ 	task_t		task;
+  	kern_return_t	result;
+ 	boolean_t	inherit = TRUE;	/* plan 221.1: variant l1 (s5p199-v2) */
++#if	sparc	/* plan 928 (SPARC): the SPARC original _procdup calls _flush_user_windows_to_stack first (0xf008a084); authored from the bytes (D024) */
++	flush_user_windows_to_stack();
++#endif	/* plan 928 (SPARC) */
+ 
+ 	if (parent->task == kernel_task)	/* plan 221 (original 0x17be58) */
+ 		inherit = FALSE;

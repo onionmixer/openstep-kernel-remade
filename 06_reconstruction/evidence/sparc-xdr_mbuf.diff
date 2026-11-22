@@ -1,0 +1,35 @@
+--- 07_kernel/src/bsd/rpc/xdr_mbuf.c
++++ 07_kernel/v183.34/sparc/src/bsd/rpc/xdr_mbuf.c
+@@ -92,7 +92,10 @@
+ 			return (FALSE);
+ 		}
+ 	}
+-	*lp = ntohl(*((long *)(xdrs->x_private)));
++	if (((int)xdrs->x_private & 3) || ((int)lp & 3))	/* plan 880 (SPARC) */
++		bcopy(xdrs->x_private, (caddr_t)lp, sizeof(long));	/* plan 880 (SPARC) */
++	else	/* plan 880 (SPARC) */
++		*lp = ntohl(*((long *)(xdrs->x_private)));	/* plan 880 (SPARC) */
+ 	xdrs->x_private += sizeof(long);
+ 	return (TRUE);
+ }
+@@ -119,7 +122,10 @@
+ 			return (FALSE);
+ 		}
+ 	}
+-	*(long *)xdrs->x_private = htonl(*lp);
++	if (((int)xdrs->x_private & 3) || ((int)lp & 3))	/* plan 880 (SPARC) */
++		bcopy((caddr_t)lp, xdrs->x_private, sizeof(long));	/* plan 880 (SPARC) */
++	else	/* plan 880 (SPARC) */
++		*(long *)xdrs->x_private = htonl(*lp);	/* plan 880 (SPARC) */
+ 	xdrs->x_private += sizeof(long);
+ 	return (TRUE);
+ }
+@@ -293,6 +299,8 @@
+ 	long *buf = 0;
+ 
+ 	if (xdrs->x_handy >= len) {
++		if ((int)xdrs->x_private & 3)	/* plan 880 (SPARC) */
++			return (0);	/* plan 880 (SPARC) */
+ 		xdrs->x_handy -= len;
+ 		buf = (long *) xdrs->x_private;
+ 		xdrs->x_private += len;

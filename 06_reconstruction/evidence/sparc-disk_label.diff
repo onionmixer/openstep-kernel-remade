@@ -1,0 +1,65 @@
+--- 07_kernel/src/driverkit/disk_label.c
++++ 07_kernel/v183.34/sparc/src/driverkit/disk_label.c
+@@ -8,6 +8,13 @@
+  * against the original bytes); kept as project-authored under D027/D030,
+  * without Darwin's notices (license judgement: D017).
+  */
++#if	sparc	/* plan 910 (SPARC): the file head note for the SPARC arm below (D030) */
++/*
++ * SPARC (plan 910, D228): the byte helpers under #if sparc below are nearly the
++ * same as Darwin 0.1 driverkit-1/libDriver/ppc/disk_label.c (byte copies, no
++ * swap), every instruction checked against the SPARC original bytes (plan 909).
++ */
++#endif	/* plan 910 (SPARC) */
+ 
+ #import <bsd/dev/disk_label.h>
+ #import <driverkit/diskstruct.h>
+@@ -20,6 +27,40 @@
+ 	*dest = *src;
+ }
+ 
++#if	sparc	/* plan 910 (SPARC): the SPARC original copies the packed fields byte by byte (no swap; Darwin 0.1 ppc form) */
++static __inline__ void get_short(const char *src, char *dest)
++{
++	dest[0] = src[0];
++	dest[1] = src[1];
++}
++
++static __inline__ void get_word(const char *src, char *dest)
++{
++	dest[0] = src[0];
++	dest[1] = src[1];
++	dest[2] = src[2];
++	dest[3] = src[3];
++}
++
++static __inline__ void put_char(const char *src, char *dest)
++{
++	*dest = *src;
++}
++
++static __inline__ void put_short(const char *src, char *dest)
++{
++	dest[0] = src[0];
++	dest[1] = src[1];
++}
++
++static __inline__ void put_word(const char *src, char *dest)
++{
++	dest[0] = src[0];
++	dest[1] = src[1];
++	dest[2] = src[2];
++	dest[3] = src[3];
++}
++#else	/* plan 910 (SPARC) */
+ static __inline__ void get_short(const char *src, char *dest)
+ {
+ 	*((unsigned short *)dest) =
+@@ -48,6 +89,7 @@
+ 	*((unsigned int *)dest) =
+ 			NXSwapHostIntToBig(*((unsigned int *)src));
+ }
++#endif	/* plan 910 (SPARC) */
+ 
+ 
+ /*
