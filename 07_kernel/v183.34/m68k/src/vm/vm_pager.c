@@ -89,6 +89,7 @@ pager_return_t vm_pager_put(pager, m)
 	return(vnode_pageout(m));
 }
 
+#if	!m68k && !sparc	/* plan 832 (183.34) */
 void vm_pager_deallocate(pager)
 	vm_pager_t	pager;
 {
@@ -106,6 +107,17 @@ void vm_pager_deallocate(pager)
 		vnode_dealloc(pager);
 #endif	/* plan 465 (m68k) */
 }
+#else	/* plan 832 (183.34) */
+boolean_t vm_pager_deallocate(pager)	/* plan 832 (183.34): plan 831 w01+ */
+	vm_pager_t	pager;	/* plan 832 (183.34): plan 831 w01+ */
+{	/* plan 832 (183.34): plan 831 w01+ */
+	if (pager == vm_pager_null)	/* plan 832 (183.34): plan 831 w01+ */
+		panic("vm_pager_deallocate: null pager");	/* plan 832 (183.34): plan 831 w01+ */
+	if (pager->is_device)	/* plan 832 (183.34): plan 831 w01+ */
+		return(device_dealloc(pager));	/* plan 832 (183.34): plan 831 w01+ */
+	return(vnode_dealloc(pager));	/* plan 832 (183.34): plan 831 w01+ */
+}	/* plan 832 (183.34): plan 831 w01+ */
+#endif	/* plan 832 (183.34) */
 
 vm_pager_t vm_pager_allocate(size)
 	vm_size_t	size;

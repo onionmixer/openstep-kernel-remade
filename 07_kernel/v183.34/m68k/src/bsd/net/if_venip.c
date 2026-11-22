@@ -181,7 +181,11 @@ venip_control(
 		struct ether_addr enaddr;
 
 		sin = (struct sockaddr_in *)&((struct ifreq *)data)->ifr_addr;
+#if	!m68k && !sparc	/* plan 830 (183.34) */
 		if (sin->sin_family == AF_INET) {	/* plan 176.1 (EAFNOSUPPORT after, 0x11f6e0) */
+#else	/* plan 830 (183.34) */
+		if (((struct ifreq *)data)->ifr_addr.sa_family == AF_INET) {	/* plan 176.1 (EAFNOSUPPORT after, 0x11f6e0) */	/* plan 830 (183.34): plan 829 w03 */
+#endif	/* plan 830 (183.34) */
 			ETHER_MAP_IP_MULTICAST(&sin->sin_addr,
 			    enaddr.ether_addr_octet);
 			return (if_control(rifp, command, (void *)&enaddr));

@@ -282,7 +282,11 @@ int _printf(int flags, struct tty *ttyp, const char *format, ...)
 	va_list ap;
 
 	va_start(ap, format);
+#if	!m68k && !sparc	/* plan 822 (183.34) */
 	return (prf(format, ap, flags, ttyp));
+#else	/* plan 822 (183.34) */
+	prf(format, ap, flags, ttyp);	/* plan 822 (183.34): plan 821 V6 */
+#endif	/* plan 822 (183.34) */
 }
 
 int prf(const char *fmt, va_list ap, int flags, struct tty *ttyp)	/* plan 220: va_list */

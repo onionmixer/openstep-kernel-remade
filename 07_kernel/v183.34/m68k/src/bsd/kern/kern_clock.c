@@ -314,7 +314,11 @@ untimeout(fun, arg)
 	int (*fun)();
 	caddr_t arg;
 {
+#if	!m68k && !sparc	/* plan 822 (183.34) */
 	(void) ns_untimeout(fun, arg);
+#else	/* plan 822 (183.34) */
+	return (ns_untimeout(fun, arg));	/* plan 822 (183.34): plan 821 V5 */
+#endif	/* plan 822 (183.34) */
 }
 
 /*

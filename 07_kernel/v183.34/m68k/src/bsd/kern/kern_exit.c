@@ -739,7 +739,11 @@ kern_return_t	init_process()
 	p->p_pptr = p;
 	p->p_ysptr = p->p_osptr = 0;
 #if	POSIX_KERN
+#if	!m68k && !sparc	/* plan 822 (183.34) */
 	if (p->p_pgrp != p->p_pid)	/* plan 213 (original 0x1067f4) */
+#else	/* plan 822 (183.34) */
+	if (p->p_pid != p->p_pgrp)	/* plan 213 (original 0x1067f4) */	/* plan 822 (183.34): plan 821 V3 */
+#endif	/* plan 822 (183.34) */
 		enterpgrp(p, p->p_pid, 0);
 #else	POSIX_KERN
 	p->p_pgrp = p->p_pid;
