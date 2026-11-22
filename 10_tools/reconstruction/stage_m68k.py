@@ -6,7 +6,7 @@ reproduction of the plan 429/432 test results.
   python3 10_tools/reconstruction/stage_m68k.py cmd CC.cmd
   python3 10_tools/reconstruction/stage_m68k.py x86gate WORKDIR
   python3 10_tools/reconstruction/stage_m68k.py compare RUN_ID STAGE_DIR WORKDIR GATE.json RECORD.json
-  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786): the
+  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786, 822, 824, 830, 832, 837, 848): the
   record's plan number, the output prefix O<N>__ and the pre-registered exception list.
 
 stage    s6l4-g1a-stage (the x86 base; s6l5-g1a-stage from plan 466, D082; s6l6 from plan 467; s6l7 from plan 469; s6l8 from plan 471; s6l9 from plan 472; s6la from plan 473; s6lb from plan 474; s6lc from plan 475; s6ld from plan 476; s6le from plan 478; s6lf from plan 479; s6lg from plan 480; s6lh from plan 482; s6li from plan 483; s6lj from plan 485; s6lk from plan 488; s6ll from plan 494) + the real-machine SDK m68k headers (plan 413, local
@@ -45,6 +45,7 @@ import m0_m68k_cause as C
 import m0_m68k_l1 as L
 import m3_m68k_wide as W
 import m3_m68k_diag as D
+import common_18334 as C18                # plan 822 (D186): 183.34 common overlay
 
 OVL = ['07_kernel/v183.34/common', '07_kernel/v183.34/m68k']
 M4SRC = '07_kernel/src/machdep/m68k'      # plan 497 (D103): m68k-only main-tree sources
@@ -448,7 +449,8 @@ MARKERS = {'plan 435 (D070)': {'src/bsd/rpc/subr_kudp.c': 1, 'src/bsd/net/if_ven
            'plan 774 (m68k)': {'src/bsd/kern/init_sysent.c': 8},   # plan 774: entries 139 (sigreturn,0) and 151 (machparam,2) under #if !m68k / #else / #endif
            'plan 779 (m68k)': {'src/bsd/kern/subr_prf.c': 2, 'src/bsd/kern/kern_exit.c': 1, 'src/bsd/dev/vol.c': 3},   # plan 779 (D178): __common declarations at the file ends
            'plan 784 (m68k)': {'src/bsd/swapfs/swapfs.c': 12},   # plan 784 (D179): sd_flags/flags as char and the second mask, under #if !m68k / #else / #endif
-           'plan 786 (m68k)': {'src/bsd/nfs/nfs_client.c': 8}}   # plan 786 (D180): set_attrcache_time as static void, under #if !m68k / #else / #endif
+           'plan 786 (m68k)': {'src/bsd/nfs/nfs_client.c': 8},   # plan 786 (D180): set_attrcache_time as static void, under #if !m68k / #else / #endif
+           **{C18.mark(p): {r: C18.COMMON[r][1] for r in C18.M68K if C18.COMMON[r][2] == p} for p in C18.PLANS}}   # plan 822 (D186): the 183.34 common lines repeated in the m68k copies, removed when PLAN < their plan; plan 830 (D191): one entry per plan
 EXCEPTS[466] = dict(EXCEPTS[465], **{'x86-kdp': 'kdp_regions range from VM_MIN/MAX_KERNEL_ADDRESS in the 07 main file (plan 466, D082)'})
 EXCEPTS[467] = dict(EXCEPTS[466], **{'x86-nfs_subr': 'rlock_awaken before rlock_timeout in the 07 main file (plan 467, D084)',
                                     'x86-nfs_vfsops': 'unused hostpath under #if !MACH in the 07 main file (plan 467, D085)'})
@@ -553,6 +555,12 @@ EXCEPTS[777] = dict(EXCEPTS[774])   # plan 777: m68k conf.c, ioconf.c, vers.c an
 EXCEPTS[779] = dict(EXCEPTS[777])   # plan 779 (D178): __common declarations (COMMON only, canon unchanged) and the fpsp counters; no x86 change
 EXCEPTS[784] = dict(EXCEPTS[779], **{'x86-swapfs': EXCEPTS[779]['x86-swapfs'] + '; m68k overlay of plan 784 (D179): char sd_flags, char flags, second mask ~SD_WANTED'})   # plan 784; no x86 change
 EXCEPTS[786] = dict(EXCEPTS[784], **{'x86-nfs_client': 'm68k overlay of plan 786 (D180): set_attrcache_time as static void (no d0 in the int-return call, so reload spills d0 in nfs_attrcache_va)'})   # plan 786; no x86 change
+EXCEPTS[822] = dict(EXCEPTS[786])   # plan 822 (D186): the 183.34 common overlay (stage only; m68k objects must stay equal)
+EXCEPTS[824] = dict(EXCEPTS[822])   # plan 824 (D187): tty.c added to the 183.34 common overlay
+EXCEPTS[830] = dict(EXCEPTS[824])   # plan 830 (D191): if_venip.c added to the 183.34 common overlay and the m68k copy
+EXCEPTS[832] = dict(EXCEPTS[830])   # plan 832 (D193): vm_pager.c, vnode_pager.c and two headers in the 183.34 common overlay, the m68k vm_pager.c copy
+EXCEPTS[837] = dict(EXCEPTS[832])   # plan 837 (D195, D196): tcp_output.c in the 183.34 common overlay (no m68k copy)
+EXCEPTS[848] = dict(EXCEPTS[837])   # plan 848 (D201): spec_vnodeops.c in the 183.34 common overlay (no m68k copy)
 X86 = {433: 's6l4', 466: 's6l5', 467: 's6l6', 469: 's6l7', 471: 's6l8', 472: 's6l9', 473: 's6la', 474: 's6lb', 475: 's6lc', 476: 's6ld', 478: 's6le', 479: 's6lf', 480: 's6lg', 482: 's6lh', 483: 's6li', 485: 's6lj', 488: 's6lk', 494: 's6ll', 554: 's6lm', 559: 's6ln'}   # plans 466-494, 554: x86 rebuild prefix of the base and the x86 gate
 GROUPS = ['g1a', 'g2aa', 'g2ba', 'g3a', 'g4a', 'g5a', 'g6a']
 
@@ -594,17 +602,21 @@ def overlay_files(root):
     return out
 
 
-def check_derived(rel, src):
+def check_derived(rel, src, markers=None):
     """plans 435/437: overlay source = 07 main file + inserted lines, each carrying a registered
     marker (nothing deleted or changed); the D070 line at most once, right after
-    '#import <sys/param.h>'.  Placement of other marked lines is evidenced by the diff files."""
+    '#import <sys/param.h>'.  Placement of other marked lines is evidenced by the diff files.
+    plan 822 (D186): markers = the marker table to check against (default MARKERS; the 183.34 common
+    overlay uses common_18334.COMMON_MARKERS, since its copies carry no m68k marker).  A wrapped replacement of the common
+    overlay (07 lines kept unmarked inside #if/#else/#endif) is checked the same way: only marked lines are added."""
+    M = MARKERS if markers is None else markers
     A = open(os.path.join('07_kernel', rel)).readlines()
     B = open(src).readlines()
-    assert not any(m in l for l in A for m in MARKERS), 'marker text in the 07 main file: ' + rel
+    assert not any(m in l for l in A for m in M), 'marker text in the 07 main file: ' + rel
     owner = {}                                  # line -> marker (plan 441: '<marker> begin' .. '<marker> end' blocks)
     open_m = None
     for i, l in enumerate(B):
-        hit = [m for m in MARKERS if m in l]
+        hit = [m for m in M if m in l]
         assert len(hit) <= 1, 'several markers on one line: %s:%d' % (rel, i + 1)
         if open_m:
             assert not hit or hit == [open_m], 'marker inside another block: %s:%d' % (rel, i + 1)
@@ -623,8 +635,8 @@ def check_derived(rel, src):
     marked = sorted(owner)
     assert marked, 'overlay source without a registered marker: ' + rel
     for i in marked:
-        assert rel in MARKERS[owner[i]], 'marker not registered for %s: line %d' % (rel, i + 1)
-    for m, files in MARKERS.items():
+        assert rel in M[owner[i]], 'marker not registered for %s: line %d' % (rel, i + 1)
+    for m, files in M.items():
         n = sum(1 for i in marked if owner[i] == m)
         assert n == files.get(rel, 0), 'marker %r: %d lines in %s, registered %d' % (m, n, rel, files.get(rel, 0))
     d070 = [i for i in marked if owner[i] == 'plan 435 (D070)']
@@ -685,19 +697,29 @@ def cmd_stage(stage):
     replaced, added = [], []
     drop = OVLDROP[max(k for k in OVLDROP if k <= PLAN)]   # plan 583 (D132)
     for root in OVL:
+        common = root.endswith('/common')
         for rel, src in overlay_files(root):
             if rel in drop or PLAN < OVLFROM.get(rel, 0):   # plan 583 (D132); plan 764
                 continue
+            if common:                                  # plan 822 (D186), 824 (D187): a common file from its first plan on
+                assert rel in C18.COMMON, rel
+                if PLAN < C18.COMMON[rel][2]:
+                    continue
             q = os.path.join(stage, rel)
             assert rel.startswith(('generated/', 'src/')), rel
-            if rel.endswith('.c'):
-                check_derived(rel, src)
+            if rel.endswith('.c') or (common and rel.endswith('.h')):   # plan 832 (D193): common headers are checked too
+                check_derived(rel, src, C18.COMMON_MARKERS if common else None)
             (replaced if os.path.exists(q) else added).append(rel)
             if os.path.exists(q):
                 os.chmod(q, 0o644)
                 os.remove(q)
             os.makedirs(os.path.dirname(q), exist_ok=True)
-            shutil.copyfile(src, q)
+            t18 = open(src, encoding='latin1').read() if (not common and rel in C18.M68K) else None
+            if t18 is not None and C18.strip(t18, PLAN) != t18:   # plans 822/824: without the 183.34 lines of later plans
+                with open(q, 'w', encoding='latin1', newline='') as f:
+                    f.write(C18.strip(t18, PLAN))
+            else:
+                shutil.copyfile(src, q)
             ent[rel] = [rel, src, sha(q)]
     on_disk = sorted(os.path.relpath(os.path.join(r, f), stage) for r, _, fs in os.walk(stage) for f in fs)
     assert on_disk == sorted(ent), 'stage content differs from manifest'

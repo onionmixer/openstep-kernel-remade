@@ -4,12 +4,15 @@
 
   gen_config_headers.py [--check]
   gen_config_headers.py --arch m68k [--check]
+  gen_config_headers.py --arch sparc [--check]
 
 --arch m68k (plan 434, D068): the m68k overrides in
 06_reconstruction/config_options-m68k.tsv (values that differ from the x86
 table or are not in it) are written to 07_kernel/v183.34/m68k/generated/, one
 header per row group; no meta_features.h (the m68k build uses the x86 one).
 The effective m68k configuration is the x86 table plus these overrides.
+--arch sparc (plan 815, D068): the same for 06_reconstruction/config_options-sparc.tsv
+and 07_kernel/v183.34/sparc/generated/ (the directory is made when writing).
 
 Writes 07_kernel/generated/<header> as one '#define MACRO value' line per
 option (the observed output form of a Mach 'config'; no config code is
@@ -24,7 +27,9 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 TABLE = os.path.join(REPO, '06_reconstruction', 'config_options.tsv')
 OUT = os.path.join(REPO, '07_kernel', 'generated')
 ARCH = {'m68k': (os.path.join(REPO, '06_reconstruction', 'config_options-m68k.tsv'),
-                 os.path.join(REPO, '07_kernel', 'v183.34', 'm68k', 'generated'))}   # plan 434
+                 os.path.join(REPO, '07_kernel', 'v183.34', 'm68k', 'generated')),   # plan 434
+        'sparc': (os.path.join(REPO, '06_reconstruction', 'config_options-sparc.tsv'),
+                  os.path.join(REPO, '07_kernel', 'v183.34', 'sparc', 'generated'))}   # plan 815
 
 
 def render(table=TABLE, with_meta=True):
@@ -75,6 +80,7 @@ def main():
                 print('DIFF', h)
                 bad += 1
         else:
+            os.makedirs(out, exist_ok=True)      # plan 815: the SPARC directory is new
             with open(p, 'w') as o:
                 o.write(text)
             print('wrote', os.path.relpath(p, REPO))
