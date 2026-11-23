@@ -2977,6 +2977,205 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_939(self):                                 # plan 939 (D247, D249-D251): the new SPARC-only file dihelp.c
+        import json, hashlib, tempfile, shutil, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        d = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        alt = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        keep = (S.STAGE_935, S.DIHELP_PROBE)
+        try:
+            with open(S.__file__) as f:
+                src = f.read()
+            allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', src).group(1).split(',')]
+            self.assertEqual(S.SPARC_C[S.DIHELP], 939)
+            self.assertEqual(len([k for k, v in S.SPARC_C.items() if v <= 939]), 43)
+            for plan in [x for x in allowed if x < 939]:                                                     # every allowed earlier plan
+                self.assertEqual(S.overlay_kind(S.DIHELP, False, plan), 'skip', plan)
+            self.assertEqual(S.overlay_kind(S.DIHELP, False, 939), 'sparc_c')
+            with open(os.path.join(S.DIHELP_PROBE, S.DIHELP), 'rb') as f:
+                good = f.read()
+            with open(S.STAGE_935 + '.manifest.json') as f:
+                base = {e[0]: (e[0], e[1], e[2]) for e in json.load(f)['files']}
+            def ent(data=good, origin=None):
+                e = dict(base)
+                os.makedirs(os.path.dirname(os.path.join(d, S.DIHELP)), exist_ok=True)
+                with open(os.path.join(d, S.DIHELP), 'wb') as f:
+                    f.write(data)
+                e[S.DIHELP] = (S.DIHELP, origin or os.path.join('07_kernel/v183.34/sparc', S.DIHELP), hashlib.sha256(data).hexdigest())
+                return e
+            def fails(make, text):
+                with self.assertRaises(AssertionError) as cm:
+                    S.precheck_939(d, make())
+                self.assertIn(text, str(cm.exception), text)
+            pre = S.precheck_939(d, ent())
+            self.assertEqual(len(pre), 3)
+            self.assertTrue(all(x['ok'] for x in pre))
+            fails(lambda: ent(good.replace(b'0xf0005598', b'0xf0005599', 1)), 'frozen plan 938 p06')     # one byte changed
+            fails(lambda: ent(origin='scratch/p938/iter/p06/dihelp.c'), 'origin is the SPARC overlay')
+            k0 = sorted(base)[0]                                                                             # the first other path
+            def other_file():
+                e = ent(); e[k0] = (e[k0][0], e[k0][1], '0' * 64); return e
+            fails(other_file, k0)
+            def extra():
+                e = ent(); e['src/extra.c'] = ('src/extra.c', 'x', '0' * 64); return e
+            fails(extra, 'src/extra.c')
+            def missing():
+                e = ent(); del e[S.DIHELP]; return e
+            fails(missing, S.DIHELP)
+            def missing_other():
+                e = ent(); del e[k0]; return e
+            fails(missing_other, k0)
+            m2 = os.path.join(alt, 'm3p935-stage')
+            with open(S.STAGE_935 + '.manifest.json', 'rb') as f:
+                mb = f.read()
+            with open(m2 + '.manifest.json', 'wb') as f:
+                f.write(mb + b'\n')
+            S.STAGE_935 = m2
+            fails(lambda: ent(), 'pinned m3p935 manifest')
+        finally:
+            S.STAGE_935, S.DIHELP_PROBE = keep
+            shutil.rmtree(d)
+            shutil.rmtree(alt)
+            os.chdir(cwd)
+
+
+    def test_precheck_941(self):                                 # plan 941 (D252-D254): the new SPARC-only assembly file sparclib.s
+        import json, hashlib, tempfile, shutil, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        d = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        alt = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        keep = (S.STAGE_939, S.SPARCLIB_PROBE)
+        try:
+            with open(S.__file__) as f:
+                src = f.read()
+            allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', src).group(1).split(',')]
+            self.assertEqual(S.SPARC_C[S.SPARCLIB], 941)
+            self.assertEqual(len([k for k, v in S.SPARC_C.items() if v <= 941]), 44)
+            for plan in [x for x in allowed if x < 941]:                                                     # every allowed earlier plan
+                self.assertEqual(S.overlay_kind(S.SPARCLIB, False, plan), 'skip', plan)
+            self.assertEqual(S.overlay_kind(S.SPARCLIB, False, 941), 'sparc_c')
+            for plan in (811, 939, 941):                                                                    # an unregistered .s is refused
+                with self.assertRaises(AssertionError):
+                    S.overlay_kind('src/machdep/i386/libc/other.s', False, plan)
+            with open(os.path.join(S.SPARCLIB_PROBE, S.SPARCLIB), 'rb') as f:
+                good = f.read()
+            with open(S.STAGE_939 + '.manifest.json') as f:
+                base = {e[0]: (e[0], e[1], e[2]) for e in json.load(f)['files']}
+            def ent(data=good, origin=None):
+                e = dict(base)
+                os.makedirs(os.path.dirname(os.path.join(d, S.SPARCLIB)), exist_ok=True)
+                with open(os.path.join(d, S.SPARCLIB), 'wb') as f:
+                    f.write(data)
+                e[S.SPARCLIB] = (S.SPARCLIB, origin or os.path.join('07_kernel/v183.34/sparc', S.SPARCLIB), hashlib.sha256(data).hexdigest())
+                return e
+            def fails(make, text):
+                with self.assertRaises(AssertionError) as cm:
+                    S.precheck_941(d, make())
+                self.assertIn(text, str(cm.exception), text)
+            pre = S.precheck_941(d, ent())
+            self.assertEqual(len(pre), 3)
+            self.assertTrue(all(x['ok'] for x in pre))
+            fails(lambda: ent(good.replace(b'f0005f48', b'f0005f49', 1)), 'frozen plan 940 p01')         # one byte changed
+            fails(lambda: ent(origin='scratch/p940/iter/p01/sparclib.s'), 'origin is the SPARC overlay')
+            k0 = sorted(base)[0]                                                                             # the first other path
+            def other_file():
+                e = ent(); e[k0] = (e[k0][0], e[k0][1], '0' * 64); return e
+            fails(other_file, k0)
+            def extra():
+                e = ent(); e['src/extra.c'] = ('src/extra.c', 'x', '0' * 64); return e
+            fails(extra, 'src/extra.c')
+            def missing():
+                e = ent(); del e[S.SPARCLIB]; return e
+            fails(missing, S.SPARCLIB)
+            def missing_other():
+                e = ent(); del e[k0]; return e
+            fails(missing_other, k0)
+            m2 = os.path.join(alt, 'm3p939-stage')
+            with open(S.STAGE_939 + '.manifest.json', 'rb') as f:
+                mb = f.read()
+            with open(m2 + '.manifest.json', 'wb') as f:
+                f.write(mb + b'\n')
+            S.STAGE_939 = m2
+            fails(lambda: ent(), 'pinned m3p939 manifest')
+        finally:
+            S.STAGE_939, S.SPARCLIB_PROBE = keep
+            shutil.rmtree(d)
+            shutil.rmtree(alt)
+            os.chdir(cwd)
+
+
+    def test_precheck_943(self):                                 # plan 943 (D255, D256): the new SPARC-only assembly file locore.s
+        import json, hashlib, tempfile, shutil, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        d = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        alt = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        keep = (S.STAGE_941, S.LOCORE_PROBE)
+        try:
+            with open(S.__file__) as f:
+                src = f.read()
+            allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', src).group(1).split(',')]
+            self.assertEqual(S.SPARC_C[S.LOCORE], 943)
+            self.assertEqual(S.SPARC_C[S.SPARCLIB], 941)                                                   # the plan 941 file unchanged
+            self.assertEqual(len([k for k, v in S.SPARC_C.items() if v <= 943]), 45)
+            for plan in [x for x in allowed if x < 943]:                                                     # every allowed earlier plan
+                self.assertEqual(S.overlay_kind(S.LOCORE, False, plan), 'skip', plan)
+            self.assertEqual(S.overlay_kind(S.LOCORE, False, 943), 'sparc_c')
+            self.assertEqual(S.overlay_kind(S.SPARCLIB, False, 943), 'sparc_c')
+            for plan in (811, 941, 943):                                                                    # an unregistered .s is refused
+                with self.assertRaises(AssertionError):
+                    S.overlay_kind('src/machdep/sparc/other.s', False, plan)
+            with open(os.path.join(S.LOCORE_PROBE, S.LOCORE), 'rb') as f:
+                good = f.read()
+            with open(S.STAGE_941 + '.manifest.json') as f:
+                base = {e[0]: (e[0], e[1], e[2]) for e in json.load(f)['files']}
+            def ent(data=good, origin=None):
+                e = dict(base)
+                os.makedirs(os.path.dirname(os.path.join(d, S.LOCORE)), exist_ok=True)
+                with open(os.path.join(d, S.LOCORE), 'wb') as f:
+                    f.write(data)
+                e[S.LOCORE] = (S.LOCORE, origin or os.path.join('07_kernel/v183.34/sparc', S.LOCORE), hashlib.sha256(data).hexdigest())
+                return e
+            def fails(make, text):
+                with self.assertRaises(AssertionError) as cm:
+                    S.precheck_943(d, make())
+                self.assertIn(text, str(cm.exception), text)
+            pre = S.precheck_943(d, ent())
+            self.assertEqual(len(pre), 3)
+            self.assertTrue(all(x['ok'] for x in pre))
+            fails(lambda: ent(good.replace(b'.globl _scb', b'.globl _scc', 1)), 'frozen plan 942 p02')    # one byte changed
+            fails(lambda: ent(origin='scratch/p942/iter/p02/locore.s'), 'origin is the SPARC overlay')
+            k0 = sorted(base)[0]                                                                             # the first other path
+            def other_file():
+                e = ent(); e[k0] = (e[k0][0], e[k0][1], '0' * 64); return e
+            fails(other_file, k0)
+            def extra():
+                e = ent(); e['src/extra.c'] = ('src/extra.c', 'x', '0' * 64); return e
+            fails(extra, 'src/extra.c')
+            def missing():
+                e = ent(); del e[S.LOCORE]; return e
+            fails(missing, S.LOCORE)
+            def missing_other():
+                e = ent(); del e[k0]; return e
+            fails(missing_other, k0)
+            m2 = os.path.join(alt, 'm3p941-stage')
+            with open(S.STAGE_941 + '.manifest.json', 'rb') as f:
+                mb = f.read()
+            with open(m2 + '.manifest.json', 'wb') as f:
+                f.write(mb + b'\n')
+            S.STAGE_941 = m2
+            fails(lambda: ent(), 'pinned m3p941 manifest')
+        finally:
+            S.STAGE_941, S.LOCORE_PROBE = keep
+            shutil.rmtree(d)
+            shutil.rmtree(alt)
+            os.chdir(cwd)
+
 
 if __name__ == '__main__':
     unittest.main()
