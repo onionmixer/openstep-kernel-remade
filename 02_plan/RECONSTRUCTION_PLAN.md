@@ -154,9 +154,9 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - S1-1 툴체인 기록: 실기 `cc -v` = `NeXT Software, Inc. version cc-744.13, gcc version 2.7.2.1`, `cc1obj` = `GNU Obj-C version 2.7.2.1 (80386, BSD syntax)`, 전처리기 `NeXT DevKit-based CPP 4.0`. 드라이버 기본 옵션은 `-dynamic -fPIC`(사용자 코드용) — 커널용 옵션은 S1-4 에서 찾는다. 파일 사본과 출력: `08_build/toolchains/real-i386-20261001/`(무시됨), 해시 비교 `sha256-vs-vm.json`: `/bin/cc`·`as`·`ld`·`/lib/cpp`·`migcom`·`make`·`gnumake`·`mig`·`/lib/i386/{as,cc1obj,cc1objplus,cc1plus,cpp,cpp-precomp,specs}` 15 개 모두 **실기 = i386 VM**. 실기에는 `42JDeveloperPatch1`·`42JUserPatch1`·`OS42MachUserPatch4` 영수증이 있으나 이 15 개 파일은 VM(패치 없음)과 같다.
 - 함정(재현됨): 실기에서 읽기 전용 모드(`r-xr-xr-x`, `r--r--r--`) 파일을 `cp -p` 로 `/ndrv` 에 복사하면 **빈 파일**이 생긴다(SHA-256 `e3b0c442…`). 쓰기 가능한 모드의 파일은 정상. `cat src > dst` 로 복사하면 정상. 빌드 절차 규약 6(게시)의 manifest 검사가 이런 빈 출력을 잡아야 한다.
 
-## 보관된 세부 계획 색인 (§11–789, §791–943)
+## 보관된 세부 계획 색인 (§11–789, §791–954)
 
-§11–244 는 절 번호·내용을 바꾸지 않고 `02_plan/plans/` 의 보관 파일 세 개로 옮겼다(2026-10-03, 사용자 결정 D026). §245–320 도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-245-320.md` 로 옮겼다(2026-10-05, 사용자 지시 “완료된 작업은 완료 문서로 분리”). 기존 인용 "RECONSTRUCTION_PLAN.md N"(N = 11–244)은 아래 색인의 보관 파일에서 같은 번호 절을 찾는다. §321–373 도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-321-373.md` 로 옮겼다(2026-10-07, 사용자 지시 “완료된 작업은 완료 문서로 분리해도 됩니다”; 이 묶음 안의 진단 메모 §341·365·369·371 도 함께 옮김 — 이어지는 진단은 §374). §374 부터는 이 파일 끝에 이어 쓴다. 옮김 검증: 보관 파일 본문을 이어 붙이면 원래 줄과 같음(Python, 아래 숫자). §374–408(x86 마무리, L2·L3)과 §409–436(m68k M0–M3)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-374-408.md`·`plans/RECONSTRUCTION_PLAN-409-436.md` 로 옮겼습니다(2026-10-09, 사용자 지시 “완료된 작업은 알맞게 정리”). 이 옮김의 검증(Python): 두 보관 파일의 본문 1162·1736 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 63 줄을 더한 것과 같습니다. §437 부터는 이 파일 끝에 이어 씁니다. §437–447·§449–457(m68k M3 끝·M5)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-437-457.md` 로 옮겼습니다(2026-10-15, 사용자 지시 “완료된 내용은 정리”). §448 은 멈춘 절(사용자 결정 대기)이라 본문에 남겼습니다. 이 옮김의 검증(Python): 보관 파일 본문 1348 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 21 줄을 더한 것과 같습니다(색인 제목·머리 문단 두 줄 고침 포함). §458 부터는 이 파일 끝에 이어 씁니다. §448·§458–469(m68k M5 의 `ns_timer`·`in_pcb`…`nfs`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-448-469.md` 로 옮겼습니다(2026-10-16, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 에서 완료된 내용은 정리합니다”). §448 은 §468·§469 로 끝나 함께 옮겼습니다. 이 옮김의 검증 숫자는 아래 python 검사로 냈습니다(보관 본문 1343 줄). §470 부터는 이 파일 끝에 이어 썼습니다. §470–482(m68k M5 의 남은 객체 조사와 `kern_exit`…`miniMon`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-470-482.md` 로 옮겼습니다(2026-10-23, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). 이 옮김의 검증(python): 보관 본문 1707 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 13 줄과 "현재 상태와 다음 일" 절을 더한 것과 같습니다(색인 제목·머리 문단 고침 포함). §483 부터는 이 파일 끝에 이어 썼습니다. §483–494(m68k M5 마무리)와 §495–508(m68k M4 시작)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-483-494.md`·`plans/RECONSTRUCTION_PLAN-495-508.md` 로 옮겼습니다(2026-10-24, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). 이 옮김의 검증(python): 두 보관 본문이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 26 줄을 더하고 "현재 상태와 다음 일" 절의 M4 항목을 새로 쓴 것과 같습니다(색인 제목·머리 문단 고침 포함). §509 부터는 이 파일 끝에 이어 씁니다. §509–523(m68k M4: `mem`·`libc.s`·`monitor.s`·`machargs`·`in_cksum`·`in_bootp`)과 §525–538(`autoconf`·`kern_machdep`·`kdp_machdep`·`clock`·`nextdbgasm`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-509-523.md`·`plans/RECONSTRUCTION_PLAN-525-538.md` 로 옮겼습니다(2026-10-26, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). §524(`np.c`)는 1997 `nextdev/dma.h` 배치에 대한 사용자 결정을 기다리는 멈춘 절이라 본문에 남겼습니다(§448 과 같은 처리). 이 옮김의 검증(python): 두 보관 본문 1069·604 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 29 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 다음 후보 줄을 고친 것과 같습니다. §539 부터는 이 파일 끝에 이어 씁니다. §524(`np.c` — §543–549 에서 끝남)·§539–549(`machine_clock`·1997 `dma.h`·`dma.c`·`np.c`)와 §550–566(사운드 `snd_rcv`…`snd_dspqueue`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-524-549.md`·`plans/RECONSTRUCTION_PLAN-550-566.md` 로 옮겼습니다(2026-10-30, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). 진행 중인 §567–569(`fd_subr.c`)는 본문에 남겼습니다. 이 옮김의 검증(python): 두 보관 본문 509·686 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 29 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 다음 후보 줄을 고친 것과 같습니다. §567 부터는 이 파일 끝에 이어 썼습니다. §567–579(floppy `fd_subr`·`fd_io`·`fd_driver`·`fd_cmds`)·§580–600(`next/machdep.c` 와 전체 `mon/global.h`)·§601–614(행 300–302·263·314·313 의 작은 단위들)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-567-579.md`·`plans/RECONSTRUCTION_PLAN-580-600.md`·`plans/RECONSTRUCTION_PLAN-601-614.md` 로 옮겼습니다(2026-10-30, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리해주세요.”). 진행 중인 §615–616(`pagemove` 와 함수 표 나눔)은 본문에 남겼습니다. 이 옮김의 검증(python): 세 보관 본문 457·615·789 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 1861 줄을 빼고 색인 48 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 다음 후보 줄을 고친 것과 같습니다. §617 부터는 이 파일 끝에 이어 씁니다. §615–622(`pagemove`·함수 표 나눔·`trap.c` 첫 진단·1997 `struct pcb`)·§623–636(`pcb.c`·`trap.c`)·§637–642(64 비트 보조 함수·`kernel_pmon.c`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-615-622.md`·`plans/RECONSTRUCTION_PLAN-623-636.md`·`plans/RECONSTRUCTION_PLAN-637-642.md` 로 옮겼습니다(2026-10-31, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리해주세요.”). 진행 중인 절은 없습니다. 이 옮김의 검증(python): 세 보관 본문 456·529·289 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §615 앞의 빈 줄과 그 뒤 1276 줄을 빼고 색인 28 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 제목 날짜와 다음 후보 줄 날짜를 고친 것과 같습니다. §643 부터는 이 파일 끝에 이어 씁니다. §643–655(`snd_stream`·`snd_unix`·`st`·1997 `scsi_ctrl`·`sg`)·§656–674(`sf_access`·`sd`·`scsi`·`sc`·`zscom`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-643-655.md`·`plans/RECONSTRUCTION_PLAN-656-674.md` 로 옮겼습니다(2026-11-01, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리해주세요.”; §664·§671 은 절 제목이 없어 색인에 없고, §663·§670 안의 결과 절로 함께 옮겨짐). 진행 중인 절은 없습니다. 이 옮김의 검증(python): 두 보관 본문 616·744 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §643 앞의 빈 줄과 그 뒤 1361 줄을 빼고 색인 30 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 제목 날짜·다음 후보 줄·SPARC 줄을 고친 것과 같습니다. §675–689(m68k M4 의 `if_bus`·`km`·`od`·`pmap`·`ev`)와 §723–729(`ev_ioctl`·`if_en`·`ev_kbd`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-675-689.md`·`plans/RECONSTRUCTION_PLAN-723-729.md` 로 옮겼습니다(2026-11-03, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”; §680·§684 는 절 제목이 없어 색인에 없고, §679·§683 안의 결과 절로 함께 옮겨짐). §690–722(다른 세션의 `ev_mouse` 단위 진단)는 그 단위가 아직 받아들여지지 않아 본문에 남겼고, 이어지는 이 세션의 §730–733 도 본문에 있습니다(§448·§524·§567 과 같은 처리; §723–729 는 그 사이에 끼어 있어 따로 옮김). 이 옮김의 검증(python): 두 보관 본문 1223·763 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §675 앞의 빈 줄과 그 뒤 1223 줄, §723 앞의 빈 줄과 그 뒤 763 줄을 빼고 색인 20 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 제목 날짜와 받아들인 객체·다음 후보·이벤트 단위 줄을 고친 것과 같습니다. §734 부터는 이 파일 끝에 이어 씁니다. §690–789(이미 따로 보관한 §723–729 제외)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-690-722.md`·`plans/RECONSTRUCTION_PLAN-730-739.md`·`plans/RECONSTRUCTION_PLAN-740-754.md`·`plans/RECONSTRUCTION_PLAN-755-771.md`·`plans/RECONSTRUCTION_PLAN-772-777.md`·`plans/RECONSTRUCTION_PLAN-778-789.md` 로 옮겼습니다(2026-11-09, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §690–722 는 그 단위를 §736 에서 받아들였으므로 함께 옮겼습니다. §759·§780 은 절 제목이 없어 색인에 없고, §758·§779 안의 결과로 함께 옮겨졌습니다. 이 옮김의 검증(python): 여섯 보관 본문의 줄을 이어 붙이면 §690 부터 파일 끝까지의 원래 줄에서 묶음 사이의 빈 줄 8 개를 뺀 것과 같고, 남은 본문은 원래 파일에서 §690 앞의 빈 줄과 그 뒤 줄을 빼고 색인 줄을 더하고 색인 제목·이 문단을 고친 것과 같습니다. §790 부터는 이 파일 끝에 이어 씁니다. §791–908(SPARC M0·M2·M3·M5)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-791-795.md`·`plans/RECONSTRUCTION_PLAN-796-808.md`·`plans/RECONSTRUCTION_PLAN-809-817.md`·`plans/RECONSTRUCTION_PLAN-818-841.md`·`plans/RECONSTRUCTION_PLAN-842-865.md`·`plans/RECONSTRUCTION_PLAN-866-889.md`·`plans/RECONSTRUCTION_PLAN-890-908.md` 로 옮겼습니다(2026-11-16, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §790(SPARC 총괄 계획)은 지금도 따르는 계획이라 본문에 남겼습니다. 이 옮김의 검증(python): 일곱 보관 본문의 줄을 이어 붙이면 §791 부터 파일 끝까지의 원래 줄에서 묶음 사이의 빈 줄 6 개를 뺀 것과 같고, 남은 본문은 원래 파일에서 §791 앞의 빈 줄과 그 뒤 줄을 빼고 색인 118 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 다음 후보 줄을 고친 것과 같습니다. §909 부터는 이 파일 끝에 이어 씁니다. §909–924(SPARC M5 다섯째 묶음: `disk_label`·`if_vtrip`·`tty` 의 탐침과 반영(D228–D230), `kern_prot` 넷째–여섯째 탐침(D231 보류), 남은 범위 조사, M5 잔여 `kalloc`·`ns_timer` 의 탐침과 반영(D232·D233), `kern_xxx` 탐침(D234))도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-909-924.md` 로 옮겼습니다(2026-11-17, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). 진행 중인 §925(D234 반영, 독립 검증 남음)와 §790(SPARC 총괄 계획)은 본문에 남겼습니다. 이 옮김의 검증(python): 보관 본문 2030 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §909 앞의 빈 줄과 그 뒤 2030 줄을 빼고 색인 16 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 SPARC 줄을 고친 것과 같습니다. §925 와 그 뒤 절은 이 파일 끝에 이어 씁니다. §925–935(SPARC M5 잔여 `kern_xxx`·`vm_unix`·`mach_process` 의 탐침과 반영(D234–D236), M4 범위 조사(D237·D238), 첫 M4 단위 libc 문자열 함수 여섯의 탐침과 반영(D239–D242))도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-925-935.md` 로 옮겼습니다(2026-11-22, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §790(SPARC 총괄 계획)은 지금도 따르는 계획이라 본문에 남겼습니다. 이 옮김의 검증(python): 보관 본문 1113 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §925 앞의 빈 줄과 그 뒤 1113 줄을 빼고 색인 11 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 SPARC 줄을 고친 것과 같습니다. §936–943(SPARC M4 의 앞 구간: 64 비트 도우미의 탐침과 `dihelp.c` 반영(D243–D251), 앞 구간 꼬리 `sparclib.s` 의 탐침과 반영(D252–D254), 트랩 표·시작·창 처리 `locore.s` 의 탐침과 반영(D255·D256))도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-936-943.md` 로 옮겼습니다(2026-11-23, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §790(SPARC 총괄 계획)은 지금도 따르는 계획이라 본문에 남겼습니다. 이 옮김의 검증(python): 보관 본문 919 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §936 앞의 빈 줄과 그 뒤 919 줄을 빼고 색인 8 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 SPARC 줄을 고친 것과 같습니다. §944 부터는 이 파일 끝에 이어 씁니다.
+§11–244 는 절 번호·내용을 바꾸지 않고 `02_plan/plans/` 의 보관 파일 세 개로 옮겼다(2026-10-03, 사용자 결정 D026). §245–320 도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-245-320.md` 로 옮겼다(2026-10-05, 사용자 지시 “완료된 작업은 완료 문서로 분리”). 기존 인용 "RECONSTRUCTION_PLAN.md N"(N = 11–244)은 아래 색인의 보관 파일에서 같은 번호 절을 찾는다. §321–373 도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-321-373.md` 로 옮겼다(2026-10-07, 사용자 지시 “완료된 작업은 완료 문서로 분리해도 됩니다”; 이 묶음 안의 진단 메모 §341·365·369·371 도 함께 옮김 — 이어지는 진단은 §374). §374 부터는 이 파일 끝에 이어 쓴다. 옮김 검증: 보관 파일 본문을 이어 붙이면 원래 줄과 같음(Python, 아래 숫자). §374–408(x86 마무리, L2·L3)과 §409–436(m68k M0–M3)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-374-408.md`·`plans/RECONSTRUCTION_PLAN-409-436.md` 로 옮겼습니다(2026-10-09, 사용자 지시 “완료된 작업은 알맞게 정리”). 이 옮김의 검증(Python): 두 보관 파일의 본문 1162·1736 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 63 줄을 더한 것과 같습니다. §437 부터는 이 파일 끝에 이어 씁니다. §437–447·§449–457(m68k M3 끝·M5)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-437-457.md` 로 옮겼습니다(2026-10-15, 사용자 지시 “완료된 내용은 정리”). §448 은 멈춘 절(사용자 결정 대기)이라 본문에 남겼습니다. 이 옮김의 검증(Python): 보관 파일 본문 1348 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 21 줄을 더한 것과 같습니다(색인 제목·머리 문단 두 줄 고침 포함). §458 부터는 이 파일 끝에 이어 씁니다. §448·§458–469(m68k M5 의 `ns_timer`·`in_pcb`…`nfs`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-448-469.md` 로 옮겼습니다(2026-10-16, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 에서 완료된 내용은 정리합니다”). §448 은 §468·§469 로 끝나 함께 옮겼습니다. 이 옮김의 검증 숫자는 아래 python 검사로 냈습니다(보관 본문 1343 줄). §470 부터는 이 파일 끝에 이어 썼습니다. §470–482(m68k M5 의 남은 객체 조사와 `kern_exit`…`miniMon`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-470-482.md` 로 옮겼습니다(2026-10-23, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). 이 옮김의 검증(python): 보관 본문 1707 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 13 줄과 "현재 상태와 다음 일" 절을 더한 것과 같습니다(색인 제목·머리 문단 고침 포함). §483 부터는 이 파일 끝에 이어 썼습니다. §483–494(m68k M5 마무리)와 §495–508(m68k M4 시작)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-483-494.md`·`plans/RECONSTRUCTION_PLAN-495-508.md` 로 옮겼습니다(2026-10-24, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). 이 옮김의 검증(python): 두 보관 본문이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 26 줄을 더하고 "현재 상태와 다음 일" 절의 M4 항목을 새로 쓴 것과 같습니다(색인 제목·머리 문단 고침 포함). §509 부터는 이 파일 끝에 이어 씁니다. §509–523(m68k M4: `mem`·`libc.s`·`monitor.s`·`machargs`·`in_cksum`·`in_bootp`)과 §525–538(`autoconf`·`kern_machdep`·`kdp_machdep`·`clock`·`nextdbgasm`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-509-523.md`·`plans/RECONSTRUCTION_PLAN-525-538.md` 로 옮겼습니다(2026-10-26, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). §524(`np.c`)는 1997 `nextdev/dma.h` 배치에 대한 사용자 결정을 기다리는 멈춘 절이라 본문에 남겼습니다(§448 과 같은 처리). 이 옮김의 검증(python): 두 보관 본문 1069·604 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 29 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 다음 후보 줄을 고친 것과 같습니다. §539 부터는 이 파일 끝에 이어 씁니다. §524(`np.c` — §543–549 에서 끝남)·§539–549(`machine_clock`·1997 `dma.h`·`dma.c`·`np.c`)와 §550–566(사운드 `snd_rcv`…`snd_dspqueue`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-524-549.md`·`plans/RECONSTRUCTION_PLAN-550-566.md` 로 옮겼습니다(2026-10-30, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리”). 진행 중인 §567–569(`fd_subr.c`)는 본문에 남겼습니다. 이 옮김의 검증(python): 두 보관 본문 509·686 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 줄들을 빼고 색인 29 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 다음 후보 줄을 고친 것과 같습니다. §567 부터는 이 파일 끝에 이어 썼습니다. §567–579(floppy `fd_subr`·`fd_io`·`fd_driver`·`fd_cmds`)·§580–600(`next/machdep.c` 와 전체 `mon/global.h`)·§601–614(행 300–302·263·314·313 의 작은 단위들)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-567-579.md`·`plans/RECONSTRUCTION_PLAN-580-600.md`·`plans/RECONSTRUCTION_PLAN-601-614.md` 로 옮겼습니다(2026-10-30, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리해주세요.”). 진행 중인 §615–616(`pagemove` 와 함수 표 나눔)은 본문에 남겼습니다. 이 옮김의 검증(python): 세 보관 본문 457·615·789 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 그 1861 줄을 빼고 색인 48 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 다음 후보 줄을 고친 것과 같습니다. §617 부터는 이 파일 끝에 이어 씁니다. §615–622(`pagemove`·함수 표 나눔·`trap.c` 첫 진단·1997 `struct pcb`)·§623–636(`pcb.c`·`trap.c`)·§637–642(64 비트 보조 함수·`kernel_pmon.c`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-615-622.md`·`plans/RECONSTRUCTION_PLAN-623-636.md`·`plans/RECONSTRUCTION_PLAN-637-642.md` 로 옮겼습니다(2026-10-31, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리해주세요.”). 진행 중인 절은 없습니다. 이 옮김의 검증(python): 세 보관 본문 456·529·289 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §615 앞의 빈 줄과 그 뒤 1276 줄을 빼고 색인 28 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 제목 날짜와 다음 후보 줄 날짜를 고친 것과 같습니다. §643 부터는 이 파일 끝에 이어 씁니다. §643–655(`snd_stream`·`snd_unix`·`st`·1997 `scsi_ctrl`·`sg`)·§656–674(`sf_access`·`sd`·`scsi`·`sc`·`zscom`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-643-655.md`·`plans/RECONSTRUCTION_PLAN-656-674.md` 로 옮겼습니다(2026-11-01, 사용자 지시 “02_plan/RECONSTRUCTION_PLAN.md 문서를 알맞게 정리해주세요.”; §664·§671 은 절 제목이 없어 색인에 없고, §663·§670 안의 결과 절로 함께 옮겨짐). 진행 중인 절은 없습니다. 이 옮김의 검증(python): 두 보관 본문 616·744 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §643 앞의 빈 줄과 그 뒤 1361 줄을 빼고 색인 30 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 제목 날짜·다음 후보 줄·SPARC 줄을 고친 것과 같습니다. §675–689(m68k M4 의 `if_bus`·`km`·`od`·`pmap`·`ev`)와 §723–729(`ev_ioctl`·`if_en`·`ev_kbd`)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-675-689.md`·`plans/RECONSTRUCTION_PLAN-723-729.md` 로 옮겼습니다(2026-11-03, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”; §680·§684 는 절 제목이 없어 색인에 없고, §679·§683 안의 결과 절로 함께 옮겨짐). §690–722(다른 세션의 `ev_mouse` 단위 진단)는 그 단위가 아직 받아들여지지 않아 본문에 남겼고, 이어지는 이 세션의 §730–733 도 본문에 있습니다(§448·§524·§567 과 같은 처리; §723–729 는 그 사이에 끼어 있어 따로 옮김). 이 옮김의 검증(python): 두 보관 본문 1223·763 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §675 앞의 빈 줄과 그 뒤 1223 줄, §723 앞의 빈 줄과 그 뒤 763 줄을 빼고 색인 20 줄을 더하고 색인 제목·머리 문단·"현재 상태와 다음 일" 의 제목 날짜와 받아들인 객체·다음 후보·이벤트 단위 줄을 고친 것과 같습니다. §734 부터는 이 파일 끝에 이어 씁니다. §690–789(이미 따로 보관한 §723–729 제외)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-690-722.md`·`plans/RECONSTRUCTION_PLAN-730-739.md`·`plans/RECONSTRUCTION_PLAN-740-754.md`·`plans/RECONSTRUCTION_PLAN-755-771.md`·`plans/RECONSTRUCTION_PLAN-772-777.md`·`plans/RECONSTRUCTION_PLAN-778-789.md` 로 옮겼습니다(2026-11-09, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §690–722 는 그 단위를 §736 에서 받아들였으므로 함께 옮겼습니다. §759·§780 은 절 제목이 없어 색인에 없고, §758·§779 안의 결과로 함께 옮겨졌습니다. 이 옮김의 검증(python): 여섯 보관 본문의 줄을 이어 붙이면 §690 부터 파일 끝까지의 원래 줄에서 묶음 사이의 빈 줄 8 개를 뺀 것과 같고, 남은 본문은 원래 파일에서 §690 앞의 빈 줄과 그 뒤 줄을 빼고 색인 줄을 더하고 색인 제목·이 문단을 고친 것과 같습니다. §790 부터는 이 파일 끝에 이어 씁니다. §791–908(SPARC M0·M2·M3·M5)도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-791-795.md`·`plans/RECONSTRUCTION_PLAN-796-808.md`·`plans/RECONSTRUCTION_PLAN-809-817.md`·`plans/RECONSTRUCTION_PLAN-818-841.md`·`plans/RECONSTRUCTION_PLAN-842-865.md`·`plans/RECONSTRUCTION_PLAN-866-889.md`·`plans/RECONSTRUCTION_PLAN-890-908.md` 로 옮겼습니다(2026-11-16, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §790(SPARC 총괄 계획)은 지금도 따르는 계획이라 본문에 남겼습니다. 이 옮김의 검증(python): 일곱 보관 본문의 줄을 이어 붙이면 §791 부터 파일 끝까지의 원래 줄에서 묶음 사이의 빈 줄 6 개를 뺀 것과 같고, 남은 본문은 원래 파일에서 §791 앞의 빈 줄과 그 뒤 줄을 빼고 색인 118 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 다음 후보 줄을 고친 것과 같습니다. §909 부터는 이 파일 끝에 이어 씁니다. §909–924(SPARC M5 다섯째 묶음: `disk_label`·`if_vtrip`·`tty` 의 탐침과 반영(D228–D230), `kern_prot` 넷째–여섯째 탐침(D231 보류), 남은 범위 조사, M5 잔여 `kalloc`·`ns_timer` 의 탐침과 반영(D232·D233), `kern_xxx` 탐침(D234))도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-909-924.md` 로 옮겼습니다(2026-11-17, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). 진행 중인 §925(D234 반영, 독립 검증 남음)와 §790(SPARC 총괄 계획)은 본문에 남겼습니다. 이 옮김의 검증(python): 보관 본문 2030 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §909 앞의 빈 줄과 그 뒤 2030 줄을 빼고 색인 16 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 SPARC 줄을 고친 것과 같습니다. §925 와 그 뒤 절은 이 파일 끝에 이어 씁니다. §925–935(SPARC M5 잔여 `kern_xxx`·`vm_unix`·`mach_process` 의 탐침과 반영(D234–D236), M4 범위 조사(D237·D238), 첫 M4 단위 libc 문자열 함수 여섯의 탐침과 반영(D239–D242))도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-925-935.md` 로 옮겼습니다(2026-11-22, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §790(SPARC 총괄 계획)은 지금도 따르는 계획이라 본문에 남겼습니다. 이 옮김의 검증(python): 보관 본문 1113 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §925 앞의 빈 줄과 그 뒤 1113 줄을 빼고 색인 11 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 SPARC 줄을 고친 것과 같습니다. §936–943(SPARC M4 의 앞 구간: 64 비트 도우미의 탐침과 `dihelp.c` 반영(D243–D251), 앞 구간 꼬리 `sparclib.s` 의 탐침과 반영(D252–D254), 트랩 표·시작·창 처리 `locore.s` 의 탐침과 반영(D255·D256))도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-936-943.md` 로 옮겼습니다(2026-11-23, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §790(SPARC 총괄 계획)은 지금도 따르는 계획이라 본문에 남겼습니다. 이 옮김의 검증(python): 보관 본문 919 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §936 앞의 빈 줄과 그 뒤 919 줄을 빼고 색인 8 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 SPARC 줄을 고친 것과 같습니다. §944–954(SPARC M4 의 가운데 구간: 범위 조사(§944, D257), 어셈블리 덩어리 `midasm.s` 의 탐침과 반영(§945·§946, D258·D259), 작은 키 C 일곱의 탐침(§947, D260; §949, D263)과 `checksum_16`·`ufs_machdep` 반영(§948, D261·D262), `kern_machdep`·`vm_machdep`·`mem`·`cons` 반영(§950, D264), `in_cksum` 의 RTL 덤프 진단·제자리 탐침·반영(§951–§953, D265–D267), 남은 단위 조사(§954, D268))도 같은 방식으로 `plans/RECONSTRUCTION_PLAN-944-954.md` 로 옮겼습니다(2026-11-27, 사용자 지시 “RECONSTRUCTION_PLAN.md 문서에서 진행이 완료된 내용은 기존의 규칙처럼 정리해주세요.”). §790(SPARC 총괄 계획)은 지금도 따르는 계획이라 본문에 남겼습니다. 이 옮김의 검증(python): 보관 본문 786 줄이 원래 줄과 같고, 남은 본문은 원래 파일에서 §944 앞의 빈 줄과 그 뒤 786 줄을 빼고 색인 11 줄을 더하고 색인 제목·이 문단·"현재 상태와 다음 일" 의 제목 날짜와 SPARC 줄을 고친 것과 같습니다. §955 부터는 이 파일 끝에 이어 씁니다.
 
 - §11 S1-A 세부 계획 — 빌드 왕복과 툴체인 probe (코딩 전, 2026-10-01) → [plans/RECONSTRUCTION_PLAN-011-099.md](plans/RECONSTRUCTION_PLAN-011-099.md)
 - §12 S1-B 세부 계획 — L1·L1d 비교 도구 (코딩 전, 2026-10-01) → [plans/RECONSTRUCTION_PLAN-011-099.md](plans/RECONSTRUCTION_PLAN-011-099.md)
@@ -1080,11 +1080,22 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - §941 M4-SPARC-11 — D254 반영: 앞 구간 꼬리 어셈블리 `sparclib.s` 를 SPARC 덮어쓰기로, 233 + 1 객체 전체 재컴파일(코딩 전 계획, 2026-11-23; 실기는 컴파일만, 07 본 트리 불변) → [plans/RECONSTRUCTION_PLAN-936-943.md](plans/RECONSTRUCTION_PLAN-936-943.md)
 - §942 M4-SPARC-12 — D255: 트랩 표·시작·창 처리(앞 구간 머리, 12,872 B)를 원본 바이트에서 만든 어셈블리 한 파일로 SPARC 탐침(코딩 전 계획, 2026-11-23; 07 변경 없음, 실기는 컴파일만) → [plans/RECONSTRUCTION_PLAN-936-943.md](plans/RECONSTRUCTION_PLAN-936-943.md)
 - §943 M4-SPARC-13 — D256 반영: 앞 구간 머리 어셈블리 `locore.s` 를 SPARC 덮어쓰기로, 234 + 1 객체 전체 재컴파일(코딩 전 계획, 2026-11-23; 실기는 컴파일만, 07 본 트리 불변) → [plans/RECONSTRUCTION_PLAN-936-943.md](plans/RECONSTRUCTION_PLAN-936-943.md)
+- §944 M4-SPARC-14 — 가운데 구간(M4-c) 범위 조사와 단위 차례(코딩 전 계획, 2026-11-26; D257; 조사만, 07·도구 불변, 실기 없음) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §945 M4-SPARC-15 — D258: 가운데 구간의 어셈블리 덩어리(11,684 B)를 원본 바이트에서 만든 어셈블리 한 파일로 SPARC 탐침(코딩 전 계획, 2026-11-26; 07 변경 없음, 실기는 컴파일만) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §946 M4-SPARC-16 — D259 반영: 가운데 구간 어셈블리 덩어리 `midasm.s` 를 SPARC 덮어쓰기로, 235 + 1 객체 전체 재컴파일(코딩 전 계획, 2026-11-27; 실기는 컴파일만, 07 본 트리 불변) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §947 M4-SPARC-17 — D260: 가운데 구간의 작은 키 C 일곱 단위를 07 의 x86·m68k 파일 그대로 SPARC 로 컴파일하는 탐침(코딩 전 계획, 2026-11-27; 07 변경 없음, 실기는 컴파일만) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §948 M4-SPARC-18 — D261 반영: `checksum_16`·`ufs_machdep`(NeXTMach 글)을 SPARC 커널 컴파일에 넣고, 236 + 2 객체 전체 재컴파일(코딩 전 계획, 2026-11-27; 실기는 컴파일만) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §949 M4-SPARC-19 — D263: 남은 작은 키 C 다섯(`kern_machdep`·`vm_machdep`·`in_cksum`·`mem`·`cons`)의 바이트 탐침(코딩 전 계획, 2026-11-27; 07 변경 없음, 실기는 컴파일만) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §950 M4-SPARC-20 — D264 반영: `kern_machdep`·`vm_machdep`·`mem`·`cons` 를 같은 경로 SPARC 덮어쓰기로, 238 + 4 객체 전체 재컴파일(코딩 전 계획, 2026-11-27; 실기는 컴파일만, 07 본 트리 불변) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §951 M4-SPARC-21 — D265 `in_cksum` 진단: RTL 덤프와 한 run 여러 변형(코딩 전 계획, 2026-11-27; 07 불변, 실기는 컴파일만) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §952 M4-SPARC-22 — D266 `in_cksum` v10 제자리 탐침(코딩 전 계획, 2026-11-27; 07 불변, 실기는 컴파일만) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §953 M4-SPARC-23 — D267 반영: 주석을 고친 `in_cksum` v10 을 같은 경로 SPARC 덮어쓰기로, 242 + 1 객체 전체 재컴파일(코딩 전 계획, 2026-11-27; 실기는 컴파일만, 07 본 트리 불변) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
+- §954 M4-SPARC-24 — D268 M4-c 남은 단위 범위 조사(코딩 전 계획, 2026-11-27; 분석만, 07 불변, 실기 run 없음) → [plans/RECONSTRUCTION_PLAN-944-954.md](plans/RECONSTRUCTION_PLAN-944-954.md)
 
-## 현재 상태와 다음 일 (2026-11-23)
+## 현재 상태와 다음 일 (2026-11-27)
 
 - m68k 는 M7·M8 까지 끝났습니다. 지금의 07 로 한 번에 다시 만든 커널이 원본과 바이트 단위로 같고(§787, run `m7p787-cc1`·`m7p787-ln1`), QEMU 에서 Workspace 까지 부팅합니다(§788). 아래 2026-11-03 항목의 m68k 수치(M5 206/208, 코드 차이가 남은 객체 2 개, M4 67 개)는 그 시점의 기록이며, 지금은 M5 코드 검증 208/208, M4 76 개입니다.
-- SPARC 는 §790 총괄 계획에 따라 M0·M2·M3 를 마치고, M5 는 보류 둘만 남기고 M4 를 진행 중입니다(§791–943 은 보관). M5 221 단위 집계는 OBJECT_MATCH 189 + CODE+BSS_INFERRED 28 + L1_RESOLVED_MATCH 2, 남은 2(`kern_prot`(D231 보류)·`ip_output`(보류))이고, M5 잔여 다섯 단위(§919)는 모두 받아들였습니다(`kalloc`·`ns_timer` 는 CODE+BSS_INFERRED §921·§923, `kern_xxx`·`vm_unix`·`mach_process` 는 OBJECT_MATCH §925·§928·§930). M4 는 §931 에서 범위를 정했고(M4 198,596 B, M6 219,116 B), 앞 구간 [0xf0002000, 0xf000885c) 의 원본 기호 82 를 모두 받아들였습니다(SPARC M4 장부 82, 모두 OBJECT_MATCH: libc 문자열 함수 6 §935(D239·D240·D242), 64 비트 도우미 14 `dihelp.c` §939(D251), 앞 구간 꼬리 30 `sparclib.s` §941(D254), 트랩 표·시작·창 처리 32 `locore.s` §943(D256)). 다음은 D257 의 M4-c 범위 조사(§944, 가운데 구간 0xf0094288–0xf00c5f30, 조사만)이며, M9(L4 회귀 시험)는 보류입니다(D181).
+- SPARC 는 §790 총괄 계획에 따라 M0·M2·M3 를 마치고, M5 는 보류 둘만 남기고 M4 를 진행 중입니다(§791–954 는 보관). M5 221 단위 집계는 OBJECT_MATCH 189 + CODE+BSS_INFERRED 28 + L1_RESOLVED_MATCH 2, 남은 2(`kern_prot`(D231 보류)·`ip_output`(보류))이고, M5 잔여 다섯 단위(§919)는 모두 받아들였습니다(`kalloc`·`ns_timer` 는 CODE+BSS_INFERRED §921·§923, `kern_xxx`·`vm_unix`·`mach_process` 는 OBJECT_MATCH §925·§928·§930). M4 는 §931 에서 범위를 정했고(M4 198,596 B, M6 219,116 B), 앞 구간 [0xf0002000, 0xf000885c) 의 원본 기호 82 를 모두 받아들였습니다(SPARC M4 장부 82, 모두 OBJECT_MATCH: libc 문자열 함수 6 §935(D239·D240·D242), 64 비트 도우미 14 `dihelp.c` §939(D251), 앞 구간 꼬리 30 `sparclib.s` §941(D254), 트랩 표·시작·창 처리 32 `locore.s` §943(D256)). 가운데 구간 M4-c(0xf0094288–0xf00c5f30, §944 에서 범위 조사)에서는 어셈블리 덩어리 224 `midasm.s` §946(D259)와 작은 키 C 일곱(`checksum_16`·`ufs_machdep` §948(D261·D262), `kern_machdep`·`vm_machdep`·`mem`·`cons` §950(D264), `in_cksum` §953(D267; §951 RTL 덤프 진단, §952 제자리 탐침))을 받아들여 SPARC M4 장부가 82 → 306 → 309 → 322 → 323 입니다(모두 OBJECT_MATCH). §954 조사에서 M4-c 의 키 있는 행 57(33,524 B)이 남았고, 객체 통째 탐침 적격 다섯(m68k `next_table`·`next_exception`·`APM`·`miniMonMachdep`, x86 `unix_startup`)을 찾았습니다. 다음은 D269 의 적격 다섯 묶음 탐침(§955)이며, M9(L4 회귀 시험)는 보류입니다(D181).
 
 ### 2026-11-03 기록
 
@@ -1189,3 +1200,318 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 | D181 은 m68k 에 대한 결정 | `DECISIONS.md` D181 열람 | ✅ 정정 |
 | SS-20 `/mach_kernel` 해시 | 내 python(`ik.UFS`) | ✅ |
 | §783·§785 교훈을 좁힐 것 | 해당 절 내용(§783.1, §785.8) | ✅ 정정 |
+
+## 955. M4-SPARC-25 — D269: §954 의 객체 통째 탐침 적격 다섯을 07 글 그대로 SPARC 로 컴파일하는 탐침(코딩 전 계획, 2026-11-27; 07 변경 없음, 실기는 컴파일만)
+
+### 955.1 사실(python; `scratch/p955/_facts.out`)
+- **대상**(§954 기록 b6efafd6 의 적격 다섯; 원본 이름·주소는 원본 기호, 크기는 원본 기호 범위 = §944 항목 크기):
+
+  | 단위 | 07 파일 | 행 | 원본 함수(주소, B) |
+  |---|---|---|---|
+  | `next_table` | m68k `src/machdep/m68k/next_table.c`(926e1db8) | sparc-293 | `_machine_table_setokay` 0xf009a098 12, `_machine_table` 0xf009a0a4 12 |
+  | `next_exception` | m68k `next_exception.c`(8605f15d) | sparc-346 | `_machine_exception` 0xf00aa908 56 |
+  | `APM` | m68k `APM.c`(dd1f283d) | sparc-252 | `_PMConnect` 0xf00948ac 20 … `_PMUpdateClock` 0xf0094934 12(아홉, 148 B, 이어짐) |
+  | `miniMonMachdep` | m68k `miniMonMachdep.c`(84084cad) | sparc-251 | `_miniMonReboot` 0xf00947cc 32 … `_miniMonPutchar` 0xf0094894 24(여섯, 224 B) |
+  | `unix_startup` | x86 `src/machdep/i386/unix_startup.c`(7077a7a8) | sparc-347 | `_startup_early` 0xf00aa940 436, `_startup` 0xf00aaaf4 1048 |
+
+- **줄**: §947 규칙(`m4_sparc_mdc.sparc_x_line`: x86 G1X 줄(`m3p809-g1x.cmd`, deaee386)에서 `-arch`, 최적화 묶음 → D183 묶음, 출력만 바꿈). m68k 파일은 행 키가 짝짓는 x86 파일의 줄에서 `-c` 소스만 바꿉니다. 짝은 `machdep.c`(L2_342), `unix_signal.c`(L2_182), `APM_i386.c`(L2_349), `miniMonMachdep.c`(L2_319)입니다. `unix_startup` 은 자기 x86 줄(L2_183)을 씁니다. 바뀐 낱말 자리(0 부터)는 python 으로 미리 봤습니다. x86 소스 그대로인 중간 줄은 다섯 모두 3·35·40 이고, m68k 넷의 최종 줄은 `-c` 소스까지 3·35·38·40 입니다. `unix_startup` 은 3·35·40 입니다. 고른 G1X 줄 다섯의 깃발 앞부분은 서로 같습니다. 이것이 원본 SPARC 빌드의 깃발과 같다는 증거는 아닙니다.
+- **스테이지**: 지금 스테이지 `m3p953-stage` 에는 `src/machdep/m68k/` 가 없고, `src/machdep/i386/unix_startup.c` 는 07 본 파일로 있습니다.
+- **미리 보이는 위험**:
+  - `next_table.c` 는 41 줄에서 `<m68k/cpu.h>` 를 조건 없이 들여옵니다. SPARC 줄의 `-I` 로는 찾지 못하므로(스테이지에 없음) 컴파일이 실패할 것으로 봅니다. 그 밖의 머리(`<dev/busvar.h>`·`<kern/power.h>`·`<kern/miniMonPrivate.h>` 등)는 `-Isrc/src/bsd`·`-Isrc/src` 로 찾습니다(python 확인).
+  - 표·자료 절이 생기면 텍스트만 허용하는 관문에 걸립니다. "객체 통째 적격" 은 텍스트 정의만 본 기준이라 관문 통과를 뜻하지 않습니다. `miniMonMachdep.c` 는 초기화한 명령 표(53 줄)를 정의하고, `unix_startup.c` 는 초기화한 전역(28·29 줄)과 문자열(91 줄)을 가집니다.
+  - 미리 판단하지 않고 run 결과로 적습니다.
+- **앞 검증기 기준점**(D246): `verify954` 본문 `scratch/p955/verify954-body-pre955.out`(4cf5b05a, `FAILURES 5 / 6`; `documents` 는 §954 계획 글을 보관 파일로 옮겨서 FAIL, 계획 정리 뒤 HANDOFF 에 적은 대로).
+
+### 955.2 방법(새 도구 `10_tools/reconstruction/m4_sparc_mde.py`, 시험 `test_m4_sparc_mde.py`; 앞 도구는 쓰기만)
+1. **탐침 스테이지** `08_build/runs/tools/m4p955-stage` = `m3p953-stage`(목록 SHA 고정) + 07 m68k 파일 넷을 `src/machdep/m68k/<파일>.c` 로 더함(바이트 그대로). 단정: 옛 파일 모두 그대로, 더한 것 정확히 넷, 스테이지의 `src/machdep/i386/unix_startup.c` = 지금 07 본 파일(§947 의 같은 검사 꼴).
+2. **명령** `m4p955-sparc`: 단위마다 `-M` 줄(`m3_sparc_wide.dep_line`)과 컴파일 줄. 출력은 `P955__<키>__<단위>.o` 이고 RUN 10·EXPECT 5 입니다. 줄마다 x86 줄과 다른 낱말 자리를 단정합니다. m68k 는 거기에 `-c` 소스 하나를 더 단정합니다.
+3. **실기** `scratch/p955/run955.sh`(§947 꼴): LOCK·gnfsd 확인, 지문 앞 = `08_build/artifacts/m3p953/tools-post.txt`, `kr_run` prepare/launch/wait/collect.
+   - 컴파일 실패는 §947 처럼 받습니다(`m4_sparc_mdc.collect_ok` 꼴: `-M` 실패는 같은 파일의 컴파일도 실패할 때만). 게시되지 않으면 스테이지 목록을 검사한 뒤 스테이지에서 읽습니다.
+   - 바꿀 자리 수는 python 으로 먼저 셉니다.
+4. **판정**(`mde.py compare OUT.json`, 두 번 같음): §949 의 `m4_sparc_mdb.gates`(자료 없는 단위로)와 `judge`, `l1_sparc` 비교(`__text` 를 첫 함수 주소에 고정).
+   - `l1_sparc.compare` 의 넷째 인수 `{'__TEXT,__text'}` 는 절 거르개가 아니라 `by_symbol`(이름으로 함수 자리를 찾음)입니다. L1 은 모든 절을 다루므로 객체 판정은 다른 절이 배치되지 않아도 실패합니다. 그래서 진단은 셋으로 나눠 적습니다: 객체 판정, 고정 배치에서의 텍스트 함수 판정(다른 바이트·참조), 절 목록.
+   - 관문에 걸려도 컴파일이 되고 `__text` 가 있으면 L1 은 돌고(`m4_sparc_mdb.py` 253 줄 꼴) `judge` 는 `gate` 를 냅니다. 이를 진단으로 적습니다. supported 는 받아들임이 아닙니다.
+   - 실행 무결성은 `m4_sparc_mdb.run_info` 의 논리를 새 도구에 옮겨 씁니다(그 함수는 §949 전용 전역을 써서 그대로 부를 수 없음). `-M` 은 0·2·4·6·8, 컴파일은 1·3·5·7·9 번 명령이고, 게시되지 않으면 스테이지 목록 전체가 맞는지 본 뒤 성공한 객체만 스테이지에서 읽습니다. 지문은 뒤 = 앞.
+   - 실패한 컴파일은 stderr 앞부분을 적습니다.
+5. **기록** `09_validation/reconstruction/m4-sparc-mde-955-20261127.json`, **독립 검증** `scratch/p955/verify955.py`.
+   - 앞 검증기는 D246 대로 verify954 본문만 돌립니다.
+   - 예측: verify954 본문은 10_tools 와 새 스테이지·run 을 보지 않습니다. 지금 07 내용(`object runs`·`pieces`)은 보지만 이 절은 07 을 바꾸지 않습니다. 새 run `m4p955-sparc` 는 그 검사의 run 고르기(`s6l*-g1a` 와 `m7p787-cc1`)에 들지 않습니다. 그래서 출력이 기준점과 바이트째 같을 것입니다(`FAILURES 5 / 6`, 통과 5·실패 1, `documents` 만 FAIL).
+   - `stage_sparc.py` 와 앞 도구를 바꾸지 않으므로 회귀 run 은 돌리지 않습니다(그 파일들이 그대로임은 검증기에서 SHA 로 확인).
+
+### 955.3 하지 않는 것
+- 07 변경, 받아들임, 다른 단위(거의 적격 ev.c·kdp_machdep, M4-c3 조각), 커밋.
+
+### 955.4 교차검토(codex, 코딩 전, 2026-11-27; gpt-6.1-sol, 읽기 전용) 판정
+codex 의 주장을 python 으로 다시 보거나 인용 줄을 열었습니다. 내 오류부터 적습니다.
+
+내 오류: (1) 바뀐 낱말 자리를 m68k 최종 줄이 아닌 중간 줄 기준으로만 적었습니다(최종은 3·35·38·40). (2) 머리 위험을 넷으로 넓게 적었는데 찾지 못하는 것은 `<m68k/cpu.h>` 하나입니다(앞서 내 python 으로도 확인했음). (3) L1 의 넷째 인수를 텍스트 거르개처럼 적었습니다. (4) 앞 검증기 본문이 07 을 보지 않는다고 적었는데, 지금 07 내용을 봅니다(예측 자체는 그대로).
+
+| # | codex 주장 | 내 검증 방법 | 판정 |
+|---|---|---|---|
+| 1 | 함수 이름·주소·크기가 원본 기호와 §944 항목과 맞음(크기는 기호 범위) | `_facts.out`(내 python: `OrigImg.single`·`extent` 와 §944 항목 크기 같음) | ✅ 채택 |
+| 2 | 깃발 앞부분이 다섯 줄 모두 같음; m68k 최종 줄은 3·35·38·40 | 내 python 미리 보기(중간 줄 3·35·40); 최종 줄은 도구 단정으로 확인 예정 | ✅ 채택(내 오류 1): 955.1 |
+| 3 | 찾지 못하는 머리는 `<m68k/cpu.h>` 뿐 | 내 python: 스테이지에서 `-I` 목록으로 머리 일곱을 찾음(`m68k/cpu.h` 만 없음); `next_table.c:41` 열람 | ✅ 채택(내 오류 2): 955.1 |
+| 4 | 관문(자료 없음)은 여분 절이 있으면 실패, COMMON 은 원본 이름이면 통과 | `m4_sparc_mdb.py` 63–90 줄(앞서 열람) | ✅ 채택 |
+| 5 | L1 넷째 인수는 `by_symbol`; 객체 판정은 모든 절 | `l1_sparc.py:202` `def compare(img, objpath, placements, ranges=None, by_symbol=())` 열람 | ✅ 채택(내 오류 3): 955.2 의 4 |
+| 6 | `run_info` 는 §949 전역을 쓰므로 논리만 옮길 것 | `m4_sparc_mdb.py` 181–221 줄(`stage(nn)`·`rid(nn)`·`collect_path(nn)` 사용) 열람 | ✅ 채택: 955.2 의 4 |
+| 7 | 앞 검증기 본문은 지금 07 내용을 봄(`object runs`·`pieces`), 예측은 그대로 | `verify954_body.py` 114–160 줄(`cur07` 로 07 파일 SHA 를 맞댐), 228 줄 열람 | ✅ 채택(내 오류 4): 955.2 의 5 |
+| 8 | 적격은 관문 통과를 뜻하지 않음(`miniMonMachdep.c:53` 표, `unix_startup.c:28·29·91`) | 세 곳 열람 | ✅ 채택: 955.1 |
+| 9 | 스테이지의 `unix_startup.c` = 지금 07 확인, 지문 뒤 = 앞 | §947 도구의 같은 검사 꼴(앞서 열람) | ✅ 채택: 955.2 의 1·4 |
+
+### 955.5 결과(2026-11-27; 기록 `09_validation/reconstruction/m4-sparc-mde-955-20261127.json`, SHA e9d17bcc; `verify955` ALL OK 8 / 8)
+내 오류(먼저): 계획 단계의 오류는 955.4 에 적었습니다. 코딩 중 오류는 셋이었고, 결과에 들어가기 전에 모두 바로잡았습니다.
+1. 시험 기대에 35 번 낱말을 `-g` 로 짐작해 넣었습니다(실제는 `-O3` → `-O2`). 시험이 실패했고 `&&` 로 이어 두어 스테이지는 만들어지지 않았습니다. 낱말을 찍어 확인한 뒤 고쳤습니다.
+2. 도구의 한 단정을 군더더기 있는 `or` 꼴로 썼습니다. 돌리기 전에 미리 본 값 하나로 좁혔습니다.
+3. 검증기의 07 검사가 설명보다 좁았습니다(새 파일 없음만 봄). §953 상태 목록 전체와 맞대도록 고쳐 다시 돌렸습니다.
+- **스테이지** `m4p955-stage`(899 = 895 + m68k 07 파일 넷), **run** `m4p955-sparc`(RUN 10·EXPECT 5). 게시되지 않았고(허용한 실패 꼴), 지문 앞 = 뒤 = §953 뒤.
+- **결과: 다섯 모두 지지되지 않음.**
+  - `next_table`: `-M`(전처리)에서 실패했습니다. `next_table.c:41: m68k/cpu.h: No such file or directory` 로, 미리 본 그대로입니다.
+  - 나머지 넷은 컴파일되었지만 텍스트 크기가 원본과 다릅니다(관문 `gate`). `next_exception` 80 B(원본 56), `APM` 140 B(원본 148), `miniMonMachdep` 72 B(원본 224), `unix_startup` 1,236 B(원본 1,484)입니다.
+  - `miniMonMachdep`(명령 표)·`unix_startup`(초기화 전역·문자열)은 `__data` 도 냅니다.
+  - L1 진단(고정 배치)은 넷 모두 객체 `NOT_MATCH` 이고, 함수마다 다른 바이트가 남습니다.
+- **판단(사실에서만)**: 07 의 m68k·x86 글을 그대로 SPARC 로 컴파일해서는 이 다섯이 원본이 되지 않습니다. 원본 SPARC 함수의 몸이 다른 글에서 왔거나, 같은 글이라도 아키텍처 갈래가 다릅니다. 다음은 §949 꼴의 바이트 탐침(원본 바이트에서 SPARC 글을 쓰거나 07 글을 원본 바이트에 맞춰 고침, D024·D237)이 될 것입니다.
+- **독립 검증** `scratch/p955/verify955.py`(SHA `e25ef797`) ALL OK 8 / 8. 앞 검증기(D246)는 verify954 본문이 예측대로 기준점과 바이트째 같습니다(`FAILURES 5 / 6`; `documents` 는 §944–954 보관 정리로 FAIL).
+- **한계**: SPARC 컴파일만, 탐침 스테이지만입니다. 07 은 바뀌지 않았습니다.
+- **다음**: 사용자 결정 D270 으로 여쭙니다.
+
+## 956. M4-SPARC-26 — D270: 작은 넷(`next_table`·`next_exception`·`APM`·`miniMonMachdep`)의 바이트 탐침(코딩 전 계획, 2026-11-27; 07 변경 없음, 실기는 컴파일만)
+
+### 956.1 사실(python; 원본 풀이 `scratch/p956/_dis.out`, §949 의 `scratch/p949/dis.py` 로)
+- **`next_table`**(24 B): `_machine_table_setokay` = `save; ret; restore %g0,-1,%o0`, `_machine_table` = `save; ret; restore %g0,0,%o0`. 07 x86 `machdep.c` 283–293 줄의 두 함수(`return (-1)`, `return (0)`)와 같은 꼴입니다. 07 m68k `next_table.c` 는 다른 몸이고, `<m68k/cpu.h>` 때문에 SPARC 에서 전처리되지 않습니다(§955).
+- **`next_exception`**(56 B): 예외 2 이면 4, 3 이면 8 을 `%g2` 에 두고, 합친 꼬리에서 `*unix_signal`(넷째 인수)과 `*unix_code = code`(다섯째·둘째) 를 저장한 뒤 1 을 돌려줍니다. 그 밖이면 0 입니다. 07 m68k `next_exception.c`(NeXTMach mk-108.1 글)에서 `EXC_EMULATION` 갈래(45–48 줄)를 뺀 꼴입니다. 상수는 스테이지 머리 파일에서 `EXC_BAD_INSTRUCTION`=2·`EXC_ARITHMETIC`=3(`mach/exception.h` 72·75 줄), `SIGILL`=4·`SIGFPE`=8(`bsd/sys/signal.h` 41·62 줄)입니다(python·grep 확인).
+- **`APM`**(148 B, 아홉): 07 m68k `APM.c` 와 같은 꼴입니다. 다른 곳은 `_PMConnect` 하나로, `sethi %hi(0x3e80000); or …,256` 은 `pm_err(0x100)` = `PM_R_UNSUPPORTED`(`kern/power.h` 37·49 줄)입니다. §955 의 크기 차이 8 B(140 대 148)가 이 한 곳(`return 0` 12 B 대 20 B)과 맞습니다. §955 객체를 함수마다 제 경계로 원본과 맞대면 `_PMConnect` 말고 여덟 몸은 바이트째 같습니다(python). `pm_err(0x100)` = 0x3e80100 도 python 으로 셈했습니다(`mach/error.h` 104·105·117 줄). `PMSetPowerState`·`PMGetPowerEvent` 는 `PM_R_BAD_STATE`·`PM_R_NO_EVENT` 로 07 과 같고, `PMGetPowerStatus` 는 255·255·0 을 저장합니다(`PM_LINE_UNKNOWN`·`PM_BATT_UNKNOWN` = 0xFF).
+- **`miniMonMachdep`**(224 B, 여섯) — 07 x86 `miniMonMachdep.c` 의 몸에 가깝고, 07 m68k 는 빈 몸입니다.
+  - `miniMonReboot`: `boot(1, 4, s)` 다음 `return FALSE`. 1 = `RB_BOOT`, 4 = `RB_NOSYNC`(스테이지 `bsd/sys/reboot.h` 97·89 줄)이고, x86 주석 "Reboot without sync." 와 맞습니다. `s` 는 0xf01128b0 입니다.
+  - `miniMonHalt`: `reboot_mach(8)` 다음 `return FALSE`. 8 = `RB_HALT` 로 x86 과 같습니다.
+  - `miniMonGdb`: `ta 8; nop` 다음 `return FALSE`. x86 은 `asm("int3")` 입니다.
+  - `miniMonTryGetchar`: `return kmtrygetc()`.
+  - `miniMonGetchar`: x86 과 같은 갈래(127 → 8, 13 → `kmputc(0,13)` 다음 10, 21 그대로, 끝에 `kmputc(0,c)`; `return c`).
+  - `miniMonPutchar`: `kmputc(0, c)`.
+  - 자료 `_miniMonMDCommands`(0xf01128a0)부터 다음 기호 `_fpu_exists`(0xf01128c8)까지 40 B 가 모두 0 입니다. 따라서 표는 m68k 처럼 끝 항목 `{0,0,0}`(12 B)만 있다고 봅니다. `s` = 표 + 16 은 내용이 빈 문자열입니다. 이것이 이 객체의 `""` 라는 것(`-fwritable-strings` 이라 `__data` 에 놓이고 8 B 맞춤이면 16 에 옴), 0 구간 전체가 이 객체 것이라는 것, gcc 2.7 SPARC 의 문자열 8 B 맞춤은 모두 추정이며 탐침이 확인합니다.
+- **줄·스테이지**: §955 의 줄(`m4_sparc_mde.commands` 의 앞 넷, 짝 x86 G1X 줄 + `-c src/src/machdep/m68k/<단위>.c`)을 출력 이름만 바꿔 씁니다. 후보는 §955 와 같은 탐침 자리 `src/machdep/m68k/<단위>.c` 에 둡니다(받아들일 때의 경로는 그때 정함).
+- **앞 검증기 기준점**(D246): `verify955` 본문 `scratch/p956/verify955-body-pre956.out`(bd7b3dfe, ALL OK 7 / 7).
+
+### 956.2 방법(새 도구 `10_tools/reconstruction/m4_sparc_mdf.py`, 시험 `test_m4_sparc_mdf.py`; §949 의 반복 꼴)
+1. **후보 p01**(`scratch/p956/iter/p01/<단위>.c`, 프로젝트 글, D024·D237). 각 파일 머리에 "원본 SPARC 바이트에서 씀, 계획 956" 을 적고, 07 글에서 바꾼 줄에는 `plan 956` 표시를 답니다.
+   - `next_table.c`: 07 x86 `machdep.c` 283–293 줄의 두 함수 글. `<sys/types.h>` 를 들여옵니다.
+   - `next_exception.c`: 07 m68k 글(NeXTMach mk-108.1 `next/next_exception.c` 글, 07 PROVENANCE 의 출처를 따름)에서 `EXC_EMULATION` 갈래만 뺀 것. 고지는 그대로 두고, 뺀 자리에 표시합니다.
+   - `APM.c`: 07 m68k 글(APSL 머리, 07 PROVENANCE 의 출처를 따름)에서 `PMConnect` 의 `return PM_R_SUCCESS;` 를 `return PM_R_UNSUPPORTED;` 로 바꾼 것. 머리는 그대로 둡니다.
+   - 넷 모두 "프로젝트 글" 로 뭉뚱그리지 않습니다. 07 글을 옮긴 부분과 계획 956 의 고침을 파일 머리와 표시로 나눠 적습니다(출처·고지는 07 파일의 것을 따름).
+   - `miniMonMachdep.c`: 07 x86 글의 머리와 들여오기(`<sys/reboot.h>`·`<kern/miniMonPrivate.h>`), 끝 항목만 있는 표, 여섯 함수. x86 몸을 기준으로 하되 SPARC 바이트에 맞춰 두 곳을 바꿉니다. `miniMonReboot` 은 `boot(RB_BOOT, RB_NOSYNC, "")`, `miniMonGdb` 는 `asm volatile("ta 8; nop")` 입니다. x86 전용 명령(`miniMonBacktrace`·`miniMonDump`·도우미)과 `<kern/thread.h>` 는 넣지 않습니다.
+2. **스테이지** `08_build/runs/tools/m4p956-pNN-stage` = `m3p953-stage`(목록 SHA 고정) + 후보 넷을 `src/machdep/m68k/<단위>.c` 로 더함. **명령** `m4p956-sparc-pNN`(RUN 8·EXPECT 4, 출력 `P956pNN__<키>__<단위>.o`).
+3. **판정**(§949 꼴, 두 번 같음): `m4_sparc_mdb.gates`·`judge` 와 `l1_sparc`(`__text` 를 첫 함수 주소에 고정)를 씁니다.
+   - `miniMonMachdep` 만 자료 단위로 다룹니다. `m4_sparc_mdb.gates` 의 인수는 `data = (0xf01128a0, tuple(range(1, 41)))`(다음 기호까지), `local = [('_miniMonMDCommands', 'SECT', '__data', True, 0)]` 입니다(`obj_symbols` 의 튜플 = 이름·종류·절·외부 여부·절 안 값; 이 표는 외부이므로 `True`).
+   - 그 문자열을 이 객체가 가진다고 말하려면 `__data` 가 17 B 이상이고 그 16 번 바이트가 0 이어야 합니다. 이를 따로 검사합니다(관문의 크기 범위와 재배치 비교만으로는 대상이 절 안에 드는지 확인되지 않음).
+   - 관문에 걸려도 컴파일되면 L1 진단(객체 판정·고정 배치의 함수 판정·절 목록)을 적습니다.
+4. **되풀이**: 맞지 않은 단위만 고쳐 다음 pNN 으로 돌립니다(최대 8). 반복마다 `scratch/p956/iter.tsv` 에 단위·SHA·결과·고친 점을 적습니다. 맞은 단위는 그 글 그대로 다음 반복에도 넣어 같음을 다시 봅니다.
+5. **기록** `09_validation/reconstruction/m4-sparc-mdf-956-20261127.json`(마지막 반복), **독립 검증** `scratch/p956/verify956.py`. 앞 검증기는 D246 대로 verify955 본문만 돌립니다. 예측: 10_tools git status 를 정확한 목록으로 보는 `07, tools, documents` 만 OK → FAIL(새 도구 둘), `FAILURES 6 / 7`(통과 6·실패 1).
+
+### 956.3 하지 않는 것
+- 07 변경, 받아들임, `unix_startup`(나중), 커밋.
+
+### 956.4 교차검토(codex, 코딩 전, 2026-11-27; gpt-6.1-sol, 읽기 전용) 판정
+codex 의 주장을 python 으로 다시 보거나 인용 줄을 열었습니다. 내 오류부터 적습니다.
+
+내 오류: (1) `next_exception` 의 상수 확인을 "탐침 컴파일이 함" 으로 미뤘는데, 머리 파일에서 바로 확인할 수 있었습니다(codex 회신 전에 내가 grep 으로 확인함). (2) 자료 관문 인수를 정하지 않았고, 문자열 소유를 검사할 조건이 없었습니다. (3) 넷을 "프로젝트 글" 로 뭉뚱그려, 07 글을 옮긴 부분의 출처·고지를 나눠 적는 것을 빠뜨렸습니다. (4) 이 절 정리 스크립트에서 초안 한 줄의 들여쓰기를 짐작해 단정이 멈췄습니다(쓴 것 없음).
+
+| # | codex 주장 | 내 검증 방법 | 판정 |
+|---|---|---|---|
+| 1 | `next_table`: x86 `machdep.c` 283–293 줄이 두 함수와 같은 꼴; `<sys/types.h>` 로 `caddr_t`·`u_int` | `machdep.c` 280–293 줄 열람(`return (-1)`·`return (0)`) | ✅ 채택 |
+| 2 | `next_exception`: `EXC_EMULATION` 만 빼면 맞는 꼴; 상수 2·3·4·8 | `_dis.out` 7–20 행, m68k 글 29–53 줄 열람; `exception.h` 72·75 줄, `signal.h` 41·62 줄 grep | ✅ 채택(내 오류 1): 956.1 |
+| 3 | `pm_err(0x100)` = 0x3e80100; `PMConnect` 만 다름(나머지 여덟 바이트째 같음) | 내 python 셈(0x3e80100); 내 python 으로 §955 객체를 함수 경계로 맞댐(`_PMConnect` 만 False) | ✅ 채택: 956.1 |
+| 4 | `miniMonMachdep` 여섯 몸·`boot` 인수 차례·`RB_*` 값 맞음; `ta 8; nop` 의 실제 출력은 미확인 | `_dis.out` 58–113 행, x86 글 148–209 줄, `reboot.h` 89·97 줄 열람 | ✅ 채택(어셈블 결과는 탐침이 확인) |
+| 5 | 문자열 `""`·0 구간 소유·8 B 맞춤은 추정 | 내 python 으로 0xf01128a0–0xf01128c8 의 40 B 가 0 임을 읽음 | ⚖️ 부분 채택: 956.1 에 추정으로 적음 |
+| 6 | 자료 관문 인수 `data=(0xf01128a0, 1–40)`, `local` 의 넷째 칸 `True` | `m5_sparc_vmkern.py` 137–145 줄(튜플 차례) 열람, `m4_sparc_mdb.py:24` | ✅ 채택(내 오류 2): 956.2 의 3 |
+| 7 | 문자열 소유는 `__data` ≥ 17 B 와 16 번 바이트 0 으로 따로 검사 | 관문 63–90 줄은 크기 범위만 봄(앞서 열람) | ✅ 채택(내 오류 2): 956.2 의 3 |
+| 8 | 스테이지는 MDE 의 더하기 꼴, 명령은 앞 넷 단위(RUN 8·EXPECT 4) | `m4_sparc_mde.py` `stage_check`·`commands_from`(내가 쓴 글) | ✅ 채택 |
+| 9 | 앞 검증기 예측 `FAILURES 6 / 7`(통과 6) | `verify955_body.py` 의 `07, tools, documents` 검사(10_tools 정확 목록, §955 에서 내가 고친 글) | ✅ 채택 |
+| 10 | 07 글을 옮긴 후보는 출처·고지를 따로 적을 것 | 07 m68k `next_exception.c` 1–14 줄(NeXT 고지·plan 602 주석), `APM.c` 1–28 줄(APSL) 열람 | ✅ 채택(내 오류 3): 956.2 의 1 |
+
+### 956.5 결과(2026-11-27; 기록 `09_validation/reconstruction/m4-sparc-mdf-956-20261127.json`, SHA dbf11958; `verify956` ALL OK 9 / 9)
+내 오류(먼저): 계획 단계의 오류는 956.4 에 적었습니다. 코딩 중 오류는 셋이었고, 결과에 들어가기 전에 모두 바로잡았습니다.
+1. 검증기 8 번 검사에 정수와 목록을 맞대는 엉터리 조건을 `... and True or (...)` 꼴로 넣었습니다. 돌리기 전에 다시 읽으며 지웠습니다.
+2. 검증기의 "`<kern/thread.h>` 가 없음" 조건이 후보의 머리 주석 글에 걸려 거짓이 되었습니다(후보는 그 머리를 들여오지 않음). `#import` 줄로 좁혀 다시 돌렸습니다.
+3. 쓸데없는 `grep -c` 를 다시 썼습니다(출력 버림).
+- **p01 이 첫 시도에 넷 모두 지지**(run `m4p956-sparc-p01`, 8 명령 모두 0, 게시, 지문 앞 = 뒤 = §955 뒤): 넷 모두 §949 관문 참, `l1_sparc` OBJECT_MATCH, 함수 모두 `MATCH` 0 B 입니다.
+  - `next_table`(24 B): 07 x86 `machdep.c` 283–293 줄의 두 함수 그대로.
+  - `next_exception`(56 B): 07 m68k 글(NeXTMach)에서 `EXC_EMULATION` 갈래만 뺌.
+  - `APM`(148 B): 07 m68k 글에서 `PMConnect` 만 `PM_R_UNSUPPORTED`.
+  - `miniMonMachdep`(224 B + `__data` 17 B): 07 x86 글의 머리·몸에 끝 항목만 있는 표, `boot(RB_BOOT, RB_NOSYNC, "")`, `asm volatile("ta 8; nop")`. `__data` 는 0xf01128a0 에 고정되고 17 B 가 모두 0 이며, 16 번 바이트가 `miniMonReboot` 이 넘기는 빈 문자열입니다(8 B 맞춤 추정이 맞음).
+- **독립 검증** `scratch/p956/verify956.py`(SHA `069692d9`) ALL OK 9 / 9. 앞 검증기(D246)는 verify955 본문이 예측대로 `07, tools, documents` 만 FAIL 로 바뀌어 `FAILURES 6 / 7`.
+- **한계**: 탐침 자리(`src/machdep/m68k/<단위>.c`)에서만 컴파일했습니다. 받아들일 경로와 출처 기록(07 글을 옮긴 부분의 고지)은 받아들일 때 정합니다. SPARC M4 장부는 323 그대로이고 07 은 바뀌지 않았습니다.
+- **다음**: 사용자 결정 D271 로 여쭙니다.
+
+## 957. M4-SPARC-27 — D271 반영: 작은 넷을 SPARC 덮어쓰기 새 파일 `machdep/sparc/<단위>.c` 로, 243 + 4 객체 전체 재컴파일(코딩 전 계획, 2026-11-27; 실기는 컴파일만, 07 본 트리 불변)
+
+### 957.1 사실(python; `scratch/p957/_facts.out`)
+- **받아들일 글**: §956 p01 `scratch/p956/iter/p01/{next_table (726ec30d), next_exception (1c83509b), APM (b7ebc9b3), miniMonMachdep (582e2d36)}.c`. 탐침 자리 `src/machdep/m68k/<단위>.c` 에서 OBJECT_MATCH 였습니다(기록 dbf11958). 새 자리 `07_kernel/v183.34/sparc/src/machdep/sparc/<단위>.c` 에는 아직 파일이 없습니다(그 디렉터리에는 `locore.s`·`midasm.s` 가 있음).
+- **출처(07 PROVENANCE 행)**:
+
+  | 단위 | 07 출처 행 | 종류·고지 | 후보에 남은 것 |
+  |---|---|---|---|
+  | `next_table` | x86 `machdep.c` | `authored+nextmach+darwin01` | 283–293 줄은 "the rest authored for this project" 부분 |
+  | `next_exception` | m68k 07 파일 | `nextmach`(NeXTMach `mk-108.1/next/next_exception.c`, 파일 안 고지) | 고지 |
+  | `APM` | m68k 07 파일 | `darwin01`(`darwin01/kernel/machdep/ppc/APM.c`, APSL) | APSL 머리 그대로 |
+  | `miniMonMachdep` | x86 07 파일 | `darwin01`(`darwin01/kernel/machdep/i386/miniMonMachdep.c`, APSL) | x86 머리(APSL·NeXT 고지) 그대로 |
+
+- **`stage_sparc.py`** 3716 줄(`SPARC_C` 52, 마지막 계획 953), 시험 파일 3460 줄. 바뀔 옛 줄은 다섯입니다.
+
+  | 줄 | 내용 |
+  |---|---|
+  | 295 | `SPARC_C` 마지막 `'src/machdep/i386/in_cksum.c': 953}` |
+  | 2321 | `ts` |
+  | 2322 | `pre` |
+  | 3511 | 관문 사슬 끝 `(950, STAGE_950)` |
+  | 3699 | 허용 계획 |
+
+  등록한 `.c` 는 그 계획부터 `sparc_c` 로 스테이징됩니다(2266–2270 줄). 새 경로이므로 `added` 에 듭니다.
+- **기준**: run `m3p953-cc`(484/243, 마지막 `V953__S4_011__in_cksum.o`, 31ac9bed), 스테이지 `m3p953-stage`(895, 73/13, 사전 검사 2), 관문 67. 문서는 PROVENANCE 1350, MODIFICATIONS 885, README 61 항목(46 행 끝 `` `--plan 953` 부터 스테이징됩니다. ``)입니다. M4 장부는 323 입니다. run ID `m3p957-cc` 는 비어 있습니다.
+- **앞 검증기 기준점**(D246): `verify956` 본문 `scratch/p957/verify956-body-pre957.out`(a30197b4, ALL OK 8 / 8).
+
+### 957.2 방법(§953 꼴; 반영 비교는 새 도구 `10_tools/reconstruction/m4_sparc_smadopt.py`)
+1. **07 기록**(`scratch/p957/write957.py`): 단정을 모두 먼저, 보존본을 다음, 쓰기를 마지막에 합니다.
+   - 새 파일 넷 = p01 바이트 그대로(주석 고침 없음; D271 "p01 글").
+   - PROVENANCE 넷(7 칸)은 출처 행의 종류·저장소·경로·고지를 옮기고, "through 07 …; plan 956 의 고침" 과 파일 SHA, 기록 둘(§956 `m4-sparc-mdf-956-20261127.json`·§957 `m4-sparc-sm-adopt-20261127.json`)을 적습니다.
+     - `next_table` 은 `authored`(x86 `machdep.c` 의 프로젝트 저작 부분 283–293 줄)로 둡니다.
+     - `next_exception` 은 `nextmach`(EXC_EMULATION 갈래를 뺌)로 둡니다.
+     - `APM` 은 `darwin01`(APSL; `PMConnect` 반환을 고침)로 둡니다.
+     - `miniMonMachdep` 은 `darwin01`(APSL; x86 명령·`<kern/thread.h>` 를 빼고 `boot`·`ta 8` 로 고침)로 둡니다.
+   - MODIFICATIONS 넷(새 선택자 `` `v183.34/sparc/src/machdep/sparc/<단위>.c` `` 각 한 번).
+   - README 46 행 끝 한 문장(새 경로 넷과 `--plan 957` 을 한 번씩; 앞 반영 검사들이 한 번으로 세는 토큰 열여섯 = §953 도구의 `TOK14` 열넷 + `sparc/src/machdep/i386/in_cksum.c` + `--plan 953` 은 쓰지 않음, python 으로 셈).
+2. **`stage_sparc.py`**(더하기만; 바뀐 옛 줄 다섯):
+   - 머리 설명에 §957 문단을 더합니다.
+   - `SPARC_C` 에 넷을 957 로 더합니다(옛 295 줄 `}` → `,`).
+   - 상수 `STAGE_953`·`STAGE_953_SHA`·`SM957 = {경로: SHA}` 를 더합니다.
+   - `precheck_957` 을 더합니다(`precheck_939` 의 더하기 꼴, §953 의 바꾸기 꼴이 아님). 고정한 m3p953 목록 SHA, 새 경로 넷이 바탕에 없음, 경로 = 바탕 ∪ 넷, 옛 파일 해시 그대로, 새 파일마다 실제 바이트의 SHA = 고정 SHA = 목록 SHA, 출처 = SPARC 덮어쓰기.
+   - 사슬은 `ts`·`pre`(`precheck_957` 을 맨 앞에), 관문 `(953, STAGE_953)`(68, 새 `sparc953`), 허용 계획 957 을 고칩니다.
+   - 시험 `test_precheck_957`(77 → 78)을 더합니다. 옛 시험의 `v <= 953` 셈(52)은 그대로 둡니다.
+3. **스테이지** `m3p953` 과 같은 파일 895 + 넷 = 899, `replaced` 73·`added` 17, **관문** 68(셈은 만든 뒤 python 으로 확인).
+4. **명령** `m3p957-cc`: `m3p953-cc` 줄(`V953__` → `V957__`) 다음에 넷의 §956 p01 줄입니다(명령 484–491: `next_table`/S4_012, `next_exception`/S4_013, `APM`/S4_014, `miniMonMachdep`/S4_015). 그 줄은 `-M` 과 `-c` 둘 다의 소스를 `src/src/machdep/sparc/<단위>.c` 로, 컴파일 출력을 `V957__S4_0NN__<단위>.o` 로만 바꿉니다(다른 낱말 같음 단정). RUN 492·EXPECT 247 이고 셈은 python 으로 합니다. 새 도구는 §953 도구의 고정 가정을 바꿉니다: 바탕 셈 (484, 243), 바탕 마지막 `V953__S4_011__in_cksum.o`, 접두 `V953__`·`V957__`·`P956p01__`, 넷의 짝, 묶음 길이는 바탕 길이.
+5. **실기** `scratch/p957/run957.sh`(§953 꼴; 바꿀 자리 수는 줄마다 찍어 셈).
+6. **반영 비교**(두 번 같음):
+   - 243 객체가 `m3p953-cc` 와 파일째 같고, 명령 0–483 의 상태·로그가 같아야 합니다.
+   - 넷은 §949 판정으로 supported 여야 합니다. 단위 정보·`DATA`·`LOCAL`·문자열 검사는 §956 도구(`m4_sparc_mdf.UNITS`·`DATA`·`LOCAL`·`string_ok`)의 것을 씁니다(§953 의 `MDB.UNITS`·`MDB.DATA` 를 옮기지 않음).
+   - 넷의 코드가 §956 p01 탐침 객체와 같아야 합니다(`m4_sparc_ckd.obj_view(...)[0]`).
+   - stab 차례 비교(`m4_sparc_ckp.stab_list`)와 파일째 같음은 따로 적습니다(소스 경로가 바뀌므로 `N_SO` 가 다를 것으로 예측).
+   - `-M` 출력은 이어 쓰기(`\` 줄바꿈)를 풀어 낱말로 나눈 뒤, 소스 경로 낱말 하나(`src/src/machdep/m68k/<단위>.c` → `src/src/machdep/sparc/<단위>.c`)만 바꿔 §956 p01 과 맞댑니다. 컴파일 stdout 은 그대로 맞대고, stderr 는 모두 빈 것이어야 합니다.
+   - 07 파일 = p01 이어야 합니다. PROVENANCE 검사는 단위마다 다른 종류(`authored`·`nextmach`·`darwin01`·`darwin01`)를 봅니다(§953 의 `authored` 하나 단정을 옮기지 않음).
+   - M4 장부 323 → 341 입니다(이름 18).
+   - 문서·스테이지·관문·D270·D271 행을 봅니다.
+   - 기록 `09_validation/reconstruction/m4-sparc-sm-adopt-20261127.json`.
+7. **시험** `test_m4_sparc_smadopt.py`.
+   - **회귀** 93 + §953 반영 비교 = 94. 도구 칸 차이는 `stage_sparc.py` 만이어야 합니다. 바꿀 곳은 출력 `scratch/p957/re%d.json`, 기준 `scratch/p953/re%d.json`, `p930` 의 `scratch/p953/re925.json` 셋입니다.
+   - **독립 검증** `scratch/p957/verify957.py`.
+   - **앞 검증기**(D246): verify956 본문만 돌립니다. 예측: `07, tools, documents`(07 git status·10_tools git status·`stage_sparc.py` SHA)만 OK → FAIL, `FAILURES 7 / 8`.
+
+### 957.3 하지 않는 것
+- 07 본 트리 변경, `unix_startup`, 다른 단위, x86·m68k 컴파일, 링크, 커밋.
+
+### 957.4 교차검토(codex, 코딩 전, 2026-11-27; gpt-6.1-sol, 읽기 전용) 판정
+codex 의 주장을 python 으로 다시 보거나 인용 줄을 열었습니다. 내 오류부터 적습니다.
+
+내 오류: (1) README 토큰 수를 처음 초안에서 머리로 열다섯이라 적었습니다. codex 에 보내기 전에 python 으로 다시 세어 열여섯으로 고쳤습니다. (2) `precheck_957` 을 §953 의 바꾸기 꼴처럼 적어, 더하기 꼴(`precheck_939`)의 조건(새 경로가 바탕에 없음, 경로 합집합)을 빠뜨렸습니다. (3) `-M` 출력을 아예 맞대지 않기로 했는데, 경로 낱말만 바꿔 맞대면 머리 파일 목록을 확인할 수 있습니다. (4) "기록 셋" 이라 적고 둘만 들었습니다.
+
+| # | codex 주장 | 내 검증 방법 | 판정 |
+|---|---|---|---|
+| 1 | 옛 줄 다섯이 전부; 새 경로는 바탕에 없으면 `added` | `_facts.out`(옛 줄 295·2321·2322·3511·3699), `stage_sparc.py` 2266–2270·2302 줄(앞서 열람) | ✅ 채택 |
+| 2 | 예측 899·73·17·관문 68(`sparc953`) | python 셈 895 + 4, 13 + 4; 관문 67 + 1(실제 셈은 만든 뒤) | ✅ 채택 |
+| 3 | `precheck_957` 은 `precheck_939` 의 더하기 꼴 | `stage_sparc.py` 3256–3273 줄 열람 | ✅ 채택(내 오류 2): 957.2 의 2 |
+| 4 | 492/247, 명령 484–491 의 짝; §953 도구의 고정 가정을 바꿀 것 | python 셈 484 + 8, 243 + 4; `m4_sparc_ckadopt.py` 의 `adopt_lines`(§953 에서 내가 쓴 글) | ✅ 채택: 957.2 의 4 |
+| 5 | `obj_view(...)[0]` 은 stab 을 빼므로 `N_SO` 만 바뀌면 같음 기대 가능 | `m4_sparc_ckd.py` 71–82 줄(§952 에서 열람) | ✅ 채택 |
+| 6 | `-M` 은 경로 낱말만 바꿔 맞댈 것 | `m4p956-sparc-p01/out/_log/00.out` 첫 줄 열람(`next_table.o: src/src/machdep/m68k/next_table.c …`) | ✅ 채택(내 오류 3): 957.2 의 6 |
+| 7 | PROVENANCE 종류 넷이 맞음, p01 이 고지를 지님 | PROVENANCE 행 넷(`_facts.out`), p01 머리 grep(APSL·NeXT 저작권), miniMon 머리 = x86 머리 1,246 B(python) | ✅ 채택 |
+| 8 | README 토큰 16 개 각 한 번; 회귀 바꿀 곳 셋 | 내 python 셈(16 × 1); `scratch/p953/regress.py` 의 세 줄(§953 에서 내가 쓴 글) | ✅ 채택 |
+| 9 | 앞 검증기 `FAILURES 7 / 8` | `verify956_body.py` 의 `07, tools, documents` 검사(§956 에서 내가 쓴 글) | ✅ 채택 |
+| 10 | §956 도구의 `UNITS`·`DATA`·`LOCAL`·`string_ok` 를 쓸 것 | `m4_sparc_mdf.py` 23–26 줄(내가 쓴 글) | ✅ 채택: 957.2 의 6 |
+| 11 | "기록 셋" 글 오류 | 초안 32 줄 열람 | ✅ 채택(내 오류 4): 957.2 의 1 |
+
+### 957.5 결과(2026-11-27; 기록 `09_validation/reconstruction/m4-sparc-sm-adopt-20261127.json`, SHA b5cb01b4; `verify957` ALL OK 13 / 13)
+내 오류(먼저): 계획 단계의 오류는 957.4 에 적었습니다. 코딩 중에는 새 오류가 없었습니다. 셈은 줄마다 찍어 센 뒤 단정했고, 단정은 쓰기 앞에 두었습니다.
+- **07**: SPARC 덮어쓰기 새 파일 넷 `07_kernel/v183.34/sparc/src/machdep/sparc/{next_table,next_exception,APM,miniMonMachdep}.c` = §956 p01 그대로. PROVENANCE 1350 → 1354(`authored`·`nextmach`·`darwin01`·`darwin01`, 07 출처 행의 저장소·경로·고지를 옮김), MODIFICATIONS 885 → 889, README 46 행 끝 한 문장.
+- **`stage_sparc.py`** 3716 → 3747 줄(더함 31, 바뀐 옛 줄 다섯: 295·2321·2322·3511·3699), `SPARC_C` 56, `precheck_957`(`precheck_939` 의 더하기 꼴). 시험 78 OK.
+- **스테이지** `m3p957-stage`(899, `replaced` 73·`added` 17, 사전 검사 12/12), **관문** 68(새 `sparc953`, 모두 참).
+- **run** `m3p957-cc`(RUN 492·EXPECT 247): 상태 모두 0, 지문 앞 = 뒤 = §956 p01 뒤.
+- **반영 비교**(새 도구 `m4_sparc_smadopt.py`, 시험 3 OK; 두 번 같음): 받아들임 열쇠 열하나 모두 참.
+  - 243 객체가 `m3p953-cc` 와 파일째 같고 로그도 같습니다.
+  - 넷은 §949 판정으로 supported 이고(miniMonMachdep 은 `__data` 고정·문자열 포함), 코드가 §956 p01 탐침 객체와 같습니다.
+  - stab 차이는 넷 모두 `N_SO` 경로 하나(m68k → sparc)이고, 그래서 파일째로는 다릅니다. `-M` 출력은 경로 낱말만 옮기면 탐침과 같고, 컴파일 stdout 도 같으며 stderr 는 빈 것입니다.
+  - **SPARC M4 장부 323 → 341**(이름 18).
+- **회귀** 94 건 모두 OK(30 초; 도구 칸 차이는 `stage_sparc.py` 만). **독립 검증** `scratch/p957/verify957.py`(SHA `beee7b4f`) ALL OK 13 / 13. 앞 검증기(D246)는 verify956 본문이 예측대로 `07, tools, documents` 만 FAIL 로 바뀌어 `FAILURES 7 / 8`.
+- **한계**: SPARC 컴파일만입니다. 넷 가운데 셋은 07 의 NeXTMach·Darwin 0.1(APSL) 글을 옮겨 고친 것이며 고지를 그대로 둡니다(라이선스 판단은 사용자의 것). §955 의 적격 다섯 가운데 `unix_startup` 이 남았습니다.
+- **다음**: 사용자 결정 D272 로 여쭙니다.
+
+## 958. M4-SPARC-28 — D272: `unix_startup` 의 바이트 탐침(코딩 전 계획, 2026-11-27; 07 변경 없음, 실기는 컴파일만)
+
+### 958.1 사실(python; 원본 풀이 `scratch/p958/_dis_early.out`·`_dis_startup.out`, 자료 `scratch/p958/_data.out`, 기호 `scratch/p958/_facts.out`)
+- **원본 텍스트** [0xf00aa940, 0xf00aaf0c) 1,484 B 는 두 함수입니다. `_startup_early` 436 B, `_startup` 1,048 B 입니다. 07 x86 글 그대로는 1,236 B 였습니다(§955).
+- **원본 자료** [0xf011c058, 0xf011c138) 224 B 입니다.
+  - 외부 변수 `_nbuf`·`_nmfsbuf`·`_bufpages`·`_debug_init_done`·`_show_space` 가 0, 4, 8, 12, 16 에 놓이고 모두 0 입니다.
+  - 20 부터 4 B 가 0 입니다.
+  - 문자열 넷이 8 B 맞춤으로 놓입니다. 24 `"startup_early: no memory"`, 56 `"physical memory = %d.%d%d megabytes.\n"`, 96 `"using %d buffers containing %d.%d%d megabytes of memory\n"`, 160 `"available memory = %d.%d%d megabytes. vm_page_free_count = %x\n"` 입니다(python 셈: 마지막 문자열은 223 에서 끝나고, 224 번째 바이트는 다음 객체 앞의 맞춤 0).
+  - 다음은 `div.c` 의 SCCS 문자열입니다.
+  - x86 07 글에는 `debug_init_done` 이 없습니다.
+- **`_startup_early`**(풀이에서 읽은 차례):
+  1. `size = nclist*64 + ncsize*72`.
+  2. `bufpages == 0` 이면 `bufpages = (mem_size/50) >> page_shift`(부호 없는 나눗셈).
+  3. `nbuf == 0` 이면 `nbuf = bufpages` 로 두고, 16 보다 작으면 16 입니다(부호 있는 비교; 07 m68k 글의 `if ((nbuf = bufpages) < 16)` 꼴). 미리 0 이 아닌 `nbuf` 는 이 하한을 건너뜁니다.
+  4. `nbuf > 255` 이면 255 입니다(부호 있는 비교, 3 과 따로 적용).
+  5. `bufpages > nbuf * (8192 / page_size)` 이면(부호 없는 비교) 그 값으로 둡니다.
+  6. `size += nbuf*68`.
+  7. `nmfsbuf == 0` 이면 `nbuf/2`(부호 있는 나눗셈).
+  8. `size = round_page(size)`(`page_mask`).
+  9. `kmem_alloc_wired(kernel_map, &v, size)` 가 0 이 아니면 `panic("startup_early: no memory")`.
+  10. `blkclr(v, size)`.
+  11. `cfree`·`ncache`·`buf` 를 `valloc` 꼴로 놓습니다(`v` 는 주소가 넘겨지는 지역, `fp-12`; 셋 사이 맞춤 없음, 마지막 증가도 `v` 에 되씀; `v` 는 `kmem_alloc_wired` 앞에서 초기화하지 않음).
+  - 07 x86 글(`mem_region`·`pmap_resident_extract`)이나 07 m68k 글(`bzero`·`ns_callout`·`softint`)과는 다릅니다.
+- **`_startup`**: 07 x86 글의 뼈대에 다음이 바뀌고 더해진 꼴입니다.
+  - `kminit()` 뒤에 `kmpopup(mach_title, 0, 0, 0, 0)` 을 부르고, `startup_early()` 를 부릅니다.
+  - `firstaddr = virtual_avail` 다음 `panic_init()` 입니다.
+  - `printf(version)` 과 physical memory·`vm_map_find`·`vm_map_remove`·`buffers`·`kmem_suballoc`·`vm_map_pageable` 고리·using·available `printf` 는 07 x86 차례 그대로입니다. physical memory 는 부호 없는 셈(`srl`·`.urem`), using·available 은 부호 있는 셈(`register int nbytes`, `sra`·`.rem`)이고, `base`·`residual` 은 `.div`·`.rem`, 고리 비교는 부호 없음(`unsigned int i`)입니다. `cons.t_dev = makedev(12, 0)` 과 `buffer_max`(fp-12)도 x86 그대로입니다.
+  - 들어온 `firstaddr` 인수는 처음에 자기 자리(fp+68)에 저장되고 나중에 `virtual_avail` 로 덮입니다. 그래서 인수 꼴은 그대로 둡니다.
+  - 그 뒤에 `callout_init()`, `clock_timer_init()`, `mb_map = kmem_suballoc(kernel_map, &mbutl, &embutl, nmbclusters << 10, FALSE)`, `debug_init_done = 1`, `iom` 이 0 이 아니면 `iom_init()`, 이어서 `configure()`, `spl0()` 를 부릅니다.
+- **기호**: `_buffer_map`·`_buffers`·`_cfree`·`_ncache`·`_buf`·`_mb_map`·`_virtual_avail` 은 원본에서 `__common`, `_iom`·`_mach_title` 은 다른 객체의 `__data` 입니다.
+- **앞 검증기 기준점**(D246): `verify957` 본문 `scratch/p958/verify957-body-pre958.out`(28b72bc7, ALL OK 12 / 12). 스테이지 `m3p957-stage`(목록 77051edf). run ID `m4p958-sparc-p01` 은 비어 있습니다.
+
+### 958.2 방법(새 도구 `10_tools/reconstruction/m4_sparc_mdg.py`, 시험 `test_m4_sparc_mdg.py`; §956 의 반복 꼴, 단위 하나)
+1. **후보 p01** `scratch/p958/iter/p01/unix_startup.c`: 07 x86 `unix_startup.c` 의 머리·들여오기·변수·`startup` 을 바탕으로 원본 바이트에 맞춰 고칩니다(D024·D237). 바꾼 곳은 `plan 958` 로 표시합니다.
+   - 변수는 원본 차례 `nbuf`·`nmfsbuf`·`bufpages`·`debug_init_done`·`show_space`(모두 `= 0`)로 둡니다.
+   - `startup_early` 는 위 차례대로 새로 씁니다(07 x86 몸을 바꿈).
+   - `startup` 은 위의 더하기·바꾸기를 합니다.
+   - 필요한 선언(`mach_title`·`virtual_avail`·`iom` 등)은 원본 쓰임에 맞는 `extern` 으로 두되, 머리 파일에 있으면 그것을 씁니다.
+2. **탐침 자리** `src/machdep/sparc/unix_startup.c`(받아들일 때의 자리 후보). 스테이지는 `m3p957-stage`(목록 SHA 고정) + 이 파일 하나를 더한 것입니다.
+   - 명령: x86 G1X 의 `unix_startup.c` 줄(L2_183)에 §947 규칙(`sparc_x_line`: `-arch`, `-O3` → `-O2`, 출력)을 적용합니다. 그 뒤 컴파일 줄의 `-c` 소스를 이 자리로 옮기고, `-M` 줄은 바뀐 컴파일 줄에서 만듭니다(두 줄 모두 새 경로). 출력은 `P958pNN__L2_183__unix_startup.o` 입니다.
+   - 머리: `atop`·`round_page`·`page_shift`·`page_mask`·`page_size`·`mem_size` 는 공통 `mach/vm_param.h`(`vm_page.h` 경유)를 씁니다. `kmem_alloc_wired`·`kmem_suballoc`·`kernel_map`·`mb_map` 은 `vm/vm_kern.h` 에 있습니다. `kmpopup`·`mach_title`·`virtual_avail`·`iom` 은 머리에 없어 `extern` 으로 둡니다(원래 형은 확인되지 않음).
+3. **판정**(§949 꼴, 두 번 같음): `m4_sparc_mdb.gates`·`judge` 와 `l1_sparc` 를 씁니다(`__text` 0xf00aa940, `__data` 0xf011c058 고정).
+   - 자료는 `data = (0xf011c058, tuple(range(1, 225)))`, `local` = `(이름, 'SECT', '__data', True, 오프셋)` 다섯(0·4·8·12·16)입니다. 후보 `__data` 는 223 B 로 예측합니다(§955 객체의 `__data` 183 B 도 둥글리지 않았음).
+   - 자료 내용은 따로 검사합니다. 문자열 넷이 24·56·96·160 에 있고 같아야 하며, 객체 `__data` 의 바이트가 원본 구간의 앞부분과 같아야 합니다. 원본 구간의 마지막 맞춤 바이트(223)는 이 객체가 내지 않을 수 있으므로 "덮지 않음" 으로 따로 적습니다.
+   - 관문에 걸려도 컴파일되면 L1 진단을 적습니다. 객체 판정과 절 목록, 그리고 절마다의 결과(텍스트 함수별 다른 바이트, 자료 절의 다른 바이트·재배치 결과)입니다.
+4. **되풀이**: 맞지 않으면 함수마다 다른 낱말을 풀어 맞대고 고쳐 다음 pNN 으로 돌립니다(최대 8). 반복마다 `scratch/p958/iter.tsv` 에 SHA·결과·고친 점을 적습니다.
+5. **기록** `09_validation/reconstruction/m4-sparc-mdg-958-20261127.json`(마지막 반복), **독립 검증** `scratch/p958/verify958.py`. 앞 검증기는 D246 대로 verify957 본문만 돌립니다. 예측: 10_tools git status 를 보는 `tools` 만 OK → FAIL(새 도구 둘), `FAILURES 11 / 12`.
+
+### 958.3 하지 않는 것
+- 07 변경, 받아들임, 다른 단위, 커밋.
+
+### 958.4 교차검토(codex, 코딩 전, 2026-11-27; gpt-6.1-sol, 읽기 전용) 판정
+codex 의 주장을 python 으로 다시 셈하거나 풀이·머리 파일을 열었습니다. 내 오류부터 적습니다.
+
+내 오류: (1) 자료 끝을 "224" 로 적었는데, 문자열은 223 에서 끝나고 224 번째는 다음 객체 앞의 맞춤 바이트입니다. 후보 객체는 223 B 를 낼 것으로 봅니다. (2) 명령을 "`-c` 소스만 바꿈" 으로 적어 `-M` 줄의 경로를 빠뜨렸습니다. (3) 부호 있는·없는 셈의 갈래와, 자료 내용을 따로 검사하는 것을 적지 않았습니다.
+
+| # | codex 주장 | 내 검증 방법 | 판정 |
+|---|---|---|---|
+| 1 | `_startup_early` 11 단계가 맞음; 하한·상한은 부호 있는 비교, `bufpages` 상한은 부호 없음, `nmfsbuf` 는 부호 있는 나눗셈, `v` 는 초기화 없음 | `_dis_early.out` 3–107 행(내가 풀이에서 읽은 차례와 맞댐: `bg`·`ble,a`·`bgu,a`·`srl 31; add; sra 1`) | ✅ 채택: 958.1 |
+| 2 | `_startup`: `kmpopup` 인수 다섯, `firstaddr` 덮음, 셈의 부호 갈래, 꼬리 차례 | `_dis_startup.out` 1–262 행(`srl`·`.urem` 대 `sra`·`.rem`, `debug_init_done` 은 지연 슬롯) | ✅ 채택: 958.1 |
+| 3 | 문자열 끝 223, 224 는 맞춤 바이트; §955 `__data` 183 B 는 둥글리지 않음 | 내 python 셈(24/49, 56/94, 96/153, 160/223); §955 기록의 `sections`(`__data` 183) | ✅ 채택(내 오류 1): 958.1·958.2 의 3 |
+| 4 | `-M` 은 바뀐 컴파일 줄에서 만들 것 | `m3_sparc_wide.dep_line`(앞서 열람: `-c SRC -o OUT` → `-M SRC`) | ✅ 채택(내 오류 2): 958.2 의 2 |
+| 5 | 머리: 공통 `mach/vm_param.h`, `vm/vm_kern.h`; `kmpopup`·`mach_title`·`virtual_avail`·`iom` 은 머리에 없음 | 내 grep(`vm_param.h` 118·119·127 줄, `vm_kern.h` 파일; 넷은 찾지 못함) | ✅ 채택: 958.2 의 2 |
+| 6 | 관문 인수 꼴과 COMMON 허용(원본 이름이면) | `m4_sparc_mdb.py` 63–90 줄(앞서 열람), §956 의 `LOCAL` 꼴 | ✅ 채택 |
+| 7 | 자료 내용(문자열·바이트) 검사와 절마다의 L1 결과를 따로 적을 것 | `m4_sparc_mdf.string_ok` 의 선례(내가 쓴 글), L1 은 낸 바이트만 맞댐 | ✅ 채택(내 오류 3): 958.2 의 3 |
+| 8 | 앞 검증기 `FAILURES 11 / 12`(`tools` 만) | `verify957_body.py` 의 `tools` 검사(10_tools 정확 목록, §957 에서 내가 쓴 글) | ✅ 채택 |
+
+### 958.5 결과(2026-11-27; 기록 `09_validation/reconstruction/m4-sparc-mdg-958-20261127.json`, SHA 158c6825; `verify958` ALL OK 9 / 9)
+내 오류(먼저): 계획 단계의 오류는 958.4 에 적었습니다. 코딩 중에는 도구 글에 `if False` 꼴의 엉터리 식을 한 번 썼다가, 파일을 쓰기 전에 바꾸고 남지 않았음을 단정했습니다. 셈에 쓰지 않는 셸 `wc -l` 을 한 번 썼습니다(출력 버림).
+- **p01 이 첫 시도에 지지**(run `m4p958-sparc-p01`, 2 명령 모두 0, 게시, 지문 앞 = 뒤 = §957 뒤): §949 관문 모두 참, `l1_sparc` OBJECT_MATCH, `_startup_early`·`_startup` 모두 `MATCH` 0 B 입니다.
+- **자료**: 후보 `__data` 는 예측대로 223 B 입니다. 원본 구간 [0xf011c058, 0xf011c138) 의 앞 223 B 와 같고, 문자열 넷이 24·56·96·160 에 있습니다. 원본의 224 번째 바이트는 다음 객체 앞의 맞춤 0 으로, 이 객체가 내지 않습니다(따로 적음).
+- **후보 글** `scratch/p958/iter/p01/unix_startup.c`(SHA `dfb6cea4`, 164 줄)는 다음 둘로 이루어집니다. 07 x86 `unix_startup.c` 의 머리·들여오기·`startup` 몸(그대로 둔 부분은 단정으로 확인)에 원본의 더하기·바꾸기를 `plan 958` 로 표시한 것, 그리고 원본 바이트에서 새로 쓴 `startup_early` 입니다.
+- **독립 검증** `scratch/p958/verify958.py`(SHA `9a807a0b`) ALL OK 9 / 9. 앞 검증기(D246)는 verify957 본문이 예측대로 `tools` 만 FAIL 로 바뀌어 `FAILURES 11 / 12`.
+- **한계**: 탐침 자리 `src/machdep/sparc/unix_startup.c`(받아들일 때의 자리 후보)에서 컴파일했습니다. 07 은 바뀌지 않았고 SPARC M4 장부는 341 그대로입니다.
+- **다음**: 사용자 결정 D273 으로 여쭙니다.
