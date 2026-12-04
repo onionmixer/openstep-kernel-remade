@@ -1218,3 +1218,134 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 | D181 은 m68k 에 대한 결정 | `DECISIONS.md` D181 열람 | ✅ 정정 |
 | SS-20 `/mach_kernel` 해시 | 내 python(`ik.UFS`) | ✅ |
 | §783·§785 교훈을 좁힐 것 | 해당 절 내용(§783.1, §785.8) | ✅ 정정 |
+
+## 973. M4-SPARC-43 — D293: ZA(zs 묶음의 비동기 줄 쪽)의 바이트 탐침(코딩 전 계획, 2026-12-04; 07 불변, 실기는 컴파일만; §969 꼴)
+
+### 973.1 사실(python; `scratch/p973/facts973.py` → `_facts.out`(§967 의 것을 구역만 바꿔 씀), `facts973b.py` → `_factsb.out`(더 엄격한 참조 훑기), `_calc.out`, 풀이 `_dis.out`(`scratch/p963/dis963.py`))
+- **텍스트**: [0xf00b9654, 0xf00bac54) 5,632 B, 함수 21, 이어져 있고 모두 외부 이름입니다. 앞은 E 의 끝 `_espdmaintr`(0xf00b9648, 12 B; 끝 = 0xf00b9654), 뒤는 ZC 의 첫 함수 `_zsidentify`. ZC(2,172 B)의 2.59 배입니다.
+  - `_zsa_attach` 84, `_zsgetspeed` 148, `_zsopen` 772, `_zsclose` 348, `_zsread` 80, `_zswrite` 80, `_zsselect` 48, `_zsioctl` 696, `_dmtozs` 60, `_zstodm` 60, `_zsparam` 836, `_zsstart` 392, `_zsstop` 84, `_zsmctl` 192, `_zsa_txint` 144, `_zsa_xsint` 184, `_zsa_rxint` 252, `_zsa_srint` 120, `_zsa_softint` 40, `_zspoll` 184, `_zsa_process` 828.
+  - 밖에서 부르는 곳: `_consconfig` → `_zsgetspeed`, `_kbdopen`·`_msopen` → `_zsopen`.
+- **참조**(엄격한 훑기: sethi 레지스터를 같은 레지스터 기준의 즉시값 load/store·add/or 가 쓸 때만 세고, 그 사이 레지스터가 덮이면 버림; 앞 훑기(`_facts.out`)의 `__bss`·`_a_flts+…`·`_scsi_capstrings+…` 따위는 `sll`·`and` 의 즉시값을 잘못 센 것): 공통 `_zs_tty`(544 B = 136 × 4)·`_zsaline`(1,136 B = 284 × 4)·`_zssoftCAR`·`_zssoftpend`·`_rconsdev`·`_active_u`·`_lbolt`; 자료 `_linesw`·`_kbddev`·`_kbddevopen`·`_ttlowat`; ZA 자료 `_zs_speeds`·`_zsticks`·`_zsops_async`(와 그 +24 = G11 320); 텍스트 주소 `_zspoll`·`_zsstart`·`_ttrstrt`(timeout 인수). `__bss` 참조는 없습니다.
+- **자료**(G11 = 0xf011f9c8; P4 의 ZA 쪽): 0xf011facc(G11 260)부터 64 B([260, 324)) 또는 68 B([260, 328)) — 324 의 0 낱말은 ZA 의 쓰지 않는 정적 변수인지 ZC 의 8 B 맞춤 틈인지 바이트로 갈리지 않습니다(§969).
+  - `_zs_speeds` 0(16 개 반낱말: 0, 0x0bfe, 0x07fe, 0x0572, 0x0478, 0x03fe, 0x02fe, 0x01fe, 0x00fe, 0x007e, 0x0053, 0x003e, 0x001e, 0x000e, 0x0006, 0x0002), `_zsticks` 32(값 3), `_zsops_async` 36(포인터 여섯 → `_zsa_attach`·`_zsa_txint`·`_zsa_xsint`·`_zsa_rxint`·`_zsa_srint`·`_zsa_softint`), 60 은 기호 없는 낱말 값 1(`_zsopen` 만 읽고 0 을 씀: "처음 한 번" 깃발), 64 는 0.
+  - 문자열은 없습니다. 앞(G11 256)은 E 자료의 끝, 뒤(G11 328)는 ZC 의 국소 낱말(0)과 `_zs_ops`(1)입니다.
+- **공통 배치**(§967): 줄 1 `_nzs`·`_zsaline`·`_zssoftCAR`·`_zssoftpend` 은 ZA 가 새로 두는 자리, `_zs_tty` 는 앞 객체가 둔 자리입니다(링크 차례의 일이며 이 탐침의 관문은 아닙니다).
+- **바탕**: 지금의 SPARC 스테이지는 `m3p972-stage`(manifest 2b9b3191, §972 기록의 입력과 같음), 기록 `m4-sparc-zc-adopt-20261204.json`(8f2635b3), 지문 기준 `08_build/artifacts/m3p972/tools-post.txt`.
+
+### 973.2 방법(§969 꼴)
+1. **도구** `10_tools/reconstruction/m4_sparc_zam.py` 를 `m4_sparc_zcm.py`(바꾸지 않음)에서 `scratch/p973/derive_zam.py` 의 개수 단정 치환으로 만듭니다. 시험 `test_m4_sparc_zam.py`(§969 의 시험 꼴, 음성 시험 포함).
+   - 바탕 `m3p972-stage`·SHA(§972 기록의 입력으로 단정), 기록 972(8f2635b3), 지문 기준 m3p972, 되풀이 한도 `MAX_ITER = 8`, 이웃 (`_espdmaintr` 0xf00b9648 12)·(`_zsidentify` 0xf00bac54), 경로 `src/bsd/dev/sparc/zs_async.c`(임시 이름), 키 `A1`, 함수 21(위 표), `LOCAL_TEXT = []`.
+   - 자료: `DATA = 0xf011facc`, 원본 구간 68 B, 객체 `__data` 는 64 또는 68 B(`DATA_LEN = (64, 68)`; 68 보다 짧으면 남은 원본 바이트가 0 이어야 함 — §965 의 `data_check` 그대로), 외부 정의 셋(`_zs_speeds` 0·`_zsticks` 32·`_zsops_async` 36), 국소 정의 하나(60, 4 B, 원본 값 1), 문자열 0, `__data` 재배치 주소 정확히 [36, 40, 44, 48, 52, 56](대상 여섯), 앞 8 B(G11 252–260)·뒤 8 B(G11 328–336) 고정. ZC 의 `"zs"`·끝 낱말 0·정확한 크기 단정은 ZA 판(`data_check_a`)으로 바꿉니다.
+   - 컴파일 줄: §969 와 같은 x86 G1X `machdep.c` 줄의 SPARC 판(소스만 옮김; `-M` 과 컴파일 둘, run `m4p973-sparc-pNN`). 판정은 §969 그대로(관문, 고정 자리의 L1, 재배치를 아는 자료 검사, stderr 빈 것).
+2. **후보 글** `scratch/p973/iter/pNN/zs_async.c` 를 원본 바이트에서 씁니다(D024·D237; SunOS 소스는 보지 않음, 참고 텍스트 없음). 구조체·필드·매크로 이름은 임시이며 ZC 의 `struct zscom`·`struct zsops` 등은 같은 배치로 이 파일 안에 다시 둡니다(07 머리 파일은 만들지 않음). `struct tty` 는 스테이지의 머리를 씁니다(배치는 컴파일 결과로 확인).
+3. **되풀이**: 한 run 에 후보 하나, 비교 두 번이 바이트로 같아야 기록. 지지(OBJECT_MATCH, 함수 21 모두 MATCH, 자료 검사 참, stderr 빈 것)되거나 8 번에 닿으면 멈추고 결과를 적습니다. 기록 `09_validation/reconstruction/m4-sparc-zam-973-20261204.json`(마지막 되풀이), 되풀이마다 `scratch/p973/cmp-pNN-{1,2}.json`.
+4. **검증**: 독립 검증 `scratch/p973/verify973.py`(§969 검증기 꼴, 프로젝트 도구 없이 원본·객체를 직접 읽고 재배치를 풀어 고정 자리에서 맞댐). 앞 검증기(D246) verify972 본문 예측: 이 절은 07·문서·`stage_sparc.py` 를 바꾸지 않으므로 ALL OK 33 / 33.
+
+### 973.3 하지 않는 것
+- 07 변경·받아들임(따로 사용자 결정), 링크·부팅, 커밋, M6.
+- 324 낱말의 주인(ZA 68 B 꼴 대 ZC 맞춤 틈)을 단정하는 것: 탐침은 64·68 둘 다 받습니다.
+- 컴파일러 소스에 기댄 단정, SunOS 소스.
+
+### 973.4 교차검토(codex, 973.1–973.3 코딩 전, 2026-12-04; gpt-6.1-sol, 읽기 전용) 판정
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1. 텍스트 사실(범위, 함수 21 의 이름·주소·크기, 이어짐, 이웃, 모두 외부) 맞음 | 내 `_calc.out`(python: 합 5,632, 이어짐 참, 끝 0xf00bac54, 모두 ext, `_espdmaintr` 끝 = ZA 시작) | ✅사실 |
+| 2. 자료 사실 맞음; 앞 8 B `73746572730a0000`, 뒤 8 B `0000000000000001`; 320·324 에 기호 없음 | 내 python(`OrigImg`): G11 252–260 = `73746572730a0000`, 328–336 = `0000000000000001`, [256, 340) 의 기호는 260·292·296·332 뿐 | ✅채택: BEFORE·AFTER 를 이 값으로 둡니다 |
+| 3. 참조 이름은 맞으나 훑기는 어림셈; "`__bss` 참조 없음" 은 "이 구역에서 찾은 주소 참조가 없음" 으로 좁힐 것; 공통 크기는 다음 기호까지의 거리 | `_factsb.out` 과 `facts973b.py` 를 다시 읽음(분기·호출을 가로질러 상태를 이어감) | ✅채택: 973.1 의 그 말은 이 뜻으로 읽습니다(관문은 이 목록을 단정하지 않음) |
+| 4. `facts973b.py` 는 빠짐없는 목록이 아님; 직접 호출 외부(`_timeout`·`_splzs`·`_zszread`·`_zsopinit` 등)는 따로; 관문은 원본 이름의 COMMON 과 값 0 의 외부 미정의만 받음 | `_facts.out` 의 "calls out"; `m4_sparc_zcm.py` 의 `others_ok`(원본 이름의 COMMON·값 0 UNDF) | ✅사실(행동 바뀜 없음) |
+| 5·6. 바꿀 상수·함수 목록(바탕·SHA 2b9b3191…·지문·기록 972·이웃·경로·키·함수·자료·문자열 0·`ZS_STRING` 없앰·국소 60 값 1·재배치·앞뒤·이름 함수·`base_check` 의 계획 972·manifest 973·`original_facts`·`data_check_a`·`previous_ok`·결정 D293·한계 글) | `m4_sparc_zcm.py` 전체를 이 세션에서 읽음; SHA 는 내 `_calc.out` | ✅채택: 파생 스크립트가 이 목록을 개수 단정으로 바꿉니다 |
+| 7. `DATA_LEN = (64, 68)` 을 지금 꼴로 두면 65·66·67 도 통과; 크기는 집합 {64, 68} 로; 후보의 정확한 크기·끝 낱말 0 단정은 없앨 것(64 B 후보의 끝은 `00000001`) | `m4_sparc_zcm.py` 126 행(`DATA_LEN[0] <= size <= DATA_LEN[1]`), 182 행(`len(db) <= len(orig)`), 199 행(정확한 크기) | ✅채택: `DATA_SIZES = (64, 68)` 집합 판정, 원본 구간 68 B·남은 꼬리 0 검사·재배치 주소 정확 판정은 그대로 둡니다 |
+| 8. 64 B·4 B 맞춤이 자연스러움(0xf011facc 는 4 의 배수, 8 의 배수 아님); 그러나 "국소 정의 정확히 하나" 는 64 에 둘째 정적을 둔 68 B 후보를 막음 | python: 0xf011facc % 8 = 4; `m4_sparc_zcm.py` 147 행 | ✅채택: 국소 정의는 크기 64 이면 [60], 68 이면 [60, 64](64 는 원본에서 0·기호 없음) 만 받습니다. 어느 쪽이 지지돼도 324 의 주인은 정해지지 않습니다 |
+| 9. 시험은 구조째 고칠 것(맞춤 기본 2, 64/68 통과·65–67 거절, 가짜 미정의 `_zsops_async` 는 ZA 에서 정의가 되니 바꿀 것, 고정 기호 번호 대신 이름으로 찾기) | `test_m4_sparc_zcm.py` 전체를 읽음(`dalign=3`, `s[9]`, `_zsops_async` UNDF) | ✅채택: `test_m4_sparc_zam.py` 는 새로 씁니다 |
+| 10. `struct tty` 136 B(`t_oproc` 36·`t_addr` 52·`t_dev` 56·`t_state` 64·`t_line` 71); ZC 의 필드 폭(`char zs_flags`) 유지; 첫 열림 깃발은 1 로 초기화; 한도 8 은 탐색 한도일 뿐 | 스테이지 `bsd/sys/tty.h` 48 행부터 읽음; `zsa_attach` 풀이(`st %i0,[%g3+52]`, `sth …,[%g3+56]`)와 맞음. 136 은 컴파일로 확인할 일 | ⚖️부분채택: 배치는 탐침 컴파일로 확인합니다(지금은 단정하지 않음) |
+
+### 973.5 결과(2026-12-04; 07 불변, 탐침 지지)
+- **내 잘못**: (a) `scratch/p973/derive_zam.py` 의 남김 검사가 새 도구 머리 설명의 이웃 주석(`plan 972 zs_common.c`)까지 막았습니다. 그 한 곳만 개수 1 로 단정하도록 고쳐 다시 돌렸습니다(첫 실행은 쓰기 전에 멈춤). (b) 실기 전에 호스트 cpp 로 머리 파일 문법만 미리 보려 했으나 NeXT 시스템 머리(`ARCH_INCLUDE`)가 없어 그만두었고, 그 과정에서 띄운 파일 찾기(`find /`)는 곧 멈췄습니다(출력 파일 `hostcpp.out` 은 지움; 판정에 쓰지 않음). (c) 계획 973.2 의 "되풀이마다 비교 두 번" 을 p01–p04 는 p05 뒤에 몰아서 했습니다(두 번째 비교 모두 첫 번째와 바이트로 같음). (d) `verify973.py` 첫 실행이 따옴표 하나로 구문 오류였고, 결과가 나오기 전에 고쳤습니다.
+- **도구**: `10_tools/reconstruction/m4_sparc_zam.py`(472 줄; `m4_sparc_zcm.py` 는 바꾸지 않음, = §969 기록의 SHA), 시험 `test_m4_sparc_zam.py` 9 OK(`scratch/p973/test_zam.out`; 크기 집합 {64, 68}·국소 [60]/[60, 64]·dalign 3·재배치 주소 음성 시험 포함). 실행 `scratch/p973/run973.sh`(§969 의 것에서 개수 단정 치환).
+- **되풀이 5 번**(한도 8; `scratch/p973/iter.tsv`, 비교 `cmp-pNN-{1,2}.json` 모두 쌍끼리 바이트로 같음):
+  - p01(81cdc8ff): 첫 컴파일에서 stderr 없음, 텍스트 5,620 B(−12), 21 함수 가운데 18 개 크기 같음.
+  - p02(42b170a6): zsopen(`t_ospeed = t_ispeed = …` 연쇄 대입), zsioctl(두 번째 switch 에서 'z' ioctl 셋을 맨 앞 case 로), zsstart(`za_ocnt0 = za_ocnt = cc`), zsstop(조건 반전), zsa_process(`c` 에 먼저 담아 `l_rint` 호출), zsparam(옛 속도·되풀이 셈·새 속도를 int 하나로) → 5,628 B, zsparam 만 −4.
+  - p03(69418320): zsparam 의 wr1·wr3 를 `u_char` 에서 `int` 로(상수만 대입되어 마스크가 없고 복사만 남는 꼴) → 5,632 B, 20 함수 MATCH, zsparam 8 B(수신 FIFO 를 세 번 버리는 읽기의 대상 레지스터).
+  - p04(be37f8b3): 그 읽기를 대입 없는 식 문장으로 → 같은 8 B(되돌림).
+  - p05(c9b71ded): 받는 변수를 `register u_char c` 로 → **supported**: L1 OBJECT_MATCH(이유 없음), 21 함수 모두 MATCH, `__data` 64 B(외부 셋 0·32·36, 국소 `_zsfirst` 60 값 1, 재배치 VANILLA 여섯 36–56, 덮지 않은 원본 [64, 68) = 0), stderr 둘 다 빈 것.
+- **324 낱말**: ZA 객체 `__data` 는 64 B·맞춤 2², §972 의 ZC 객체(`V972__S4_023__zs_common.o`) `__data` 는 맞춤 2³ 입니다. ZA 끝 0xf011fb0c 는 8 의 배수가 아니므로 ZC 가 0xf011fb10 에서 시작하려면 4 B 틈이 생깁니다(python). 원본의 0 낱말과 맞는 설명이지만 링크 차례의 증명은 아닙니다.
+- **기록**: `09_validation/reconstruction/m4-sparc-zam-973-20261204.json`(ff709729, = `cmp-p05-1.json`).
+- **검증**: 독립 검증 `scratch/p973/verify973.py`(§969 검증기의 Mach-O 읽기·재배치 평가를 그대로 옮김): **ALL OK 33 / 33**(`scratch/p973/verify973.out`). 앞 검증기(D246) verify972 본문: **ALL OK 33 / 33**(`scratch/p973/verify972-body.out`; 973.2 예측대로).
+- **한계**: 컴파일만(링크·부팅 없음), 탐침 스테이지에서만; 07 은 바뀌지 않았습니다(`git status 07_kernel` = 로컬 reboot.h 뿐). 파일·구조체·필드·매크로·국소 이름은 임시입니다. 지지된 탐침은 받아들임이 아닙니다.
+- **다음**: 07 반영(§972 꼴: `zs_async.c` SPARC 덧씌움, `stage_sparc.py` 의 고정·사전검사, 반영 비교, M4 장부 392 → 413 예정)은 사용자 결정 뒤 따로 계획합니다.
+
+## 974. M4-SPARC-44 — D294 반영: `zs_async.c` 를 SPARC 덮어쓰기 새 파일로, 255 + 1 객체 전체 재컴파일(코딩 전 계획, 2026-12-04; 실기는 컴파일만, 07 본 트리 불변; §972 꼴)
+
+### 974.1 사실(python; `scratch/p974/_facts.out`, 스크립트 `scratch/p974/facts974.py` = §972 의 것을 ZA 이름·바탕 972·기록 973 으로 고쳐 씀; 예측 셈 `scratch/p974/_calc.out`)
+- **받아들일 글**: §973 p05 `scratch/p973/iter/p05/zs_async.c`(c9b71ded, 808 줄, ASCII, 모드 664). 탐침 객체 `08_build/runs/m4p973-sparc-p05/out/P973p05__A1__zs_async.o`(642bf036; stab 836; `__text` 5632·`__data` 64; 재배치 311·6). 탐침 로그: `-M` stdout 1555 B, 컴파일 stdout 0 B, stderr 둘 0 B. 기록 `m4-sparc-zam-973-20261204.json`(ff709729 = `cmp-p05-1.json` = `cmp-p05-2.json`; plan 973, decision `['D285', 'D293']`, iteration p05, `run` 키 없음, supported). 탐침 명령 `08_build/runs/tools/m4p973-sparc-p05.cmd`(902828b9), 지문 `08_build/artifacts/m4p973/p05-tools-post.txt`(999e6571; 둘 다 기록 입력과 같음).
+- **탐침 경로 = 받아들임 경로**: §973 은 글을 `m3p972-stage` 사본의 `src/bsd/dev/sparc/zs_async.c` 에 두고 컴파일했습니다(`m4_sparc_zam.REL`). 그래서 반영 run 의 `-M` 줄은 탐침과 같고, 컴파일 줄은 출력 이름만 다를 것입니다(§972 와 같은 꼴).
+- **07 자리**: `07_kernel/v183.34/sparc/src/bsd/dev/sparc/zs_async.c`, common 덮어쓰기·07 본 트리의 같은 경로 모두 없음. 디렉터리에는 `EventShmemLock.s`·`espdma.c`·`zs_common.c` 가 있고 셋 모두 추적됨(§972 커밋 뒤). 그래서 새 파일은 `git status` 에 `??` 로 보일 것입니다.
+- **바탕 run** `m3p972-cc`: RUN 508·EXPECT 255, 마지막 `V972__S4_023__zs_common.o`, cmd 1842e72e, 주석 줄 1, `zs_async` 0 번, S4 열쇠 23 개(끝 S4_023); DONE `m3p972-cc 508`.
+- **스테이지** `m3p972-stage`: 907, `replaced` 73·`added` 25, 사전 검사 3, manifest 2b9b3191(`zs_async` 없음). **관문** 74(모두 참, plan 972).
+- **`stage_sparc.py`** 3899 줄(bbe2538f), `SPARC_C` 64(마지막 `zs_common.c` 972), 허용 계획 61 개(끝 964·966·968·972). 바뀔 옛 줄 다섯: 328(`SPARC_C` 끝), 2380(`ts`), 2381(`pre`), 3694(관문 사슬 끝), 3882(허용 계획). 더할 자리: 머리 설명 216 줄 뒤, `ZC972` 1978 줄 뒤, `def cmd_cmd` 3560 줄 앞. 시험 파일 3967 줄, 시험 84(4eb3a2ca).
+- **문서**: PROVENANCE 1362 행, MODIFICATIONS 897 줄, README 줄바꿈 60·항목 61(46 번째 항목 끝 `` `--plan 972` 부터 스테이징됩니다. ``); 셋 모두 `zs_async` 없음.
+- **M4 장부** 392(OBJECT_MATCH 379·CODE_BSS_INFERRED 13; 기록 972 8f2635b3). `m3p974-cc`·`m3p974-stage`·`08_build/artifacts/m3p974`·`m3p974-cc.cmd`·`08_build/runs/LOCK` 은 없습니다. Git HEAD `e0c141b69`.
+- **앞 검증기 기준점**(D246): `scratch/p973/verify973.out`(6ef8c006), ALL OK 33 / 33. verify973 에는 앞 검증기 절이 없으므로 본문 = 파일 전체입니다.
+- **예측 셈**(python): 스테이지 908·`added` 26, 관문 75, RUN 510·EXPECT 256(새 줄 자리 508·509), 장부 413(OBJECT_MATCH 400·CBI 13), `SPARC_C` 65, 허용 계획 62, 시험 85, 회귀 101, PROVENANCE 1363·MODIFICATIONS 898, README 앞 토큰 35.
+
+### 974.2 방법(§972 꼴; 반영 비교는 새 도구 `10_tools/reconstruction/m4_sparc_zaadopt.py`, `m4_sparc_zcadopt.py` 에서 `scratch/p974/derive_zaadopt.py` 로 만듦)
+1. **07 기록**(`scratch/p974/write974.py`; 단정 먼저, 보존본 다음, 쓰기 마지막):
+   - 새 파일 = p05 글에서 머리 주석 8–11 줄(네 줄)만 아래 네 줄로 바꾼 것(줄 수 808 그대로, 다른 줄 바이트째 같음, 10 B 늘어남, 새 줄 최대 71 자; SHA efc01ded…; 모드 644):
+     ` * plans 973-974 (authored, D024/D237, D293-D294): written from the` / ` * original OPENSTEP 4.2 SPARC kernel text [0xf00b9654, 0xf00bac54) and` / ` * its data [0xf011facc, 0xf011fb0c).  The structure, field, macro and` / ` * static names are provisional (the original keeps no local names).`
+   - 자료 끝을 0xf011fb10 에서 0xf011fb0c 로 고치는 까닭: §973 에서 객체 `__data` 는 64 B 이고(0xf011facc + 64 = 0xf011fb0c, python), 나머지 4 B 0 낱말은 ZC 의 8 B 맞춤 틈으로 설명되었습니다(973.5). 탐침 글의 0xf011fb10 은 68 B 가정 때의 값입니다.
+   - 주석 줄만 바뀌고 줄 수가 같으므로 객체의 코드는 탐침과 같을 것으로 예상합니다(반영 비교로 확인; 예상일 뿐).
+   - PROVENANCE 한 행(7 칸) `authored`: D024, SPARC 전용 새 파일, D237·D285·D293·D294; 출처 칸 `(none; written from the original bytes)`; 가칭 이름들과 `__data` 60 의 가칭 국소 정적(값 1); `_zs_speeds`·`_zsticks`·`_zsops_async` 초기값은 원본 `__data` 바이트(D237); 범위(텍스트 [0xf00b9654, 0xf00bac54) 5632 B 의 이름 21, `__data` 0xf011facc 64 B); 324 낱말은 ZC 맞춤 틈으로 설명될 뿐 증명이 아님; 단위 ZA 는 단서이지 원래 파일 경계의 증명이 아님(D287 나눔 P4); 파일 SHA; 기록 둘(§973·§974).
+   - MODIFICATIONS 한 행(`| 2026-12-04 | `, `plan 974 (D294)`, 근거 칸 §973 기록).
+   - README 46 번째 항목 끝에 한 문장(줄바꿈 60 그대로; 새 경로·`--plan 974` 각 한 번; 앞 토큰 35 개(§972 의 33 + `zs_common.c` 경로·`--plan 972`)는 쓰지 않음).
+2. **`stage_sparc.py`**(더하기만; 바뀐 옛 줄 다섯): 머리 설명 §974 문단, `SPARC_C` 한 항목(`'src/bsd/dev/sparc/zs_async.c': 974`), 상수 `STAGE_972`·`STAGE_972_SHA`(2b9b3191…)·`ZA974 = {경로: SHA}`, `precheck_974`(`precheck_972` 꼴, 3), 사슬 `ts`·`pre`, 관문 `(972, STAGE_972)`(75, 새 `sparc972`, 조건 `PLAN >= 974`), 허용 계획 974. 시험 `test_precheck_974`(84 → 85; 변형 고정 글은 ZA 글 안에 한 번 있는 줄을 python 으로 골라 씀). 고치기 스크립트 `scratch/p974/edit_stage974.py` 는 difflib 로 바뀐 옛 줄이 [328, 2380, 2381, 3694, 3882] 임을 단정합니다.
+3. **스테이지** `m3p974-stage` 예측 908·`replaced` 73·`added` 26, 사전 검사 3. **관문** 75.
+4. **명령** `m3p974-cc`: `m3p972-cc` 줄(`V972__` → `V974__`, 출력 낱말만) 다음에 §973 p05 두 줄(`-M` 그대로, 컴파일 줄 출력만 `P973p05__A1__zs_async.o` → `V974__S4_024__zs_async.o`). 탐침 두 줄은 `m4_sparc_zam.commands('05')` 로 만들고, 얼린 `m4p973-sparc-p05.cmd` 와 같음을 단정합니다. RUN 510·EXPECT 256.
+5. **실기** `scratch/p974/run974.sh`(§972 꼴; 바꿀 자리 수는 python 으로 셈하고 단정). 돌리기 전 LOCK·gnfsd. 지문 기준 `08_build/artifacts/m4p973/p05-tools-post.txt`.
+6. **반영 비교**(두 번 같음; 기록 `09_validation/reconstruction/m4-sparc-za-adopt-20261204.json`):
+   - 255 객체가 `m3p972-cc` 와 파일째 같고, 명령 0–507 의 상태·로그가 같음.
+   - 새 객체: 코드 뷰가 §973 p05 탐침 객체와 같음(판정 조건; 파일째 같음과 stab 은 기록만), `-M`·컴파일 로그가 탐침과 바이트째 같고 stderr 빈 것, `m4_sparc_zam` 의 `original_facts`·`gates`·`data_check_a`·L1(고정 자리)·`judge` 로 `supported`.
+   - 07 파일(= p05 글 + 머리 네 줄), PROVENANCE·MODIFICATIONS·README·D293·D294 행, 스테이지·관문.
+   - **M4 장부** 392 → 413(이름 21 모두 OBJECT_MATCH; OBJECT_MATCH 400·CBI 13).
+7. **시험** `test_m4_sparc_zaadopt.py`(§972 의 꼴; `overlay_from_probe` 의 머리 틀림·머리 밖 바뀜 음성 시험 포함). **회귀** 100 + §972 반영 비교 = 101(`scratch/p972/regress.py` → `scratch/p974/regress.py`, 새 일 `('m4_sparc_zcadopt.py', 'compare', 972)`, 기준 `scratch/p972/re%d.json`, plan 925 기준 `scratch/p972/re925.json`, 도구 칸 차이는 `stage_sparc.py` 만 허용, `ALL True 101` 아니면 종료 1). **독립 검증** `scratch/p974/verify974.py`(§972 검증기 꼴, 프로젝트 도구 없음; 새 객체 재배치를 직접 풀어 고정 자리에서 원본과 같음: 텍스트 원시 311·자료 6).
+   - **앞 검증기**(D246) verify973 본문(= 전체) 예측: "git status of 07 = only the local reboot.h …" 와 "07: no zs_async file anywhere …" 둘만 BAD, `FAILURES 31 / 33`. 기록 973 의 도구 목록에는 `stage_sparc.py` 가 없으므로 도구 SHA 검사는 참으로 남는다고 봅니다(실행으로 확인).
+
+### 974.3 하지 않는 것
+링크·부팅은 하지 않습니다. 커밋은 하지 않습니다. 다른 단위와 앞 기록·도구·검증기는 건드리지 않습니다. 탐침 글의 코드 줄은 바꾸지 않습니다(머리 주석 네 줄만).
+
+### 974.4 교차검토(codex, 974.1–974.3 코딩 전, 2026-12-04; gpt-6.1-sol, 읽기 전용) 판정
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1. 974.1 의 사실·수·줄 번호(328·2380·2381·3694·3882, 216·1978·3560)·해시가 모두 맞음(3–18) | 내 `scratch/p974/_facts.out` 의 같은 줄과 대조(codex 는 같은 스크립트를 다시 돌림) | ✅사실 |
+| 2. 예측 수(908·26·75·510/256·413 = 400 + 13·65·62·85·101·1363·898·토큰 35)와 07 글(8–11 줄, 808 줄, +10 B, efc01ded…)이 맞음; 자료 끝 0xf011fb0c 는 64 B `__data` 와 맞고, ZC `__data` 맞춤 2³ 이라 4 B 틈(19–22) | 내 `scratch/p974/_calc.out`(같은 수·SHA) | ✅사실. 맞춤 틈은 원본 소유의 가설로 남깁니다(974.2 와 같음) |
+| 3. 반영 도구는 탐침 API 를 반복 번호로: `PROBE_NN = '05'` 와 `ZAM.cand/out/rid/commands(PROBE_NN)`(23) | `m4_sparc_zam.py` 69–74·241–243 을 엶 | ✅채택 |
+| 4. 기록 술어는 새로 씀: 기록 973 에 `run` 키·unit `probe_supported` 가 없고 decision 은 목록(24) | python: `'run' in r` False, `'probe_supported' in unit` False(`_codexcheck.out`) | ✅채택: plan 973·decision `['D285', 'D293']`·iteration p05·`summary.status`·unit status/supported·global_ok·stderr_empty 로 봅니다 |
+| 5. 기록 의존은 기록 972(바탕)·973(탐침) 둘로 줄이고, 결정 술어는 D293·D294(25) | 974.2 와 대조 | ✅채택 |
+| 6. `overlay_from_probe` 는 `L[7:11]`, 나눔 809, 바뀐 자리 [7, 8, 9, 10](26) | python: 나눔 809 | ✅채택 |
+| 7. 바탕 `m3p972-cc`/`V972__`/(508, 255)/`V972__S4_023__zs_common.o`, 새 `V974__S4_024__zs_async.o`; `BASE_LAST` 의 `zs_common` 은 정당한 쓰임이라 남김 검사에서 빼야 함(27) | `_facts.out`; §972.5 (a) 의 내 잘못과 같은 꼴 | ✅채택: 남김 검사는 `BASE_LAST` 한 줄을 셈에서 뺍니다 |
+| 8. 스테이지·관문 비교 바탕을 972 로; `(73, 26)`, 새 `sparc972`, 진단 이름 `differ_from_972`(28) | 974.2·`m4_sparc_zcadopt.py` 193–209 | ✅채택 |
+| 9. `ZAM.original_facts` 는 4 짝을 돌려주고 원본 자료는 68 B(자르지 말 것)(29) | python: 길이 4, ok True, 정의 셋, 문자열 [], 68 | ✅채택 |
+| 10. `ZAM.gates`·`want_places`·`data_check_a` 를 씀(30–31) | `m4_sparc_zam.py` 117–215 를 엶 | ✅채택 |
+| 11. `judge` 인자 열은 ZCM·ZAM 이 같음(32) | python AST: 같음, 인자 10 | ✅사실 |
+| 12. 장부는 `ZAM.FUNCS` 21 이름, `unnamed == []`, 바탕 392(33) | `m4_sparc_zam.py` 35–41(`LOCAL_TEXT = []`) | ✅채택 |
+| 13. 문서 술어·입력·도구 목록을 새로(34) | 974.2 | ✅채택 |
+| 14. 시험 변형: ZA 에 `register short v` 0 번, `register u_char c` 3 번, `zsa_process(za)\n` 1 번(35) | python: 0·3·1 | ✅채택: 머리 밖 변형은 한 번 있는 글로, 스테이지 시험의 고정 글은 `zsa_process(za)\n` |
+| 15. 머리 밖 변형 시험은 `assertNotEqual`(거부가 아님)이고 전체 SHA 고정은 전역 술어 몫(36) | `test_m4_sparc_zcadopt.py` 43–57 을 엶 | ✅사실: 그 꼴을 지킵니다 |
+| 16. 새 등록은 앞 계획에서 `skip`, 974 에서 `sparc_c`(37) | `stage_sparc.py` 2325–2329 를 엶(`plan < SPARC_C[rel]` 이면 skip) | ✅사실 |
+| 17. verify973 본문은 07 검사 둘(28·29 번째)만 BAD, `FAILURES 31 / 33`; 나머지 31 개는 그대로(38–71) | 내 974.2 예측과 같음; 검사 3 은 기록 973 도구·입력에 바뀔 파일이 없어서 | ⏭: 실행으로 확인 |
+| 18. 회귀 101 개, `scratch/p972/re972.json` 이 없으므로 plan 972 일은 기록을 기준으로 씀(72) | python: 파일 없음; `scratch/p972/regress.py` 95–96 을 엶 | ✅사실 |
+| 19. plan 925·929 예외가 그대로 성립(73–74) | 925 는 DOC4 넷이 모두 바뀌어야 함: DECISIONS(D293·D294)·PROVENANCE·MODIFICATIONS·README 모두 이 절에서 바뀜 | ⏭: 회귀 실행으로 확인 |
+| 20. ZA 문장을 46 번째 항목에 이어 써도 앞 반영 비교의 README·PROVENANCE·MODIFICATIONS 술어는 참(75–77) | `m4_sparc_edadopt.py` 116–123 과 `scratch/p972/regress.out` 100 행(§972 가 같은 항목에 이어 쓴 뒤 §968 비교 통과) | ✅사실(앞 사례); 이번 것은 회귀로 확인 |
+| 21. 기록 972 입력에 살아 있는 문서가 없음(`README.md.before972` 만)(78) | python: 문서 입력 [], `README.md.before972` 있음 | ✅사실 |
+| 22. 독립 검증: 원본 구간 68 B 와 객체 64 B 를 따로, 텍스트 원시 311 = 평가 205 + PAIR 106, 자료 VANILLA 6(79) | python: 형 {5: 99, 3: 56, 1: 106, 2: 50}, 합 311 | ✅채택: verify974 는 원시·평가 수를 따로 단정합니다(974.2 의 "원시 311" 에 더함) |
+| 23. 구현물과 받아들임 결과는 아직 검증 안 됨(80) | — | ⏭: 구현 뒤 확인 |
+
+### 974.5 결과(2026-12-04; 07 반영, D294)
+- **내 잘못**: (a) `scratch/p974/derive_zaadopt.py` 첫 세 실행이 쓰기 전 단정에서 멈췄습니다: `STAGE_968` 개수를 6 으로 잘못 셌고(앞 블록 치환 뒤 실제 5), 남김 검사가 장부 바탕 `before = json.load(open(REC968[0]))` 와 지문 `fp = [... FP972]` 의 치환 누락을 잡았습니다(둘 다 더해 고침; 남김 낱말이 든 원본 줄을 모두 뽑아 치환 목록과 맞댄 뒤 다시 돌림). (b) `run974.sh` 를 만들 때 주석 치환이 `m3p972-cc` 를 새로 넣어 `m3p972` 개수가 14 가 되었습니다(쓰기 전 멈춤; 치환 차례를 바꿔 고침). (c) `scratch/p974/derive_verify974.py` 의 남김 검사가 정당한 `m3p972/gates` 경로와 허용 계획 열 `'968, 972, 974), PLAN'` 을 두 번 막았습니다(쓰기 전 멈춤; 검사 낱말을 좁히고 그 한 문자열만 뺌). 어느 경우에도 파일은 잘못 쓰이지 않았습니다.
+- **07**: 새 파일 `07_kernel/v183.34/sparc/src/bsd/dev/sparc/zs_async.c`(efc01ded, 808 줄, 644) = §973 p05 글(c9b71ded)에서 머리 주석 8–11 줄만 바꾼 것(자료 끝 0xf011fb0c). PROVENANCE 1362 → 1363, MODIFICATIONS 897 → 898, README 항목 46 에 한 문장(`--plan 974`). 쓰기 도구 `scratch/p974/write974.py`, 사본 `scratch/p974/*.before974`.
+- **`stage_sparc.py`** 3899 → 3924 줄(바뀐 옛 줄 다섯 328·2380·2381·3694·3882, `scratch/p974/edit_stage974.py` 가 difflib 로 단정), `SPARC_C` 65, `STAGE_972`·`STAGE_972_SHA`·`ZA974`(07 글 SHA efc01ded 고정), `precheck_974`(항목 셋). 시험 84 → 85 OK(`test_precheck_974`, 변형 고정 글 `zsa_process(za)\n`; `scratch/p974/test_stage_sparc.out`).
+- **스테이지** `m3p974-stage`: 파일 908, 바뀜 73, 더함 26, 사전검사 3/3; 관문 75 모두 참(새 `sparc972`; `08_build/artifacts/m3p974/gates/gates.json`).
+- **반영 비교**(새 도구 `m4_sparc_zaadopt.py`, `m4_sparc_zcadopt.py` 에서 `scratch/p974/derive_zaadopt.py` 로 만듦; 시험 6 OK(`scratch/p974/test_zaadopt.out`, 머리 밖 변형은 `zsa_process(za)\n`; 시험 코드에서 물려받은 닫지 않은 파일 ResourceWarning 이 나오며 §972 시험도 지금 돌리면 같은 경고를 냄)): run `m3p974-cc`(RUN 510, EXPECT 256, 상태 모두 0, 지문 앞뒤 = §973 p05; `scratch/p974/run974.out`) 에서 받아들임 열쇠 열 모두 참. 앞 객체 255 개가 m3p972-cc 와 파일로 같고 명령 0–507 의 상태·기록도 같습니다. 새 객체 `V974__S4_024__zs_async.o` 는 §973 p05 탐침 객체와 파일째 같고(642bf036; 디버그 항목 836 = 836), L1 OBJECT_MATCH(이유 없음), 자료 검사 참(64 B, 재배치 36–56, 덮지 않은 원본 4 B = 0). 비교 두 번이 바이트로 같습니다(`scratch/p974/cmp1.json` = `cmp2.json`).
+- **기록**: `09_validation/reconstruction/m4-sparc-za-adopt-20261204.json`(703fa135, = cmp1). **M4 장부 392 → 413**(OBJECT_MATCH 400 + CODE_BSS_INFERRED 13; ZA 이름 21).
+- **회귀**: `scratch/p974/regress.py` **ALL True 101**(§972 반영 비교 하나 더함; plan 925 예외는 예측대로 문서 넷만 다름; 도구 칸 차이는 `stage_sparc.py` 만; `scratch/p974/regress.out`). 974.4 표 19·20 행을 이 실행으로 확인했습니다.
+- **검증**: 독립 검증 `scratch/p974/verify974.py`(verify972 에서 `scratch/p974/derive_verify974.py` 로 만들고 원본 자료 검사는 verify973 것을 옮김): **ALL OK 33 / 33**(`scratch/p974/verify974.out`; 재배치 텍스트 원시 311 = 평가 205 + PAIR 106, 자료 6; 디버그 항목은 기록만). 앞 검증기(D246) verify973 본문: **FAILURES 31 / 33**(`scratch/p974/verify973-after974.out`) — BAD 는 "git status of 07 …" 와 "07: no zs_async file …" 둘뿐이며, 974.2 의 예측대로입니다(974.4 표 17 행).
+- **다음**: §962 조사의 남은 M4-c(`scsi_control` 구간 21,124 B 등) 또는 M6 은 사용자 결정 뒤입니다. §973·§974 는 커밋하지 않았습니다.
