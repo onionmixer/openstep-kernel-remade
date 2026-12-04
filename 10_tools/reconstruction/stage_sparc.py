@@ -196,6 +196,24 @@ the plan 810 test results.
   Plan 957 (D270, D271) stages four new SPARC overlay files src/machdep/sparc/{next_table,next_exception,APM,miniMonMachdep}.c (SPARC_C, first
   plan 957; added paths): the plan 956 p01 texts byte for byte (07 x86 and m68k text adjusted to the original bytes); precheck_957 checks the
   stage against m3p953-stage; its gates also reproduce the plan 953 SPARC stage manifest.
+  Plan 959 (D272, D273) stages the new SPARC overlay file src/machdep/sparc/unix_startup.c (SPARC_C, first plan 959; an added path): the
+  plan 958 p01 text byte for byte (startup_early written from the original bytes, startup the 07 x86 body adjusted to them); precheck_959
+  checks the stage against m3p957-stage; its gates also reproduce the plan 957 SPARC stage manifest.
+  Plan 961 (D274, D275) stages two new SPARC overlay assembly files src/bsd/dev/sparc/EventShmemLock.s and src/machdep/sparc/zsasm.s (SPARC_C,
+  first plan 961; added paths): the plan 960 p01 texts byte for byte (generated from the original bytes); precheck_961 checks the stage
+  against m3p959-stage; its gates also reproduce the plan 959 SPARC stage manifest.
+  Plan 964 (D277, D278, D279) stages two new SPARC overlay files src/machdep/sparc/kern_softint.c and src/machdep/sparc/machdep.c (SPARC_C,
+  first plan 964; added paths): the plan 963 p02 texts (machdep.c with the trailing blanks of four notice lines restored, D279);
+  precheck_964 checks the stage against m3p961-stage; its gates also reproduce the plan 961 SPARC stage manifest.
+  Plan 966 (D282, D283) stages one new SPARC overlay file src/machdep/sparc/intr_iom.c (SPARC_C, first plan 966; added path): the plan 965
+  p09 text byte for byte (written from the original bytes); precheck_966 checks the stage against m3p964-stage; its gates also reproduce
+  the plan 964 SPARC stage manifest.
+  Plan 968 (D286) stages one new SPARC overlay file src/bsd/dev/sparc/espdma.c (SPARC_C, first plan 968; added path): the plan 967 p01 text
+  byte for byte (written from the original bytes); precheck_968 checks the stage against m3p966-stage; its gates also reproduce the plan
+  966 SPARC stage manifest.
+  Plan 972 (D290) stages one new SPARC overlay file src/bsd/dev/sparc/zs_common.c (SPARC_C, first plan 972; added path): the plan 971 text
+  with only its header-comment lines 6-9 reworded (written from the original bytes); precheck_972 checks the stage against m3p968-stage;
+  its gates also reproduce the plan 968 SPARC stage manifest.
 
 stage    08_build/runs/tools/m3p809-stage (manifest-checked) + 07_kernel/v183.34/common + 07_kernel/v183.34/sparc, in this
          order (a later file replaces an earlier one; D068: sparc, then common, then the 07 main tree).  Overlay paths are
@@ -299,7 +317,15 @@ SPARC_C = {'src/bsd/net/netbuf.c': 828,                 # plan 828 (D190): SPARC
            'src/machdep/sparc/next_table.c': 957,      # plan 957 (D270, D271); new SPARC overlay files, the plan 956 p01 texts
            'src/machdep/sparc/next_exception.c': 957,
            'src/machdep/sparc/APM.c': 957,
-           'src/machdep/sparc/miniMonMachdep.c': 957}
+           'src/machdep/sparc/miniMonMachdep.c': 957,
+           'src/machdep/sparc/unix_startup.c': 959,     # plan 959 (D272, D273); new SPARC overlay file, the plan 958 p01 text
+           'src/bsd/dev/sparc/EventShmemLock.s': 961,   # plan 961 (D274, D275); new SPARC overlay assembly file, the plan 960 p01 text
+           'src/machdep/sparc/zsasm.s': 961,            # plan 961 (D274, D275); new SPARC overlay assembly file, the plan 960 p01 text
+           'src/machdep/sparc/kern_softint.c': 964,     # plan 964 (D277, D278); new SPARC overlay file, the plan 963 p02 text
+           'src/machdep/sparc/machdep.c': 964,          # plan 964 (D277-D279); new SPARC overlay file, the plan 963 p02 text, notice blanks restored
+           'src/machdep/sparc/intr_iom.c': 966,         # plan 966 (D282, D283); new SPARC overlay file, the plan 965 p09 text
+           'src/bsd/dev/sparc/espdma.c': 968,           # plan 968 (D286); new SPARC overlay file, the plan 967 p01 text
+           'src/bsd/dev/sparc/zs_common.c': 972}        # plan 972 (D290); new SPARC overlay file, the plan 971 text (header lines 6-9 reworded)
 NB = 'src/bsd/net/netbuf.c'
 NB_OLD = '\tm_free(m);'
 NB_NEW = ('\tm_freem(m);\t/* plan 828 (SPARC): the SPARC original _nb_free_wrapper calls _m_freem (plan 827); '
@@ -1930,6 +1956,26 @@ SM957 = {'src/machdep/sparc/next_table.c': '726ec30d7280c30cb9cbf31fbe7cdab03a75
          'src/machdep/sparc/next_exception.c': '1c83509b18bd066b1c11f5043e3ecacaa488e5191a745687528e4ccb6421f554',
          'src/machdep/sparc/APM.c': 'b7ebc9b334fce845af1cf1f80fc8a6f35d39d1262e6d850f97e6fda101605dd4',
          'src/machdep/sparc/miniMonMachdep.c': '582e2d36d241f4fb6966cf151506bdff7a17d93a273ab5b1d3ab1adf31f2a759'}    # plan 957: the four added texts, pinned
+STAGE_957 = '08_build/runs/tools/m3p957-stage'          # plan 959: the stage the plan 959 stage is checked against
+STAGE_957_SHA = '77051edf3d63276904d03f8e49b0ac55f1854564d6e76ee26d3d5b6efb16c0da'    # plan 959: its pinned manifest
+US959 = {'src/machdep/sparc/unix_startup.c': 'dfb6cea48b10b6719dcf3ff5437c0e60eb476c75b7aa167fe56ade2d6be9c2de'}    # plan 959: the added text, pinned
+STAGE_959 = '08_build/runs/tools/m3p959-stage'          # plan 961: the stage the plan 961 stage is checked against
+STAGE_959_SHA = 'f92f8460b42f16320f5adb5ae2f32600c382c21d8274b2b5c24a7262d20535f7'    # plan 961: its pinned manifest
+C3961 = {'src/bsd/dev/sparc/EventShmemLock.s': '122bf0d9f4d4e6a25471f99e287efbab2628a9ef14cdb626f2ef25c8b09f1510',
+         'src/machdep/sparc/zsasm.s': 'bcbb0a1804f5b65e033e47ecf73f4b01bc374014c724479528916859c398de72'}    # plan 961: the two added texts, pinned
+STAGE_961 = '08_build/runs/tools/m3p961-stage'          # plan 964: the stage the plan 964 stage is checked against
+STAGE_961_SHA = 'c3eebf3b61432a8ebdc3abd5ac923b19846fcb4fc006b51ba382fb955ed127b5'    # plan 964: its pinned manifest
+KS964 = {'src/machdep/sparc/kern_softint.c': 'd522f97d70c885e5f5bd4a8235e099e11f6123b904dbb85d2d87763e249bb4c4',
+         'src/machdep/sparc/machdep.c': 'a94475ce0e4652f6f63120fae341664a9d8ba0a5424be78c2febe9a956684720'}    # plan 964: the two added texts, pinned
+STAGE_964 = '08_build/runs/tools/m3p964-stage'          # plan 966: the stage the plan 966 stage is checked against
+STAGE_964_SHA = '36381fed11117d16369620646df3f7ed73db3d78051843aa6c88013381a50410'    # plan 966: its pinned manifest
+IC966 = {'src/machdep/sparc/intr_iom.c': '5dee57b498c5f1008604a24f8bc3b9d45c9a7479084129779fb49766d27c558a'}    # plan 966: the added text, pinned
+STAGE_966 = '08_build/runs/tools/m3p966-stage'          # plan 968: the stage the plan 968 stage is checked against
+STAGE_966_SHA = '887b7ec7e4860467ca54cac53945c555304a18961567da6fa9d59b3af978c82b'    # plan 968: its pinned manifest
+ED968 = {'src/bsd/dev/sparc/espdma.c': '0d9a92fca22a436ceb9d6c156ecbafead626661dc934edb151435bb186847797'}    # plan 968: the added text, pinned
+STAGE_968 = '08_build/runs/tools/m3p968-stage'          # plan 972: the stage the plan 972 stage is checked against
+STAGE_968_SHA = 'a86ec0ab5ebc3cd7e46f80eda4fd50641de74bdd186fcb391ce7833d6d3b05fd'    # plan 972: its pinned manifest
+ZC972 = {'src/bsd/dev/sparc/zs_common.c': '6a646d0a95bd50de722e8fd708ef5967a4d55fefb7e1e4cbb37db9f47eb97233'}    # plan 972: the added text, pinned
 LIBC_DIR = 'src/machdep/i386/libc/'
 # plan 935: per file the pinned 07 main file (SHA, lines), the frozen probe stage, its file SHA, the probe plan number, the marker line
 LIBC = {'index': ('edcc1e23e58d421d3de5d60345d83f5290af16aa094356e552702441899603d2', 46, '08_build/runs/tools/m4p933-v2-stage',
@@ -2331,8 +2377,8 @@ def cmd_stage(stage):
     for e in ent.values():
         assert sha(os.path.join(stage, e[0])) == e[2], e[0]
     if PLAN >= 815:
-        ts = STAGE_953 if PLAN >= 957 else STAGE_950 if PLAN >= 953 else STAGE_948 if PLAN >= 950 else STAGE_946 if PLAN >= 948 else STAGE_943 if PLAN >= 946 else STAGE_941 if PLAN >= 943 else STAGE_939 if PLAN >= 941 else STAGE_935 if PLAN >= 939 else STAGE_930 if PLAN >= 935 else STAGE_928 if PLAN >= 930 else STAGE_925 if PLAN >= 928 else STAGE_923 if PLAN >= 925 else STAGE_921 if PLAN >= 923 else STAGE_915 if PLAN >= 921 else STAGE_912 if PLAN >= 915 else STAGE_910 if PLAN >= 912 else STAGE_908 if PLAN >= 910 else STAGE_906 if PLAN >= 908 else STAGE_904 if PLAN >= 906 else STAGE_901 if PLAN >= 904 else STAGE_899 if PLAN >= 901 else STAGE_896 if PLAN >= 899 else STAGE_893 if PLAN >= 896 else STAGE_888 if PLAN >= 893 else STAGE_886 if PLAN >= 888 else STAGE_884 if PLAN >= 886 else STAGE_882 if PLAN >= 884 else STAGE_880 if PLAN >= 882 else STAGE_876 if PLAN >= 880 else STAGE_874 if PLAN >= 876 else STAGE_872 if PLAN >= 874 else STAGE_870 if PLAN >= 872 else STAGE_867 if PLAN >= 870 else STAGE_865 if PLAN >= 867 else STAGE_863 if PLAN >= 865 else STAGE_861 if PLAN >= 863 else STAGE_859 if PLAN >= 861 else STAGE_857 if PLAN >= 859 else STAGE_855 if PLAN >= 857 else STAGE_853 if PLAN >= 855 else STAGE_850 if PLAN >= 853 else STAGE_848 if PLAN >= 850 else STAGE_846 if PLAN >= 848 else STAGE_841 if PLAN >= 846 else STAGE_839 if PLAN >= 841 else STAGE_837 if PLAN >= 839 else STAGE_834 if PLAN >= 837 else STAGE_832 if PLAN >= 834 else STAGE_830 if PLAN >= 832 else (STAGE_828 if PLAN >= 830 else (STAGE_824 if PLAN >= 828 else (STAGE_822 if PLAN >= 824 else (STAGE_815 if PLAN >= 822 else TEST_STAGE_815))))
-        pre = (precheck_957(stage, ent) if PLAN >= 957 else precheck_953(stage, ent) if PLAN >= 953 else precheck_950(stage, ent) if PLAN >= 950 else precheck_948(stage, ent) if PLAN >= 948 else precheck_946(stage, ent) if PLAN >= 946 else precheck_943(stage, ent) if PLAN >= 943 else precheck_941(stage, ent) if PLAN >= 941 else precheck_939(stage, ent) if PLAN >= 939 else precheck_935(stage, ent) if PLAN >= 935 else precheck_930(stage, ent) if PLAN >= 930 else precheck_928(stage, ent) if PLAN >= 928 else precheck_925(stage, ent) if PLAN >= 925 else precheck_923(stage, ent) if PLAN >= 923 else precheck_921(stage, ent) if PLAN >= 921 else precheck_915(stage, ent) if PLAN >= 915 else precheck_912(stage, ent) if PLAN >= 912 else precheck_910(stage, ent) if PLAN >= 910 else precheck_908(stage, ent) if PLAN >= 908 else precheck_906(stage, ent) if PLAN >= 906 else precheck_904(stage, ent) if PLAN >= 904 else precheck_901(stage, ent) if PLAN >= 901 else precheck_899(stage, ent) if PLAN >= 899 else precheck_896(stage, ent) if PLAN >= 896 else precheck_893(stage, ent) if PLAN >= 893 else precheck_888(stage, ent) if PLAN >= 888 else precheck_886(stage, ent) if PLAN >= 886 else precheck_884(stage, ent) if PLAN >= 884 else precheck_882(stage, ent) if PLAN >= 882 else precheck_880(stage, ent) if PLAN >= 880 else precheck_876(stage, ent) if PLAN >= 876 else precheck_874(stage, ent) if PLAN >= 874 else precheck_872(stage, ent) if PLAN >= 872 else precheck_870(stage, ent) if PLAN >= 870 else precheck_867(stage, ent) if PLAN >= 867 else precheck_865(stage, ent) if PLAN >= 865 else precheck_863(stage, ent) if PLAN >= 863 else precheck_861(stage, ent) if PLAN >= 861 else precheck_859(stage, ent) if PLAN >= 859 else precheck_857(stage, ent) if PLAN >= 857 else precheck_855(stage, ent) if PLAN >= 855 else precheck_853(stage, ent) if PLAN >= 853 else precheck_850(stage, ent) if PLAN >= 850 else precheck_848(stage, ent) if PLAN >= 848 else precheck_846(stage, ent) if PLAN >= 846 else precheck_841(stage, ent) if PLAN >= 841 else precheck_839(stage, ent) if PLAN >= 839 else precheck_837(stage, ent) if PLAN >= 837 else precheck_834(stage, ent) if PLAN >= 834 else precheck_832(stage, ent) if PLAN >= 832 else precheck_830(stage, ent) if PLAN >= 830 else precheck_828(stage, ent) if PLAN >= 828 else
+        ts = STAGE_968 if PLAN >= 972 else STAGE_966 if PLAN >= 968 else STAGE_964 if PLAN >= 966 else STAGE_961 if PLAN >= 964 else STAGE_959 if PLAN >= 961 else STAGE_957 if PLAN >= 959 else STAGE_953 if PLAN >= 957 else STAGE_950 if PLAN >= 953 else STAGE_948 if PLAN >= 950 else STAGE_946 if PLAN >= 948 else STAGE_943 if PLAN >= 946 else STAGE_941 if PLAN >= 943 else STAGE_939 if PLAN >= 941 else STAGE_935 if PLAN >= 939 else STAGE_930 if PLAN >= 935 else STAGE_928 if PLAN >= 930 else STAGE_925 if PLAN >= 928 else STAGE_923 if PLAN >= 925 else STAGE_921 if PLAN >= 923 else STAGE_915 if PLAN >= 921 else STAGE_912 if PLAN >= 915 else STAGE_910 if PLAN >= 912 else STAGE_908 if PLAN >= 910 else STAGE_906 if PLAN >= 908 else STAGE_904 if PLAN >= 906 else STAGE_901 if PLAN >= 904 else STAGE_899 if PLAN >= 901 else STAGE_896 if PLAN >= 899 else STAGE_893 if PLAN >= 896 else STAGE_888 if PLAN >= 893 else STAGE_886 if PLAN >= 888 else STAGE_884 if PLAN >= 886 else STAGE_882 if PLAN >= 884 else STAGE_880 if PLAN >= 882 else STAGE_876 if PLAN >= 880 else STAGE_874 if PLAN >= 876 else STAGE_872 if PLAN >= 874 else STAGE_870 if PLAN >= 872 else STAGE_867 if PLAN >= 870 else STAGE_865 if PLAN >= 867 else STAGE_863 if PLAN >= 865 else STAGE_861 if PLAN >= 863 else STAGE_859 if PLAN >= 861 else STAGE_857 if PLAN >= 859 else STAGE_855 if PLAN >= 857 else STAGE_853 if PLAN >= 855 else STAGE_850 if PLAN >= 853 else STAGE_848 if PLAN >= 850 else STAGE_846 if PLAN >= 848 else STAGE_841 if PLAN >= 846 else STAGE_839 if PLAN >= 841 else STAGE_837 if PLAN >= 839 else STAGE_834 if PLAN >= 837 else STAGE_832 if PLAN >= 834 else STAGE_830 if PLAN >= 832 else (STAGE_828 if PLAN >= 830 else (STAGE_824 if PLAN >= 828 else (STAGE_822 if PLAN >= 824 else (STAGE_815 if PLAN >= 822 else TEST_STAGE_815))))
+        pre = (precheck_972(stage, ent) if PLAN >= 972 else precheck_968(stage, ent) if PLAN >= 968 else precheck_966(stage, ent) if PLAN >= 966 else precheck_964(stage, ent) if PLAN >= 964 else precheck_961(stage, ent) if PLAN >= 961 else precheck_959(stage, ent) if PLAN >= 959 else precheck_957(stage, ent) if PLAN >= 957 else precheck_953(stage, ent) if PLAN >= 953 else precheck_950(stage, ent) if PLAN >= 950 else precheck_948(stage, ent) if PLAN >= 948 else precheck_946(stage, ent) if PLAN >= 946 else precheck_943(stage, ent) if PLAN >= 943 else precheck_941(stage, ent) if PLAN >= 941 else precheck_939(stage, ent) if PLAN >= 939 else precheck_935(stage, ent) if PLAN >= 935 else precheck_930(stage, ent) if PLAN >= 930 else precheck_928(stage, ent) if PLAN >= 928 else precheck_925(stage, ent) if PLAN >= 925 else precheck_923(stage, ent) if PLAN >= 923 else precheck_921(stage, ent) if PLAN >= 921 else precheck_915(stage, ent) if PLAN >= 915 else precheck_912(stage, ent) if PLAN >= 912 else precheck_910(stage, ent) if PLAN >= 910 else precheck_908(stage, ent) if PLAN >= 908 else precheck_906(stage, ent) if PLAN >= 906 else precheck_904(stage, ent) if PLAN >= 904 else precheck_901(stage, ent) if PLAN >= 901 else precheck_899(stage, ent) if PLAN >= 899 else precheck_896(stage, ent) if PLAN >= 896 else precheck_893(stage, ent) if PLAN >= 893 else precheck_888(stage, ent) if PLAN >= 888 else precheck_886(stage, ent) if PLAN >= 886 else precheck_884(stage, ent) if PLAN >= 884 else precheck_882(stage, ent) if PLAN >= 882 else precheck_880(stage, ent) if PLAN >= 880 else precheck_876(stage, ent) if PLAN >= 876 else precheck_874(stage, ent) if PLAN >= 874 else precheck_872(stage, ent) if PLAN >= 872 else precheck_870(stage, ent) if PLAN >= 870 else precheck_867(stage, ent) if PLAN >= 867 else precheck_865(stage, ent) if PLAN >= 865 else precheck_863(stage, ent) if PLAN >= 863 else precheck_861(stage, ent) if PLAN >= 861 else precheck_859(stage, ent) if PLAN >= 859 else precheck_857(stage, ent) if PLAN >= 857 else precheck_855(stage, ent) if PLAN >= 855 else precheck_853(stage, ent) if PLAN >= 853 else precheck_850(stage, ent) if PLAN >= 850 else precheck_848(stage, ent) if PLAN >= 848 else precheck_846(stage, ent) if PLAN >= 846 else precheck_841(stage, ent) if PLAN >= 841 else precheck_839(stage, ent) if PLAN >= 839 else precheck_837(stage, ent) if PLAN >= 837 else precheck_834(stage, ent) if PLAN >= 834 else precheck_832(stage, ent) if PLAN >= 832 else precheck_830(stage, ent) if PLAN >= 830 else precheck_828(stage, ent) if PLAN >= 828 else
                precheck_824(stage, ent) if PLAN >= 824 else precheck_822(stage, ent) if PLAN >= 822 else precheck_815(stage, ent))
         man = dict(plan=PLAN, base=BASE, base_manifest_sha256=sha(BASE + '.manifest.json'), overlays=OVL,
                    replaced=replaced, added=added, test_stage=ts, test_stage_manifest_sha256=sha(ts + '.manifest.json'),
@@ -3410,6 +3456,106 @@ def precheck_957(stage, ent):
     assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
     return pre
 
+def precheck_959(stage, ent):
+    """plan 959 (D272, D273): the stage against m3p957-stage (pinned manifest): its paths plus the US959 file (added, not in the base), no old
+    file differs; the added file's bytes = its pinned SHA = its manifest SHA; it comes from the SPARC overlay."""
+    import hashlib
+    assert hashlib.sha256(open(STAGE_957 + '.manifest.json', 'rb').read()).hexdigest() == STAGE_957_SHA, 'pinned m3p957 manifest'
+    tm = {e[0]: e[2] for e in json.load(open(STAGE_957 + '.manifest.json'))['files']}
+    assert not (set(US959) & set(tm)) and set(ent) == set(tm) | set(US959), sorted(set(ent) ^ (set(tm) | set(US959)))[:5]
+    differ = sorted(k for k in tm if ent[k][2] != tm[k])
+    assert differ == [], differ
+    pre = [dict(file=k, check='added to the m3p957-stage paths; no other file differs', ok=True) for k in sorted(US959)]
+    pre += [dict(file=k, check='= the pinned plan 959 text', ok=hashlib.sha256(open(os.path.join(stage, k), 'rb').read()).hexdigest() == h == ent[k][2])
+            for k, h in sorted(US959.items())]
+    pre += [dict(file=k, check='origin is the SPARC overlay', ok=ent[k][1] == os.path.join('07_kernel/v183.34/sparc', k)) for k in sorted(US959)]
+    assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
+    return pre
+
+def precheck_961(stage, ent):
+    """plan 961 (D274, D275): the stage against m3p959-stage (pinned manifest): its paths plus the C3961 files (added, not in the base), no old
+    file differs; the added files' bytes = their pinned SHA = their manifest SHA; they come from the SPARC overlay."""
+    import hashlib
+    assert hashlib.sha256(open(STAGE_959 + '.manifest.json', 'rb').read()).hexdigest() == STAGE_959_SHA, 'pinned m3p959 manifest'
+    tm = {e[0]: e[2] for e in json.load(open(STAGE_959 + '.manifest.json'))['files']}
+    assert not (set(C3961) & set(tm)) and set(ent) == set(tm) | set(C3961), sorted(set(ent) ^ (set(tm) | set(C3961)))[:5]
+    differ = sorted(k for k in tm if ent[k][2] != tm[k])
+    assert differ == [], differ
+    pre = [dict(file=k, check='added to the m3p959-stage paths; no other file differs', ok=True) for k in sorted(C3961)]
+    pre += [dict(file=k, check='= the pinned plan 961 text', ok=hashlib.sha256(open(os.path.join(stage, k), 'rb').read()).hexdigest() == h == ent[k][2])
+            for k, h in sorted(C3961.items())]
+    pre += [dict(file=k, check='origin is the SPARC overlay', ok=ent[k][1] == os.path.join('07_kernel/v183.34/sparc', k)) for k in sorted(C3961)]
+    assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
+    return pre
+
+
+def precheck_964(stage, ent):
+    """plan 964 (D277, D278, D279): the stage against m3p961-stage (pinned manifest): its paths plus the KS964 files (added, not in the base), no
+    old file differs; the added files' bytes = their pinned SHA = their manifest SHA; they come from the SPARC overlay."""
+    import hashlib
+    assert hashlib.sha256(open(STAGE_961 + '.manifest.json', 'rb').read()).hexdigest() == STAGE_961_SHA, 'pinned m3p961 manifest'
+    tm = {e[0]: e[2] for e in json.load(open(STAGE_961 + '.manifest.json'))['files']}
+    assert not (set(KS964) & set(tm)) and set(ent) == set(tm) | set(KS964), sorted(set(ent) ^ (set(tm) | set(KS964)))[:5]
+    differ = sorted(k for k in tm if ent[k][2] != tm[k])
+    assert differ == [], differ
+    pre = [dict(file=k, check='added to the m3p961-stage paths; no other file differs', ok=True) for k in sorted(KS964)]
+    pre += [dict(file=k, check='= the pinned plan 964 text', ok=hashlib.sha256(open(os.path.join(stage, k), 'rb').read()).hexdigest() == h == ent[k][2])
+            for k, h in sorted(KS964.items())]
+    pre += [dict(file=k, check='origin is the SPARC overlay', ok=ent[k][1] == os.path.join('07_kernel/v183.34/sparc', k)) for k in sorted(KS964)]
+    assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
+    return pre
+
+
+def precheck_966(stage, ent):
+    """plan 966 (D282, D283): the stage against m3p964-stage (pinned manifest): its paths plus the IC966 file (added, not in the base), no old
+    file differs; the added file's bytes = its pinned SHA = its manifest SHA; it comes from the SPARC overlay."""
+    import hashlib
+    assert hashlib.sha256(open(STAGE_964 + '.manifest.json', 'rb').read()).hexdigest() == STAGE_964_SHA, 'pinned m3p964 manifest'
+    tm = {e[0]: e[2] for e in json.load(open(STAGE_964 + '.manifest.json'))['files']}
+    assert not (set(IC966) & set(tm)) and set(ent) == set(tm) | set(IC966), sorted(set(ent) ^ (set(tm) | set(IC966)))[:5]
+    differ = sorted(k for k in tm if ent[k][2] != tm[k])
+    assert differ == [], differ
+    pre = [dict(file=k, check='added to the m3p964-stage paths; no other file differs', ok=True) for k in sorted(IC966)]
+    pre += [dict(file=k, check='= the pinned plan 966 text', ok=hashlib.sha256(open(os.path.join(stage, k), 'rb').read()).hexdigest() == h == ent[k][2])
+            for k, h in sorted(IC966.items())]
+    pre += [dict(file=k, check='origin is the SPARC overlay', ok=ent[k][1] == os.path.join('07_kernel/v183.34/sparc', k)) for k in sorted(IC966)]
+    assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
+    return pre
+
+
+
+def precheck_968(stage, ent):
+    """plan 968 (D286): the stage against m3p966-stage (pinned manifest): its paths plus the ED968 file (added, not in the base), no old file
+    differs; the added file's bytes = its pinned SHA = its manifest SHA; it comes from the SPARC overlay."""
+    import hashlib
+    assert hashlib.sha256(open(STAGE_966 + '.manifest.json', 'rb').read()).hexdigest() == STAGE_966_SHA, 'pinned m3p966 manifest'
+    tm = {e[0]: e[2] for e in json.load(open(STAGE_966 + '.manifest.json'))['files']}
+    assert not (set(ED968) & set(tm)) and set(ent) == set(tm) | set(ED968), sorted(set(ent) ^ (set(tm) | set(ED968)))[:5]
+    differ = sorted(k for k in tm if ent[k][2] != tm[k])
+    assert differ == [], differ
+    pre = [dict(file=k, check='added to the m3p966-stage paths; no other file differs', ok=True) for k in sorted(ED968)]
+    pre += [dict(file=k, check='= the pinned plan 968 text', ok=hashlib.sha256(open(os.path.join(stage, k), 'rb').read()).hexdigest() == h == ent[k][2])
+            for k, h in sorted(ED968.items())]
+    pre += [dict(file=k, check='origin is the SPARC overlay', ok=ent[k][1] == os.path.join('07_kernel/v183.34/sparc', k)) for k in sorted(ED968)]
+    assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
+    return pre
+
+
+def precheck_972(stage, ent):
+    """plan 972 (D290): the stage against m3p968-stage (pinned manifest): its paths plus the ZC972 file (added, not in the base), no old file
+    differs; the added file's bytes = its pinned SHA = its manifest SHA; it comes from the SPARC overlay."""
+    import hashlib
+    assert hashlib.sha256(open(STAGE_968 + '.manifest.json', 'rb').read()).hexdigest() == STAGE_968_SHA, 'pinned m3p968 manifest'
+    tm = {e[0]: e[2] for e in json.load(open(STAGE_968 + '.manifest.json'))['files']}
+    assert not (set(ZC972) & set(tm)) and set(ent) == set(tm) | set(ZC972), sorted(set(ent) ^ (set(tm) | set(ZC972)))[:5]
+    differ = sorted(k for k in tm if ent[k][2] != tm[k])
+    assert differ == [], differ
+    pre = [dict(file=k, check='added to the m3p968-stage paths; no other file differs', ok=True) for k in sorted(ZC972)]
+    pre += [dict(file=k, check='= the pinned plan 972 text', ok=hashlib.sha256(open(os.path.join(stage, k), 'rb').read()).hexdigest() == h == ent[k][2])
+            for k, h in sorted(ZC972.items())]
+    pre += [dict(file=k, check='origin is the SPARC overlay', ok=ent[k][1] == os.path.join('07_kernel/v183.34/sparc', k)) for k in sorted(ZC972)]
+    assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
+    return pre
 
 def cmd_cmd(which, out):
     if which == 'cc':
@@ -3539,7 +3685,13 @@ def cmd_gates(workdir):
                 + (((946, STAGE_946),) if PLAN >= 948 else ()) \
                 + (((948, STAGE_948),) if PLAN >= 950 else ()) \
                 + (((950, STAGE_950),) if PLAN >= 953 else ()) \
-                + (((953, STAGE_953),) if PLAN >= 957 else ()):   # plans 828-957: earlier SPARC stages too
+                + (((953, STAGE_953),) if PLAN >= 957 else ()) \
+                + (((957, STAGE_957),) if PLAN >= 959 else ()) \
+                + (((959, STAGE_959),) if PLAN >= 961 else ()) \
+                + (((961, STAGE_961),) if PLAN >= 964 else ()) \
+                + (((964, STAGE_964),) if PLAN >= 966 else ()) \
+                + (((966, STAGE_966),) if PLAN >= 968 else ()) \
+                + (((968, STAGE_968),) if PLAN >= 972 else ()):   # plans 828-972: earlier SPARC stages too
             st = os.path.join(workdir, 'sparc-%d' % n)
             subprocess.run([sys.executable, here + 'stage_sparc.py', '--plan', str(n), 'stage', st], check=True, env=env, stdout=subprocess.DEVNULL)
             a, b = json.load(open(st + '.manifest.json')), json.load(open(ref + '.manifest.json'))
@@ -3727,7 +3879,7 @@ def main():
     if a[:1] == ['--plan']:
         PLAN = int(a[1])
         a = a[2:]
-        assert PLAN in (811, 815, 822, 824, 828, 830, 832, 834, 837, 839, 841, 846, 848, 850, 853, 855, 857, 859, 861, 863, 865, 867, 870, 872, 874, 876, 880, 882, 884, 886, 888, 893, 896, 899, 901, 904, 906, 908, 910, 912, 915, 921, 923, 925, 928, 930, 935, 939, 941, 943, 946, 948, 950, 953, 957), PLAN
+        assert PLAN in (811, 815, 822, 824, 828, 830, 832, 834, 837, 839, 841, 846, 848, 850, 853, 855, 857, 859, 861, 863, 865, 867, 870, 872, 874, 876, 880, 882, 884, 886, 888, 893, 896, 899, 901, 904, 906, 908, 910, 912, 915, 921, 923, 925, 928, 930, 935, 939, 941, 943, 946, 948, 950, 953, 957, 959, 961, 964, 966, 968, 972), PLAN
         assert a and a[0] in ('stage', 'gates'), 'only stage and gates take --plan'
     if a and a[0] == 'stage':
         cmd_stage(a[1])
