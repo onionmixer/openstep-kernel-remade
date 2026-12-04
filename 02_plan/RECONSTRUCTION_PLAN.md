@@ -1349,3 +1349,195 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - **회귀**: `scratch/p974/regress.py` **ALL True 101**(§972 반영 비교 하나 더함; plan 925 예외는 예측대로 문서 넷만 다름; 도구 칸 차이는 `stage_sparc.py` 만; `scratch/p974/regress.out`). 974.4 표 19·20 행을 이 실행으로 확인했습니다.
 - **검증**: 독립 검증 `scratch/p974/verify974.py`(verify972 에서 `scratch/p974/derive_verify974.py` 로 만들고 원본 자료 검사는 verify973 것을 옮김): **ALL OK 33 / 33**(`scratch/p974/verify974.out`; 재배치 텍스트 원시 311 = 평가 205 + PAIR 106, 자료 6; 디버그 항목은 기록만). 앞 검증기(D246) verify973 본문: **FAILURES 31 / 33**(`scratch/p974/verify973-after974.out`) — BAD 는 "git status of 07 …" 와 "07: no zs_async file …" 둘뿐이며, 974.2 의 예측대로입니다(974.4 표 17 행).
 - **다음**: §962 조사의 남은 M4-c(`scsi_control` 구간 21,124 B 등) 또는 M6 은 사용자 결정 뒤입니다. §973·§974 는 커밋하지 않았습니다.
+
+## 975. M4-SPARC-45 — D296: `scsi_control.c` 묶음(§962 G10)의 단위·경계 조사와 첫 단위 고르기(읽기 전용, 2026-12-04; 07 불변, 실기 run 없음; §967.1 꼴)
+
+### 975.1 사실(python; `scratch/p975/facts975.py` → `_facts.out`(§967 의 것을 구역 A 와 G10 으로만 바꿔 씀), `facts975b.py` → `_factsb.out`(§949 해독기로 함수마다 `%hi`/`%lo` 짝), `facts975c.py` → `_factsc.out`(자료 기호·문자열·0 줄), `facts975d.py` → `_factsd.out`(G10 낱말·호출자), `units975.py` → `_units.out`, 셈 `_calc.out`, `_scdata.out`, `_sccspos.out`, 풀이 `_dis_small.out`(`scratch/p949/dis.py`))
+- **구역**: §962 의 G10 묶음 텍스트 [0xf00b4218, 0xf00b949c)(21,124 B)는 `_esp_commoncap` 에서 시작합니다. 그 까닭은 외부 기호 `_scsi_capstrings`(G10+516) 참조이고, 그 앞 `_esp_*`(0xf00b374c 부터)도 같은 G9 꼬리 자료를 참조합니다. 그래서 구역을 [0xf00b25d0, 0xf00b94bc)(행 sparc-356 시작 .. 받아들인 `espdma.c`; 28,396 B, 함수 기호 111)로 넓혀 보았습니다.
+- **G10 자료** [0xf011f1b0, 0xf011f9c8)(2,072 B; 아래 수는 G10 안 오프셋):
+  - 0–36 `@(#)scsi_control.c 1.2 89/03/24 SMI`(36 B, NUL 포함), 36–40 은 0.
+  - 40 `_sense_keys`(외부; 포인터 23 개 40–132, 가리키는 글 136–484 는 표와 거꾸로 차례), 488–511 비트 이름 글(`\020\005STS\004XFER\003CMD\002SEL\001ARB`, NUL 포함 23 B), 511 은 0, 512 `_state_bits`(외부; 488 을 가리킴), 516 `_scsi_capstrings`(외부; 포인터 9 개 516–552, 552–560 은 0, 글 560–680 거꾸로). 516 은 8 의 배수가 아닙니다.
+  - 680·720 `scsi_resalloc: …` 글 둘(`_scsi_resalloc`), 756 낱말 0(`_scsi_std_pktalloc`·`_scsi_std_pktfree`), 760 `No space for scsi command structures`(`_scsi_rinit`), 800 `scsi_std_pktalloc`(`_scsi_std_pktalloc`), 818–824 은 0.
+  - 824 낱말 0x3c(= 60; `_scsi_poll` 만 참조), 828 이름 없는 포인터 표 10 개(장치 형식 이름; `_scsi_dname`), 1068 표 21 개(`_scsi_rname`), 1456 표 18 개(`_scsi_mname`), 1892 표 4 개(이를 읽는 텍스트 참조를 찾지 못함; `_scsi_mname` 은 1456 표·2008 `IDENTIFY`·`__bss` 버퍼만 씀), 2048 `<undecoded cmd 0x%x>`(`_scsi_cmd_decode`), 2069–2072 은 0. G10 의 포인터 낱말은 모두 86 개입니다.
+  - G10 끝(= G11+0)은 `@(#)scsi_transport.c 1.2 89/03/24 SMI`(38 B, NUL 포함), 그 뒤 2 B 0, G11+40 부터는 §968 에서 받아들인 `espdma` 자료입니다.
+- **G10 앞(G9 꼬리)**: G10-96(0xf011f150) `_scsi_ncmds_per_dev` = 3, -92 `_scsi_reset_delay` = 0x1e8480(= 2,000,000), -88 `_scsi_options` = 0x78(= 120), -84..-80 은 0, -80·-56·-32 에 `_scsi_config` 의 printf 글 셋(`%s%d: illegal SCSI bus\n`·`make device %s%d\n`·`%s%d at %s%d target %d lun %d\n`), 마지막 글 끝 다음 1 B 0. 그 앞 -104 은 `<BAD>`(`_esp_state_name` 쪽 글) 다음 2 B 0입니다. `_esp_*` 자료는 G9+8288(0xf011e198, `_esp_step567`)부터 G10-96 앞까지입니다(4,024 B).
+- **텍스트 쪽 참조**(§949 해독기로 함수마다; 레지스터를 다시 쓰는 자리의 잡음이 있음, 예: `_zs_tty+416`·`_esp_ops+3461` 같은 이름은 기호 사이 주소):
+  - `_scsi_add_device`·`_scsa_config`·`_scsi_config`(기호 크기 안에 이름 없는 정적 0xf00b8244(528 B)가 있고, 이것을 `_scsi_add_device`·`_scsi_config` 가 직접 부름): 공통(`_scsibuscookies`·`_scsibusctlrs`·`_scsi_spl`·`_scsa_Transport`·`_nscsi_devices`·`_scsi_ncmds`·`_sd_root`), G9 `_scsi_conf`, 그리고 G10-96..0.
+  - `_scsi_slave`(0xf00b8454, 588 B): `__data` 참조 없음(공통 `_iopbmap` 등), `_scsi_resalloc`·`_scsi_poll`·`_makecom_g0` 등을 부름.
+  - `_scsi_ifgetcap`·`_scsi_ifsetcap`·`_scsi_abort`·`_scsi_reset`(0xf00b86a0–0xf00b872c, 140 B): 자료 참조·직접 호출 없음, 모두 첫 인수의 첫 낱말이 가리키는 표의 함수 포인터(오프셋 16·20·12·8)로 간접 호출. 직접 부르는 곳도 없습니다.
+  - `_scsi_resalloc` .. `_scsi_std_dmafree`(이름 없는 0xf00b8d20·0xf00b8e1c·0xf00b8e84 포함): G10 680–824 와 `__bss` 의 이름 없는 자리 여럿.
+  - `_scsi_chkdma`(0xf00b8ebc, 76 B): 자료 참조 없음. `_scsi_poll`: G10 824 와 `_pkt_transport` 호출. `_scsi_dname`..`_scsi_cmd_decode`: G10 828–2072 와 같은 `__bss` 자리 하나.
+  - `_pkt_transport`(0xf00b949c, 32 B): 자료 참조·직접 호출 없음. 첫 인수 +4 의 낱말이 가리키는 표의 +4 함수 포인터로 간접 호출하고, 지연 칸은 `nop` 입니다. 부르는 곳은 `_scsi_poll` 하나. `_scsi_cookie`·`_scsi_pollintr` 는 `save`·`ret`·`restore` 세 낱말 빈 함수이고, `_scsi_cookie` 는 `_esp_reconnect` 가 부릅니다.
+  - 이름 없는 0xf00b8d20(168 B)은 직접 호출도 그 주소를 담은 `__data` 낱말도 없습니다(§962 항목 목록의 단서일 뿐 함수 시작인지 모름).
+- **SCCS 글의 자리**(실측, `m3p974-cc` 의 객체): `__data` 에 `@(#)` 가 든 받아들인 객체 셋(`strncat`·`in_cksum`·`kern_softint`, 모두 OBJECT_MATCH)은 모두 그 글이 `__data` 0 에서 시작하고, `strncat` 은 `__data` 크기가 글 끝(31 B, 채움 없음)입니다. 맞춤은 셋 모두 3(8 B).
+- **맞춤**: G10-96·G10·G10+40·G10+824·G11 은 모두 8 의 배수이고, 각 바로 앞은 0 채움입니다(G10-98..-96 2 B, G10-1..0 1 B, 36..40 4 B, 818..824 6 B, 2069..2072 3 B). `_scsi_capstrings`(포인터 배열)가 516 이므로 이 컴파일러가 포인터 배열을 8 로 맞추지는 않는 것으로 보입니다(컴파일로 확인하지 않음). 그러면 36–40 의 4 B 는 `scsi_control.c` 객체의 끝(36)과 다음 객체의 시작(40)으로 설명됩니다(단서; 같은 객체 안의 채움을 배제하지는 못함).
+
+### 975.2 나눔(단서; 원래 파일의 증명이 아님)과 첫 단위 제안
+| 단위 | 텍스트 | `__data` | 경계 단서 |
+|---|---|---|---|
+| ESP | [0xf00b374c, 0xf00b805c) 18,704 B, 함수 기호 58 | [0xf011e198, 0xf011f150) 4,024 B | 앞 `_obio_*` 는 G9 `_hex_unit_devices` 쪽, 자료 끝 `<BAD>` 뒤 2 B 0. 이 절에서 더 나누지 않음 |
+| SC | [0xf00b805c, 0xf00b86a0) 1,604 B(`_scsi_slave` 를 빼면 [.., 0xf00b8454) 1,016 B) | [0xf011f150, 0xf011f1b0) 96 B | 자료 시작 8 맞춤·앞 채움 2 B; `_scsi_config` 의 글 셋과 `_scsi_options` 등 |
+| C | [0xf00b86a0, 0xf00b872c) 140 B, 함수 넷(`_scsi_slave` 588 B 가 여기 들 수도 있음) | [G10, G10+36) 36 B(SCCS 글만) | SCCS 글이 자료 0(실측 셋과 같은 꼴); 36–40 채움; 함수 넷은 자료 참조 없음 |
+| D/R | R: [0xf00b872c, 0xf00b8ebc) 1,936 B(`_scsi_chkdma` 를 넣으면 [.., 0xf00b8f08) 2,012 B), 함수 기호 11 + 이름 없는 셋 | [G10+40, G10+824) 784 B | `_sense_keys`·`_state_bits`·`_scsi_capstrings`(40–680)는 텍스트 없는 객체 D 일 수도, R 의 앞일 수도 있음; R 의 글은 680–818 |
+| S | [0xf00b8ebc, 0xf00b949c) 1,504 B(`_scsi_poll` 부터면 1,428 B) | [G10+824, G11) 1,248 B | 824 낱말은 `_scsi_poll` 만, 828– 표·글은 `_scsi_dname`..`_scsi_cmd_decode` |
+| T | [0xf00b949c, 0xf00b94bc) 32 B, `_pkt_transport` 하나 | [G11, G11+38) 38 B(SCCS 글만) | 앞: `_scsi_cmd_decode` 가 G10+2048(< G11) 참조; 뒤: 받아들인 `espdma` 텍스트·자료(G11+40) |
+- **경계 단서가 가장 강한 단위**는 T 입니다: 텍스트 오른쪽과 자료 뒤는 받아들인 `espdma`(그 경계도 §967 기록이 밝히듯 증명이 아니라 단서), 왼쪽은 SCCS 글이 객체 자료 0 에 놓인다는 실측(셋)과 `_scsi_cmd_decode` 가 G10+2048(< G11)을 참조한다는 사실에서 나온 단서입니다. `_pkt_transport` 가 앞 함수들과 한 객체일 가능성을 바이트가 배제하지는 않습니다. C 는 오른쪽(R 의 글이 680 부터)과 자료(36–40 채움)는 단서가 있으나, 왼쪽은 `_scsi_slave` 가 SC 끝인지 C 앞인지 바이트로 갈리지 않습니다(`_scsi_slave` 는 `__data` 참조가 없음). 어느 쪽이든 이미지 바이트는 같습니다.
+- **T·C 의 성질**: 두 단위 모두 직접 호출·자료 참조·`__bss`·공통이 없어 재배치가 없을 것으로 봅니다(텍스트 172 B, 자료 74 B; python). 자료는 SCCS 글 하나씩입니다.
+- **제안(사용자 결정)**: 첫 바이트 탐침은 **T 와 C 를 함께**(두 객체, §956 처럼 한 run) 하는 것을 권합니다. T 만 하는 것이 가장 확실하나 32 B 하나에 탐침·반영 두 절을 쓰는 셈입니다. 그다음은 SC(`_scsi_slave` 의 자리를 탐침으로 정함), 그 뒤 R/D·S 의 나눔(자료 40–824 가 한 객체인지)을 탐침으로 가르고, ESP(18,704 B)는 마지막입니다.
+- **탐침의 뼈대**(다음 절에서 계획·교차검토): 원본 바이트에서 C 글(함수 넷, 가칭 구조체·ops 표 오프셋 8·12·16·20)과 T 글(함수 하나, 오프셋 4·4)을 쓰고(D024·D237), SCCS 글은 이미지 바이트 그대로 `static char sccsid[]` 로 둡니다. `m3p974-stage` 사본의 탐침 경로에서 컴파일만 하고, 원본 구간과 텍스트·자료를 맞댑니다. 지지 조건에 바이트·크기 같음과 함께 재배치 0 개, 뜻밖의 미정의·`__bss`·공통 기호 없음을 넣습니다. 맞아도 원래 파일 나눔·SCCS 글의 주인을 증명하지는 않습니다. 경로·파일 이름은 그 절에서 정합니다.
+
+### 975.3 하지 않는 것
+- 07·`stage_sparc.py`·도구·기록은 바꾸지 않고, 실기 run 도 하지 않습니다(D296: 읽기 전용).
+- SunOS 등 밖의 글은 보지 않습니다. 단위 이름·경계는 위 바이트 단서에서만 나오며 원래 파일 경계의 증명이 아닙니다.
+- ESP 안쪽은 나누지 않습니다.
+
+### 975.4 교차검토(codex, 975.1–975.3 코딩 전, 2026-12-04; gpt-6.1-sol, 읽기 전용) 판정
+codex 주장 20 개를 하나씩 원문·python 으로 다시 보았습니다. 틀린 주장은 없었고, 제 글의 틀림 하나(1892 표의 주인)와 과한 표현 둘을 고쳤습니다.
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1. 1892 표 4 개를 `_scsi_mname` 이 읽는다는 것은 근거 없음 | `scratch/p975/_dis_mname.out`(0xf00b93d8–0xf00b9434 풀이): 1456 표·2008·`__bss`+8 만; `_factsb.out` 에 G10 1892–1908 참조 0 줄 | ✅ 채택(내 오류): 975.1 고침. 제 표의 1624 는 잡음 |
+| 2. "T 의 양 끝이 바이트로 닫힘" 은 과함 | `m4-sparc-ed-adopt-20261204.json` 58 행 `limits`("not a proven original object boundary") 열람; SCCS 0 자리는 실측 셋뿐 | ✅ 채택: 975.2 를 "단서가 가장 강한 단위" 로 고침 |
+| 3. 비트 글은 [488, 511), 23 B, 511 은 채움 | 이미지 바이트 읽기 → `\x10\x05STS…ARB\x00\x00`, python 길이 23·끝 511 | ✅ 채택: 975.1 고침 |
+| 4. C 자료 [0,36) 는 그럴듯한 가설일 뿐, 같은 객체 안 채움을 배제 못함 | 975.1 원문(이미 "단서") 대조 | ⚖️ 부분: 배제 못함을 덧붙임 |
+| 5. `_scsi_slave` 588 B, `__data` 참조 없음, 맞아도 원래 소속은 못 정함 | `_units.out`(SLAVE 588), `_factsb.out` 0xf00b8454 블록(공통만) | ✅ 사실(이미 975.2 에 있음); "탐침으로 정함" 은 이미지 동일성만 뜻하므로 그대로 둠 |
+| 6. 스크립트 다섯이 저장 출력을 그대로 재현 | 이 절의 출력은 각 스크립트 한 번 실행 결과; 재현은 verify975 가 따로 맞댐 | ⏭️(행동 무관; 독립 검증은 975.5) |
+| 7. 구역 21,124 B·28,396 B·함수 111, `_esp_commoncap` → G10+516 | `_facts.out` 1 행, `_calc.out`, `_factsb.out` G10 516 줄 | ✅ 사실 |
+| 8. G10 2,072 B, SCCS 36 B + 0 4 B; G11 SCCS 38 B + 0 2 B | `_units.out` 12 행(gap), `_factsd.out` G11+36..40 `49000000` | ✅ 사실 |
+| 9. `_sense_keys` 23 개·글 [136,484), `_state_bits`→488, capstrings 9 개·[552,560) 0·글 [560,680) | `_calc.out` 포인터 줄(40–128 23 개, 512–548 10 개 = 1 + 9), `_factsd.out` 552·556 0 | ✅ 사실 |
+| 10. 표 828/10·1068/21·1456/18·1892/4, 포인터 86 | `_calc.out` 포인터 줄 | ✅ 사실 |
+| 11. 글 680·720·760·800·2048, 756 = 0, 824 = 0x3c, 824 는 `_scsi_poll` 만 | `_factsc.out` 글 줄, `_factsd.out` 756·824, `_factsb.out` G10 824 줄 | ✅ 사실 |
+| 12. G9 꼬리 3·2,000,000·120, 글 -80·-56·-32, `<BAD>` -104, ESP 자료 G9+8288·4,024 B | `_scdata.out`, `_calc.out`(python 2000000·120·8288), `_units.out` | ✅ 사실 |
+| 13. 채움 2·1·4·6·3 B, 경계 모두 8 의 배수 | `_units.out` 12–13 행, `_factsc.out` 글 끝(-1·2069) | ✅ 사실 |
+| 14. 975.2 표의 구간·크기 모두 맞음 | `_units.out`, `_calc.out`(1,936·2,012·1,504·1,428·784·1,248) | ✅ 사실 |
+| 15. 0xf00b8244 528 B·호출자 둘, 0xf00b8d20 168 B 호출자·자료 낱말 없음 | `_factsd.out` 호출자 줄, 962 기록 between 목록 528·168 | ✅ 사실 |
+| 16. SCCS 0 자리 실측 셋(31,31,3)·(76,49,3)·(83,54,3) | `_sccspos.out` | ✅ 사실; 원래 경계의 증명은 아님(975.2 에 적음) |
+| 17. T·C 는 호출·분기·주소 `sethi` 없음, ops 오프셋 16/20/12/8·4/4, `nop` 지연 칸, 172/74 B; 생성 객체 재배치는 컴파일 뒤 확인 필요 | `_dis_small.out`, `_calc.out` | ✅ 채택: 탐침 지지 조건에 재배치 0 개를 넣음(975.2) |
+| 18. 들어오는 직접 호출은 `_scsi_poll`→`_pkt_transport` 하나, 두 구간·SCCS 를 가리키는 낱말 없음 | `_factsd.out` 호출자 줄, `_factse.out`(함수 주소 낱말 0, 자료 낱말 0) | ✅ 사실 |
+| 19. G10[0,36)·G11[0,40) 로 가는 진짜 `%hi/%lo` 없음(G11 쪽 겹침 셋은 낡은 레지스터) | `_factse.out`: 제 훑기는 `_espdmaidentify` 의 둘(G11+16)만, §967.1 이 잡음(실제 96)으로 판정·E 객체 OBJECT_MATCH | ⚖️ 부분: 결론 같음, 개수는 훑기 창 차이(codex 셋, 저 둘) |
+| 20. T+C 컴파일·비교는 안전, 바이트·크기·재배치 0·뜻밖 기호 없음을 요구; 맞아도 원래 나눔은 증명 못함 | 위 1–19 | ✅ 채택(975.2 탐침 뼈대에 넣음) |
+
+### 975.5 결과(2026-12-04; 07 불변, 실기 run 없음)
+- **내 오류(먼저)**: (1) 975.1 초안에서 1892 표 4 개를 `_scsi_mname` 이 읽는다고 적었습니다. 풀이로 보니 `_scsi_mname` 은 1456 표·2008 `IDENTIFY`·`__bss` 버퍼만 쓰고, 1892 표를 읽는 텍스트는 찾지 못했습니다(codex 지적 1, 975.4). (2) 비트 이름 글 끝을 "510" 으로 적었으나 NUL 포함 [488, 511) 23 B 입니다. (3) T 를 "양 끝이 바이트로 닫힌" 단위라고 적은 것은 과했습니다(이웃 `espdma` 경계도 단서). 셋 모두 975.1·975.2 를 고쳤습니다. (4) 독립 검증기의 채움 검사를 처음에 "채움 앞 바이트가 0 이 아님" 으로 써서 BAD 가 났습니다. 채움 앞은 각 글의 NUL 이므로 조건을 "NUL 바로 뒤부터 경계까지 0, NUL 앞 바이트는 0 아님" 으로 고쳐 다시 돌렸습니다(사실은 바뀌지 않음). (5) 문서 갱신 뒤 다시 돌릴 때, 옛 표현("양 끝이 …")이 문서 어디에도 없어야 한다는 검사가 이 절의 내 오류 문장(3)에 걸려 BAD 가 났습니다. 검사를 975.2 절 안으로 좁혔습니다(문서는 그대로).
+- **나눔**(975.2 표, 단서): ESP 18,704 B / 4,024 B, SC 1,604 B / 96 B, C 140 B / 36 B, R(/D) 1,936 B / 784 B, S 1,504 B / 1,248 B, T 32 B / 38 B. `_scsi_slave`(SC 끝 또는 C 앞)·`_scsi_chkdma`(R 끝 또는 S 앞)·자료 40–680(텍스트 없는 D 또는 R 앞)은 바이트로 갈리지 않습니다.
+- **첫 단위 제안**: T(`_pkt_transport` + `scsi_transport.c` SCCS 글)와 C(`_scsi_ifgetcap`·`_scsi_ifsetcap`·`_scsi_abort`·`_scsi_reset` + `scsi_control.c` SCCS 글)를 한 탐침 run 에서 함께. 두 단위 모두 직접 호출·자료 참조·`__bss`·공통이 없고, 텍스트 172 B·자료 74 B 입니다. 지지 조건에 재배치 0 개와 뜻밖의 기호 없음을 넣습니다. 맞아도 원래 파일 나눔·SCCS 글의 주인은 증명하지 않습니다.
+- **검증**: 독립 검증 `scratch/p975/verify975.py`(프로젝트 도구 없이 원본·객체 Mach-O 를 직접 읽음; 읽기 부분은 verify974 의 것을 그대로 옮김) **ALL OK 21 / 21**(`scratch/p975/verify975.out`). 앞 검증기 verify974 본문(D246) **ALL OK 33 / 33**(`scratch/p975/verify974-body-post975.out`, 예측대로).
+- **다음**: 탐침을 할지, 한다면 T+C 함께인지 T 만인지는 사용자 결정입니다.
+
+## 976. M4-SPARC-46 — D297: T(`scsi_transport.c`)·C(`scsi_control.c`) 바이트 탐침(코딩 전 계획, 2026-12-04; 07 불변, 실기는 컴파일만; §963 꼴)
+
+### 976.1 사실(python; `scratch/p976/_facts.out`, §975.1 의 사실을 그대로 씀)
+- **C**: 텍스트 [0xf00b86a0, 0xf00b872c) 140 B, 외부 함수 넷 `_scsi_ifgetcap`(36)·`_scsi_ifsetcap`(40)·`_scsi_abort`(32)·`_scsi_reset`(32), 이어 붙음. 앞 이웃 `_scsi_slave`(0xf00b8454 + 588 = 0xf00b86a0), 뒤 이웃 `_scsi_resalloc`(0xf00b872c). `__data` 0xf011f1b0(G10): SCCS 글 36 B(NUL 포함) + 0 4 B, 그 뒤 G10+40 은 `_sense_keys`(첫 낱말 0xf011f380). 앞 8 B 는 `_scsi_config` 의 글 끝(`756e2025640a0000`).
+- **T**: 텍스트 [0xf00b949c, 0xf00b94bc) 32 B, 외부 함수 `_pkt_transport` 하나. 앞 이웃 `_scsi_cmd_decode`(0xf00b9434 + 104 = 0xf00b949c), 뒤 이웃 `_espdmaidentify`(0xf00b94bc, §968 받아들임). `__data` 0xf011f9c8(G11): SCCS 글 38 B + 0 2 B, 그 뒤 G11+40 은 `_espdma_ops`(`00000001 f00b94bc`). 앞 8 B 는 `<undecoded cmd 0x%x>` 끝과 0 3 B(`7825783e00000000`).
+- 두 단위 모두 직접 호출·분기·주소 `sethi` 가 없고(§975 verify975 검사 13·14), 들어오는 직접 호출은 `_scsi_poll`→`_pkt_transport` 하나이고 두 구간의 함수 주소를 담은 낱말은 없습니다(검사 15). G10 [0, 40) 로 가는 `%hi`/`%lo` 짝은 없고(검사 16), SCCS 두 구간을 가리키는 `__data` 낱말도 없습니다(`scratch/p975/_factse.out`).
+- **SCCS 의 꼴**: 받아들인 `kern_softint.c`·`strncat.c` 는 파일 범위 `static char sccsid[] = "…";` 로 쓰고, 객체에서 국소 정의 `_sccsid`(`__data` 0)가 됩니다. §963 K1 의 컴파일 stderr 는 비어 있었습니다(쓰이지 않는 정적이 경고를 내지 않음; 기록 `m4-sparc-ksm-963-20261204.json`).
+- **바탕**: `m3p974-stage`(908 파일, manifest 247cad62…, 기록 974(703fa135)의 `inputs` 에 고정), 도구 지문 `08_build/artifacts/m3p974/tools-post.txt`(999e6571), G1X cmd `m3p809-g1x.cmd`(deaee386…). 두 경로 `src/bsd/dev/sparc/scsi_control.c`·`scsi_transport.c` 는 바탕 스테이지·07(sparc·common·본 트리)에 없고, `01_resources`·`03_original`·`07_kernel` 에 같은 이름 파일도 없습니다. `m4p976` run·스테이지는 없고 `08_build/runs/LOCK` 도 없습니다.
+
+### 976.2 방법(새 도구 `10_tools/reconstruction/m4_sparc_scm.py` + `test_m4_sparc_scm.py`, `m4_sparc_ksm.py` 를 바탕으로 새로 씀(바뀌는 곳이 함수 여러 개 전체라 단정 치환 대신, ksm 과의 차이를 `scratch/p976/scm-vs-ksm.diff` 로 남겨 검토); 앞 도구는 바꾸지 않음)
+1. **후보 p01**(`scratch/p976/iter/p01/scsi_control.c`·`scsi_transport.c`, 프로젝트 글, D024·D237). 파일 이름은 각 SCCS 글이 적은 이름을 따릅니다(가칭). 머리에 "plan 976 (authored, D024/D237): 원본 텍스트·자료 구간에서 씀, 구조체·필드 이름은 가칭" 을 적습니다. 헤더는 들여오지 않습니다.
+   - C: `static char sccsid[] = "@(#)scsi_control.c 1.2 89/03/24 SMI";`, 가칭 `struct scsi_ops`(함수 포인터 여섯, +8·+12·+16·+20 을 씀)와 첫 낱말이 그 포인터인 `struct scsi_address`. `scsi_ifgetcap(ap, cap, whom)` = `return (*ap->a_ops->getcap)(ap, cap, whom);`, `scsi_ifsetcap(ap, cap, value, whom)`(+20, 인수 넷), `scsi_abort(ap, pkt)`(+12), `scsi_reset(ap, level)`(+8). 모두 `int` 를 돌려줍니다(`restore %g0,%o0,%o0`).
+   - T: `static char sccsid[] = "@(#)scsi_transport.c 1.2 89/03/24 SMI";`, 가칭 `struct scsi_pkt`(+4 가 표 포인터)와 그 표(+4 가 함수 포인터). `pkt_transport(pkt)` = `return (*pkt->p_ops->transport)(pkt);`.
+2. **스테이지** `08_build/runs/tools/m4p976-pNN-stage` = `m3p974-stage`(manifest SHA 를 기록 974 에서 확인) + 후보 둘을 `src/bsd/dev/sparc/` 에. **명령** `m4p976-sparc-pNN`: x86 G1X `machdep.c` 줄의 SPARC 줄(§947 꼴)에서 소스만 옮긴 `-M`·컴파일 둘씩, RUN 4·EXPECT 2, 출력 `P976pNN__C1__scsi_control.o`·`P976pNN__T1__scsi_transport.o`. 실기 스크립트 `scratch/p976/run976.sh` 는 `run973.sh` 꼴(LOCK 확인, 지문 앞·뒤, `kr_run.py` prepare/launch/wait/collect).
+3. **판정**(단위마다, 두 번 같음): ksm 의 관문·자료 검사·L1(`__text` 를 첫 함수 주소, `__data` 를 G10/G11 에 고정)에 다음을 더합니다(§967.3·§965.6·D297).
+   - 절은 정확히 `__text`(140/32)와 보통 `__data`(36/38), `__bss` 없음. 텍스트 정의 = 원래 이름(외부)과 상대 자리, 자료 정의 = `[('_sccsid', 'SECT', '__data', False, 0)]` 하나.
+   - **재배치 0 개**(모든 절), **미정의·공통 기호 0 개**, 국소 이름이 이미지 이름이 아님, 절 맞춤이 고정 주소를 나눔.
+   - 자료: 객체 `__data` = 원본 구간의 앞부분, SCCS 글이 0 에, 덮이지 않은 끝(4/2 B)은 0.
+   - `-M`·컴파일 stderr 가 모두 비어 있음.
+   - 지지 = 위 모두 + 함수 모두 MATCH(바이트·참조 차이 0) + L1 OBJECT_MATCH(이유 없음). 전역 검사: 이미지 SHA, 스테이지, 지문 앞 = 뒤 = 바탕, 원본 사실(함수 주소·이웃·자료 앞뒤 8 B·SCCS 글·구간 안 기호 없음), 기록 974 SHA.
+   - **ksm 에서 바꿀 점**(976.4): 이웃은 단위마다 한 쌍(C: `_scsi_slave` 588 / `_scsi_resalloc`, T: `_scsi_cmd_decode` 104 / `_espdmaidentify`)이고 `original_ok` 의 두 단위 이어짐·자료 이어짐 단정은 뺍니다(C·T 는 떨어져 있음). `bss` 갈래는 뺍니다. 자료 검사의 `ok` 에 덮이지 않은 끝이 0 임을 넣습니다(ksm 은 진단으로만 적음). `others_ok` 는 비-SECT 기호가 하나도 없음으로 바꿉니다(ksm 은 미정의·원래 이름 공통을 허용). 목록 진단(`undefined`·`commons`)은 `gate_ok` 에서 뺍니다. stderr 는 잘라 적되 판정은 파일 전체가 비었는지로 합니다. `BASE_SHA` 가 기록 974 의 `inputs` 고정값과 같음을 단정합니다(zam 의 `base_sha` 꼴). 맞춤 검사는 실제 절 맞춤 지수로 봅니다(T 텍스트 0xf00b949c 는 8 의 배수가 아님).
+4. **되풀이**: 맞지 않은 단위만 고쳐 다음 pNN(최대 8). `scratch/p976/iter.tsv` 에 반복·단위·SHA·결과·고친 점을 적습니다. 맞은 단위는 같은 글로 다시 넣습니다.
+5. **기록** `09_validation/reconstruction/m4-sparc-scm-976-20261204.json`(마지막 반복; 비교 두 번, 바이트째 같음). **독립 검증** `scratch/p976/verify976.py`(프로젝트 도구 없이 원본·객체 Mach-O 를 읽음). 앞 검증기 verify975 본문(D246) 예측: 상태 검사 하나(`07, 10_tools, 09_validation … unchanged`; 커밋하지 않은 새 도구·시험·기록 때문. 그 검사의 run 이름은 `m4p975`·`m3p975` 뿐이라 `m4p976` run 은 원인이 아님)만 BAD → `FAILURES 20 / 21`(통과 수).
+
+### 976.3 하지 않는 것
+- 07·`stage_sparc.py`·앞 도구·앞 기록은 바꾸지 않습니다. 탐침 지지는 받아들임이 아닙니다(받아들임은 사용자 결정 뒤 따로).
+- SunOS 등 밖의 글을 보지 않습니다. 맞아도 원래 파일 나눔·`_scsi_slave` 의 소속·SCCS 글의 주인은 증명되지 않습니다.
+
+### 976.4 교차검토(codex, 976.1–976.3 코딩 전, 2026-12-04; gpt-6.1-sol, 읽기 전용) 판정
+틀린 사실 주장은 없었고, 제 예측 문장 하나(verify975 BAD 의 원인)가 틀렸습니다. 도구 설계 지적은 모두 확인해 받아들였습니다.
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| verify975 의 상태 검사는 run 이름 `m4p975`·`m3p975` 만 보므로 `m4p976` run 은 BAD 의 원인이 아님 | `scratch/p975/verify975.py` 195–197 행 열람 | ✅ 채택(내 오류): 976.2 의 5 고침 |
+| 976.1 의 주소·크기·이웃·앞뒤 바이트·manifest 고정·지문·G1X·경로 없음 모두 맞음 | `scratch/p976/_facts.out`(python 출력) 대조 | ✅ 사실 |
+| ksm `data_check` 의 `ok` 는 덮이지 않은 끝이 0 인지 요구하지 않음 | 합성 입력 `data_check('x', b'ab\0', b'ab\0\x07')` → `ok True, uncovered_zero False` | ✅ 채택: `ok` 에 넣음 |
+| ksm `others_ok` 는 미정의·원래 이름 공통을 허용 | 같은 식을 합성 기호로 평가 → True | ✅ 채택: 비-SECT 기호 0 개로 |
+| `gate_ok` 가 빈 `undefined` 목록을 거짓으로 봄 | `K.gate_ok({'a': True, 'undefined': []})` → False | ✅ 채택: 목록 진단은 `gate_ok` 에서 뺌 |
+| ksm 은 stderr 를 잘라 적고 판정에 쓰지 않음; 전체 파일로 비었는지 봐야 함 | `m4_sparc_ksm.py` 315–316 행(`[:3000]`), `judge` 에 stderr 인수 없음 | ✅ 채택 |
+| ksm `NEIGHBOURS` 는 한 쌍, `original_ok` 가 두 단위 이어짐(+40)·자료 이어짐을 단정; C·T 는 떨어져 있음 | `m4_sparc_ksm.py` 29·291–306 행 열람, 텍스트 0xf00b86a0–0xf00b872c 와 0xf00b949c | ✅ 채택: 단위마다 이웃 한 쌍 |
+| `BASE_SHA` 와 기록 974 `inputs` 의 관계 단정이 ksm 에 없음 | ksm 191–196 행(SHA 비교만), zam 246–250 행(`base_sha`) | ✅ 채택 |
+| T 텍스트는 8 의 배수가 아님; 맞춤은 실제 지수로 | python `0xf00b949c % 8 = 4`, `% 4 = 0` | ✅ 사실; zam 의 `align_ok` 가 실제 지수를 씀 → 그대로 씀 |
+| 재배치는 `ob['sections']` 의 `relocs`(`nreloc`)로 셀 수 있음 | `macho_obj.py` 76 행(`relocs=relocs(...)`) | ✅ 사실 |
+| `_sccsid` 튜플은 절 상대 값 `('_sccsid', 'SECT', '__data', False, 0)` | `m5_sparc_vmkern.py` 137–145 행(`obj_symbols`), 기록 963 K1 `symbols` | ✅ 사실 |
+| C 인수 3/4/2/2·오프셋 16/20/12/8, T +4/+4·`nop`, `int` 는 후보일 뿐 | `scratch/p975/_dis_small.out` | ✅ 사실(형은 증명 아님, 976.3 의 범위) |
+| `commands_from`·`collect_ok` 사상 `{1: C, 3: T}`·`run_info` 는 그대로 맞음 | `m4_sparc_ksm.py` 74–93·239–247 행 | ✅ 사실(시험으로 다시 확인) |
+
+### 976.5 결과(2026-12-04; 07 불변, 탐침 지지; 기록 `09_validation/reconstruction/m4-sparc-scm-976-20261204.json`, SHA 32e988eb)
+- **내 오류(먼저)**: (1) 976.2 의 verify975 예측에서 BAD 의 원인에 `m4p976` run 을 넣었으나, 그 검사는 `m4p975`·`m3p975` 만 봅니다(codex 지적, 976.4 에서 고침). (2) 시험을 처음 쓸 때 두 기대가 틀렸습니다: NUL 을 뺀 SCCS 글은 그 뒤가 모두 0 이라 원본 검사가 참이 되므로 음성 사례가 아니었고(글자를 바꾼 사례로 고침), C 자료 주소 0xf011f1b0 은 16 의 배수라 맞춤 지수 4 도 통과가 맞습니다(지수 5 로 고치고, T 쪽 지수 4 음성 사례를 더함). (3) 독립 검증기에서 객체 안 `_sccsid` 의 값을 텍스트 크기(140)로 가정했으나, `__data` 는 8 맞춤으로 144 에서 시작합니다. 조건을 "`__data` 주소 = 텍스트 크기를 8 로 올린 값, `_sccsid` = 그 주소" 로 고쳐 다시 돌렸습니다. 셋 모두 도구·판정에는 영향이 없습니다.
+- **도구**: `10_tools/reconstruction/m4_sparc_scm.py`(ksm 바탕으로 새로 씀, 차이 `scratch/p976/scm-vs-ksm.diff` 442 줄) + `test_m4_sparc_scm.py`(시험 7 개, OK; `scratch/p976/test_scm.out`). 976.4 의 채택 넷이 들어 있습니다(단위별 이웃, 덮이지 않은 끝 0 을 `ok` 에, 비-SECT 기호 0 개, stderr 전체 파일, `BASE_SHA` 와 기록 974 고정값).
+- **후보 p01**(첫 반복): `scratch/p976/iter/p01/scsi_control.c`(48 줄, 9f81a06d)·`scsi_transport.c`(29 줄, f6dfdf12). 976.2 의 꼴 그대로(가칭 `struct scsi_ops`·`scsi_address`·`scsi_tran`·`scsi_pkt`, `int` 반환, 헤더 없음).
+- **실기**: run `m4p976-sparc-p01`(입력 910 파일, 명령 4), status 모두 0, 지문 앞 = 뒤 = m3p974(`scratch/p976/run976-p01.out`).
+- **판정**(`compare` 두 번, 바이트째 같음): 두 단위 모두 **supported**. C: `__text` 140·`__data` 36, 함수 넷 MATCH, L1 OBJECT_MATCH, 자료 ok(덮이지 않은 4 B 0), 재배치 0, 기호는 함수 넷 + 국소 `_sccsid` 뿐, stderr 0 B(객체 673a504b). T: `__text` 32·`__data` 38, `_pkt_transport` MATCH, OBJECT_MATCH, 자료 ok(2 B 0), 재배치 0, stderr 0 B(객체 ba952205). 반복 표 `scratch/p976/iter.tsv`.
+- **한계**: C·T 의 단위(§975.2)는 텍스트 참조·SCCS 글 자리·맞춤에서 나온 단서이고 원래 파일의 증명이 아닙니다. `_scsi_slave` 의 소속은 정해지지 않았고, 구조체·필드 이름과 `int` 반환은 가칭입니다. 탐침 지지는 받아들임이 아닙니다.
+- **검증**: 독립 검증 `scratch/p976/verify976.py`(프로젝트 도구 없이 원본·객체 Mach-O 를 직접 읽음; 재배치가 없으므로 텍스트·자료 바이트를 원본과 그대로 맞댐) **ALL OK 18 / 18**(`scratch/p976/verify976.out`). 앞 검증기 verify975 본문(D246) **FAILURES 20 / 21**(`scratch/p976/verify975-body-post976.out`; 상태 검사 하나만 BAD, 976.4 로 고친 예측대로).
+- **다음**: C·T 를 07 에 받아들일지(§974 꼴: SPARC 덮어쓰기 새 파일 둘 `sparc/src/bsd/dev/sparc/scsi_control.c`·`scsi_transport.c`, PROVENANCE·MODIFICATIONS·README, `stage_sparc.py` 계획 977 항목, 앞 객체 전부 다시 컴파일과 동일성, 회귀)는 사용자 결정입니다. 받아들이면 M4 장부는 413 → 418(함수 다섯)으로 예상합니다.
+
+## 977. M4-SPARC-47 — D298 반영: `scsi_control.c`·`scsi_transport.c` 를 SPARC 덮어쓰기 새 파일로, 256 + 2 객체 전체 재컴파일(코딩 전 계획, 2026-12-04; 실기는 컴파일만, 07 본 트리 불변; §974·§964 꼴)
+
+### 977.1 사실(python; `scratch/p977/facts977.py` → `_facts.out`(§974 의 것을 C·T 이름·바탕 974·기록 976 으로 고쳐 씀), 예측 셈 `scratch/p977/calc977.py` → `_calc.out`)
+- **받아들일 글**: §976 p01 두 개입니다. 둘 다 ASCII, 줄 끝 공백 없음, 모드 664.
+  - C `scratch/p976/iter/p01/scsi_control.c`(9f81a06d, 48 줄, 1,123 B), 탐침 객체 `08_build/runs/m4p976-sparc-p01/out/P976p01__C1__scsi_control.o`(673a504b; stab 49; `__text` 140·`__data` 36; 재배치 0·0). 탐침 로그 `-M` stdout 53 B, 컴파일 stdout 0 B, stderr 둘 0 B.
+  - T `scratch/p976/iter/p01/scsi_transport.c`(f6dfdf12, 29 줄, 705 B), 탐침 객체 `P976p01__T1__scsi_transport.o`(ba952205; stab 28; `__text` 32·`__data` 38; 재배치 0·0). 탐침 로그 `-M` stdout 57 B, 나머지 0 B.
+  - 기록 `09_validation/reconstruction/m4-sparc-scm-976-20261204.json`(32e988eb = `cmp-p01-1.json` = `cmp-p01-2.json`; plan 976, decision `['D296', 'D297']`, iteration p01, supported, global_ok·run_ok 참). 탐침 명령 `08_build/runs/tools/m4p976-sparc-p01.cmd`(c07e4d1c), 지문 `08_build/artifacts/m4p976/p01-tools-post.txt`(999e6571; 둘 다 기록 입력과 같고, 지문은 m3p974 tools-post 와 같음).
+- **머리 주석**: 두 글의 4–8 줄은 "plan 976 (authored, D024/D237)" 과 텍스트·자료 범위입니다. 자료 끝 0xf011f1d4·0xf011f9ee 는 객체 `__data` 36·38 B 와 맞습니다(python: 0xf011f1b0 + 36, 0xf011f9c8 + 38). 그래서 §974 처럼 머리를 고칠 까닭이 없고, 07 글은 p01 바이트 그대로 둡니다(§964 K1 꼴).
+- **탐침 경로 = 받아들임 경로**: §976 은 글을 `m3p974-stage` 사본의 `src/bsd/dev/sparc/` 에 두고 컴파일했습니다(`m4_sparc_scm.U[..]['rel']`). 그래서 반영 run 의 `-M` 줄은 탐침과 같고, 컴파일 줄은 출력 이름만 다를 것입니다.
+- **07 자리**: `07_kernel/v183.34/sparc/src/bsd/dev/sparc/scsi_control.c`·`scsi_transport.c`, common 덮어쓰기·07 본 트리의 같은 경로 모두 없음. 디렉터리에는 `EventShmemLock.s`·`espdma.c`·`zs_async.c`·`zs_common.c` 가 있고 넷 모두 추적됩니다. 07 안에서 다섯 함수 이름이나 두 파일 이름이 나오는 파일은 `PROVENANCE.tsv` 하나이고, 그 자리는 `espdma.c` 행의 설명("the espdma part of the scsi_transport.c SCCS interval")입니다(행 첫 칸이 아님).
+- **바탕 run** `m3p974-cc`: RUN 510·EXPECT 256, 마지막 `V974__S4_024__zs_async.o`, cmd 9f74e224, 주석 줄 1, `scsi_`·`pkt_` 0 번, S4 열쇠 24 개(끝 S4_024); DONE `m3p974-cc 510`, FAILED 없음.
+- **스테이지** `m3p974-stage`: 908, `replaced` 73·`added` 26, 사전 검사 3, manifest 247cad62(`scsi` 경로 없음). **관문** 75(모두 참, plan 974, `sparc974` 없음).
+- **`stage_sparc.py`** 3924 줄(18a9f752), `SPARC_C` 65(마지막 `zs_async.c` 974), 허용 계획 62 개(끝 966·968·972·974). 바뀔 옛 줄 다섯: 332(`SPARC_C` 끝), 2387(`ts`), 2388(`pre`), 3719(관문 사슬 끝), 3907(허용 계획). 더할 자리: 머리 설명 219 줄 뒤, `ZA974` 1985 줄 뒤, `def cmd_cmd` 3584 줄 앞. 시험 파일 4040 줄, 시험 85(e059f533; `test_precheck_974` 는 `for k in ks` 꼴이라 파일 둘로 넓히기 쉬움).
+- **문서**: PROVENANCE 1363 행, MODIFICATIONS 898 줄, README 줄바꿈 60·항목 61(46 번째 항목 끝 `` `--plan 974` 부터 스테이징됩니다. ``); MODIFICATIONS·README 에 두 파일 이름 없음.
+- **M4 장부** 413(OBJECT_MATCH 400·CODE_BSS_INFERRED 13; 기록 974 703fa135, accepted 참). `m3p977-cc`·`m3p977-stage`·`08_build/artifacts/m3p977`·`m3p977-cc.cmd`·`08_build/runs/LOCK`·새 도구와 기록 이름은 없습니다. Git HEAD `71e001f95`.
+- **앞 검증기 기준점**(D246): `scratch/p976/verify976.out`(128e336a), ALL OK 18 / 18. verify976 에는 앞 검증기 절이 없으므로 본문 = 파일 전체입니다. §974 회귀는 105 개 출력 파일 기준 약 2 분이었습니다(python, 파일 시각).
+- **예측 셈**(python): 스테이지 910·`added` 28·사전 검사 6, 관문 76, RUN 514·EXPECT 258(새 줄 자리 510–513), 새 열쇠 S4_025(C)·S4_026(T), 장부 418(OBJECT_MATCH 405·CBI 13), `SPARC_C` 67, 허용 계획 63, 시험 86, 회귀 102, PROVENANCE 1365·MODIFICATIONS 900, README 앞 토큰 37·새 토큰 3.
+
+### 977.2 방법(§974 꼴, 단위 둘은 §964 꼴; 반영 비교는 새 도구 `10_tools/reconstruction/m4_sparc_scadopt.py`)
+1. **07 기록**(`scratch/p977/write977.py`; 단정을 모두 먼저, 보존본 다음, 쓰기 마지막):
+   - 새 파일 둘 = p01 바이트 그대로(모드 644).
+   - PROVENANCE 두 행(7 칸) `authored`: D024(참고 글 없음), SPARC 전용 새 파일, D237·D296·D297·D298; 출처 칸 `(none; written from the original bytes)`; sccsid 글은 원본 `__data` 바이트(D237, §934 꼴); 구조체·필드 이름과 `int` 반환은 가칭; 범위·기호(C: 텍스트 [0xf00b86a0, 0xf00b872c) 140 B 의 넷, `__data` 0xf011f1b0 36 B; T: [0xf00b949c, 0xf00b94bc) 32 B 의 하나, `__data` 0xf011f9c8 38 B); 단위 C·T 는 §975.2 의 단서이지 원래 파일 경계의 증명이 아니고 `_scsi_slave` 의 소속은 정해지지 않음; 파일 SHA; 기록 둘(§976·§977).
+   - MODIFICATIONS 두 행(`| 2026-12-04 | `, `plan 977 (D298)`, 근거 칸 §976 기록).
+   - README 46 번째 항목 끝에 한 문장(줄바꿈 60 그대로; 새 경로 둘·`--plan 977` 각 한 번; 앞 토큰 37 개(§974 의 35 + `zs_async.c` 경로·`--plan 974`)는 쓰지 않음).
+2. **`stage_sparc.py`**(더하기만; 바뀐 옛 줄 다섯): 머리 설명 §977 문단, `SPARC_C` 두 항목(977), 상수 `STAGE_974`·`STAGE_974_SHA`(247cad62…)·`SC977 = {경로: SHA}`(둘), `precheck_977`(`precheck_974` 꼴, 항목 2 × 3 = 6), 사슬 `ts`·`pre`(맨 앞), 관문 `(974, STAGE_974)`(76, 새 `sparc974`, 조건 `PLAN >= 977`), 허용 계획 977. 시험 `test_precheck_977`(85 → 86; `test_precheck_974` 를 옮겨 이름·상수를 바꾸고, 사전 검사 6, 변형 고정 글은 두 파일에서 각각 한 번 있는 줄 `return (*ap->a_ops->getcap)(ap, cap, whom);\n`·`return (*pkt->p_tran->transport)(pkt);\n` 을 python 으로 확인해 씀). 고치기 스크립트 `scratch/p977/edit_stage977.py` 는 difflib 로 바뀐 옛 줄이 [332, 2387, 2388, 3719, 3907] 임을 단정합니다.
+3. **스테이지** `m3p977-stage` 예측 910·`replaced` 73·`added` 28, 사전 검사 6. **관문** 76.
+4. **명령** `m3p977-cc`: `m3p974-cc` 줄(`V974__` → `V977__`, 출력 낱말만) 다음에 §976 p01 네 줄(`-M` 그대로, 컴파일 줄 출력만 `P976p01__C1__scsi_control.o` → `V977__S4_025__scsi_control.o`, `P976p01__T1__scsi_transport.o` → `V977__S4_026__scsi_transport.o`). 탐침 네 줄은 `m4_sparc_scm.commands('01')` 로 만들고 얼린 `m4p976-sparc-p01.cmd` 와 같음을 단정합니다. RUN 514·EXPECT 258.
+5. **실기** `scratch/p977/run977.sh`(`run974.sh` 꼴; 바꿀 자리 수는 python 으로 셈하고 단정). 돌리기 전 LOCK·gnfsd. 지문 기준 `08_build/artifacts/m4p976/p01-tools-post.txt`.
+6. **반영 비교**(두 번 같음; 기록 `09_validation/reconstruction/m4-sparc-sc-adopt-20261204.json`). 새 도구는 `m4_sparc_zaadopt.py` 를 바탕으로 단위 둘 고리(`m4_sparc_ksadopt.py` 꼴)를 넣어 새로 씁니다(바뀌는 곳이 많아 단정 치환 대신, 차이를 `scratch/p977/scadopt-vs-zaadopt.diff` 로 남겨 검토; 앞 도구는 바꾸지 않음).
+   - 256 객체가 `m3p974-cc` 와 파일째 같고, 명령 0–509 의 상태·로그가 같음.
+   - 새 객체 둘: 각각 코드 뷰가 §976 p01 탐침 객체와 같음(판정 조건; 파일째 같음과 stab 은 기록만), `-M`·컴파일 로그가 탐침 로그(C 는 탐침 00·01, T 는 02·03)와 바이트째 같고 stderr 빈 것, `m4_sparc_scm` 의 `original_ok`·`gates`(이미지 이름)·`data_check`·L1(고정 자리)·`judge` 로 `supported`.
+   - 07 파일 둘(= p01 바이트), PROVENANCE·MODIFICATIONS 각 두 행, README 문장, D296·D297·D298 행, 스테이지·관문.
+   - **M4 장부** 413 → 418(이름 다섯 모두 OBJECT_MATCH; OBJECT_MATCH 405·CBI 13).
+7. **시험** `test_m4_sparc_scadopt.py`(§974 시험 꼴; `adopt_lines`·`readme_sentence_ok`·`unit_ok`·`ledger` 의 음성 사례 포함). **회귀** 101 + §974 반영 비교 = 102(`scratch/p974/regress.py` → `scratch/p977/regress.py`, 새 일 `('m4_sparc_zaadopt.py', 'compare', 974)`, 기준 `scratch/p974/re%d.json`, plan 925 기준 `scratch/p974/re925.json`, 도구 칸 차이는 `stage_sparc.py` 만 허용, `ALL True 102` 아니면 종료 1). **독립 검증** `scratch/p977/verify977.py`(verify974 꼴, 프로젝트 도구 없음; 새 객체는 재배치가 없으므로 텍스트·자료 바이트를 원본과 그대로 맞댐).
+   - **앞 검증기**(D246) verify976 본문(= 전체) 예측: 상태 검사 "07 unchanged … 10_tools: only the new scm tool and test; 09_validation: only the new record" 하나만 BAD, `FAILURES 17 / 18`. 기록 976 의 도구 목록에는 `stage_sparc.py` 가 없고 입력 파일도 바뀌지 않으므로 SHA 검사는 참으로 남는다고 봅니다(실행으로 확인).
+
+### 977.3 하지 않는 것
+링크·부팅은 하지 않습니다. 커밋은 하지 않습니다. 다른 단위(SC·R/D·S·ESP)와 앞 기록·도구·검증기는 건드리지 않습니다. p01 글은 한 바이트도 바꾸지 않습니다.
+
+### 977.4 교차검토(codex, 977.1–977.3 코딩 전, 2026-12-04; gpt-6.1-sol, 읽기 전용) 판정
+codex 는 다섯 항목 모두 "문제 없음" 으로 답했습니다. 아래 표는 그 주장들을 제가 직접 열거나 python 으로 다시 확인한 것입니다(codex 의 동의는 근거로 쓰지 않음).
+
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 977.1 사실(SHA·줄 번호 332/2387/2388/3719/3907/219/1985/3584, 시험 85, PROVENANCE 1363, MODIFICATIONS 898, README 꼬리)이 맞음 | 같은 값은 제 `facts977.py` 실행(`_facts.out`)에서 나온 것이며, 줄 번호는 그 스크립트가 `stage_sparc.py` 를 줄마다 찾아 얻은 값 | ✅ 사실(제 출력과 같음) |
+| 예측 수(910/28/6, 76, 514/258, S4_025/026, 418 = 405 + 13 등)가 도구 꼴과 맞음 | `scratch/p977/calc977.py` → `_calc.out`; `precheck_974` 가 파일마다 셋을 내는 것은 `stage_sparc.py` 3577–3580 에서, 관문 사슬 꼴은 3719–3723 에서 열어 확인 | ✅ 사실 |
+| 반영 로그 자리 C 510/511 ↔ 탐침 0/1, T 512/513 ↔ 2/3(`ksadopt` 의 `k = n + 2*j` 꼴) | `m4_sparc_ksadopt.py` 305–313 을 열어 확인; 탐침 로그 00.out 53 B(C)·02.out 57 B(T)는 `_facts.out` | ✅ 사실 → 977.2 6 그대로 |
+| `scm.judge` 는 `unit` 다음 `global_ok`, 끝이 `data_ok, stderr_empty`; `original_ok(O)` 는 두 단위를 함께 보는 참/거짓 하나 | `m4_sparc_scm.py` 161·297 줄을 grep 으로 확인 | ✅ 사실 → 새 도구의 전역 검사에 `original_ok` 를 한 번 넣음 |
+| D296·D297·D298 행이 있음 | `DECISIONS.md` 300–302 줄을 열어 확인 | ✅ 사실 |
+| verify976 본문 예측 `FAILURES 17 / 18`(상태 검사 173–176 만 BAD) | 그 줄을 열어 확인; `check(` 15 개 중 객체 절의 셋이 단위 둘로 돌아 18; 기록 976 의 입력 13·도구 10 과 이 계획이 바꿀 파일 7 개의 교집합이 빈 것을 python 으로 확인 | ✅ 사실(실행으로 다시 확인할 것) |
+| 앞 회귀(§974 반영 비교 포함)가 문서 덧붙임 뒤에도 통과(`readme_sentence_ok` 는 같은 항목 뒤 덧붙임 허용, provenance 는 자기 행만) | `m4_sparc_zaadopt.py` 133–140(꼬리 시작·토큰 수)과 296–300(첫 칸 = OVL 행)을 열어 확인. 제 새 문장은 `` `zs_async.c` `` 경로와 `` `--plan 974` `` 를 쓰지 않으므로 토큰 수가 그대로 | ✅ 사실(회귀 실행으로 확인할 것). codex 의 메모리 모의 실행 결과는 근거로 쓰지 않음 |
+
+### 977.5 결과(2026-12-04; 07 반영, D298)
+- **내 오류(먼저)**: `scratch/p977/run977.sh` 를 만들 때 단정이 두 번 멈췄습니다. 새 머리 줄 자체에 바탕 run 이름 `m3p974-cc` 가 들어 있다는 것을 셈에 넣지 않아 기대 개수가 틀렸고, 그대로 전역 치환했다면 그 이름까지 `m3p977` 로 바뀔 뻔했습니다. 머리 줄과 지문 줄을 자리표로 막고 전역 치환한 뒤 되돌리는 차례로 바꾸고, 개수는 python 으로 계산해 단정했습니다. 두 번 모두 파일을 쓰기 전에 멈췄습니다.
+- **07**: 새 파일 `07_kernel/v183.34/sparc/src/bsd/dev/sparc/scsi_control.c`(9f81a06d, 48 줄)·`scsi_transport.c`(f6dfdf12, 29 줄), 모드 644, = §976 p01 바이트 그대로. PROVENANCE 1363 → 1365, MODIFICATIONS 898 → 900, README 항목 46 에 한 문장(`--plan 977`). 쓰기 도구 `scratch/p977/write977.py`, 사본 `scratch/p977/*.before977`.
+- **`stage_sparc.py`** 3924 → 3951 줄(바뀐 옛 줄 다섯 332·2387·2388·3719·3907, `scratch/p977/edit_stage977.py` 가 difflib 로 단정), `SPARC_C` 67, `STAGE_974`·`STAGE_974_SHA`·`SC977`(07 글 SHA 둘 고정), `precheck_977`(항목 여섯). 시험 85 → 86 OK(`test_precheck_977`; 두 파일 각각의 한 바이트 변형과 빠짐을 음성 사례로 더함; `scratch/p977/test_stage_sparc.out`).
+- **스테이지** `m3p977-stage`: 파일 910, 바뀜 73, 더함 28, 사전검사 6/6; 관문 76 모두 참(새 `sparc974`; `08_build/artifacts/m3p977/gates/gates.json`).
+- **반영 비교**(새 도구 `m4_sparc_scadopt.py`; zaadopt 와의 차이 `scratch/p977/scadopt-vs-zaadopt.diff` 468 줄; 시험 6 OK `scratch/p977/test_scadopt.out`): run `m3p977-cc`(RUN 514, EXPECT 258, 상태 모두 0, 지문 앞뒤 = §976 p01; `scratch/p977/run977.out`)에서 받아들임 열쇠 열 모두 참. 앞 객체 256 개가 `m3p974-cc` 와 파일째 같고 명령 0–509 의 상태·로그도 같습니다. 새 객체 `V977__S4_025__scsi_control.o`·`V977__S4_026__scsi_transport.o` 는 각각 §976 p01 탐침 객체와 파일째 같고(디버그 항목 49 = 49, 28 = 28), L1 OBJECT_MATCH(이유 없음), 자료 검사 참. 비교 두 번이 바이트로 같습니다(`scratch/p977/cmp1.json` = `cmp2.json`).
+- **기록**: `09_validation/reconstruction/m4-sparc-sc-adopt-20261204.json`(f367fadb, = cmp1). **M4 장부 413 → 418**(OBJECT_MATCH 405 + CODE_BSS_INFERRED 13; 이름 다섯).
+- **회귀**: `scratch/p977/regress.py` **ALL True 102**(§974 반영 비교 하나 더함; plan 925 예외는 예측대로 문서 넷만 다름; 도구 칸 차이는 `stage_sparc.py` 만; 약 1 분; `scratch/p977/regress.out`). 977.4 표의 회귀 행을 이 실행으로 확인했습니다.
+- **검증**: 독립 검증 `scratch/p977/verify977.py`(verify974 의 Mach-O 읽기만 옮김, 프로젝트 도구 없음; 재배치가 없어 텍스트·자료 바이트를 원본과 그대로 맞댐) **ALL OK 28 / 28**(`scratch/p977/verify977.out`). 앞 검증기(D246) verify976 본문: **FAILURES 17 / 18**(`scratch/p977/verify976-after977.out`) — BAD 는 상태 검사 하나뿐이며 977.2 의 예측대로입니다.
+- **다음**: `scsi_control.c` 묶음의 남은 단위(SC: `_scsi_slave` 자리 포함 1,604 B, R/D, S, ESP)나 §962 의 다른 M4-c, M6 은 사용자 결정 뒤입니다. §975–§977 은 커밋하지 않았습니다.
