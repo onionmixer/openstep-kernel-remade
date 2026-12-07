@@ -2433,3 +2433,281 @@ codex 의 주장 60 개를 파일을 열거나 명령을 돌려 다시 확인했
 - **독립 검증** `scratch/p992/verify992.py`(92a180e4) **40 / 40**(`_verify992.out`).
 - **앞 검증기** verify991 본문 **53 / 55**(`scratch/p992/_verify991-after992.out`; 예측대로 "D326 last" 와 git 만 BAD).
 - **열린 것**: `_ResetDebug`·`_debugger_le_init` 의 원래 주인(L2 대 L3), 가칭 이름, 뒤의 이름 없는 두 항목(M6 쪽). §985–§992·D320–D327 은 커밋 전입니다.
+
+## 993. M4-SPARC-63 — D329: kdp 조각(sparc-249·250, `kdp_machdep` 꼴 16 항목)의 바이트 탐침, 한 파일 꼴(코딩 전 계획, 2026-12-07; 07 불변, 실기는 컴파일만; §980 `__bss` 판정 꼴에 `__TEXT,__const` 를 더함)
+
+### 993.1 사실(python; `scratch/p993/facts993.py` → `_facts.out`, `facts993b.py` → `_factsb.out`, `facts993d.py` → `_factsd.out`, 셈 `calc993.py` → `_calc.out`)
+- **텍스트** [0xf0094288, 0xf00947cc) 1,348 B, 항목 16(이름 있는 외부 14 는 모두 `O.single` 로 한 주소, 이름 없는 둘은 0xf009444c·0xf009450c 각 192 B; 크기 합 = 1,348):
+  - `_kdp_printf` 136, `_kdp_exception` 176, `_kdp_exception_ack` 140, (이름 없음) 192, (이름 없음) 192, `_kdp_machine_read_regs` 84, `_kdp_machine_write_regs` 52, `_kdp_machine_hostinfo` 132, `_kdp_panic` 48, `_kdp_reboot` 32, `_kdp_intr_disbl` 28, `_kdp_intr_enbl` 44, `_kdp_en_send_pkt` 24, `_kdp_en_recv_pkt` 28, `_kdp_us_spin` 20, `_kdp_flush_cache` 20.
+  - 앞은 `_vol_check_set_poll`(0xf0094270, 끝이 바로 T0), 뒤는 받아들인 `_miniMonReboot`(0xf00947cc, §957)입니다.
+  - 부름(직접 call 낱말): 이름 있는 13 개는 `_kdp_packet`·`_kdp_raise_exception` 에서만 불리고, `_kdp_printf` 는 직접 부름이 없습니다. 이름 없는 둘은 각각 `_kdp_machine_read_regs`(0xf00945f0)·`_kdp_machine_write_regs`(0xf0094644)에서만 불립니다.
+- **해독 요지**(`_facts.out`; 구조 대응은 Darwin 0.1 `machdep/ppc/kdp_machdep.c` 와 07 x86 `kdp_machdep.c` 를 구조 참고로만 읽은 것):
+  - `_kdp_printf`: `prf(format, ap, 8, &p)`, `*p++ = 0`, 이어 `cnputc` 되풀이. 버퍼는 `__bss` 0xf0131268(이미지 기호 없음).
+  - `_kdp_exception`: 국소 `%fp-24` 에 12 B `bcopy`, 머리 필드, `len` 에 12 를 쓰고 다시 28 을 씀, `n_exc_info` 1, `exc_info[0]` 네 낱말(마지막이 [%fp+0]), `bcopy(rq, pkt, len)`, `kdp+24` 에 1, `*remote_port = kdp+20`, `*len`. 틀 크기 120(국소 16 B; 국소 없는 함수 104, 8 B 국소 112).
+  - `_kdp_exception_ack`: `len <= 7`(부호 없는 비교)이면 돌아감, 8 B `bcopy`, `is_reply` 가 0 이면 돌아감, `request` 가 13(`KDP_EXCEPTION`)도 11(`KDP_SUSPEND`)도 아니면 돌아감, 이어 `seq == kdp.exception_seq` 이거나 `request == 11` 이면 `exception_ack_needed = 0`, `exception_seq + 1`.
+  - 이름 없는 둘: `memcpy(state, <__const 0xf00f4e68>, 76)` 뒤 `kdp.saved_state`(kdp+12) 와 `state` 사이에 19 낱말을 하나씩 옮깁니다(첫째는 saved → state, 둘째는 state → saved; 둘째도 먼저 `state` 를 0 상수로 덮음).
+  - `_kdp_machine_read_regs`: 맛 1 → 첫째 static, 크기 76; 맛 2 → `memcpy(data, <__const 0xf00f4eb8>, 272)`, 크기 272; 그 밖 3. `_kdp_machine_write_regs`: 맛 1 → 둘째 static, 0; 맛 2 → 0; 그 밖 3.
+  - `_kdp_machine_hostinfo`: `machine_info.max_cpus` 까지 `machine_slot[i]`(32 B) 가운데 `is_cpu` 인 것의 비트와 첫 `cpu_type`·`cpu_subtype`(Darwin ppc 와 같은 꼴).
+  - `_kdp_panic`: `safe_prf("kdp panic: %s\n", msg)` 뒤 `boot(1, 12, "")`. `_kdp_reboot`: `boot(1, 4, "")`(`RB_BOOT`·`RB_NOSYNC`·`RB_HALT` 값은 07 `bsd/sys/reboot.h`).
+  - `_kdp_intr_disbl`: `splusclock()` 뒤 `vac_flushall()`, 첫 값을 돌려줌. `_kdp_intr_enbl`: `en_reset(1)`, `debugger_le_init()`, `vac_flushall()`, `splx(s)`. 나머지는 `en_send_pkt`·`en_recv_pkt`·`us_spin`·`vac_flushall` 감싸개.
+- **자료** `__data` [0xf0112880, 0xf01128a0) 32 B(SCCS 구간 2 안): "kdp panic: %s\n\0"(15 B) 뒤 +16·+24 에 빈 글 둘(각 1 B), 나머지 0, 기호 없음; 다음은 `_miniMonMDCommands`(0xf01128a0). 앞 객체의 글은 0xf011287a 에서 끝납니다. 객체 `__data` 는 25 B 로 예측합니다(8 B 맞춤 글 셋).
+- **`__TEXT,__const`** [0xf00f4e68, 0xf00f4fc8) 352 B 모두 0, 기호 없음, 바로 앞·뒤 바이트는 0 아님; 76 B(+0)와 272 B(+80) 두 0 상수로 봅니다(`struct regs` 19 낱말 = 76, `struct fpu` = 272, SDK `mach/sparc/thread_status.h` 의 `SPARC_THREAD_STATE_REGS` 1·`SPARC_THREAD_STATE_FPU` 2).
+- **`__bss`**: 0xf0131268 에서 512 B 로 봅니다. 앞 객체의 마지막 참조는 0xf0131264(`_vol_check_*`, 4 B, 틈 0), 다음 참조는 0xf0131468(`_clock_timer_init` 등) = 0xf0131268 + 512 입니다(엄격한 `sethi` 추적; 거친 추적의 0xf0131404 `_setconf` 는 분기 지연 칸의 `sethi` 로 생긴 거짓 짝임을 해독으로 확인). 그 사이 이미지 기호는 없습니다.
+- **`__common` 참조**: `_kdp`(0xf013c400; +12 `saved_state`, +20 `exception_port`, +22 `exception_seq`, +24 `exception_ack_needed` — 07 `kern/kdp_internal.h` 의 차례와 맞음), `_machine_info`, `_machine_slot`.
+- **바탕**: `m3p992-stage`(919, manifest 2a292e45…, §992 기록 b8b066dd 의 입력과 같음), 지문 `08_build/artifacts/m3p992/tools-post.txt`(999e6571, 기록 입력과 같음). 탐침 경로 `src/machdep/sparc/kdp_machdep.c` 는 바탕에 없습니다(바탕에는 `src/machdep/i386/kdp_machdep.c` 만).
+- **이름**: `_kdp_getstate`·`_kdp_setstate`·`_rdpPrintfBuf` 는 이미지 이름이 아닙니다(가칭으로 쓸 수 있음).
+- **앞 검증기 기준점**(D246): verify992 본문 지금 38 / 40(`scratch/p993/_verify992-now.out`; D329 가 더해져 "D327 last", 커밋 뒤라 git 이 BAD).
+
+### 993.2 방법(새 도구 `10_tools/reconstruction/m4_sparc_kdpm.py`; §980 `m4_sparc_rdm.py` 를 바탕으로 단위 하나, `__TEXT,__const` 를 더함)
+1. **후보 글** `scratch/p993/iter/pNN/kdp_machdep.c`(꼴 K1, 한 파일; 원본 바이트에서 씀, D024·D237): 07 의 머리 파일(`kern/kdp_internal.h`·`mach/sparc/thread_status.h`·`mach/machine.h`·`sys/reboot.h` 등)을 쓰고, 함수 차례는 원본 차례, 이름 없는 둘은 가칭 static `kdp_getstate`·`kdp_setstate`(형 `struct sparc_thread_state_regs *`), `_kdp_printf` 의 버퍼는 함수 안 `static char rdpPrintfBuf[512]`(가칭). 첫 가설:
+   - `kdp_exception` 의 국소는 `kdp_exception_t aligned_pkt;`(12 B; 틀 120 과 맞음; Darwin ppc 의 28 B 묶음은 틀 128 을 낼 것으로 봄), `hdr.len = sizeof (*rq)` 뒤 `+= n_exc_info * sizeof (kdp_exc_info_t)`.
+   - `kdp_exception_ack` 은 위 해독의 두 조건을 C 조건 두 개로 씀.
+   - 두 static 의 0 상수는 `*state = (struct sparc_thread_state_regs) { 0 };`, 맛 2 는 `(struct sparc_thread_state_fpu) { 0 }` 꼴(GNU 복합 리터럴; 07 x86 파일과 Darwin 이 같은 꼴을 쓰고, GCC 2.7 이 같은 상수를 하나로 묶는지는 바이트로 봄).
+   - 파일 이름·자리·static·변수 이름은 가칭입니다. 글이 Darwin 글과 가까워지더라도 이 탐침은 scratch 에만 두며, 07 반영 때 고지를 따로 결정합니다(D329).
+2. **단위** `kdp`(열쇠 K): 텍스트 16 항목(외부 14, 국소 2), `__data` 0xf0112880(길이 25–32 허용, 원본 나머지 0, 재배치 없음, 글 셋 0·16·24), `__TEXT,__const` 0xf00f4e68 352 B(재배치 없음, 원본과 같은 0), `__bss` 0xf0131268 512 B(국소 기호 하나, 이름은 `_rdpPrintfBuf` 또는 GCC 가 붙인 `_rdpPrintfBuf.N`), 자료 기호 없음.
+3. **도구**(`m4_sparc_rdm.py` 를 옮겨 고침; 차이를 `scratch/p993/kdpm-vs-rdm.diff` 로 남김):
+   - 바탕 `m3p992-stage`(pin 2a292e45…, §992 기록과 같음을 단정), 지문 기준 `m3p992/tools-post.txt`, 앞 기록 §992(b8b066dd), MAX_ITER 12.
+   - `-M`·컴파일 두 줄(G1X `machdep.c` 줄에서 원본 경로만 바꿈), run `m4p993-sparc-pNN`, 출력 `P993pNN__K__kdp.o`.
+   - 관문: MH_OBJECT·SPARC; 구역은 정확히 `__TEXT,__text` 1,348·`__TEXT,__const` 352·`__DATA,__data`(25–32, 보통 구역)·`__DATA,__bss` 512(zero-fill); 정의는 위와 같음; `__data`·`__const` 재배치 없음; 그 밖의 기호는 외부 미정의(값 0) 또는 원본 이름의 외부 COMMON; 국소 이름이 이미지 이름이 아님; 외부 재배치가 국소를 가리키지 않음; 고정 자리가 맞춤의 배수; 이름 겹침 없음.
+   - 판정: l1_sparc 에 네 구역을 원본 자리에 고정(텍스트만 기호로 셈, §958 꼴)하고, `OBJECT_MATCH` 이면 'supported'; 함수가 모두 MATCH 이되 `_kdp_printf` 하나만 `MATCH_UNVERIFIED`(`__bss` 만 미검증)이고 이유가 정확히 `['__DATA,__bss: unverified']` 이면 'text, data and const supported, bss unverified'(§980 꼴); 그 밖은 'not supported'. `__data`·`__const` 는 재배치를 뺀 바이트가 원본과 같고 원본 구간의 나머지가 0 인지 따로 봅니다.
+   - `original_ok`: 함수 16 의 자리·연속, [T0, T1) 안 기호가 정확히 외부 이름 14, 앞 `_vol_check_set_poll` 이 T0 에서 끝남, T1 에 `_miniMonReboot`; 자료 구간 안 기호 없음·글·나머지 0·D1 에 `_miniMonMDCommands`; `__const` 구간 모두 0·기호 없음·앞뒤 바이트 0 아님; `__bss` 구간 안 기호 없음.
+   - 시험 `test_m4_sparc_kdpm.py`(순수 함수와 원본 검사; 음성 사례 포함).
+4. **실기** `scratch/p993/run993.sh`(`run991.sh` 꼴): 돌리기 전 LOCK·gnfsd 확인, 지문 앞뒤, RUN 2·EXPECT 1.
+5. **되풀이**: 'supported'(또는 bss 만 미검증)가 아니면 원본 해독과 객체 해독을 맞대어 까닭을 적고 글을 고칩니다(최대 12; 되풀이마다 이 절에 적음). 지지되면 멈춥니다.
+6. **기록**: 지지된 되풀이의 비교를 두 번 돌려 바이트째 같으면 `09_validation/reconstruction/m4-sparc-kdpm-993-20261207.json` 에 둡니다.
+7. **독립 검증** `scratch/p993/verify993.py`(verify992 의 Mach-O 읽기·재배치 평가를 옮김; 프로젝트 도구 없음): 기록·run·지문·스테이지(= 바탕 + 후보), 원본 검사, 구역·정의, 텍스트 재배치 평가(네 구역을 원본 자리에 둠; `__bss` 는 자리만 가정), `__data`·`__const` 바이트, `__bss` 크기·국소 기호, 결정·계획·git.
+8. **앞 검증기**(D246) verify992 본문 예측: 지금과 같이 **38 / 40**("D327 last"·git BAD; git 은 새 도구 파일로 차이가 더 늘 뿐 한 검사).
+
+### 993.3 하지 않는 것
+07·`stage_sparc.py`·앞 기록·도구·검증기는 바꾸지 않고, 링크·부팅·받아들임·커밋도 하지 않습니다. 원래 파일 이름과 나눔(`_kdp_printf` 를 같은 파일로 둘지), static·버퍼 이름, Darwin 글과의 관계에 따른 고지는 이 탐침으로 정하지 않습니다. `__bss` 의 자리는 탐침에서 미검증으로 남을 수 있습니다(07 반영 때 §825·D188 꼴의 추론 여부를 따로 결정).
+
+### 993.4 codex 교차검토(gpt-6.1-sol, 읽기 전용) 판정과 계획 고침
+- **내 오류(먼저)**:
+  - (1) 993.1 `__bss` 항목의 "엄격한 `sethi` 추적; 거친 추적의 0xf0131404 `_setconf` 는 … 거짓 짝" 은 틀렸습니다. 엄격한 추적(`_factsd.out`)도 그 짝을 찍습니다(분기 처리 뒤 지연 칸의 `sethi` 를 다시 잡음). 거짓 짝은 원본 해독으로만 확인했고, 추적기는 구간 안 참조가 없다는 증명이 아닙니다.
+  - (2) 993.2-1 의 "Darwin ppc 의 28 B 묶음은 틀 128" 은 근거 없는 예측이었습니다. 이 조각의 틀(104·112·120)에 맞춘 모형 104 + 8 B 올림(n)으로는 28 B 가 136 이고, 12 B 와 16 B 가 모두 120 입니다. 그러므로 120 은 12 B 국소를 하나로 정하지 못합니다.
+  - (3) 993.1 의 `_kdp_machine_read_regs` 에 맛 1·2 가 0 을 돌려준다는 것을, `_kdp_machine_hostinfo` 에 "`hostinfo->cpu_type` 이 0 일 때만 옮김(`cpus_mask` 만 지움)" 을 적지 않았습니다.
+  - (4) 993.2-4 는 `run991.sh` 꼴이 gnfsd 를 확인한다고 적었으나, `run991.sh` 에는 gnfsd 검사가 없습니다(LOCK 만, 7 행).
+  - (5) 993.2-3 에 l1 이 `__TEXT,__const` 를 이름 없는 "함수"(`<section start>`)로 판정 목록에 넣는다는 것과, 사용자 고정 `__bss` 는 늘 미검증이라 이 꼴로는 OBJECT_MATCH 가 나올 수 없다는 것을 적지 않았습니다(`l1_sparc.py` 240–242·292–325 행).
+
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1 틀 모형: 0·8·12·16·28 B → 104·112·120·120·136 | `check_codex1.py` → `_check_codex1.out` c1 | ✅ 채택(내 오류 2) |
+| 2–7 사실 스크립트 다시 돌림이 같음, 크기 16 개·합 1,348, 이웃, 부름, `_kdp_printf`·`_kdp_exception` 해독 | 내 `_facts.out`·`_calc.out`(내가 돌린 출력)과 같은 값; `_vol_check_set_poll` 끝 = T0 은 `_calc.out` 과 `_facts.out` 첫 행 | ✅ 사실 |
+| 8 12 B 국소면 마지막 낱말이 [%fp+0] 으로 넘침(-24+28 = 4) | c8 | ✅ 사실(가설로 적음) |
+| 9 120 은 12 B 국소를 정하지 못함; 다른 꼴도 가능 | c1(12·16 B 모두 120) | ✅ 채택: 되풀이 후보에 16 B 꼴을 둠 |
+| 9' NeXT 2.7.2 로컬 선택에 `function.c`·백엔드 없음 | c9/24: 매니페스트 7 행(libgcc2 용 14 파일), 로컬 트리에 `varasm.c`·`function.c` 없음 | ✅ 사실 |
+| 10 ack 조건(13·11), 11 두 static 모두 먼저 0 상수 복사 | `_facts.out` 80–210 행대(내 해독), `_calc.out` 열거 값 | ✅ 사실 |
+| 12 read_regs 맛 1·2 는 0 을 돌려줌 | `_facts.out` 0xf0094610–0xf0094614(`st %o0,[%i3]; clr %i0`) | ✅ 채택(내 오류 3) |
+| 13 write_regs 는 `*size` 를 쓰지 않음 | `_facts.out` 0xf0094620–0xf0094650 | ✅ 사실 |
+| 14 hostinfo 는 `cpu_type` 이 0 일 때만 옮김 | `_facts.out` 0xf009469c–0xf00946a4(`ld [%i0+4]; cmp 0; bne`) | ✅ 채택(내 오류 3) |
+| 15–16 panic·reboot·intr 부름 | `_facts.out` 0xf00946d8–0xf00947c8 | ✅ 사실 |
+| 17 kdp 오프셋 맞음; `_facts.out` 의 `_kdp+2` 같은 주석은 틀림 | c17: kdp+22−2 = 0xf013c414, +2 = 0xf013c418; 주석은 `sethi` 추적의 낡은 값 | ✅ 사실(주석을 증거로 쓰지 않음) |
+| 18–19 자료 25 B 는 예측, 앞 글 끝 0xf011287a, SCCS 구간 2 | `_facts.out` 자료 행, `_calc.out` | ✅ 사실(SCCS 범위 값은 codex 가 §962 기록에서 읽은 것; 계획에는 "구간 2 안" 만 씀, §990 기록 `data_sccs` [2] 로 확인) |
+| 20 `__const` 352 = 76 + 4 + 272 | `_calc.out` | ✅ 사실 |
+| 21 `__bss` 512 는 그럴듯하나 증명 아님 | `_factsd.out`·`_calc.out`; 원본에 기호 없음 | ✅ 채택: 가설로 적음 |
+| 22 `_setconf` 짝은 거짓 | c22: 0xf00a7060 `be 0xf00a7080`, 0xf00a707c `sethi` 는 0xf00a7078 `b 0xf00a7110` 의 지연 칸 | ✅ 사실 |
+| 23 엄격한 추적도 그 짝을 찍음 | c23 True | ✅ 채택(내 오류 1) |
+| 24 같은 꼴 구조 상수는 GCC 2.7.2.3 `varasm.c` 에서 묶임 | 로컬에 `varasm.c` 없음(c24); 외부 URL 은 열지 않음 | ⚖️ 미확인: 가정하지 않고 바이트로 봄(계획 그대로) |
+| 25 NeXT `nextstep.h` 는 구조 상수를 `.const` 로 보냄, `-fwritable-strings` 는 STRING_CST 만 | c25: `nextstep.h` 475–477·624–639·657–672 열람 | ✅ 사실 |
+| 26 함수 안 static 은 `_이름.N` 국소 `__bss` | c26: `V992__L2_341__miniMon.o` `__bss` 기호 `_buf.22`·`_mm_line`, 원본 글 `static char buf[512];` | ✅ 사실 |
+| 27–28 바탕 핀·경로·컴파일 깃발 | `_calc.out` 11–19 행; §992 의 `m3p992-cc.cmd` ledma 줄에 `-fwritable-strings`·`-g`·`-O2`·`-fno-omit-frame-pointer`(앞서 grep) | ✅ 사실 |
+| 29–30 `gates` 에 넷째 구역, `__bss` 재배치 0, 빈 글은 명시 | `m4_sparc_rdm.py` 145–190·130–142 행 열람 | ✅ 채택: 고침 2 |
+| 31 고정한 보통 `__TEXT,__const` 는 l1 이 바이트로 비교 | `l1_sparc.py` 209–212·244–289 행 열람 | ✅ 사실 |
+| 32 `__const` 가 `<section start>` 함수로 나옴 | `l1_sparc.py` 292–325 행 | ✅ 채택(내 오류 5) |
+| 33 사용자 고정 `__bss` 는 미검증 → OBJECT_MATCH 불가 | `l1_sparc.py` 240–242·326–337 행 | ✅ 채택(내 오류 5): 기대 판정은 bss 만 미검증 |
+| 34 `want_places`·`compare_unit`·`judge`·R0 제거 등 | `m4_sparc_rdm.py` 241–279 행 열람 | ✅ 채택(도구 작업 목록) |
+| 35 verify992 의 짝 재배치 형을 검사하지 않음 | c35: `verify992.py:214` `pair = rl[i + 1] if t in (2, 3)` | ✅ 채택: verify993 에서 짝 형(HI22 뒤 PAIR) 단정 |
+| 36 `run991.sh` 에 gnfsd 검사 없음 | c36: LOCK 7 행만, gnfsd 0 회 | ✅ 채택(내 오류 4) |
+| 37 비교 출력 경로를 따로 | `m4_sparc_lem.py:363`(같은 단정) | ✅ 사실(선례대로 `cmp-pNN.json`·`cmp-pNNb.json`) |
+| 38 verify992 예측 38 / 40 | 내 실행 `_verify992-now.out` 38/40 | ✅ 사실 |
+| 39 검증기 종료 상태가 BAD 를 반영하지 않음 | c39: `verify992.py` 에 `sys.exit` 없음 | ✅ 채택: verify993 은 BAD 가 있으면 1 로 끝냄 |
+| 40 993.3 의 한계 적절 | 993.3 다시 읽음 | ✅ 사실 |
+
+**993.2 고침**:
+1. **후보 글**: 첫 가설은 그대로 12 B 국소(`kdp_exception_t aligned_pkt;`)입니다. 틀 120 이 16 B 꼴(예: `kdp_exception_t aligned_pkt; unsigned pad;` 따위)과 가르지 못하므로, 텍스트가 어긋나면 되풀이 후보로 둡니다. 함수 몸은 위 해독(고친 3)대로입니다.
+2. **관문**: 구역 넷(`__TEXT,__text` 1,348·`__TEXT,__const` 352 보통·`__DATA,__data` 25–32 보통·`__DATA,__bss` 512 zero-fill). 정의: 텍스트 16(외부 14·국소 2), `__bss` 국소 하나(`_rdpPrintfBuf` 또는 `_rdpPrintfBuf.<수>`, 오프셋 0), `__data`·`__const` 정의 없음. `__data`·`__const`·`__bss` 재배치 0. `__data` 는 글 셋(0 "kdp panic: %s\n\0", 16 "\0", 24 "\0")을 명시해 `data_check` 로, `__const` 는 같은 검사로 352 B 가 원본과 같은지 봅니다.
+3. **판정**: 기대 판정은 'text, data and const supported, bss unverified' 입니다. 조건은 다음과 같습니다.
+   - l1 이유가 정확히 `['__DATA,__bss: unverified']` 입니다.
+   - `__TEXT,__text` 함수 16 이 자리·범위대로이고, `_kdp_printf` 만 `MATCH_UNVERIFIED`(`__bss` 만 미검증)이며 나머지는 MATCH 입니다.
+   - `__TEXT,__const` 의 `<section start>` 항목은 MATCH 입니다.
+   - 자료·상수 검사와 stderr 가 깨끗합니다.
+   - 'supported' 는 l1 이 OBJECT_MATCH 일 때만 쓰며, 이 꼴로는 나오지 않으리라 예측합니다.
+4. **실기**: `run993.sh` 는 `run991.sh` 꼴에 `pgrep -c gnfsd` ≥ 1 검사를 더합니다.
+5. **verify993**: 짝 재배치의 형을 단정하고, BAD 가 하나라도 있으면 종료 상태 1 로 끝냅니다. `__bss` 는 512 B 자리 가정으로만 평가합니다.
+
+### 993.5 결과(2026-12-07; p01 에서 기대 판정, 실기는 컴파일만, 07 불변; 기록 `09_validation/reconstruction/m4-sparc-kdpm-993-20261207.json` 1d7684c7)
+- **내 오류(먼저)**:
+  - (1)–(5) 는 993.4 에 적었습니다.
+  - (6) verify993 첫 판의 `__bss` 재배치 검사 이름에 "HI22/LO10 짝과 ldsb 의 LO10" 이라는 꼴을 확인 없이 적었습니다(검사는 개수와 범위만 봄). 객체를 열어 보니 HI22 0x18·LO10 0x1c·LO10 0x48 이었고, 검사 이름과 조건을 이 세 항목(주소·형)으로 고쳐 다시 돌렸습니다(고치기 전 `scratch/p993/verify993.py.bak-1`).
+  - (7) 시험의 `original_ok` 음성 사례 `BSS` 첫 값 (0xf0131000, 0x300)을 그 구간에 기호가 있는지 보지 않고 골랐습니다. 돌리기 전에 (0xf012f1f0, 16)으로 바꿨고, 이 값에서 `original_ok` 가 거짓이 됨을 시험이 보입니다.
+  - (8) 도구 첫 판의 `gates()` 에 쓰지 않는 줄(`nrel`) 하나가 있어 컴파일 확인 전에 지웠습니다.
+- **도구** `10_tools/reconstruction/m4_sparc_kdpm.py`(10816386, 517 줄; rdm 과의 차이 `scratch/p993/kdpm-vs-rdm.diff` 565 줄), 시험 `test_m4_sparc_kdpm.py`(3c22a18a, 153 줄) **8 OK**(`scratch/p993/test_kdpm.out`).
+- **후보** `scratch/p993/iter/p01/kdp_machdep.c`(386c79e5, 288 줄): 993.4 고친 1 의 첫 가설(12 B 국소) 그대로, 함수 차례는 원본대로, 정적 둘은 가칭 `kdp_getstate`·`kdp_setstate`, 함수 안 `static char rdpPrintfBuf[512]`.
+- **스테이지** `m4p993-p01-stage` 920(= 919 + 1). **run** `m4p993-sparc-p01`(`scratch/p993/run993.sh` c359d30d; LOCK 없음, gnfsd 1): RUN 2 상태 `00 0 01 0`, 지문 pre = post = m3p992 post. 되풀이는 p01 한 번입니다.
+- **비교**(두 번, `cmp-p01.json` = `cmp-p01b.json` 바이트째 같음, 출력도 같음):
+  - 전역 검사 다섯 참, run_ok 참, stderr 비어 있음, 관문 모두 참.
+  - 구역: `__text` 1,348(재배치 87)·`__bss` 512·`__const` 352·`__data` 25, 뒤 셋 재배치 0.
+  - `__bss` 정의 `_rdpPrintfBuf.24`(국소, 0). COMMON 은 `_master_cpu` 하나(`kern/cpu_number.h:61` 의 잠정 정의, 원본 이름).
+  - l1 NOT_MATCH, 이유 정확히 `['__DATA,__bss: unverified']`. 텍스트 16 함수 중 `_kdp_printf` 만 MATCH_UNVERIFIED(바이트 0·참조 차이 0), 나머지 15 와 `__const` 의 `<section start>` 는 MATCH. `__data`·`__const` 검사 참. `__bss` 참조 3.
+  - **판정 'text, data and const supported, bss unverified'**(예측대로; 'supported' 아님).
+- **독립 검증** `scratch/p993/verify993.py`(77de8f71, 238 줄; 짝 형 단정, BAD 면 종료 1) **27 / 27**(`_verify993.out`, 종료 0).
+- **앞 검증기** verify992 본문 **38 / 40**(`scratch/p993/_verify992-after993.out`; 예측대로 "D327 last" 와 git 만 BAD, git 출력에 kdpm 새 파일 둘이 더해짐).
+- **열린 것**: `_kdp_printf` 가 같은 파일인지, `__bss` 512 B 범위(가정), 정적·버퍼·파일 이름(가칭), 07 반영 시 머리말(Darwin ppc 와 가까운 글이면 APSL 고지, D233 선례)과 `__bss` 추론 판정의 꼴(CBI 근거). 07 반영은 사용자 결정이 있어야 합니다. 커밋 전입니다.
+
+## 994. M4-SPARC-64 — D330 반영: kdp 조각을 SPARC 덮어쓰기 새 파일 `kdp_machdep.c` 로, 고지를 붙인 p02 탐침 뒤 267 + 1 객체 전체 재컴파일(코딩 전 계획, 2026-12-07; 실기는 컴파일만, 07 본 트리 불변; §981 꼴에 m68k plans 530–531 의 `darwin01+authored` 고지 꼴)
+
+### 994.1 사실(python; `scratch/p994/facts994.py` → `_facts.out`, 예측 셈 `scratch/p994/calc994.py` → `_calc.out`)
+- **탐침 글 p01** `scratch/p993/iter/p01/kdp_machdep.c`: 386c79e5, 288 줄, 6,521 B, ASCII, 줄 끝 공백 없음, 모드 664이고, 기록 993 의 `source_sha256` 와 같습니다.
+  - 머리 주석은 1–9 줄이고 10 줄은 빈 줄, 11 줄부터 `#import` 입니다.
+  - 탐침 객체 `08_build/runs/m4p993-sparc-p01/out/P993p01__K__kdp.o` 5234bb4f: `__text` 1,348(재배치 87)·`__bss` 512·`__const` 352·`__data` 25(뒤 셋 재배치 0), stab 777, COMMON `_master_cpu`(8).
+  - 탐침 로그: `-M` stdout 2,768 B, 컴파일 stdout 0 B, stderr 둘 0 B. 탐침 명령 `m4p993-sparc-p01.cmd` 4e869f8c, 지문 p01 post = m3p992 post 999e6571.
+  - 기록 `m4-sparc-kdpm-993-20261207.json` 1d7684c7(plan 993, `['D329']`, p01, 'text, data and const supported, bss unverified', supported 거짓).
+- **Darwin 글과의 거리**(difflib 비율, 공백을 접은 비지 않은 줄; `_facts.out`):
+  - ppc 와: `kdp_printf` 0.941, `kdp_exception` 0.852, `kdp_exception_ack` 0.769, `kdp_machine_hostinfo` 1.0, `kdp_reboot` 1.0, `kdp_us_spin` 1.0, `kdp_panic` 0.824, `kdp_machine_write_regs` 0.75, `kdp_intr_enbl` 0.769, `kdp_flush_cache` 0.727, `kdp_machine_read_regs` 0.652, `kdp_intr_disbl` 0.615.
+  - 07 i386 과: `kdp_en_send_pkt`·`kdp_en_recv_pkt` 1.0(이 프로젝트의 D016 글, i386 275·282 줄, 파일 da5772be).
+  - 정적 둘(`kdp_getstate`·`kdp_setstate`)은 ppc 에 짝이 없고 i386 과 0.15 입니다(바이트에서 씀).
+  - 따라서 이 글은 Darwin 0.1 글에서 왔다고 보아야 합니다. AGENTS.md 에 따라 07 에는 고지와 출처 기록이 함께 가야 하고, D030 예외(Darwin kernel/machdep 밖의 Darwin 전용 파일)는 해당하지 않습니다.
+- **ppc 파일** `01_resources/upstream/darwin01/kernel/machdep/ppc/kdp_machdep.c`(4ddef70f, 592 줄):
+  - 1–23 줄 APSL 고지(줄 끝 공백 5·13·21 줄), 24 줄 빈 줄, 25–42 줄 Apple 1997·NeXT 1994 고지와 이력, 43 줄은 공백 한 칸.
+  - m68k 07 파일의 1–23 줄은 이 1–23 줄과 같고, 25 줄은 `/* Modified 2026-10-26: see 07_kernel/MODIFICATIONS.md */` 입니다(plans 530–531 꼴).
+  - 함수 자리(유형 줄–닫는 괄호): `kdp_printf` 83–101, `kdp_exception` 104–142, `kdp_exception_ack` 144–168, `kdp_machine_read_regs` 223–250, `kdp_machine_write_regs` 303–327, `kdp_machine_hostinfo` 329–350, `kdp_panic` 352–360, `kdp_reboot` 363–367, `kdp_intr_disbl` 369–373, `kdp_intr_enbl` 375–379, `kdp_us_spin` 381–385, `kdp_flush_cache` 399–404. 차례는 `kdp_printf` 가 맨 앞입니다(원본 SPARC 차례와 같음; `_kdp_printf` 가 같은 파일이라는 단서이지 증명은 아님).
+- **`__bss`**(§825 `zerofill_sparc.analyse`, 탐침 객체, 읽기만):
+  - 참조 3(HI22 지역 1·LO10 지역 2), 문제 없음, scattered 없음.
+  - 후보 [0xf0131268, 0xf0131468), 검사 일곱 참, 음성 검사 잡힘(`__TEXT,__text` 28 의 LO10).
+  - 앞 후보 32 개(§981 의 31 + §981 R1 [0xf013179c, 0xf0131808))와 겹침 없음, 결론 `reference-inferred`.
+  - 이웃: 아래 `V815__L2_373__vol.o` [0xf0131250, 0xf0131268)(정확히 맞닿음; 텍스트 왼쪽 이웃 `_vol_check_set_poll` 도 vol), 위 `V964__S4_020__machdep.o` [0xf0131498, 0xf013149c).
+  - 바탕 run `m3p992-cc` 에서 `__bss` 가 비지 않은 객체 32 개 = 앞 후보 32 개(빠짐·남음 없음).
+- **07 자리**: `07_kernel/v183.34/sparc/src/machdep/sparc/kdp_machdep.c` 는 없고, common 덮어쓰기·07 본 트리의 `src/machdep/sparc/kdp_machdep.c` 도 없습니다. 디렉터리에는 19 개가 있습니다. `kdp_machdep|rdpPrintfBuf` grep 은 07 SPARC·common 덮어쓰기에서 0 건, `m3p992-stage/src/machdep/sparc` 에 kdp 파일 없음, README 에 `kdp` 0 번, PROVENANCE 의 kdp_machdep 행은 i386·m68k 둘뿐입니다.
+- **바탕 run** `m3p992-cc`: RUN 532·EXPECT 267, 마지막 `V992__S4_035__ledma.o`, cmd 850fc7be, 주석 줄 1, `kdp_machdep` 0 번. DONE `m3p992-cc 532`, FAILED 없음.
+- **스테이지** `m3p992-stage`: 919, `replaced` 73·`added` 37, 사전 검사 6, manifest 2a292e45. **관문** 81(plan 992).
+- **`stage_sparc.py`** 4,081 줄(e1eca901), `SPARC_C` 76(끝 `ledma.c` 992), 허용 계획 68.
+  - 바뀔 옛 줄 다섯: 361(`SPARC_C` 끝), 2436(`ts`), 2437(`pre`), 3876(관문 사슬 끝), 4064(허용 계획).
+  - 더할 자리: 머리 설명 237 줄(§992 문단 끝) 뒤, `LE992` 끝 줄 뒤, `def cmd_cmd` 3735 줄 앞(`precheck_992` 뒤).
+  - 시험 파일 4,482 줄(f4d530e3), 시험 91.
+- **문서**: PROVENANCE 1,374 행(4cfed063), MODIFICATIONS 909 줄(000ecd65), README 줄바꿈 60·항목 61(291621ad; 46 번째 항목 끝이 §992 문장 "`--plan 992` 부터 스테이징됩니다.").
+- **M4 장부** 449(OBJECT_MATCH 424·CBI 25; 기록 992 b8b066dd).
+- **아직 없는 것**: `m3p994-cc`·`m3p994-stage`·`08_build/artifacts/m3p994`·LOCK·`scratch/p993/iter/p02`·`m4p993-sparc-p02`·새 도구 `m4_sparc_kdpadopt.py`·`06_reconstruction/evidence/sparc-kdp_machdep.diff`. Git HEAD `1711ef1c6`.
+- **앞 검증기 기준점**(D246): `scratch/p993/_verify993.out` 27 / 27.
+- **예측 셈**(python; `_calc.out`):
+  - 스테이지 920·`added` 38·사전 검사 3, 관문 82(새 `sparc992`).
+  - RUN 534·EXPECT 268(새 줄 자리 532–533), 새 열쇠 S4_036.
+  - 장부 463 = OBJECT_MATCH 424 + CBI 39(외부 이름 14 모두 CBI, 이름 없는 정적 둘은 주소로).
+  - `SPARC_C` 77, 허용 계획 69, 시험 92, 회귀 108, PROVENANCE 1,375·MODIFICATIONS 910.
+  - README 앞 토큰 54(§992 의 51 + §992 새 셋, 지금 모두 한 번씩)·새 토큰 둘(새 경로·`--plan 994`, 지금 0 번).
+
+### 994.2 방법(§981 꼴, 단위 하나; 고지 글은 먼저 p02 로 탐침; 반영 비교는 새 도구 `10_tools/reconstruction/m4_sparc_kdpadopt.py`)
+1. **p02 글**(`scratch/p994/make_p02.py` → `scratch/p993/iter/p02/kdp_machdep.c`; 단정 먼저, 쓰기 마지막):
+   - ppc 1–23 줄(줄 끝 공백 그대로), 빈 줄, `/* Modified 2026-12-07: see 07_kernel/MODIFICATIONS.md */`, 빈 줄, ppc 25–42 줄, 빈 줄, 새 SPARC 주석 블록, 그다음 p01 의 10–288 줄을 바이트 그대로 붙입니다.
+   - 새 주석 블록은 p01 머리 주석을 바로잡아 씁니다. 원본 구간, 함수 몸이 원본 바이트와 맞는 곳에서 Darwin ppc 글과 07 i386 의 D016 감싸개를 따른다는 것, 정적 둘·SPARC 흐름(상태 복사, 플레이버, spl·캐시 호출)은 바이트에서 썼다는 것, 이름이 가칭이라는 것을 적습니다.
+   - 단정: p02 의 끝 279 줄 = p01 의 10–288 줄, 고지 두 덩이 = ppc 의 해당 줄, ASCII.
+2. **p02 탐침**(§993 도구를 바꾸지 않고 되풀이 02 로): `m4_sparc_kdpm.py stage 02`·`cmd 02`, `scratch/p993/run993.sh 02`(LOCK·gnfsd 검사), `compare 02` 두 번(`scratch/p994/cmp-p02.json`·`cmp-p02b.json`, 바이트째 같아야 함).
+   - 기대: 판정 'text, data and const supported, bss unverified'(p01 과 같음). 코드 뷰(`m4_sparc_ckd.obj_view`)가 p01 탐침 객체와 같고, `-M` 로그 00 이 p01 것과 바이트째 같음(머리 주석만 바뀌므로 줄 번호가 담긴 stab 만 다를 것으로 예측).
+   - 같으면 기록 `09_validation/reconstruction/m4-sparc-kdpm-993p02-20261207.json`(도구가 쓰는 plan 993·`['D329']`·p02 칸은 그대로 두고, D330 아래 돌렸음을 이 계획에 적음).
+   - 다르면 멈추고 보고합니다(고지 글을 되풀이로 고치지 않음).
+3. **07 기록**(`scratch/p994/write994.py`; 단정 먼저, 보존본 다음, 쓰기 마지막):
+   - 새 파일 = p02 바이트 그대로(모드 644).
+   - PROVENANCE 한 행(7 칸) `darwin01+authored`:
+     - 판: `kernel-1.tar.gz` sha256 0c19…; 감싸개 둘은 `07_kernel/src/machdep/i386/kdp_machdep.c`(이 프로젝트, D016, da5772be…, 275·282 줄); D024·D237·D329·D330.
+     - 원래 경로: ppc 1–23(APSL 고지)·25–42(Apple/NeXT 고지)와 위 함수 자리(원본 바이트와 맞는 곳).
+     - 고지 칸: `07_kernel/LICENSES/APSL-1.0.txt`; 파일에 APSL 고지와 Apple/NeXT 고지를 둠; 고지 판단은 사용자의 것.
+     - 바뀐 것: 함수마다 출처(ppc·i386 D016·바이트), SPARC 쪽 차이(예외 국소 12 B, ack 의 `KDP_SUSPEND`, SPARC 플레이버, spl·`vac_flushall`·`en_reset`·`debugger_le_init`), 원본 범위, `__bss` CODE+BSS_INFERRED(참조 3, `reference-inferred`), COMMON `_master_cpu`, 이름·자리 가칭, `_kdp_printf` 소속 미정(ppc 단서), 파일 SHA.
+     - 근거 칸: 기록 셋(§993 p01·§993 p02·§994).
+   - MODIFICATIONS 한 행(`| 2026-12-07 | `, `plan 994 (D329, D330)`, 근거 칸 기록과 `06_reconstruction/evidence/sparc-kdp_machdep.diff`).
+   - 근거 차이 `06_reconstruction/evidence/sparc-kdp_machdep.diff`: `diff -u` 로 ppc 파일 → 07 SPARC 파일(이름표는 두 경로, 시각 없음; x86-kdp_machdep.diff 처럼 Darwin 파일과 맞댐).
+   - README 46 번째 항목 끝에 한 문장(줄바꿈 60 그대로; 새 경로·`--plan 994` 각 한 번; 앞 토큰 54 개는 쓰지 않음).
+4. **`stage_sparc.py`**(더하기만; 바뀐 옛 줄 다섯):
+   - 머리 설명 §994 문단, `SPARC_C` 한 항목(994).
+   - 상수 `STAGE_992`·`STAGE_992_SHA`(2a292e45…)·`KDP994 = {경로: SHA}`.
+   - `precheck_994`(`precheck_992` 꼴, 항목 1 × 3 = 3).
+   - 사슬 `ts`·`pre`(맨 앞), 관문 `(992, STAGE_992)`(82, 새 `sparc992`, 조건 `PLAN >= 994`), 허용 계획 994.
+   - 시험 `test_precheck_994`(91 → 92; `test_precheck_992` 를 옮겨 파일 하나와 사전 검사 3 을 봄, 변형 글은 07 글에서 한 번만 나오는 줄을 python 으로 골라 씀).
+   - 고치기 스크립트 `scratch/p994/edit_stage994.py` 는 difflib 로 바뀐 옛 줄이 [361, 2436, 2437, 3876, 4064] 임을 단정합니다.
+5. **스테이지** `m3p994-stage` 예측 920·`replaced` 73·`added` 38, 사전 검사 3. 바탕 `m3p992-stage` 와 비교해 새 경로 하나만 더해지고 나머지는 같아야 합니다. **관문** 82.
+6. **명령** `m3p994-cc`:
+   - `m3p992-cc` 줄(`V992__` → `V994__`, 출력 낱말만) 다음에 p02 탐침의 두 줄을 붙입니다. `-M` 은 그대로이고, 컴파일 줄은 출력만 `P993p02__K__kdp.o` → `V994__S4_036__kdp.o` 로 바꿉니다.
+   - 탐침 줄은 `m4_sparc_kdpm.commands('02')` 로 만들고, 얼린 `m4p993-sparc-p02.cmd` 와 같음을 단정합니다. RUN 534·EXPECT 268.
+7. **실기** `scratch/p994/run994.sh`(`run992.sh` 꼴에 `pgrep -c gnfsd` ≥ 1 검사를 더함; 바꿀 자리는 diff 로 확인). 지문 기준 `08_build/artifacts/m4p993/p02-tools-post.txt`.
+8. **반영 비교**(두 번 같음; 기록 `09_validation/reconstruction/m4-sparc-kdp-adopt-20261207.json`):
+   - 새 도구는 `m4_sparc_rsadopt.py`(단위 하나 + `__bss`)를 바탕으로 바탕 run·스테이지는 §992 것으로, 판정은 `m4_sparc_kdpm` 것(`original_ok`·`gates`·`data_check_k`·`const_check`·`want_places`·`judge`)으로 씁니다. 차이는 `scratch/p994/kdpadopt-vs-rsadopt.diff` 로 남기고 앞 도구는 바꾸지 않습니다.
+   - 267 객체가 `m3p992-cc` 와 파일째 같고, 명령 0–531 의 상태·로그가 같아야 합니다.
+   - 새 객체:
+     - 코드 뷰가 p02 탐침 객체와 같고 p01 탐침 객체와도 같아야 합니다(판정 조건; 파일째 같음과 stab 은 기록만).
+     - `-M`·컴파일 로그가 p02 탐침 로그 00·01 과 바이트째 같고 stderr 는 비어야 합니다.
+     - kdpm 판정으로 'text, data and const supported, bss unverified'(`supported` 거짓·`bss_only_unverified` 참·`text_data_supported` 참).
+     - `__bss` 는 `zerofill_sparc.analyse`(바꾸지 않음) → 앞 후보 32 와의 겹침(`m5_sparc_minimon.overlaps`) → `zerofill_sparc.conclude`. 후보 [0xf0131268, 0xf0131468), 검사 일곱 참, 음성 검사 잡힘, 겹침 없음, `reference-inferred` 가 모두 성립할 때만 CODE+BSS_INFERRED 입니다.
+     - 바탕 run 에서 `__bss` 가 비지 않은 객체 32 개가 앞 후보 32 개와 같아야 합니다(`bss_set_ok`).
+     - 단위 판정은 §981 의 K2 꼴(위 상태·bss 분류·코드·로그·상태 0)에 `const` 검사 참을 더합니다.
+   - 07 파일(= p02 바이트), PROVENANCE·MODIFICATIONS 각 한 행, README 문장, D329·D330 행, 근거 차이 파일(지금 다시 만든 것과 같음), 스테이지·관문을 봅니다.
+   - **M4 장부** 449 → 463(OBJECT_MATCH 424·CBI 39; 이름 없는 정적 둘 0xf009444c·0xf009450c 는 주소로 따로).
+9. **시험·회귀·검증**
+   - **시험** `test_m4_sparc_kdpadopt.py`(§981 시험 꼴; 음성 사례 포함, 특히 단위 판정의 조합과 `bss_classify`).
+   - **회귀**: 107 + §992 반영 비교 = 108. `scratch/p992/regress.py` 를 `scratch/p994/regress.py` 로 옮기고, 새 일 `('m4_sparc_leadopt.py', 'compare', 992)`, 기준 `scratch/p992/re%d.json`(992 는 기록과 비교). plan 925 예외는 §992 처럼(문서 넷이 §992 기준과 다르고 지금 파일과 같음) 둡니다. 도구 칸 차이는 `stage_sparc.py` 만 허용하고, `ALL True 108` 이 아니면 종료 1 입니다.
+   - **독립 검증** `scratch/p994/verify994.py`: verify993 의 Mach-O 읽기·재배치 평가를 옮기고 프로젝트 도구는 쓰지 않습니다. 반영 객체의 텍스트를 원본 자리에서 풀고, `__bss` 자리는 HI22/LO10 마다 d = 원본 값 − 객체 값으로 풀어 하나인지 봅니다. 문서·고지 줄(ppc 와 바이트 비교)·스테이지·관문·명령·바탕 객체·로그·기록·장부를 보고, BAD 가 있으면 종료 1 입니다.
+   - **앞 검증기**(D246) verify993 본문 예측: "DECISIONS: one D329 row, last"(D330 이 더해짐)와 git(07 에 새 파일·문서, 10_tools 에 새 도구 둘·`stage_sparc.py` 변경)이 BAD, **25 / 27**. 기록 993·탐침 run p01·`m3p992-stage` 는 바뀌지 않으므로 나머지는 참으로 남는다고 봅니다(실행으로 확인).
+
+### 994.3 하지 않는 것
+링크·부팅·커밋은 하지 않습니다. p01·p02 의 함수 몸은 한 바이트도 바꾸지 않습니다. 앞 기록·도구·검증기(`m4_sparc_kdpm.py`·`m4_sparc_rsadopt.py`·`m4_sparc_leadopt.py`·`zerofill_sparc.py` 포함)는 바꾸지 않습니다. p02 가 p01 과 코드가 다르면 반영하지 않고 멈춥니다.
+
+### 994.4 codex 교차검토(gpt-6.1-sol, 읽기 전용, 994.1–994.3 코딩 전) 판정과 계획 고침
+**내 오류(먼저)**: (1) 994.1 에서 정적 둘이 "ppc 에 짝이 없다" 고 적었습니다. 이름이 같은 짝이 없을 뿐이고, ppc 에는 같은 꼴(0 복합 리터럴로 지운 뒤 필드 복사)의 `kdp_getintegerstate`(170–221)·`kdp_setintegerstate`(252–301)가 있습니다. ppc 의 set 쪽은 `*state` 를 지우지 않으며, SPARC 원본은 지웁니다(바이트). (2) 994.2-9 의 회귀 예외를 plan 925 만 적었는데, `scratch/p992/regress.py` 에는 plan 929 예외(103–108 줄)도 있습니다. (3) D330 을 이미 적었으므로 verify993 본문은 지금 26/27 입니다(아래 32).
+
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1–4, 6, 10–14 사실·SHA·수·줄 번호 | `facts994.py`·`calc994.py` 다시 돌려 `_facts.out`·`_calc.out` 과 `cmp` 같음(`_facts2.out`) | ✅사실 |
+| 5 정적 둘의 ppc 짝 | ppc 170–200·252–264 줄 열람 | ✅채택(내 오류 1; PROVENANCE 에 두 함수의 자리를 꼴의 출처로 적음) |
+| 7 독립 bss 풀이 [0xf0131268, 0xf0131468) | 내 `zerofill_sparc` 출력과 같은 범위이나 codex 의 독립 풀이 자체는 돌리지 않음 | ⚖️ verify994 에서 HI22/LO10 독립 풀이로 확인 |
+| 8–9 검사 일곱·음성·겹침 없음·앞 후보 32 | `_facts.out`(내 실행) | ✅사실 |
+| 15–17 RUN 534·EXPECT 268·532–533·장부 463·`V994__S4_036__kdp.o` | `_calc.out`, `m4_sparc_kdpm.py` `out()`(내가 쓴 줄) | ✅사실 |
+| 18 스테이지 꼴은 선례와 같음 | `edit_stage992.py`(이 세션 열람) | ✅사실 |
+| 19 새 도구의 고정값을 명시 | `m4_sparc_rsadopt.py:219-238` 열람 | ✅채택(아래 고침 2) |
+| 20 kdpm 서명(단위 인수 없음, `const_ok`) | grep: `m4_sparc_kdpm.py:108,211,215`, `m4_sparc_rdm.py:145,241,245` | ✅채택 |
+| 21 D329 상태 글은 `사용자 확정(권장안 위임)` | `m4_sparc_rsadopt.py:386-389`, DECISIONS 마지막 두 행 | ✅채택 |
+| 22 p01 코드 같음을 따로 받아들임 조건으로, 음성 시험 | `m4_sparc_rsadopt.py:128-135` | ✅채택 |
+| 23 PROVENANCE 검사를 새 꼴(`darwin01+authored`, 기록 셋)로, 고지 바이트·차이 파일 검사를 받아들임 열쇠로 | `m4_sparc_rsadopt.py:378-381` | ✅채택 |
+| 24 회귀 출력 `scratch/p994/re%d.json`, 기준 둘을 `scratch/p992`, 929 예외 유지 | `scratch/p992/regress.py:90,98,103-109`(grep) | ✅채택(내 오류 2) |
+| 25–26 고지 꼴과 ppc 1–23·25–42 | ppc 1–44 줄(`_facts.out` 의 24·43 줄 값), m68k 07 1–23 = ppc 1–23(`_facts.out`) | ✅사실 |
+| 27–29 kdpm 되풀이 02 경로와 `-M` 명령 같음 | `m4_sparc_kdpm.py:72-101`(내가 쓴 줄), p01 `-M` 로그 내용(객체 이름·원본 경로만) | ✅사실(로그 같음은 실행으로 확인) |
+| 30 줄 번호 의존 없음(`MACH_ASSERT` 0) | grep: p01 에 `__LINE__`·`assert` 없음, `generated/mach_assert.h:1` `#define MACH_ASSERT 0` | ✅사실 |
+| 31 p02 기록의 물려받은 "structure only" 글 | `m4_sparc_kdpm.py:7,488` grep | ✅채택(반영 기록 `limits` 에 바로잡는 글) |
+| 32 verify993 지금 26/27, 반영 뒤 25/27 | 내 실행 `scratch/p994/_verify993-now.out`(종료 1, D329 last 만 BAD) | ✅사실(내 오류 3) |
+| 33 기존 파일 위험은 있는 경로 거부로 막힘 | `m4_sparc_kdpm.py` `assert not os.path.exists`(내가 쓴 줄), `run993.sh:10` | ✅사실 |
+
+**994.2 고침**:
+1. **PROVENANCE**: 원래 경로 칸에 ppc 170–221·252–301(정적 둘의 꼴)을 더하고, SPARC 필드와 set 쪽의 지우기는 바이트에서 왔다고 적습니다.
+2. **새 도구 고정값**: 기록 993(p01)·p02 기록·p01/p02 탐침 객체·두 탐침 명령·지문 기준·기록 923·964·981(앞 후보)·기록 992(장부·바탕)를 SHA 로 고정합니다. p02 값은 p02 탐침이 성공한 뒤 넣습니다.
+3. **판정 호출**은 kdpm 서명대로(`gates(ob, syms, original_names, image_names)`, `want_places()`, `judge(..., global_ok, data_ok, const_ok, stderr_empty, bss_relocs)`) 씁니다.
+4. **`decision_ok`**: D329 `| D329 | 사용자 확정(권장안 위임) |` 와 D330 `| D330 | 사용자 확정 |` 이 각 한 번, D330 에 "kdp 07 반영 계획 (Recommended)" 이 있어야 합니다.
+5. **`unit_ok`**: p02 코드 같음과 p01 코드 같음을 따로, 그리고 `const` 검사 참을 요구합니다. 시험에 각 음성 사례를 둡니다.
+6. **받아들임 열쇠**에 `notice_ok`(07 1–23 줄 = ppc 1–23, 27–44 줄 = ppc 25–42, 25 줄 = Modified 줄)와 `evidence_diff_ok`(근거 차이 파일 = 지금 다시 만든 것)를 더합니다. `provenance_ok` 는 `darwin01+authored`·7 칸·파일 SHA·근거 기록 셋을 봅니다.
+7. **회귀**: 출력 `scratch/p994/re%d.json`, 기준 `scratch/p992/re925.json`·`scratch/p992/re%d.json`, plan 929 예외는 그대로 둡니다.
+8. **반영 기록 `limits`**: p02 기록이 물려받은 "read for structure only" 글은 §993 도구의 고정 글이고, D330 판단으로는 함수 몸이 Darwin ppc 글을 따른다고 적습니다.
+9. **verify993 예측**은 그대로 25/27 입니다(지금 26/27).
+
+### 994.5 결과(2026-12-07; 받아들임, 실기는 컴파일만; 기록 `09_validation/reconstruction/m4-sparc-kdp-adopt-20261207.json` 559d3c9a)
+- **내 오류(먼저)**:
+  - (1)–(3) 은 994.4 에 적었습니다.
+  - (4) D330 행을 처음에 칸 넷(끝에 `| §994 |`)으로 적었습니다. 앞 행들은 칸 셋이라 바로 그 칸을 지웠습니다(보존본 `scratch/p994/DECISIONS.md.bak-d330`).
+  - (5) `write994.py` 첫 실행이 PROVENANCE 글 안의 `"kdp panic: %s\n"` 와 `%` 서식이 부딪혀 멈췄습니다. 단정 단계라 아무것도 쓰지 않았고, `%%` 로 고쳐 다시 돌렸습니다.
+  - (6) `run994.sh` 를 만드는 python 이 `scratch/p992` 를 한 번으로 셈(실제 두 번)해 쓰기 전에 멈췄습니다. 다시 만들 때 `m3p992` → `m3p994` 바꾸기가 머리 줄의 "267 m3p992-cc objects" 까지 바꿨고, 그 한 줄을 바로 되돌렸습니다(실행 전).
+- **p02**(`scratch/p994/make_p02.py`): `scratch/p993/iter/p02/kdp_machdep.c` a4ca40f7(336 줄, 8,518 B, ASCII, 줄 끝 공백은 ppc 고지의 5·13·21 줄). 끝 279 줄 + 빈 줄 = p01 10–288 줄.
+- **p02 탐침**(§993 도구 그대로; run `m4p993-sparc-p02`, 상태 `00 0 01 0`, 지문 pre = post = m3p992 post): 비교 두 번 바이트째 같음(`scratch/p994/cmp-p02.json` = `cmp-p02b.json`).
+  - 판정 'text, data and const supported, bss unverified'(p01 과 같음).
+  - 객체 b3d287e3, 코드 뷰 = p01 객체, 파일은 다름(stab 777 = 777 가운데 209 개 다름, 줄 번호). 로그 00·01 의 stdout·stderr 가 p01 과 바이트째 같습니다.
+  - 기록 `09_validation/reconstruction/m4-sparc-kdpm-993p02-20261207.json` 4b6fe1a9.
+- **07 기록**(`scratch/p994/write994.py`; 보존본 `scratch/p994/*.before994`):
+  - 새 파일 `07_kernel/v183.34/sparc/src/machdep/sparc/kdp_machdep.c` = p02 바이트 그대로(a4ca40f7, 모드 644).
+  - PROVENANCE 1,374 → 1,375(f8d61b7d; `darwin01+authored`), MODIFICATIONS 909 → 910(561216dc), README 46 번째 항목에 한 문장(a675033c, 줄바꿈 60).
+  - 근거 차이 `06_reconstruction/evidence/sparc-kdp_machdep.diff`(b74d8ac7, 669 줄).
+- **`stage_sparc.py`**(`scratch/p994/edit_stage994.py`; 바뀐 옛 줄 [361, 2436, 2437, 3876, 4064] 단정): 4,081 → 4,106 줄(bea3cb45), 시험 4,555 줄(4f7e0677) 92 OK(`scratch/p994/test_stage.out`).
+- **스테이지·관문**: `m3p994-stage` 920·`replaced` 73·`added` 38·사전 검사 3/3(manifest beb1a839). 관문 82 모두 참(새 `sparc992`).
+- **run** `m3p994-cc`(`scratch/p994/run994.sh` cde3f146, cmd 59a4b583): RUN 534 상태 모두 0, DONE 534, FAILED 없음, 지문 pre = post = p02 post.
+- **반영 비교**(새 도구 `m4_sparc_kdpadopt.py` e8b773dc 458 줄, rsadopt 와의 차이 `scratch/p994/kdpadopt-vs-rsadopt.diff` 478 줄; 시험 `test_m4_sparc_kdpadopt.py` e6229a25 8 OK): 두 번 바이트째 같음(`scratch/p994/cmp1.json` = `cmp2.json`).
+  - 받아들임 열쇠 13 개 모두 참, **accepted**.
+  - 267 객체가 `m3p992-cc` 와 파일째 같고, 명령 0–531 의 상태·로그가 같습니다. `bss_set` 32 = 32.
+  - 새 객체 `V994__S4_036__kdp.o` b3d287e3 = p02 탐침 객체(파일째), 코드 뷰 = p01, 로그 = p02 탐침, stderr 없음. 판정 'text, data and const supported, bss unverified', L1 이유 `__DATA,__bss: unverified` 하나, 자료·상수 검사 참.
+  - `__bss` [0xf0131268, 0xf0131468), 참조 3(HI22 1·LO10 2), 검사 일곱 참, 음성 잡힘, 겹침 없음, `reference-inferred` → **CODE+BSS_INFERRED**.
+  - **M4 장부 463 = OBJECT_MATCH 424 + CBI 39**(이름 14 개 CBI; 이름 없는 정적 0xf009444c·0xf009450c 는 주소로).
+- **회귀** `scratch/p994/regress.py`(90aa7421): **ALL True 108**(새 일 992 는 기록과 같고 도구 차이는 `stage_sparc.py` 만; plan 925·929 예외는 예측대로).
+- **독립 검증** `scratch/p994/verify994.py`(ee6f8ef8, 320 줄): **36 / 36**(`_verify994.out`). `__bss` 시작을 HI22/LO10 필드에서 따로 풀어 하나이고 B0 와 같음을 확인했습니다.
+- **앞 검증기** verify993 본문 **25 / 27**(`scratch/p994/_verify993-after994.out`; 예측대로 "D329 last" 와 git 만 BAD).
+- **열린 것**: `_kdp_printf` 소속(ppc 단서), `__bss` 범위(참조 추론), 정적·버퍼·파일 이름(가칭), COMMON `_master_cpu` 의 주인. §993–§994·D329–D330 은 커밋 전입니다(STATUS 는 커밋 때 고침).
