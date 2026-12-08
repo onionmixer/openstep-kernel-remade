@@ -2711,3 +2711,243 @@ codex 의 주장 60 개를 파일을 열거나 명령을 돌려 다시 확인했
 - **독립 검증** `scratch/p994/verify994.py`(ee6f8ef8, 320 줄): **36 / 36**(`_verify994.out`). `__bss` 시작을 HI22/LO10 필드에서 따로 풀어 하나이고 B0 와 같음을 확인했습니다.
 - **앞 검증기** verify993 본문 **25 / 27**(`scratch/p994/_verify993-after994.out`; 예측대로 "D329 last" 와 git 만 BAD).
 - **열린 것**: `_kdp_printf` 소속(ppc 단서), `__bss` 범위(참조 추론), 정적·버퍼·파일 이름(가칭), COMMON `_master_cpu` 의 주인. §993–§994·D329–D330 은 커밋 전입니다(STATUS 는 커밋 때 고침).
+
+## 995. M4-SPARC-65 — D332: sparc-354 조각(`_cninit`…`_dmaintr` 9 항목)의 바이트 탐침, 한 파일·두 파일·`cons.c` 덧붙임 꼴(코딩 전 계획, 2026-12-08; 07 불변, 실기는 컴파일만; §991 꼴)
+
+### 995.1 사실(python; `scratch/p995/facts995.py` → `_facts.out`, `facts995b.py` → `_factsb.out`, `facts995c.py`, 셈 `calc995.py` → `_calc.out`)
+- **텍스트** [0xf00b1c0c, 0xf00b2388) 1,916 B, 이름 있는 외부 항목 9 개, 이름 없는 항목 없음(크기 합 = 1,916):
+  - 콘솔 쪽 [0xf00b1c0c, 0xf00b20d4) 1,224 B: `_cninit` 132, `_consconfig` 692, `_findcons` 260, `_set_keyclick` 140.
+  - dma 쪽 [0xf00b20d4, 0xf00b2388) 692 B: `_dmaidentify` 60, `_dmaattach` 336, `_dma_alloc` 176, `_dma_free` 108, `_dmaintr` 12.
+  - 앞은 받아들인 `cons.c`(§950, sparc-353; `_cnopen` 0xf00b1870 … `_cnputc` 0xf00b1bf0 28 B, 끝이 바로 0xf00b1c0c), 뒤는 받아들인 `mem.c` 의 `_mmread`(0xf00b2388).
+  - 부름: `_cninit` ← `_configure+28`, `_consconfig` ← `_cninit`, `_set_keyclick` ← `_consconfig` 두 곳, `_findcons` 는 `_consconfig` 안의 `sethi/or` 주소(두 곳, `_walk_devs` 의 인자)로만, `_dma_alloc`·`_dma_free` ← `_esp_attach`, `_dmaidentify`·`_dmaattach` 는 `_dma_ops` 의 포인터 낱말로만, `_dmaintr` 는 `_dmaattach` 안의 주소(`_addintr` 인자)로만 가리켜집니다.
+- **해독 요지**(`_facts.out`; 원본 바이트에서 읽음, 참조 글 없음):
+  - `_cninit`: `cons_tp = &cons`; `kbddev`·`mousedev`·`fbdev` 에 −1(반낱말); `consconfig()`; `(rconsdev & 0x7f) != 2` 이면 `cons_tp = &zs_tty[rconsdev & 0x7f]`(136 B 원소) 뒤 `memcpy(&cons, cons_tp, 136)`; 끝에 `cons_tp->t_dev = rconsdev`(+0x38).
+  - `_consconfig`: 국소 `char[256]`(%fp−0x118)과 12 B 묶음(%fp−0x18: int −1, 반낱말 −1, 포인터 0). prom 함수(`_prom_stdin_stdout_equivalence`·`_prom_get_stdin_dev_name`·`_prom_get_stdin_unit`·`_prom_get_stdin_subunit`·`_prom_stdin_is_keyboard`)와 `strcmp("zs", buf)` 로 `rconsdev` 또는 `kbddev` 에 `0x2600 | (unit*2 + ((*sub − 'a') & 1))` 를 둠; `rconsdev != 0` 이면 `kbddev = consdev = rconsdev`, `walk_devs(top_devinfo, findcons, &묶음)`, `options_devinfo = 묶음.options`, `set_keyclick(…)` 뒤 돌아감. 아니면 `kbddev != -1` 일 때 `zsgetspeed(kbddev)`, 같은 `walk_devs`·`set_keyclick`, 묶음의 keyboard 값으로 `mousedev`·`kbddev` 채움, `kbddev == -1` 이면 `panic("no keyboard found")`, `kbddevopen = 0`, `fbdev == -1` 이면 `fbdev = 묶음.fb`, 끝에 `rconsdev = consdev = (kbddev & 0xff) | 0xc00`.
+  - `_findcons(devi, 묶음)`: 이름 "options" → `묶음.options = devi`; `devi+32 == 0` 이면 돌아감; `strncmp(name, "zs", 2) == 0` 이면 `getprop(devi+40, "keyboard", 0)` 이 0 이 아니거나 `getprop(devi+40, "flags", 0) & 0x100` 이면 `묶음.kbd = devi+44`; 아니면 정적 반낱말(0xf011d17a, 처음 −1)이 −1 이고 `prom_stdout_is_framebuffer()` 이면 `path_to_devi(prom_stdoutpath())` 가 0 이 아닐 때 `finddev(0x63, 그것)` 을 그 정적에 두고, 정적이 −1 이 아니면 `묶음.fb` 에 둠.
+  - `_set_keyclick(devi)`: `devi == 0` 이면 돌아감; `len = getproplen(devi+40, s)` 가 0 이하이면 `printf("No \"%s\" property\n", s)`; 아니면 `p = getlongprop(devi+40, s)`, `p` 가 0 이 아니면 `strcmp(p, "true") == 0` 일 때 `keyclick = 1`, `kfree(p, len)`. 세 부름의 `s` 가 같은 주소(0xf011d1a8 "keyboard-click?" 하나)이므로 글에서는 변수 하나(`-fwritable-strings` 는 같은 글을 묶지 않음: "zs" 가 세 번 따로 있음).
+  - dma 쪽: 받아들인 `espdma.c`(§968, 프로젝트 저작) 와 같은 꼴입니다. `_dmaidentify`(이름 "dma", `ndma_map++`), `_dmaattach`(정적 `char` 단위 0xf011d214, 글 넷 "dma%d: …"), `_dmaintr` `return 0`. 더해 `_dma_alloc(bustype, addr)`: `dma_map[0..ndma_map)` 가운데 `dm_alive` 이고 `dm_bustype == bustype` 이며 `dm_addr / 0x2000000 == addr / 0x2000000`(부호 있는 나눗셈) 인 첫 것의 `dm_alive = 0` 뒤 `dm_regs` 를 돌려줌(없으면 0). `_dma_free(regs)`: `dm_alive == 0` 이고 `dm_regs == regs` 인 첫 것의 `dm_alive = 1`.
+- **자료** `__data` [0xf011d158, 0xf011d2a0) 328 B(SCCS 구간 9 안; 앞 `_nchrdev` 0xf011d154 4 B, 뒤 `_av_opstab` 0xf011d2a0):
+  - 콘솔 쪽 [0xf011d158, 0xf011d1d5) 125 B(8 B 맞춤 자리까지 0 셋): "zs"·"zs"·"no keyboard found"·(정적 반낱말 0xf011d17a = −1)·"options"·"zs"·"keyboard"·"flags"·"keyboard-click?"·"No \"%s\" property\n"·"true". 기호 없음.
+  - dma 쪽 [0xf011d1d8, 0xf011d2a0) 200 B: `_ndma_map` 0xf011d1d8 = 0, `_dma_ops` 0xf011d1dc = 13 낱말(1, `_dmaidentify`, `_dmaattach`, 0 × 10), +52 = 0xf011d210 "dma", (정적 `char` 0xf011d214 = 0), 글 넷(0xf011d218·240·258·280).
+  - 0 아닌 낱말 61, 텍스트 포인터 낱말 둘(0xf011d1e0·e4). `_av_opstab`+0x3c(0xf011d2dc) 가 `_dma_ops` 를 가리킴(밖 참조).
+  - 남의 자료: `_kbddev` 0xf0120e24·`_kbddevopen` 0xf0120e28(SCCS 구간 12, `_kbd_overflow_msg` 옆; 이 조각 밖 자료)는 외부 참조입니다.
+- **`__common` 참조**: `_cons`·`_cons_tp`(받아들인 `cons.c` 의 정의), `_zs_tty`, `_mousedev`, `_fbdev`, `_rconsdev`, `_consdev`, `_top_devinfo`, `_options_devinfo`, `_keyclick`, `_dma_map`. `__bss`·`__const` 참조 없음.
+- **파일 나눔 단서**: 콘솔 쪽 자료 끝(0xf011d1d5) 뒤 4 B 맞춤도 8 B 맞춤도 0xf011d1d8 이라 한 객체·두 객체를 바이트 배치로 가를 수 없습니다. 받아들인 `cons.o` 는 `__data` 가 없어(`__text` 924 B 만) 콘솔 쪽이 `cons.c` 끝에 붙은 꼴도 같은 배치입니다. 텍스트 절 맞춤은 4 B(0xf00b1c0c·0xf00b20d4 는 8 로 나눠 4). 참고로 받아들인 `mem.o` 의 `__data`("mmrw")는 0xf011dd18 에 있어, 자료 차례가 텍스트 차례와 같지 않습니다(자리 고정으로 봄).
+- **이웃 글**: 받아들인 `espdma.c`·`zs_common.c`·`zs_async.c`(07 SPARC 덮어쓰기)가 `struct dev_info`(+12 이름, +32 driver, +40 `devi_nodeid`, +44 unit)·`struct dev_ops`(13 낱말)·`struct dma_map`(16 B)·`kbddev`/`rconsdev`(`dev_t`)·`kbddevopen`(int)·`zs_tty` 를 가칭으로 둡니다. 참조 트리(`01_resources`)에 `consconfig`·`set_keyclick`·`dmaidentify`·`ndma_map` 글은 없습니다(같은 이름 파일 `dma.c` 는 NeXT m68k·i386 것으로 다른 장치).
+- **바탕**: `m3p994-stage`(920, manifest beb1a839…; §994 기록 559d3c9a 의 입력), 지문 `08_build/artifacts/m3p994/tools-post.txt`(999e6571).
+- **앞 검증기 기준점**(D246): verify994 본문 지금 34 / 36(`scratch/p995/_verify994-now.out`; D331·D332 가 더해져 "D330 last", 커밋 뒤라 git 이 BAD).
+
+### 995.2 방법(새 도구 `10_tools/reconstruction/m4_sparc_cdm.py`; §991 `m4_sparc_lem.py` 를 바탕으로 단위·꼴을 바꿈, 판정은 `m4_sparc_fbm` 의 순수 함수를 빌려 씀)
+1. **후보 글**(`scratch/p995/iter/pNN/`; 원본 바이트에서 씀, D024·D237): 머리 하나(가칭 구조 `struct dev_info`·`struct dev_ops`·`struct dma_map`, 외부 선언; 끝에 MARK)와 몸 둘(콘솔 C, dma D)로 만듭니다.
+   - 단위: `consdma.c`(머리 + C + D; 꼴 C1), `consconf.c`(머리 + C; C2), `dma.c`(머리 + D; C2·C3), `consplus.c`(07 SPARC `machdep/i386/cons.c` 바이트 + 머리 + C; C3, 텍스트는 `_cnopen` 부터).
+   - 경로(가칭): `src/bsd/dev/sparc/consdma.c`·`consconf.c`·`dma.c`, `src/machdep/i386/consplus.c`. 모두 바탕에 없는 새 경로입니다.
+   - 첫 가설: dma 몸은 `espdma.c` 의 꼴(이름만 dma)에 `int ndma_map = 0;`, `dma_alloc`·`dma_free` 를 더함. 콘솔 몸은 위 해독대로, 묶음은 가칭 `struct consinfo { int ci_kbd; dev_t ci_fb; struct dev_info *ci_options; }`, `findcons` 의 정적은 함수 안 `static dev_t fbunit = -1;`(가칭), `set_keyclick` 은 `char *prop = "keyboard-click?";`.
+2. **단위 판정**(§986 검사, `m4_sparc_fbm` 의 순수 함수에 단위를 빌려줌): 절은 정확히 `__text` 와 보통 `__data`; 텍스트 정의 = 단위 함수가 상대 자리에, 모두 외부; 외부 자료 정의 = 단위의 것 정확히(`_ndma_map` 0xf011d1d8·`_dma_ops` 0xf011d1dc, 콘솔 쪽은 없음); 국소 자료 기호는 기록하고 이미지 이름이 아님; `__data` 재배치 = 포인터 낱말 둘 정확히; 그 밖 기호는 원본 이름의 외부 미정의 또는 외부 COMMON; 고정 자리 맞춤; `__data` 길이 범위(콘솔 125–128, dma 200, 한 파일 328)와 원본 나머지 0, 재배치 밖 바이트가 원본과 같음; L1(`__TEXT,__text`·`__DATA,__data` 원본 자리) OBJECT_MATCH·함수 모두 MATCH; `-M`·컴파일 stderr 빈 것. 꼴은 단위가 모두 지지될 때 지지됩니다.
+3. **도구**(`m4_sparc_lem.py` 를 옮겨 고침; 차이 `scratch/p995/cdm-vs-lem.diff`): 바탕 `m3p994-stage`(pin beb1a839…, §994 기록 입력과 같음을 단정), 지문 기준 `m3p994/tools-post.txt`, 앞 기록 §994(559d3c9a), MAX_ITER 12. 단위마다 `-M`·컴파일 두 줄(G1X `machdep.c` 줄에서 원본 경로만 바꿈), run `m4p995-sparc-pNN`, 출력 `P995pNN__<열쇠>__<단위>.o`. `compose` 는 C1 = 머리 + C + D, C2 = 머리 + C·머리 + D, C3 = 07 `cons.c` 바이트 + 머리 + C 를 단정합니다. `original_ok`: 함수 9(C3 는 `cons.c` 7 더함)의 자리·연속, [T0, T1) 안 기호가 정확히 외부 이름 9, `_cnputc` 끝 = T0, T1 에 `_mmread`; 자료 [D0, D1) 안 기호가 정확히 `_ndma_map`·`_dma_ops`, D0 앞 `_nchrdev`(4 B), D1 에 `_av_opstab`, 글 15 의 자리, 포인터 낱말 정확히 둘, 0 아닌 낱말 61 정확히. 시험 `test_m4_sparc_cdm.py`(순수 함수와 원본 검사, 음성 사례).
+4. **실기** `scratch/p995/run995.sh`(`run993.sh` 꼴): 돌리기 전 LOCK·gnfsd 확인, 지문 앞뒤, RUN 8·EXPECT 4.
+5. **되풀이**: 꼴 C2 가 지지되지 않으면 원본 해독과 객체 해독을 맞대어 까닭을 적고 몸을 고칩니다(최대 12; 되풀이마다 이 절에 적음). C2 가 지지되면 멈추고 C1·C3 의 결과를 그대로 적습니다.
+6. **기록**: 마지막 되풀이의 비교를 두 번 돌려 바이트째 같으면 `09_validation/reconstruction/m4-sparc-cdm-995-20261208.json` 에 둡니다.
+7. **독립 검증** `scratch/p995/verify995.py`(verify993 의 Mach-O 읽기·재배치 평가를 옮김; 프로젝트 도구 없음): 기록·run·지문·스테이지(= 바탕 + 후보 넷), 원본 검사, 단위마다 구역·정의, 텍스트 재배치 평가(텍스트·자료를 원본 자리에 둠), `__data` 바이트, 꼴 셋의 글 짜임, 결정·계획·git.
+8. **앞 검증기**(D246) verify994 본문 예측: 지금과 같이 **34 / 36**("D330 last"·git BAD; git 은 새 파일로 차이가 늘 뿐 한 검사).
+
+### 995.3 하지 않는 것
+07·`stage_sparc.py`·앞 기록·도구·검증기는 바꾸지 않고, 링크·부팅·받아들임·커밋도 하지 않습니다. 원래 파일 이름과 나눔(꼴 C1·C2·C3 가운데 어느 것인지), 구조·필드·정적 이름은 이 탐침으로 정하지 않습니다(바이트로 가를 수 없으면 07 반영 때 사용자 결정). 참조 글(SunOS 등)은 쓰지 않으며 Linux 글은 보지 않습니다(D055).
+
+### 995.4 codex 교차검토(gpt-6.1-sol, 읽기 전용, 995.1–995.3 코딩 전) 판정과 계획 고침
+- **내 오류(먼저)**:
+  - (1) 995.1 의 `_consconfig` 부단위 식에서 `prom_get_stdin_subunit()` 이 0 이거나 첫 바이트가 0 이면 더하는 값이 0 인 가드를 빠뜨렸습니다(`_facts.out` 0xf00b1d10 `be,a`, 0xf00b1d20 `be`).
+  - (2) "묶음의 keyboard 값으로 `mousedev`·`kbddev` 채움" 은 각각 −1 일 때만이고 mouse 는 홀수(`*2 + 1`)·keyboard 는 짝수 minor 입니다(0xf00b1e9c `bne`, 0xf00b1ec4 `bne,a`).
+  - (3) `facts995c.py` 의 객체 절 부분이 `hasattr(P, 'macho')` 로 `None` 만 찍어, 995.1 의 "`cons.o` 는 `__text` 만" 의 근거가 되지 못했습니다(제가 따로 읽은 출력은 남기지 않음). `facts995d.py` → `_factsd.out` 로 바로잡았습니다: `cons.o` `__text` 924 B(맞춤 2^2)만, `mem.o` `__text` 584·`__data` 5 B.
+  - (4) 이웃 글의 +40 필드 이름은 `espdma.c:38` `devi_spare`, `zs_common.c:39` `devi_nodeid` 로 서로 다릅니다(995.1 은 같은 것처럼 적음).
+
+| # | codex 주장 | 내 검증 | 판정 |
+|---|---|---|---|
+| 1 | dma 의 `/ 0x2000000` 은 부호 있는 나눗셈, `espdma.c` 의 `u_int dm_addr` 를 그대로 쓰면 다름 | `_facts.out` 0xf00b22bc `bl,a`·0xf00b22c8 `bge` 뒤 `sra 25`(음수 보정); `espdma.c:51`–55 `u_int dm_addr` | ✅ 채택: dma 몸의 구조는 int 꼴(또는 캐스트) |
+| 2 | 부단위 가드 빠짐 | 위 내 오류 1 | ✅ 채택 |
+| 3 | mouse/kbd 는 −1 일 때만 | 위 내 오류 2 | ✅ 채택 |
+| 4 | `findcons`: "options" 는 저장 뒤 바로 돌아감, "zs" 인데 두 속성 검사가 모두 실패하면 돌아감(fb 쪽으로 가지 않음) | 0xf00b1f64 `b 0xf00b2040`(지연 칸 `st %i0,[%i1+8]`), 0xf00b1fcc `be 0xf00b2040` | ✅ 채택(995.1 의 "아니면" 은 "zs" 가 아닐 때를 뜻함을 글에서 분명히) |
+| 5 | 0x7f·0x2600·0xc00·저장 차례 맞음; 형제 `ZSUNIT` 은 0x1f 라 다시 쓰지 말 것 | `zs_async.c:77` `((dev) & 0x1f)`; `_facts.out` 0xf00b1c48 `and 0x7f`, 0xf00b1f28–38 | ✅ 채택: 콘솔 몸은 0x7f 를 따로 둠 |
+| 6 | 크기·자료 합·글 15·0 아닌 낱말 61 맞음 | `_calc.out` 1–35 그대로 | ✅ 사실 |
+| 7 | 정적 둘은 바이트와 맞지만 범위·이름은 가설 | `_calc.out` 30–31 | ✅ 사실(995.3 이미 가칭) |
+| 8 | `facts995c.py` 가 `None` 을 찍음 | 다시 돌려 "V994__S4_009__mem.o None" 확인 | ✅ 채택(내 오류 3) |
+| 9 | "만 가리켜집니다" 는 직접 call·자료 낱말 훑기 범위를 넘음 | `facts995.py:49`–68 은 call 낱말과 `__data`/`__const` 낱말만 셈 | ✅ 채택: 995.1 의 부름 문장은 "직접 call 과 `__data`·`__const` 낱말에서 찾은 것" 으로 읽음 |
+| 10 | 해독 주석 열의 `sethi` 추적은 레지스터 덮어쓰기를 따르지 않음 | `_facts.out` 0xf00b1c48–54 의 `and`·`cmp`·`sll` 에 COMMON 주석 | ✅ 사실: 주석 열은 증거로 쓰지 않음(995.1 의 COMMON 목록은 명령을 읽어 정함) |
+| 11 | fbm 은 자료 정의 없는 단위·국소 정적·COMMON 을 받음; 포인터 낱말은 콘솔/C3 0, dma/C1 2 | `m4_sparc_fbm.py` 120–128(`size_of`·`want_ptrs`), 186–225, 242–268 열람; §967 기록의 국소 정적 단위도 함수 3 만 | ✅ 사실 |
+| 12 | C3 는 함수 목록이 `_cnopen` 부터 11 개 | `fbm.py:267`–289 `want_places`·`judge` 가 `funcs[0]` 으로 정함 | ✅ 채택 |
+| 13 | `lem.compose` 는 C3 에 맞지 않음 | `lem.py:158`–165 "every file starts with the head" | ✅ 채택(995.2 에 이미 적음; 07 `cons.c` 바이트를 pin) |
+| 14 | "바이트로 가를 수 없음" 은 이름 | 자리 셈은 셋 모두를 허용할 뿐 | ✅ 채택: 995.1 문장은 "배치로 가를 수 없음" 으로 한정하고 결론은 탐침 뒤 |
+| 15 | COMMON 크기는 fbm 이 보지 않음 | `fbm.py:221` 이름·종류만; `_factsd.out` 원본 간격(`_cons` 136, `_zs_tty` 544 = 4 × 136, 반낱말 넷 8, `_dma_map` 8) | ✅ 채택: 도구가 COMMON 크기를 기록하고 `0 < 크기 ≤ 원본 간격` 을 따로 검사(판정 관문은 그대로, 기록 열쇠 `commons_ok`) |
+| 16 | `tty` 136·`t_dev` +0x38·`dev_t` short 는 머리와 맞음, 새 컴파일 확인은 없음 | manifest 2775–2776 `src/bsd/sys/tty.h` ← `07_kernel/nextdev/bsd/sys/tty.h`; `types.h:121` `typedef short dev_t` | ✅ 사실(바이트는 탐침으로) |
+| 17 | `char *prop` 자동 변수가 맞고 정적 포인터는 자료를 더함 | `_facts.out` 0xf00b205c `or … %l0` 를 세 부름에 씀 | ✅ 사실 |
+| 18 | verify995 는 `__data` 재배치를 따로 풀어야 함 | `verify993.py:210`–226 은 재배치 없는 자료만 | ✅ 채택: VANILLA 둘을 원본 자리로 풀어 값(`_dmaidentify`·`_dmaattach`) 비교, 나머지 바이트·꼬리 0 |
+| 19 | 0 아닌 낱말은 수가 아니라 값으로 | `lem.py:307`–315 `NONZERO` 정확 비교 | ✅ 채택: `NONZERO` 61 낱말 값 지도, 정적 처음 값, C3 앞 `cons.c` 경계; 시험 음성 사례(포인터 바꿈, 정적 값, 꼬리 0 아님, C3 원점) |
+| 20 | D246 예측 34/36 맞음 | 제 `_verify994-now.out` 도 34/36 | ✅ 사실 |
+| 21 | +40 이름 다름; SCCS 구간 번호는 확인 못 함 | 위 내 오류 4; SCCS 번호는 §990 기록 `data_sccs` [9, 12] | ✅ 채택(이름은 `zs_common.c` 의 `devi_nodeid` 를 따름, 가칭) |
+
+- **계획 고침**: 995.2 의 1(dma 는 int 꼴, 콘솔은 0x7f 를 따로)·3(`NONZERO` 값 지도, COMMON 크기 기록·검사, C3 함수 목록 11·07 `cons.c` pin)·7(자료 재배치 풀기) 을 위 판정대로 합니다. 앞 검증기 예측 34 / 36 은 그대로입니다.
+
+### 995.5 결과(2026-12-08; p03 에서 네 단위·세 꼴 모두 지지, 07 불변, 실기는 컴파일만; 기록 `09_validation/reconstruction/m4-sparc-cdm-995-20261208.json` 35c14f99)
+- **내 오류(먼저)**(995.4 의 넷에 이어):
+  - (5) 새 도구의 COMMON 크기 검사(`commons_check`)를 995.1 의 이름 11 개로만 짰습니다. 그래서 p01 에서 `sys/tty.h:113` 의 잠정 정의(`_tthiwat`·`_ttlowat`·`_tthog`)가 COMMON 으로 남자 네 단위 모두 `commons_ok` 가 거짓이었습니다. 원본에서 이 셋은 `__data` 정의입니다(D136 꼴).
+    - p01 뒤 도구와 시험을 고쳤습니다(보존본 `scratch/p995/*.bak-p01`). 이제 객체의 COMMON 이름마다 원본 기호가 있는 구역 안 다음 기호까지의 간격을 구하고, `0 < 크기 ≤ 간격` 을 봅니다.
+    - 판정 관문은 바뀌지 않았고, p02·p03 비교는 고친 도구로 돌렸습니다.
+  - (6) verify995 첫 실행 41/43 의 BAD 둘은 검증기의 잘못된 기대였습니다(보존본 `verify995.py.bak-1`).
+    - p02→p03 의 두 줄 자리 바꿈을 difflib 은 `node` 줄의 이동으로 나타냅니다. 그래서 "p02 글에서 두 줄을 맞바꾼 것 = p03" 으로 고쳤습니다.
+    - `-M` 명령의 stdout 은 의존 목록이라 비지 않습니다. 그래서 "stderr 8 개 빈 것, 컴파일 stdout 빈 것, `-M` stdout 은 `<객체>.o: src/src/<파일>` 로 시작" 으로 고쳤습니다.
+- **도구**: `10_tools/reconstruction/m4_sparc_cdm.py`(6f024afd, 489 줄; `m4_sparc_lem.py` 와의 차이 `scratch/p995/cdm-vs-lem.diff` 377 줄).
+  - 시험 `test_m4_sparc_cdm.py`(29ccb55e) 10 OK(`scratch/p995/test_cdm.out`).
+  - 원본 검사는 `__data` [D0, D1) 를 글 15·정적 둘·낱말 둘·포인터 둘로 짠 기대 바이트 전체와 바이트째 비교합니다(995.4 의 19).
+  - 후보 짜기 `scratch/p995/make_cand.py`(804429c2), 실기 `scratch/p995/run995.sh`(f3d99839).
+- **되풀이** 3 / 12(run `m4p995-sparc-pNN` 모두 상태 0 여덟, 지문 pre = post = m3p994 post; 머리는 셋 모두 같음):
+  - **p01**: 데이터는 네 단위 모두 원본과 같고, `_cninit`·`_findcons`·`_dmaidentify`·`_dmaattach`·`_dmaintr` 가 MATCH 였습니다. 다른 넷은 다음과 같습니다.
+    - `_consconfig`: 원본은 `unit*2` 를 부단위 변수에 더해 두고(`add %l0,%o0,%l0`) 그 값에 0x2600 을 OR 합니다.
+    - `_set_keyclick`: 글 주소 `sethi` 가 `devi == 0` 분기의 지연 칸에 있습니다(대입이 검사 뒤).
+    - `_dma_alloc`·`_dma_free`: 고리 끝에서 포인터 증가가 `i` 증가보다 먼저입니다.
+  - **p02**(`sub += unit * 2;` 두 곳, `prop` 대입을 검사 뒤로, `dp++, i++` 두 곳): dma 지지, `_consconfig` MATCH. `_set_keyclick` 은 `ld [%i0+0x28]`(node)과 `or …,%l0`(prop)의 차례 하나만 다릅니다.
+  - **p03**(`node = …;` 를 `prop = …;` 앞으로): **네 단위 모두 'supported'**(L1 OBJECT_MATCH·이유 없음, 함수 모두 MATCH, 자료 검사 참, stderr 없음, `commons_ok` 참). **꼴 C1·C2·C3 모두 지지**됩니다.
+  - 객체: `cdall` 11755b97(`__data` 328), `ccf` 5497135a(125), `dma` 28465a74(200), `cplus` de387352(125).
+  - 국소 정적: `_fbunit.N` +0x22, `_dma_unit.N` +0x3c(한 파일 꼴에서는 +0xbc).
+  - COMMON: `_dma_map` 8·`_cons` 136·`_cons_tp` 8·머리의 셋 64, 모두 원본 간격 안.
+  - 비교 두 번 바이트째 같음(`scratch/p995/cmp-p03.json` = `cmp-p03b.json`, 출력도 같음).
+- **후보 글**(`scratch/p995/iter/p03/`): `consconf.c` 5854af41, `dma.c` 0d3c06a6, `consdma.c` b8a5ce59, `consplus.c` e9e0da48(07 `cons.c` 040a57cb + 빈 줄 + 머리 + C).
+- **독립 검증** `scratch/p995/verify995.py`(01cdf898, 319 줄; 프로젝트 도구 없음): **43 / 43**(`_verify995.out`).
+  - 단위마다 텍스트 재배치 필드를 원본 자리에서 풀었습니다: `cdall` 176 = `ccf` 130 + `dma` 46, `cplus` 173.
+  - `__data` 의 포인터 재배치 둘도 원본 자리에서 풀어 함수 주소와 같음을 확인했습니다.
+  - 원본 자료 328 B 는 손으로 적은 기대 바이트와 같습니다.
+- **앞 검증기**(D246) verify994 본문 **34 / 36**(`scratch/p995/_verify994-after995.out`; 예측대로 "D330 last" 와 git 만 BAD).
+- **열린 것**:
+  - 세 꼴 C1(한 파일)·C2(두 파일)·C3(콘솔 쪽을 `cons.c` 끝에) 은 바이트로 가를 수 없습니다. 07 반영 꼴은 사용자 결정입니다.
+  - 파일·구조·필드·매크로·정적 이름, 경로는 가칭입니다. 머리의 가칭 구조는 `espdma.c`·`zs_common.c` 와 같은 꼴입니다(+40 은 `devi_nodeid`).
+  - 07 은 바뀌지 않았고, §995·D332 는 커밋 전입니다.
+
+## 996. M4-SPARC-64 — D333 반영: sparc-354 꼴 C2(§995 p03 `consconf.c`·`dma.c`)를 SPARC 덮어쓰기 새 파일 둘로, 268 + 2 객체 전체 재컴파일(코딩 전 계획, 2026-12-08; 실기는 컴파일만, 07 본 트리 불변; §992 꼴)
+
+### 996.1 사실(python; `scratch/p996/facts996.py` → `_facts.out`, 예측 셈 `scratch/p996/calc996.py` → `_calc.out`)
+- **받아들일 글**(D333): `scratch/p995/iter/p03/consconf.c` 5854af41(206 줄, 5,344 B)와 `dma.c` 0d3c06a6(174 줄, 4,016 B).
+  - 둘 다 ASCII, 줄 끝 공백 없음, 모드 664 이고, 기록 995 의 `source_sha256` 와 같습니다.
+  - 공통 머리(§995 의 `head.txt`, `/* end of the shared head */` 줄까지)는 두 파일이 같습니다. 머리 주석은 "plan 995 byte probe of the sparc-354 fragment" 로 시작하고 가칭 이름을 밝힙니다. §992 처럼 07 글은 p03 바이트 그대로 둡니다.
+  - 탐침 객체(`08_build/runs/m4p995-sparc-p03/out/`):
+    - `P995p03__C__ccf.o` 5497135a: `__text` 1,224(재배치 229)·`__data` 125(0), stab 334, COMMON `_tthiwat`·`_ttlowat`·`_tthog`(각 64; `sys/tty.h:113` 의 잠정 정의, 원본에서는 `__data` 정의).
+    - `P995p03__D__dma.o` 28465a74: `__text` 692(84)·`__data` 200(2), stab 305, COMMON `_dma_map`(8)과 위 셋.
+  - 탐침 로그: ccf 는 명령 02(`-M` stdout 1,376 B)·03(0 B), dma 는 04(1,366 B)·05(0 B), stderr 모두 0 B. 명령 02–05 의 `-M`·`-c` 경로는 `src/src/bsd/dev/sparc/consconf.c`·`dma.c` 입니다.
+  - 기록 `m4-sparc-cdm-995-20261208.json`(35c14f99; plan 995, `['D332']`, p03, 꼴 C1·C2·C3 참, 네 단위 supported). 탐침 명령 `m4p995-sparc-p03.cmd`(ccd5d415), 지문 `08_build/artifacts/m4p995/p03-tools-post.txt`(999e6571 = m3p994 tools-post).
+- **원본 범위**: consconf 텍스트 [0xf00b1c0c, 0xf00b20d4) 1,224 B·자료 0xf011d158 125 B(원본 [+125, +128) 은 0), dma 텍스트 [0xf00b20d4, 0xf00b2388) 692 B·자료 0xf011d1d8 200 B.
+- **탐침 경로 = 받아들임 경로**: `src/bsd/dev/sparc/consconf.c`·`dma.c`(`m4_sparc_cdm.U[...]['rel']`).
+  - 탐침 스테이지에는 `consdma.c`·`consplus.c` 가 더 있었습니다. 그래도 각 단위의 `-M` 출력(로그 02·04)이 그 파일만 의존함을 보입니다(996.2-6 에서 로그 바이트 같음으로 확인).
+- **07 자리**: `07_kernel/v183.34/sparc/src/bsd/dev/sparc/`(지금 열네 파일).
+  - `consconf.c`·`dma.c` 는 sparc·common 덮어쓰기, 07 본 트리, `m3p994-stage` 어디에도 없습니다.
+  - 이름 grep(`consconf|cninit|consconfig|findcons|set_keyclick|dmaidentify|dmaattach|dma_alloc|dma_free|dmaintr|ndma_map|dma_ops|keyboard-click`)은 07 SPARC 에서 `espdma.c`·`ledma.c` 둘, common 덮어쓰기에서 0 건입니다. 둘의 맞음은 `espdmaidentify`·`ledmaattach` 같은 부분 문자열입니다(아래 객체 검사로 확인).
+  - PROVENANCE·MODIFICATIONS·README 에 `consconf` 0 번, `sparc/src/bsd/dev/sparc/dma` 0 번입니다.
+- **바탕 객체의 이름**(`m3p994-cc` 268 객체의 기호표):
+  - 아홉 함수 이름과 `_ndma_map`·`_dma_ops` 를 정의하는 객체는 없습니다.
+  - `_dma_map` 은 `V994__S4_022__espdma.o` 의 COMMON(8)뿐이고, `_ndma_map` 은 그 객체가 참조만 합니다. 새 `dma.o` 가 `_ndma_map` 을 정의하고 `_dma_map` 을 같은 크기 COMMON 으로 두므로 링크 때 맞물리는 꼴입니다(링크는 하지 않음).
+- **참고 글**(이 세션에서 다시 찾음, `gpl/linux` 제외):
+  - `01_resources` 에서 `consconfig|set_keyclick|dmaidentify|ndma_map|keyboard-click|findcons` 는 0 건입니다. `dma_alloc(` 의 세 건(Darwin ppc `if_en.c`·`dbdma.c`·`dbdma.h`)은 모두 `dbdma_alloc` 의 부분 문자열입니다.
+  - 같은 이름 파일 `dma.c`(Darwin i386 `machdep/i386/dma.c`, NeXTMach `nextdev/dma.c`·`stand/dma.c`, Darwin `libDriver/dma.c`)는 함수 이름부터 다른 장치(ISA DMA, NeXT 채널)입니다.
+  - 같은 이름 함수는 Mach4 `kernel/device/cons.c:68` 의 `cninit()` 하나입니다. 그 몸은 `constab` 을 훑어 콘솔을 고르는 글로, 우리 `cninit`(`cons_tp`·`kbddev`·`consconfig()`·`zs_tty`)과는 이름만 같습니다.
+  - 따라서 두 파일은 D024 의 `authored`(참고 글 없음)입니다. dma 쪽은 받아들인 `espdma.c`(§968, `authored`)와 같은 꼴입니다.
+- **바탕 run** `m3p994-cc`: RUN 534·EXPECT 268, 마지막 `V994__S4_036__kdp.o`, cmd 59a4b583, 주석 줄 1. DONE `m3p994-cc 534`, FAILED 없음.
+- **스테이지** `m3p994-stage`: 920, `replaced` 73·`added` 38, 사전 검사 3, manifest beb1a839, `test_stage` = `m3p992-stage`. **관문** 82(plan 994, `sparc992` 있음).
+- **`stage_sparc.py`** 4,106 줄(bea3cb45), `SPARC_C` 77(끝 `kdp_machdep.c` 994), 허용 계획 69(끝 989·992·994).
+  - 바뀔 옛 줄 다섯: 365(`SPARC_C` 끝), 2443(`ts`), 2444(`pre`), 3901(관문 사슬 끝), 4089(허용 계획).
+  - 더할 자리: 머리 설명 240 줄(§994 문단 끝) 뒤, `KDP994` 2041 줄 뒤, `def cmd_cmd` 3759 줄 앞(`precheck_994` 뒤).
+  - 시험 파일 4,555 줄(4f7e0677), 시험 92.
+- **문서**: PROVENANCE 1,375 행(f8d61b7d), MODIFICATIONS 910 줄(561216dc), README 줄바꿈 60·항목 61(a675033c; 46 번째 항목 끝이 §994 문장 "`--plan 994` 부터 스테이징됩니다.").
+- **M4 장부** 463(OBJECT_MATCH 424·CBI 39; 기록 994 559d3c9a).
+- **아직 없는 것**: `m3p996-cc`·`m3p996-stage`·`08_build/artifacts/m3p996`·LOCK·새 도구 `m4_sparc_cdadopt.py`. Git HEAD `4f48e6443`.
+- **앞 검증기 기준점**(D246): `scratch/p995/_verify995.out` 43 / 43(D333 행을 더하기 전).
+- **예측 셈**(python; `_calc.out`):
+  - 스테이지 922·`added` 40·사전 검사 6, 관문 83(새 `sparc994`).
+  - RUN 538·EXPECT 270(새 줄 자리 534–537), 새 열쇠 S4_037(ccf)·S4_038(dma).
+  - 장부 472 = OBJECT_MATCH 433 + CBI 39(함수 아홉).
+  - `SPARC_C` 79, 허용 계획 70, 시험 93, 회귀 109, PROVENANCE 1,377·MODIFICATIONS 912.
+  - README 앞 토큰 56(§994 의 54 + §994 새 둘, 지금 모두 한 번씩)·새 토큰 셋(두 경로·`--plan 996`, 지금 0 번).
+
+### 996.2 방법(§992 꼴, 단위 둘; 반영 비교는 새 도구 `10_tools/reconstruction/m4_sparc_cdadopt.py`)
+1. **07 기록**(`scratch/p996/write996.py`; §992 `write992.py` 꼴, 단정을 모두 먼저, 보존본 다음, 쓰기 마지막):
+   - 새 파일 둘 = p03 바이트 그대로(모드 644).
+   - PROVENANCE 두 행(7 칸) `authored`:
+     - 근거 칸: D024(참고 글 없음; 996.1 의 찾기), SPARC 전용 새 파일(07 본 파일 없음), D237·D332·D333. 출처 칸 `(none; written from the original bytes)`.
+     - 고지 칸: 이 프로젝트 저작(D024, D027). 파일·구조·필드·매크로·정적 이름과 자리는 가칭입니다.
+     - 바뀐 것 칸: 원본 범위(위 996.1), 함수 이름, §995 p03 OBJECT_MATCH, 공통 머리와 그 주석은 바이트 그대로 둠, C1·C2·C3 은 바이트로 가르지 못했고 C2 는 사용자 선택(D333), 원래 파일 경계는 증명되지 않음, dma 는 `espdma.c` 꼴, `cninit` 은 Mach4 `cons.c` 와 이름만 같음, 파일 SHA.
+     - 기록 칸: 기록 둘(§995 기록·§996 기록).
+   - MODIFICATIONS 두 행(`| 2026-12-08 | `, `plan 996 (D332, D333)`, 근거 칸 §995 기록).
+   - README 46 번째 항목 끝에 한 문장(줄바꿈 60 그대로; 새 경로 둘·`--plan 996` 각 한 번; 앞 토큰 56 개는 쓰지 않음).
+2. **`stage_sparc.py`**(더하기만; 바뀐 옛 줄 다섯):
+   - 머리 설명 §996 문단, `SPARC_C` 두 항목(996).
+   - 상수 `STAGE_994`·`STAGE_994_SHA`(beb1a839…)·`CD996 = {경로: SHA}`.
+   - `precheck_996`(`precheck_994` 꼴, 항목 2 × 3 = 6).
+   - 사슬 `ts`·`pre`(맨 앞), 관문 `(994, STAGE_994)`(83, 새 `sparc994`, 조건 `PLAN >= 996`), 허용 계획 996.
+   - 시험 `test_precheck_996`(92 → 93; `test_precheck_994` 를 옮겨 파일 둘과 사전 검사 6 을 봄; 변형 글은 07 글에서 한 번만 나오는 줄을 python 으로 골라 씀).
+   - 고치기 스크립트 `scratch/p996/edit_stage996.py` 는 difflib 로 바뀐 옛 줄이 [365, 2443, 2444, 3901, 4089] 임을 단정합니다.
+3. **스테이지** `m3p996-stage` 예측 922·`replaced` 73·`added` 40, 사전 검사 6. 바탕 `m3p994-stage` 와 비교해 새 경로 둘만 더해지고 나머지는 같아야 합니다. **관문** 83.
+4. **명령** `m3p996-cc`:
+   - `m3p994-cc` 줄(`V994__` → `V996__`, 출력 낱말만) 다음에 §995 p03 의 ccf·dma 네 줄(탐침 명령 2–5: `-M` 그대로, 컴파일 줄은 출력만 `P995p03__C__ccf.o` → `V996__S4_037__ccf.o`, `P995p03__D__dma.o` → `V996__S4_038__dma.o`)을 붙입니다.
+   - 탐침 줄은 `m4_sparc_cdm.commands('03')` 로 만들고, 얼린 `m4p995-sparc-p03.cmd` 와 같음을 단정합니다. RUN 538·EXPECT 270.
+5. **실기** `scratch/p996/run996.sh`(`run994.sh` 꼴; 바꿀 자리는 diff 로 확인). 돌리기 전 LOCK·gnfsd. 지문 기준 `08_build/artifacts/m4p995/p03-tools-post.txt`.
+6. **반영 비교**(두 번 같음; 기록 `09_validation/reconstruction/m4-sparc-cd-adopt-20261208.json`):
+   - 새 도구는 `m4_sparc_leadopt.py` 를 바탕으로 단위 둘(탐침 자리 `PROBE_J` ccf 1·dma 2)을 둡니다. 판정은 `m4_sparc_cdm` 것(`original_ok`·`gates`·`data_check`·`want_places`·`judge`, 모두 단위 인수; 재배치 대상 `m4_sparc_fbm.reloc_targets`)이고, 기록 995 의 꼴 C2 가 참인지도 봅니다. COMMON 크기는 `m4_sparc_cdm.common_gaps`·`commons_check` 로 보고 단위 판정 조건에 넣습니다. 차이는 `scratch/p996/cdadopt-vs-leadopt.diff` 로 남기고 앞 도구는 바꾸지 않습니다.
+   - 268 객체가 `m3p994-cc` 와 파일째 같고, 명령 0–533 의 상태·로그가 같아야 합니다.
+   - 새 객체(명령 534–537, 탐침 로그 02–05):
+     - 코드 뷰가 §995 p03 탐침 객체와 같아야 합니다(판정 조건; 파일째 같음과 stab 은 기록만).
+     - `-M`·컴파일 로그가 탐침 로그와 바이트째 같고 stderr 는 비어야 합니다.
+     - `m4_sparc_cdm` 판정으로 'supported'.
+   - 07 파일(= p03 바이트), PROVENANCE·MODIFICATIONS 행, README 문장, D332·D333 행, 스테이지·관문을 봅니다.
+   - **M4 장부** 463 → 472(OBJECT_MATCH 433·CBI 39).
+7. **시험·회귀·검증**
+   - **시험** `test_m4_sparc_cdadopt.py`(§992 시험 꼴; 음성 사례: 탐침 줄 수, cdall·cplus 단위 줄이 섞임, 출력 이름, 바탕 끝 이름, COMMON 조건).
+   - **회귀**: 108 + §994 반영 비교 = 109. `scratch/p994/regress.py` 를 `scratch/p996/regress.py` 로 옮기고, 새 일 `('m4_sparc_kdpadopt.py', 'compare', 994)`, 기준 `scratch/p994/re%d.json`(994 는 기록과 비교). plan 925 예외는 §994 처럼(문서 넷이 §994 기준과 다르고 지금 파일과 같음) 둡니다. 도구 칸 차이는 `stage_sparc.py` 만 허용하고, `ALL True 109` 가 아니면 종료 1 입니다.
+   - **독립 검증** `scratch/p996/verify996.py`: verify995 의 Mach-O 읽기·재배치 평가를 옮기고 프로젝트 도구는 쓰지 않습니다. 반영 객체 둘의 텍스트·자료 재배치 값을 원본 자리에서 풀어 맞대고, 문서·스테이지·관문·명령·바탕 객체·로그·기록·장부를 봅니다.
+   - **앞 검증기**(D246) verify995 본문 예측: "DECISIONS: one D332 row, last"(D333 이 더해짐)와 git(07 에 새 파일 둘·문서, 10_tools 에 새 도구 둘·`stage_sparc.py` 변경)이 BAD, **41 / 43**. 기록 995·탐침 run p03·`m3p994-stage` 는 바뀌지 않으므로 나머지는 참으로 남는다고 봅니다(실행으로 확인).
+
+### 996.3 하지 않는 것
+링크·부팅·커밋은 하지 않습니다. 다른 SPARC 파일(받아들인 `cons.c`·`espdma.c` 포함), 앞 기록·도구·검증기, `m4_sparc_cdm.py`·`m4_sparc_fbm.py`·`m4_sparc_leadopt.py` 는 건드리지 않습니다. p03 글은 한 바이트도 바꾸지 않습니다. `consdma.c`·`consplus.c` 는 07 에 두지 않습니다.
+
+### 996.4 codex 교차검토(gpt-6.1-sol, 읽기 전용, 996.1–996.3 코딩 전, 2026-12-08) 판정과 계획 고침
+- **내 오류(먼저)**:
+  - (1) 996.2-6 에 "판정은 `m4_sparc_cdm` 것(`original_ok`·… 모두 단위 인수)" 이라고 썼습니다. `original_ok` 는 원본 하나만 받습니다(`m4_sparc_cdm.py:350` `def original_ok(O):`). 같은 잘못을 §992.4 (1) 에서 이미 바로잡았는데 되풀이했습니다.
+  - (2) 996.1 에서 `-M` 출력이 "그 파일만 의존" 한다고 썼습니다. 실제로는 제 C 파일 하나와 머리 파일 46 개입니다.
+  - (3) 996.1 에서 `dma_alloc(` 를 "세 건" 이라 썼습니다. 실제로는 세 파일의 네 줄입니다.
+- **판정표**(codex 주장마다 이 세션에서 연 것):
+
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| `original_ok` 는 단위 인수를 받지 않음 | `m4_sparc_cdm.py:350` 을 열어 `def original_ok(O):` 확인 | ✅ 채택: `CDM.original_ok(O)` 를 한 번 부르고, 단위 인수 함수는 `gates`·`data_check`·`judge`·`want_places` 넷이라고 고침 |
+| 의존 목록에는 머리 파일이 들어 있음 | 로그 02·04 를 python 으로 쪼갬. 02 `consconf.o:` 는 C 파일 `src/src/bsd/dev/sparc/consconf.c` 하나에 `.h` 46 개, 04 `dma.o:` 는 `dma.c` 하나에 `.h` 46 개이고, `consdma`·`consplus` 는 둘 다 0 | ✅ 채택: "제 C 파일 하나와 공유 머리 파일만(다른 탐침 C 파일 없음)" 으로 고침 |
+| `dma_alloc(` 는 세 파일의 네 줄 | `if_en.c:324`·`325`(둘 다 `dbdma_alloc(` 부름), `dbdma.c:174`(정의 `dbdma_alloc(int count)`), `dbdma.h:247`(선언)을 엶. 앞 글자가 `b` 가 아닌 `dma_alloc(` 는 0 줄(grep rc 1) | ✅ 채택: "세 파일 네 줄, 모두 `dbdma_alloc`" 으로 고침. 결론(참고 글 없음)은 그대로 |
+
+- codex 가 지적하지 않은 질문도 직접 확인했습니다. 지적이 없다는 것은 근거가 아닙니다.
+  - 줄 번호 365·2443·2444·3901·4089·240·2041·3759: `facts996.py` 출력과 `sed -n 3740,3760p` 로 확인했습니다.
+  - `m4_sparc_cdm` 의 단위 인수 함수 넷은 탐침 스테이지·되풀이에 기대지 않습니다. 함수 몸은 `_FbmView` 로 `U[u]` 만 빌려 `FBM` 함수를 부르고(`m4_sparc_cdm.py:163–181`), `common_gaps(O, names)`·`commons_check` 도 원본과 인수만 씁니다(`:328–348`).
+  - 반면 `base_check`·`stage_check`·`cand_texts_ok`·`run_info` 는 탐침 stage·`m3p994` 기준에 묶여 있으므로 새 도구에서 부르지 않습니다.
+- **계획 고침**:
+  - 996.1 의 두 문장을 위처럼 읽습니다.
+  - 996.2-6 의 판정은 `CDM.original_ok(O)`(한 번)와 단위 인수 넷 `gates`·`data_check`·`want_places`·`judge`, 그리고 `common_gaps`·`commons_check` 입니다.
+  - 기록 995 의 꼴 C2 는 `forms['C2']` 가 참인지로 봅니다.
+
+### 996.5 결과(2026-12-08; 받아들임 참, M4 장부 472, 회귀 109, verify996 35/35; 기록 `09_validation/reconstruction/m4-sparc-cd-adopt-20261208.json` 4d632301)
+- **내 오류(먼저)**(996.4 의 셋에 이어):
+  - (4) 새 도구 시험의 음성 사례 하나가 consconf 컴파일 줄 자리를 `pr[3]`(dma 컴파일 줄)으로 잘못 짚었습니다. 그래서 바꾸기가 일어나지 않아 첫 실행에서 실패했습니다. `pr[1]` 로 고치고, 바뀌었는지 단정하는 줄을 더했습니다(8 OK).
+  - (5) `run996.sh` 를 sed 로 만들 때 `m3p994` 를 모두 바꿔, 2 줄 주석의 "268 m3p994-cc objects" 까지 m3p996 이 되었습니다. 돌리기 전에 그 주석만 바로잡았습니다(명령 줄에는 영향 없음).
+  - (6) verify996 첫 실행 34/35 의 BAD 하나는 검증기의 잘못된 기대였습니다(보존본 `verify996.py.bak-1`). verify995 의 단위 경로(`bsd/dev/…`)에 붙이던 `src/src/` 를, 이미 `src/` 로 시작하는 `REL` 에 그대로 붙였습니다. `src/` 하나로 고쳤습니다.
+- **07 기록**(`scratch/p996/write996.py` 73c9fd7d; 보존본 `scratch/p996/*.before996`):
+  - 새 파일 `sparc/src/bsd/dev/sparc/consconf.c` 5854af41·`dma.c` 0d3c06a6(= p03 바이트, 모드 644).
+  - PROVENANCE 1,377 행(aca8cf65; `authored` 두 행), MODIFICATIONS 912 줄(456cf67b), README 줄바꿈 60(1f4572c2; 46 번째 항목 끝 한 문장).
+- **`stage_sparc.py`**(`scratch/p996/edit_stage996.py` 110c0f47): 4,133 줄(052a775c), 바뀐 옛 줄 [365, 2443, 2444, 3901, 4089].
+  - 시험 4,628 줄(e87a31b3), 93 OK(`scratch/p996/test_stage.out`).
+- **스테이지** `m3p996-stage`: 922·`replaced` 73·`added` 40·사전 검사 6/6, manifest 66d52a87. **관문** 83 모두 참(새 `sparc994`; gates.json 522c9cc6).
+- **도구** `10_tools/reconstruction/m4_sparc_cdadopt.py`(99862c07, 372 줄; `scratch/p996/gen_cdadopt.py` 로 만듦, `m4_sparc_leadopt.py` 와의 차이 `cdadopt-vs-leadopt.diff` 381 줄). 시험 `test_m4_sparc_cdadopt.py`(315798c3) 8 OK.
+- **실기** `m3p996-cc`(cmd b47b842f, RUN 538·EXPECT 270; `scratch/p996/run996.sh`): 상태 538 모두 0, 지문 pre = post = m4p995 p03 post(999e6571).
+- **반영 비교** 두 번 바이트째 같음(`scratch/p996/cmp1.json` = `cmp2.json` = 기록). 받아들임 열쇠 열 모두 참, `accepted` 참.
+  - 268 객체가 `m3p994-cc` 와 파일째 같고, 명령 0–533 의 상태·로그가 같습니다.
+  - 새 객체 `V996__S4_037__ccf.o` 5497135a·`V996__S4_038__dma.o` 28465a74 는 §995 p03 탐침 객체와 **파일째 같습니다**(stab 334·305 도 같음). 로그 534–537 = 탐침 로그 02–05, stderr 없음.
+  - 두 단위 모두 'supported'(L1 OBJECT_MATCH, 자료 검사 참), `commons_ok` 참(COMMON `_dma_map` 8 과 머리의 셋 64).
+  - **M4 장부** 463 → **472**(OBJECT_MATCH 433·CBI 39).
+- **회귀** `scratch/p996/regress.py`(f4c72b91): **ALL True 109**(`regress.out`; §994 반영 비교는 기록과 같고, 도구 칸 차이는 `stage_sparc.py` 뿐).
+- **독립 검증** `scratch/p996/verify996.py`(c442a0ab, 337 줄; 프로젝트 도구 없음): **35 / 35**(`_verify996.out`).
+  - 텍스트 재배치 필드를 원본 자리에서 풀었습니다(ccf 130, dma 46). dma 의 `__data` 포인터 둘도 풀어 원본 낱말과 같음을 확인했습니다.
+  - 그 밖에 문서 접두·행, 스테이지·관문, 명령 짜임, 268 객체·로그, 새 객체 = 탐침 객체, 회귀, git 을 보았습니다.
+- **앞 검증기**(D246) verify995 본문 **41 / 43**(`scratch/p996/_verify995-after996.out`; 예측대로 "D332 last" 와 git 만 BAD).
+- **열린 것**:
+  - 파일 나눔 C2 는 사용자 선택입니다(C1·C3 도 바이트로는 맞음). 원래 파일 경계와 이름은 가칭입니다.
+  - 링크·부팅은 하지 않았습니다. §995–§996·D332–D333 은 커밋 전입니다.
