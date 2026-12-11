@@ -1553,3 +1553,230 @@ codex 주장 여섯 묶음을 원본 해독·파일·실행으로 하나씩 다�
   - bss 를 따로 풀어 낸 결과: HI22 26·LO10 30 에서 0xf0131468, 해가 하나입니다.
 - **앞 검증기**(D246) verify1002 본문: **47/50**, 예측과 같습니다. BAD 는 셋(마지막 결정 행이 이제 D341, 07 새 파일과 `stage_sparc.py`, git)입니다(`scratch/p1003/_verify1002-post1003.out`).
 - **아직 하지 않은 것**: 커밋. `_tick`·`_time` 등 미정의 이름의 정의. 앞서 받아들인 SPARC 파일 가운데 06 기록이 없는 것(1003.4 항목 3 의 관행 차이; 사용자에게 보고).
+
+## 1004. M4-SPARC-74 — D342: fillsysinfo·memerr·fpu 부분의 바이트 탐침(2026-12-11; 컴파일만, 07 불변)
+
+### 1004.1 사실(python; `scratch/p1004/facts1004.py` → `_facts.out`, 셈 `calc1004.py` → `_calc.out`; 원본 `03_original/sparc/binaries/mach_kernel`)
+- **텍스트** [0xf0098140, 0xf0098e88) 3,400 B, §962 항목 16 개(이어져 있음; 모두 `save` 하나로 열고 `ret; restore` 로 닫음). §1001 의 단서로 세 부분입니다(원래 파일의 증명이 아님):
+
+| 부분(가칭) | 텍스트 | 크기 | 항목 | 자료 |
+|---|---|---|---|---|
+| fillsysinfo(F) | [0xf0098140, 0xf0098a44) | 2,308 B | 8: `_map_wellknown_devices`, 이름 없음 0xf00981d0(376 B), 이름 없음 0xf0098348(504 B), `_fill_machinfo`, `_fill_hostidinfo`, `_fill_node`, `_fill_nodeinfo`, `_fill_modinfo` | [0xf0112910, 0xf0113470) 2,912 B |
+| memerr(M) | [0xf0098a44, 0xf0098ab0) | 108 B | 2: `_sun4m_memerr_init`, `_sun4m_ebe_handler` | [0xf0113470, 0xf0113478) 8 B |
+| fpu(P) | [0xf0098ab0, 0xf0098e88) | 984 B | 6: `_fpu_ctxalloc`, `_fpu_ctxfree`, `_fpu_fork_context`, `_fp_traps`, `_fp_is_disabled`, `_fp_runq` | [0xf0113478, 0xf01134e8) 112 B |
+
+- `save` 의 틀 크기: -104 가 아홉 개, -304(0xf00981d0), -488(0xf0098348), -136(`_fill_hostidinfo`), -144(`_fill_node`·`_fill_modinfo`), -152(`_fp_is_disabled`·`_fp_runq`).
+- **자료**(모두 `__DATA,__data`; `__bss`·`__const` 는 쓰지 않음, §1001.1):
+  - F: SCCS 글 `@(#)fillsysinfo.c 1.60 94/01/03 SMI`(0xf0112910, 36 B) → 외부 기호 26 개(`_sbus_numslots` … `_debug_fillsysinfo` 는 0 이 대부분인 표, `_psname` … `_psproc` 는 OBP 속성 이름 글 배열, `_pscpu` 는 "cpu") → `_pscpu` 뒤 [0xf0112df4, 0xf0113470) 1,660 B 는 이름 없는 정적 자료(12 B 꼴 표와 그 글, 함수 본문 글, 속성 표, 20 B 여섯의 장치 설명 표). 포인터로 보이는 낱말 110 개가 모두 이 이름 없는 구간에 있고 모두 F 자료 안을 가리킵니다(값이 원본 `__data` 범위 안인 4 B 맞춤 낱말을 센 것이며, 포인터임은 탐침 객체의 재배치로 확인함).
+  - M: `_report_ce`(1)·`_efervalue`(0x101).
+  - P: `_fp_ctxp`(0xf0113478, 값 0) 뒤 글 셋(`Can't allocate FPU context structure!`, `fp_traps: bad ftt`, `fp_disabled: no FPU but EF bit set`, 끝 0xf01134e3) → 0 다섯 바이트 → 0xf01134e8 의 받아들인 `in_cksum` 자료.
+  - 합 3,032 B. 그 앞 [0xf01128b1, 0xf0112910) 95 B(`_fpu_exists`·`_fpu_version`·`_v_*` 14 낱말; `_v_memerr_init`·`_v_ebe_handler` 는 M 의 두 함수를 가리킴)는 주인을 정하지 못했고(§1001.2) 이 탐침의 단위에 넣지 않습니다.
+- **참고 글**: `01_resources`·`07_kernel`(linux 트리 제외)에서 이 이름들(`fpu_ctxalloc`·`fp_ctxp`·`mod_info`·`mach_info`·`sbus_basepage`·`map_wellknown_devices`·`fill_machinfo`·`memerr_init`·`fpu_exists`·`debug_fillsysinfo` 등)과 파일 이름(`fillsysinfo`·`memerr`·`sun4m`)을 찾았으나 정의는 없습니다. 걸린 것은 받아들인 `midasm.s` 의 참조와 `intr_iom.c` 의 부분 선언 `struct modinfo` 뿐입니다. 글은 원본 바이트에서 씁니다(D024·D237; SunOS 글은 보지 않음).
+- **바탕**: 스테이지 `08_build/runs/tools/m3p1003-stage`(928, manifest 52c23bdf), 컴파일 줄은 §1002 와 같이 G1X `machdep.c` 줄을 SPARC 로 옮긴 꼴, 지문 기준 `08_build/artifacts/m3p1003/tools-post.txt`.
+- **앞 검증기**: verify1003 은 커밋과 D342 뒤 지금 54/57 입니다(`scratch/p1004/_verify1003-now.out`; BAD 는 D342 마지막 행·커밋 뒤 git 상태·HEAD). §1004 는 07·앞 도구·앞 기록을 바꾸지 않으므로 끝난 뒤에도 54/57 을 예측합니다.
+
+### 1004.2 방법(§999 탐침의 자료 판정 + §1002 의 머리·몸 조립)
+1. **새 도구** `10_tools/reconstruction/m4_sparc_fsm.py`(+ 시험 `test_m4_sparc_fsm.py`): `m4_sparc_ppm.py` 와 `m4_sparc_ccm.py` 를 바탕으로 씁니다. 앞 도구는 바꾸지 않습니다.
+   - 몸 셋 `F`·`M`·`P`(함수 이름·주소·크기, 이름 없는 둘은 가칭 local). **1004.4 에서 고침**: M 은 F 의 정적 장치표를 읽으므로 F 와 한 객체여야 합니다. 단위 셋: `fsysmem`(F+M), `fpu`(P), `fsysmemfpu`(F+M+P). 꼴 둘: FM_P = FM·P, S1 = FMP. 꼴은 그 단위가 모두 'supported' 일 때 지지됩니다.
+   - 단위 글 = 공유 머리 `head.c`(MARK 로 끝남) + 몸 글을 차례대로 붙인 것(§1002 꼴, 바이트째 조립). 탐침 경로 `src/machdep/sparc/<unit>.c`.
+   - 단위마다 판정(§999 꼴): 관문(텍스트 정의 이름·자리·차례, 이름 없는 둘은 local 이고 이미지 이름을 갖지 않음, 정의되지 않은 기호는 원본 SECT 이름, COMMON 은 원본에 정의된 이름(크기·원본 절은 기록만, 판정 밖; 1004.4), `__bss`·`__const` 없음, 자료 외부 기호의 이름과 자리는 정확히, 국소 자료 기호는 이미지 이름이 아니고 절 안이면 허용(§984 fbm 꼴), MH_OBJECT·SPARC·절 목록·맞춤·이름 겹침 없음·외부 재배치가 국소를 가리키지 않음·국소/scattered 재배치 대상이 절 안), L1(텍스트와 `__data` 를 원본 자리에 놓고 바이트·참조 비교), 자료 검사 `data_check`(재배치 밖 바이트 = 원본, 재배치 자리 = 원본의 포인터 낱말 자리 목록, 재배치 값은 L1 로, 덮지 않는 꼬리는 0, 길이 범위: FM 2,920, P 107–112, FMP 3,027–3,032 — 안쪽 몸의 자료는 원본 구간 그대로, 마지막 몸의 꼬리만 0 채움을 허용; 글 자리는 포인터 낱말과 겹치지 않는 실제 글만).
+   - 상태: 'supported'(L1 OBJECT_MATCH, 자료 검사 참) / 'not supported' / 'gate'. bss 가 없으므로 §999 의 bss 상태는 쓰지 않습니다.
+2. **되풀이**: `scratch/p1004/iter/pNN/parts/{head.c, F.body, M.body, P.body}` → `pNN/<unit>.c`. 스테이지 `m4p1004-pNN-stage` = `m3p1003-stage` + 단위 셋(928 + 3 = 931; 스테이지 디렉터리와 manifest 가 없음을 먼저 단정). 명령 여섯(단위마다 `-M`·컴파일)과 EXPECT 셋. 실기 `scratch/p1004/run1004.sh NN`(`run1002.sh` 꼴, NN 은 01–15; LOCK·gnfsd 검사, 지문은 앞뒤 같고 = m3p1003 post). 비교 `compare NN OUT`. 줄마다 `iter.tsv` 에 적습니다.
+   - 한 되풀이에서는 글만 고칩니다(도구·판정은 바꾸지 않음; 도구를 고쳐야 하면 멈추고 계획에 적은 뒤 다시 시험). 함수 맞대기는 §1002 의 `odis1002.py` 꼴 보조 스크립트로 합니다.
+   - 되풀이 상한 15. 꼴 하나가 지지되면 그 되풀이의 비교를 두 번 돌려 바이트째 같은지 보고, 기록 `09_validation/reconstruction/m4-sparc-fsm-1004-20261211.json` 을 남깁니다(날짜는 기록 날). 상한까지 지지되지 않으면 가장 가까운 되풀이를 기록하고 멈추어 보고합니다.
+3. **글 쓰기 규칙**: C89 꼴, GCC 2.7 로 컴파일(07 의 다른 SPARC 단위와 같은 줄). 함수 몸·자료 표는 원본 바이트에서 씁니다. 구조체·필드·정적·이름 없는 함수 이름은 가칭이고, 머리 주석에 "탐침용, 이름 가칭" 을 적습니다. 원본에 없는 기능을 더하지 않습니다.
+4. **검증**: 독립 검증기 `scratch/p1004/verify1004.py`(verify1003 의 Mach-O 읽기·재배치 평가를 그대로 옮기고 프로젝트 도구는 쓰지 않음): 지지된 꼴의 객체마다 텍스트·자료 재배치를 원본 자리에서 풀어 원본과 같음, 자료 바이트·포인터 자리 110(F), 기록·스테이지·명령·로그·지문·git. 앞 검증기 verify1003 본문 예측 **54/57**.
+5. **결과·보고**: 1004.5 에 결과, HANDOFF·메모리 갱신. 07 반영은 사용자 결정(다음 절).
+
+### 1004.3 하지 않는 것
+- 07·`stage_sparc.py`·앞 도구·앞 기록은 바꾸지 않습니다. 링크·부팅·커밋은 하지 않습니다.
+- 95 B 자료(`_fpu_exists`·`_fpu_version`·`_v_*`)의 주인, `_small_4m`·`_beval` 등 밖 자료의 정의는 이 절 밖입니다.
+- SunOS 등 밖의 글은 보지 않습니다(D237). Linux 글은 보지 않습니다(D055).
+
+### 1004.4 codex 교차검토(gpt-6.1-sol, 읽기 전용, 1004.1–1004.3 코딩 전) 판정과 계획 고침
+codex 주장 스물을 원문(파일·줄)과 python 으로 하나씩 다시 보았습니다(`scratch/p1004/check1004codex.py` → `_check1004codex.out`, `_verify1003-now.out`). 틀린 주장은 없었습니다. **제 잘못 하나(codex 도 놓침)**: 1004.2 의 단위 여섯·꼴 넷은 M 을 F 와 떼는 꼴(S3·F_MP, 단위 `memerr`·`memfpu`)을 넣었으나, `_sun4m_memerr_init`(0xf0098a4c `lduh [%g2+522]` = 0xf0112e0a)이 F 의 이름 없는 장치표(0xf0112df4, 12 B 항목)의 둘째 항목("eccmemctl")의 +10 을 읽습니다. 원본 이미지에는 국소 기호가 없고(0 개) 그 표 자리에 외부 이름도 없으므로 정적이며, 다른 객체가 이름으로 가리킬 수 없습니다. 그래서 M 을 F 와 한 객체로 두는 꼴만 남깁니다. 또 1004.1 의 제 "-104 가 열 개" 는 python 셈으로 아홉으로 고쳤고(붙이기 전), 이 표의 줄 인용 일곱(ppm 119·125·196·213·232·265, ccm 317)을 눈으로 적었다가 python 대조로 바른 줄로 고쳤습니다.
+
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1–3. 항목 8/2/6·2,308/108/984 B·합 3,400, 틀 크기, 자료 2,912/8/112 B·외부 기호 26/2/1 이 맞음 | `_facts.out`·`_calc.out`(python, 이 절 1004.1) 다시 읽음; 틀 크기 Counter(-104:9, -144:2, -152:2, -304:1, -488:1, -136:1) | ✅ 사실 |
+| 4. 포인터 후보 110 은 컴파일 전 후보 수 | `_calc.out` "pointer words 110 all in F data True" | ✅ 사실(1004.1 에 이미 "포인터임은 재배치로 확인" 이라 적음) |
+| 5. 글 끝 0xf01134e3, 0 다섯 바이트, P 107–112 | `_check1004codex.out`: pad 0000000000, P 107 112 | ✅ 사실 |
+| 6. 95 B 는 객체가 가진 자료가 아니라 둘레이며, §1001 은 객체 자료 88 B 이하라 함 | 계획 1280 줄 "객체가 가진 자료는 88 B 이하" 읽음 | ✅ 채택: 1004.3 에 "탐침이 지지되어도 95 B 주인은 열림" 을 그대로 둠 |
+| 7. 꼴 넷은 F/M/P 셋 나눔의 전부(더 잘게 나눈 꼴·자료만의 객체는 제외) | 네 꼴 셈은 맞음 | ⚖️ 부분: 사실이나, 위 제 잘못으로 M 을 떼는 둘은 뺌(남는 꼴 FM_P·S1) |
+| 8. 합친 단위 길이 FM 2,920, MP 115–120, FMP 3,027–3,032; 안쪽 몸은 원본 구간 그대로, 마지막 꼬리만 변함 | `_check1004codex.out` 같은 수; `m4_sparc_ppm.py` 122–127(안쪽 몸 이어짐 단정, 오프셋은 원본 주소 차) | ✅ 채택: 1004.2 길이 범위 고침(MP 는 단위 삭제로 쓰지 않음) |
+| 9. 덮지 않는 꼬리 0 규칙은 마지막에만 | ppm 270·273(`tail = orig[len(db):]`, `uncovered_zero`) | ✅ 채택 |
+| 10. 머리·몸 조립은 자료 배치를 보장하지 않음, 머리에 뜻하지 않은 초기화 정의를 두지 말 것 | 사실(탐침이 보여야 할 것) | ✅ 채택: 머리에는 선언·형만 둠 |
+| 11. 같은 객체 안 글을 가리키는 재배치는 L1 이 local/scattered 모두 대상 절의 delta 로 풀어 주소를 견줌 | `l1_sparc.py` 68–74(`target_section`: scattered 는 `r_value` 로 절, local 은 `symbolnum`) 읽음 | ✅ 사실 |
+| 12. data_check 는 재배치 자리를 견주고 값은 L1 이 봄; 4 B VANILLA·pcrel 아님 | ppm 241–249(`reloc_mask` 단정), 252–276(`data_check`) 읽음 | ✅ 사실(ppm 꼴 그대로 옮김) |
+| 13. 다른 객체 자료를 가리키는 포인터는 여기 없음 | `_calc.out` "all in F data True" | ✅ 사실 |
+| 14. ppm 의 정의 관문은 국소까지 고정 목록과 견주므로 가칭 정적이면 거짓 거절; fbm 은 외부·국소를 가름 | ppm 197(`ddefs` 에 국소 포함)·222(`definitions_ok`), fbm 193–194(`dext`·`dloc`)·213–214 읽음 | ✅ 채택: fbm 꼴 |
+| 15. ppm `original_ok` 의 "남은 바이트 0" 을 옮기면 안 됨(F 에 0 아닌 수 필드), 훑기 STR 이 모두 글은 아님(0xf0112fc6 은 0xf0112fc4 포인터 안) | ppm 501 줄 `all(cov[j] or d[j] == 0 …)`; `_check1004codex.out`: 0xf0112fc4 = f0112a5c, 0xf0112fc6 = `*\`; 장치표 0xfefe0000 등 | ✅ 채택: 원본 점검은 기호·포인터 자리 110·실제 글 목록(포인터와 겹치지 않음)으로 |
+| 16. 관문 전부(MH_OBJECT·절·맞춤·이름 겹침·targets_inside·외부→국소 없음·stderr·고정 자리·L1 이유·data_check)를 밝힐 것 | ppm 185–235(`gates`), fbm 141(`reloc_targets`)(`reloc_targets`: L1 local 경로는 절 안을 보지 않음) 읽음 | ✅ 채택: 1004.2 관문 줄 고침 |
+| 17. COMMON 을 원본 `__common` 이름으로 묶는 것은 앞 도구보다 엄함; 크기는 판정 밖임을 밝힐 것 | ppm 231(`COMMON and e and n in original_names`); 계획 1351(크기 기록만); `_check1004codex.out`: `_hostid` 등 다섯은 `__common`, `_fpu_exists` 는 `__data`(가칭 정의로 COMMON 이 되면 엄한 규칙이 다른 이유로 거절) | ⚖️ 부분 채택: 앞 도구 규칙(원본 정의 이름)으로 판정, 원본 절·크기는 기록만 |
+| 18. 스테이지 928→934, 명령 12, EXPECT 6 은 맞으나 run1002.sh 는 NN 을 12 까지만 받음 | `run1002.sh` 3 줄 `0[1-9]|1[0-2]` 읽음 | ✅ 채택: run1004.sh 는 01–15(단위 셋으로 931·6·3 이 됨) |
+| 19. 고정값·`original_ok`·`base_check`·collect-ok·지문·도구 해시를 지키고, manifest 없음도 단정할 것; 상한은 노력 한계 | ccm 288(`base_check`), 320(`assert not os.path.exists(st)` — 디렉터리만) 읽음 | ✅ 채택: 디렉터리와 `.manifest.json` 둘 다 없음 단정; 상한 소진은 "재구성 불가" 가 아님을 결과에 밝힘 |
+| 20. verify1003 지금 54/57, 예측 유지 | 제가 돌린 `_verify1003-now.out` 54/57(BAD 셋: DECISIONS·git·HEAD) | ✅ 사실 |
+
+### 1004.5 결과(2026-12-11; 실기는 컴파일만, 07 불변, 커밋 안 함)
+- **제 잘못 하나**: p01 비교 명령에서 `scratch/p1004/cmp` 디렉터리를 만들기 전에 출력 돌림을 걸어 첫 명령이 셸에서 멈췄습니다(비교는 돌지 않음). 디렉터리를 만든 뒤 같은 비교를 다시 돌렸습니다.
+- **결과**: 되풀이 넷째(p04)에서 세 단위 `fsysmem`·`fpu`·`fsysmemfpu` 가 모두 'supported'(L1 OBJECT_MATCH, 자료 검사 참)이고, 꼴 FM_P 와 S1 이 둘 다 지지됩니다. 바이트는 F+M / P 두 파일과 한 파일을 가리지 못합니다(§995 의 C1–C3 와 같은 처지).
+- **되풀이**(`scratch/p1004/iter.tsv`, 상한 15 중 4 사용; 함수 맞대기 `odis1004.py`, 요약 `show1004.py`):
+  - p01: 원본 바이트에서 쓴 첫 글. 세 단위 모두 `__data` 는 처음부터 원본과 같았고(재배치 110 포함), 함수 열이 달랐습니다.
+  - p02: 머리에서 pcb 안의 레지스터 묶음(+564)·`enum` 형 ftt·부호 없는 `pd_type`; `fill_node` 의 이름 읽기 실패 시 곧바로 돌아감; `fill_modinfo` 꼬리의 세 갈래 if; `fill_machinfo` 의 포인터 지역 변수; `map_dev` 의 `rp = regs` 선언 초기화; `fpu_fork_context` 의 레지스터 묶음 포인터; `fp_runq` 의 while 꼴. `fpu` 가 'supported' 가 되었습니다.
+  - p03: `map_dev` 의 `dp = wkdevs` 선언 초기화, `fill_nodeinfo` 의 case 1 과 case 2 를 따로 둔 몸. 남은 차이는 `map_dev` 안쪽 페이지 고리의 명령 차례뿐이었습니다(참조는 같음).
+  - p04: 페이지 고리를 `prom_map(dp->wk_vaddr + (pg << PGSHIFT), space, phys, NBPG); phys += NBPG; pg++;` 로 바꾸어 모두 맞았습니다.
+- **p04 글**: `head.c` 9a969afe(216 줄), `F.body` 75e016ce(362), `M.body` 7b26db7d(20), `P.body` 3cddffa8(155). 단위 글은 머리와 몸을 바이트째 붙인 것입니다: `fsysmem.c` 457a0f8e(598), `fpu.c` 193697b0(371), `fsysmemfpu.c` c8578782(753). 이름은 모두 가칭입니다.
+- **실기**: 스테이지 `m4p1004-p04-stage` 931(= m3p1003 928 + 3), run `m4p1004-sparc-p04` 명령 여섯 모두 상태 0, stderr 비어 있음. 지문은 p01–p04 모두 앞뒤 같고 m3p1003 post 와 같습니다.
+- **객체**(SHA 앞 8 자리): `fsysmem` 602ca442(`__text` 2,416 B·재배치 329, `__data` 2,920 B·재배치 110, 국소 자료 이름 38), `fpu` 41372761(984 B·100, 107 B·0), `fsysmemfpu` a61db1cb(3,400 B·429, 3,027 B·110). COMMON 은 없습니다.
+- **기록**: `09_validation/reconstruction/m4-sparc-fsm-1004-20261211.json` c8df01e4. 비교를 세 번(p04.json, p04b.json, 기록) 돌려 셋 다 바이트째 같습니다.
+- **도구**: `m4_sparc_fsm.py` 85e29592(598 줄), 시험 `test_m4_sparc_fsm.py` 14071e34(265 줄) 10 OK. 실기 스크립트 `scratch/p1004/run1004.sh` 198fb1f5.
+- **검증**: `scratch/p1004/verify1004.py`(f2e355b7; 프로젝트 도구를 쓰지 않고, 텍스트와 `__data` 를 원본 자리에 놓아 두 절의 재배치 칸을 모두 원본과 맞춤) **48/48**(`_verify1004.out`). 앞 검증기 verify1003 본문은 예측대로 **54/57**(`scratch/p1004/_verify1003-post1004.out`)이고, BAD 셋(DECISIONS 마지막 줄·git·HEAD)은 §1004 작업 전과 같습니다.
+- **남은 것**:
+  - 이름(파일·구조체·필드·정적·이름 없는 두 함수)은 가칭입니다. 국소 자료 이름 38 의 차례는 원본 자리와 같지만 이름은 증명되지 않습니다.
+  - D0 앞 `__data` 95 B(`_fpu_exists`, `_fpu_version`, `_v_*`)의 주인은 아직 열려 있습니다.
+  - 지지된 탐침은 채택이 아닙니다. 07 반영과 그 꼴(FM_P 또는 S1)은 사용자 결정입니다.
+
+## 1005. M4-SPARC-75 — D343 반영: fillsysinfo·memerr·fpu 꼴 FM_P(§1004 p04)를 SPARC 덮어쓰기 새 파일 `fillsysinfo.c`·`fpu.c` 둘로, 머리 주석을 고친 글을 먼저 탐침한 뒤 276 + 2 객체 전체 재컴파일(코딩 전 계획, 2026-12-12; 실기는 컴파일만; §1003 꼴)
+
+### 1005.1 사실(python; `scratch/p1005/facts1005.py` → `_facts.out`, 예측 셈 `scratch/p1005/calc1005.py` → `_calc.out`)
+- **꼴과 이름(권장안)**: 앞선 반영 §996(C2)·§1003(K2)은 두 꼴이 다 맞을 때 이름 묶음대로 나눈 꼴을 골랐습니다. 여기서도 FM_P 를 고릅니다.
+  - `fillsysinfo.c` = 탐침 단위 `fsysmem`(몸 F + M). 이름은 원본 `__data` 0xf0112910 의 sccsid 문자열 `@(#)fillsysinfo.c 1.60 94/01/03 SMI` 를 따릅니다. `sun4m_memerr_init` 이 F 의 정적 장치표를 읽으므로 memerr 쪽은 이 파일에 둡니다(§1004.4). `sun4m_ebe_handler` 는 빈 함수로, 원본 차례대로 그 뒤에 놓입니다.
+  - `fpu.c` = 탐침 단위 `fpu`(몸 P). 원본에 이름 단서가 없으므로 가칭이고, 탐침 경로 이름과 같습니다.
+- **§1004 p04 글**(`scratch/p1004/iter/p04/`; 모두 ASCII, 줄 끝 공백 없음, 모드 664, 기록 1004 의 `source_sha256` 와 같음):
+
+  | 글 | SHA | 줄 | 바이트 |
+  |---|---|---|---|
+  | `parts/head.c` | 9a969afe | 216 | 4,867 |
+  | `parts/F.body` | 75e016ce | 362 | 10,151 |
+  | `parts/M.body` | 7b26db7d | 20 | 244 |
+  | `parts/P.body` | 3cddffa8 | 155 | 3,158 |
+  | `fsysmem.c` | 457a0f8e | 598 | 15,262 |
+  | `fpu.c` | 193697b0 | 371 | 8,025 |
+
+  - 머리: 1–6 줄 탐침 주석("Plan 1004 probe (scratch only): …"), 7 줄 빈 줄, 8 줄 `#import <sys/types.h>`(유일한 import), 216 줄 MARK. 9–215 줄은 매크로·구조체·외부 선언으로, 두 몸이 함께 씁니다(F 쪽 장치·속성 구조체와 P 쪽 fpu 구조체가 섞여 있음).
+  - 탐침 객체(`08_build/runs/m4p1004-sparc-p04/out/`):
+
+    | 단위 | 객체 | 구역(재배치) | stab | 미정의 | COMMON |
+    |---|---|---|---|---|---|
+    | `fsysmem` | `P1004p04__FM__fsysmem.o` 602ca442 | `__text` 2,416(329)·`__data` 2,920(110) | 455 | 18 | 없음 |
+    | `fpu` | `P1004p04__P__fpu.o` 41372761 | `__text` 984(100)·`__data` 107(0) | 252 | 16 | 없음 |
+
+  - 탐침 로그: 명령 00/01(fsysmem)·02/03(fpu). `-M` stdout 318·310 B, 컴파일 stdout 0 B, stderr 모두 0 B. `-M` 첫 줄은 `fsysmem.o: src/src/machdep/sparc/fsysmem.c …`·`fpu.o: src/src/machdep/sparc/fpu.c …` 입니다. 따라서 `fillsysinfo.c` 로 이름을 바꾸면 그 `-M` 로그의 첫 줄 두 낱말이 달라집니다(`fpu.c` 는 같은 경로).
+- **07 자리**: `07_kernel/v183.34/sparc/src/machdep/sparc/`(지금 22 파일). `src/machdep/sparc/fillsysinfo.c`·`fpu.c` 는 sparc·common 덮어쓰기, 07 본 트리, `m3p1003-stage` 어디에도 없습니다. 07 전체에서 `fillsysinfo*`·`fpu.c` 이름의 파일은 없고 `fpu.h` 는 `07_kernel/nextdev/architecture/i386/fpu.h` 하나뿐입니다(무관).
+- **이름 정의**: 바탕 run `m3p1003-cc` 276 객체 가운데 함수 16(이름 없는 둘 포함 가칭)과 자료 29 이름을 정의(SECT·COMMON)하는 객체는 없습니다. 미정의로 부르는 곳: `_fp_ctxp`·`_fp_is_disabled`·`_fp_runq` 각 1 객체, `_mod_info` 2 객체. 07 SPARC·common·본 sparc 글에서 그 이름을 낱말로 쓰는 파일은 `sparc/src/bsd/kern/kern_uname.c`·`sparc/src/machdep/sparc/intr_iom.c` 둘입니다(정의 아님은 바탕 객체 기호로 확인).
+- **바탕 run** `m3p1003-cc`: RUN 550·EXPECT 276, 마지막 `V1003__S4_044__fault_copy.o`, cmd 753f9f88, 주석 줄 1, DONE `m3p1003-cc 550`, FAILED 없음.
+- **스테이지** `m3p1003-stage`: 928, `replaced` 73·`added` 46, 사전 검사 6, manifest 52c23bdf, `test_stage` = `m3p1000-stage`. **관문** 85(plan 1003, 모두 참).
+- **`stage_sparc.py`** 4,191 줄(68744cb8), 허용 계획 72(끝 1003).
+  - 바뀔 옛 줄 다섯: 382(`SPARC_C` 끝 `'src/machdep/sparc/fault_copy.c': 1003}`), 2474(`ts`), 2475(`pre`), 3986(관문 사슬 끝), 4174(허용 계획).
+  - 더할 자리: 머리 설명 §1003 문단(249 줄 둘레) 끝 뒤, `CC1003` 끝(2072 줄) 뒤, `def cmd_cmd` 3841 줄 앞(`precheck_1003` 뒤).
+  - 시험 `test_stage_sparc.py` 4,774 줄(1c8654e7), 시험 95.
+- **문서**: PROVENANCE 1,383 행(9a1f315f), MODIFICATIONS 918 줄(ba2cfcfe), README 줄바꿈 60(e119dde9; 46 번째 항목은 `--plan 1003` 문장으로 끝남), DECISIONS 347 줄(D343 이 마지막).
+- **M4 장부** 514(OBJECT_MATCH 453·CBI 61; 기록 1003 03e8c6e7). 회귀 `scratch/p1003/regress.py` ALL True 111.
+- **예측 셈**(python; `_calc.out`):
+  - `fillsysinfo.c` 텍스트 [0xf0098140, 0xf0098ab0) 2,416 B·10 함수(이름 있는 8), `__data` [0xf0112910, 0xf0113478) 2,920 B(외부 이름 28). `fpu.c` 텍스트 [0xf0098ab0, 0xf0098e88) 984 B·6 함수, `__data` [0xf0113478, 0xf01134e3) 107 B(외부 이름 1; 0xf01134e8 까지 5 B 는 0 채움).
+  - 고지 탐침: 스테이지 930, RUN 4·EXPECT 2.
+  - 반영 스테이지 930·`replaced` 73·`added` 48·사전 검사 6, 관문 86(새 `sparc1003`).
+  - RUN 554·EXPECT 278(새 줄 자리 550–553), 새 열쇠 S4_045(fillsysinfo)·S4_046(fpu).
+  - 장부 528 = OBJECT_MATCH 467(+14: fillsysinfo 쪽 이름 있는 8, fpu 6) + CBI 61. 이름 없는 둘(0xf00981d0 `map_tree`, 0xf0098348 `map_dev`, 가칭)은 주소로 적습니다.
+  - 허용 계획 73, 시험 96, 회귀 112, PROVENANCE 1,385·MODIFICATIONS 920, README 줄바꿈 60.
+  - 앞 검증기 verify1004 본문 예측 **45/48**(BAD 셋: D342 마지막 행, 07 에 두 파일이 생김, git).
+
+### 1005.2 방법(§1003 의 고지 탐침과 반영 꼴, 단위 둘; Darwin 고지와 근거 차이는 없음)
+1. **n01 글**(`scratch/p1005/make_n01.py` → `scratch/p1005/n01/{fillsysinfo,fpu}.c`; 단정 먼저, 쓰기 마지막):
+   - `fillsysinfo.c` = 새 머리 주석 + p04 `head.c` 7–215 줄 + `F.body` + `M.body`.
+   - `fpu.c` = 새 머리 주석 + p04 `head.c` 7–215 줄 + `P.body`.
+   - 머리 주석: 이 프로젝트 저작(D024·D237·D342·D343), 원본 텍스트·`__data` 범위, 원본 바이트에서 씀(참고 글 없음), sccsid 는 원본 `__data` 바이트, 이름 없는 둘(0xf00981d0·0xf0098348)은 파일 정적 `map_tree()`·`map_dev()`, 두 파일이 같은 선언 머리를 그대로 가짐(탐침한 글을 바꾸지 않기 위함), 파일 나눔은 사용자 선택이고 원래 경계는 정해지지 않음, 이름·자리 가칭.
+   - 단정: 두 글에서 주석과 빈 줄을 빼면 p04 단위 글(`fsysmem.c`·`fpu.c`)과 같음(`code()`), 머리 주석 뒤 줄들이 p04 의 해당 줄과 바이트째 같음, ASCII, 줄 끝 공백 없음, MARK·"Plan 1004 probe" 없음, 머리 주석 줄 80 열 이하.
+   - 함수 몸·선언은 한 바이트도 바꾸지 않습니다. 쓰지 않는 선언을 파일마다 덜어내는 것은 하지 않습니다(§1003 처럼 바뀌는 것은 주석뿐).
+2. **고지 탐침**(새 도구 `10_tools/reconstruction/m4_sparc_fsn.py`; fsm 은 바꾸지 않고 그 순수 함수 `gates`·`want_places`·`data_check`·`judge`·`original_ok` 를 탐침 단위 이름 `fsysmem`·`fpu` 로 부름):
+   - `stage n01`: `m3p1003-stage` + 두 글을 `src/machdep/sparc/` 에(`m4p1005-n01-stage`, 928 + 2 = 930). 스테이지 디렉터리와 `.manifest.json` 이 둘 다 없음을 먼저 단정합니다.
+   - `cmd n01`: 명령 넷과 EXPECT 둘. 얼린 `m4p1004-sparc-p04.cmd` 의 RUN 0–3 에서 출력 낱말(`P1004p04__X__u.o` → `N1005n01__X__u.o`)과, `fsysmem` 쪽만 원본 경로 낱말(`src/src/machdep/sparc/fsysmem.c` → `…/fillsysinfo.c`, `-M` 줄과 컴파일 줄에서 각 한 번)이 바뀌고 다른 낱말은 같음을 단정합니다. 출력 이름은 `N1005n01__FM__fillsysinfo.o`·`N1005n01__P__fpu.o`. 합친 단위 줄은 넣지 않습니다.
+   - 실기 `scratch/p1005/runn01.sh`(`scratch/p1003/runn01.sh` 꼴; LOCK·gnfsd 검사, 지문 기준 `08_build/artifacts/m4p1004/p04-tools-post.txt`).
+   - `compare n01` 두 번(바이트째 같아야 함). 단위마다: fsm 판정 'supported'(관문 참, L1 OBJECT_MATCH, `data_check` 참), 코드 뷰(`m4_sparc_ckd.obj_view(...)[0]`; 절 바이트·재배치·비 stab 기호)가 p04 탐침 객체와 같음, `-M` 로그가 p04 로그와 같음(`fillsysinfo` 는 첫 줄의 `fsysmem.o`·`fsysmem.c` 두 낱말만 `fillsysinfo.o`·`fillsysinfo.c` 로 바꾼 것과 바이트째 같음, `fpu` 는 그대로 같음), 컴파일 stdout·stderr 빔, 상태 0. 파일째 같음과 stab 차이는 기록만.
+   - 기록 `09_validation/reconstruction/m4-sparc-fsn-1005-20261212.json`. 조건이 하나라도 거짓이면 멈추고 보고합니다(글을 되풀이로 고치지 않음).
+3. **07 기록**(`scratch/p1005/write1005.py`; 단정 먼저, 보존본 다음, 쓰기 마지막):
+   - 새 파일 둘 = n01 바이트 그대로(모드 644).
+   - PROVENANCE 두 행(7 칸, 둘 다 `authored`): 근거 칸 D024(원본 바이트에서 씀, 참고 글 없음)·새 SPARC 전용 파일·D237·D342·D343; 출처 `(none; written from the original bytes)`; 고지 칸 이 프로젝트 저작(D024, D027), sccsid 는 원본 `__data` 바이트(§934·§964 꼴), 이름·자리 가칭; 바뀐 것 칸에 원본 범위, 함수 차례, 이름 없는 둘, §1004 p04·§1005 n01 판정, 공유 선언 머리, 나눔은 사용자 선택, 파일 SHA; 기록 칸 기록 셋(§1004 탐침·§1005 고지 탐침·§1005 반영)과 06 기록.
+   - MODIFICATIONS 두 행(`| 2026-12-12 | `, `plan 1005 (D342, D343)`).
+   - 06 기록 `06_reconstruction/evidence/sparc-fillsysinfo_fpu.md`(새 파일): 원본 범위, 함수별로 바이트에서 찾은 형태(§1004.5 의 되풀이: 장치표 플래그 낱말 읽기, `fill_node` 의 곧바로 돌아감, case 1·2 를 따로 둔 몸, 부호 없는 switch, pcb 레지스터 묶음 포인터, while 꼴, 페이지 고리 문장 차례), 자료 배치(sccsid, 외부 이름 28·1, 국소 정적 38, 문자열 차례), 판정 기록 링크. 근거 차이 파일은 만들지 않습니다(참고 글 없음).
+   - README: 46 번째 항목 끝에 한 문장(줄바꿈 60 그대로; 앞 토큰 67 개(§1003 의 64 + 새 셋)는 각 한 번 그대로, 새 경로 둘·`--plan 1005` 각 한 번).
+4. **`stage_sparc.py`**(더하기만; 바뀐 옛 줄 다섯 [382, 2474, 2475, 3986, 4174]):
+   - 머리 설명 §1005 문단, `SPARC_C` 두 항목(1005), 상수 `STAGE_1003`·`STAGE_1003_SHA`(52c23bdf…)·`FS1005 = {경로: SHA}`, `precheck_1005`(`precheck_1003` 꼴, 2 × 3 = 6), 사슬 `ts`·`pre`(맨 앞), 관문 `(1003, STAGE_1003)`(86, 새 `sparc1003`, 조건 `PLAN >= 1005`), 허용 계획 1005.
+   - 시험 `test_precheck_1005`(95 → 96; 그 안의 `SPARC_C` 항목 수 단정은 85 → 87, 관문 수 86 과 다름). 고치기 스크립트 `scratch/p1005/edit_stage1005.py` 는 difflib 로 바뀐 옛 줄을 단정합니다(`--dry` 먼저).
+5. **스테이지** `m3p1005-stage` 예측 930·`replaced` 73·`added` 48, 사전 검사 6. `stage_sparc.py` 는 디렉터리만 막고 manifest 는 늘 쓰므로(2448·2480 줄), 돌리기 전에 `m3p1005-stage` 디렉터리와 `.manifest.json` 이 둘 다 없음을 밖에서 단정합니다(1005.4). 바탕 `m3p1003-stage` 와 비교해 새 경로 둘만 더해져야 합니다. **관문** 86.
+6. **명령** `m3p1005-cc`: `m3p1003-cc` 줄(`V1003__` → `V1005__`, 출력 낱말만) 다음에 n01 탐침 명령 넷을 붙이고, 컴파일 줄의 출력만 `N1005n01__FM__fillsysinfo.o` → `V1005__S4_045__fillsysinfo.o`, `N1005n01__P__fpu.o` → `V1005__S4_046__fpu.o` 로 바꿉니다. 탐침 줄은 얼린 `m4p1005-sparc-n01.cmd` 와 같음을 먼저 단정합니다. RUN 554·EXPECT 278.
+7. **실기** `scratch/p1005/run1005.sh`(`scratch/p1003/run1003.sh` 꼴; 바꿀 자리는 diff 로 확인, `scratch/p1005/run1005-vs-1003.diff`). 지문 기준 `08_build/artifacts/m4p1005/n01-tools-post.txt`.
+8. **반영 비교**(두 번 같음; 기록 `09_validation/reconstruction/m4-sparc-fs-adopt-20261212.json`; 새 도구 `m4_sparc_fsadopt.py` 는 `m4_sparc_ccadopt.py` 를 바탕으로, 차이는 `scratch/p1005/fsadopt-vs-ccadopt.diff`):
+   - 276 객체가 `m3p1003-cc` 와 파일째 같고, 명령 0–549 의 상태·로그가 같아야 합니다.
+   - 새 객체 둘: 코드 뷰가 n01 탐침 객체와 같고 p04 탐침 객체와도 같음, `-M`·컴파일 로그가 n01 로그와 바이트째 같고 stderr 빔, 상태 `['0', '0']`, COMMON 없음, fsm 판정 'supported'(관문·L1 OBJECT_MATCH·`data_check`).
+   - `__bss` 가 없으므로 §1003 의 `__bss` 분류와 `bss_set`(앞 후보 35)은 쓰지 않습니다. 대신 바탕 run 에서 `__bss` 가 비지 않은 객체(지금 36, 접두를 뗀 이름)와 반영 run 의 그것이 같음(새 객체 둘은 `__bss` 없음)을 `cohort_ok` 의 조건으로 넣습니다(1005.4).
+   - 받아들임 열쇠: global·stage·gates·run·cohort·units·provenance·modifications·readme·decision·note(06 기록이 두 파일 SHA 와 반영 기록을 한 번씩 적음), 모두 참이어야 합니다. 고정값: 기록 1004·n01·1003, 탐침 객체 넷, 지문.
+   - **M4 장부** 514 → 528(OBJECT_MATCH 467·CBI 61; 이름 없는 둘은 주소로). 장부는 받아들임 열쇠가 모두 참일 때만 더합니다(§1003 도구는 `units_ok` 로 더했음; 1005.4).
+   - 판정이 거짓이면 두 새 도구(`fsn`·`fsadopt`)는 기록을 쓴 뒤 종료 1 로 끝납니다(§1003 도구는 0 으로 끝났음; 1005.4). 07 쓰기 스크립트는 n01 기록의 판정·단위별 조건을 단정합니다.
+9. **시험·회귀·검증**
+   - **시험** `test_m4_sparc_fsn.py`·`test_m4_sparc_fsadopt.py`(음성 사례: 탐침 줄의 경로·출력 이름, 합친 단위 줄이 섞임, `-M` 로그 이름 바꿈이 두 낱말 밖으로 번짐, 받아들임 열쇠 하나 거짓, 장부 셈).
+   - **회귀**: 111 + §1003 반영 비교 = 112. `scratch/p1003/regress.py` 를 `scratch/p1005/regress.py` 로 옮기고 새 일 `('m4_sparc_ccadopt.py', 'compare', 1003)`, 출력 `scratch/p1005/re%d.json`, 기준 `scratch/p1003/re%d.json`(925 의 따로 기준도 p1003), 앞 예외 유지. plan 1003 기록은 고지·반영 둘이고 `scratch/p1003/re1003.json` 은 없으므로, 1003 의 기준은 반영 기록 `m4-sparc-cc-adopt-20261211.json` 으로 밝혀 둡니다(유일 기록 대체로는 None 이 됨; 1005.4). 도구 칸 차이는 `stage_sparc.py` 만 허용, `ALL True 112` 가 아니면 종료 1.
+   - **독립 검증** `scratch/p1005/verify1005.py`: verify1004 의 Mach-O 읽기·재배치 평가를 옮기고 프로젝트 도구는 쓰지 않습니다. 반영 객체 둘의 텍스트·`__data` 재배치를 원본 자리에서 풀어 원본과 같음, 07 글 = n01 글, 문서 행·06 기록·README 문장·스테이지·관문·명령·바탕 객체 276 파일째 같음·로그·기록·장부를 봅니다.
+   - **앞 검증기**(D246) verify1004 본문 예측 **45/48**.
+
+### 1005.3 하지 않는 것
+- 링크·부팅·커밋은 하지 않습니다. 합친 단위 `fsysmemfpu.c` 는 07 에 두지 않습니다.
+- p04 의 함수 몸·선언은 한 바이트도 바꾸지 않습니다(바뀌는 것은 머리 주석과 MARK 뿐). 파일 이름 `fsysmem` → `fillsysinfo` 는 경로만 바꿉니다.
+- 앞 기록·도구·검증기(`m4_sparc_fsm.py`·`m4_sparc_ccadopt.py` 포함)는 바꾸지 않습니다.
+- n01 이 p04 와 코드 뷰가 다르면 07 에 쓰지 않고 멈춥니다.
+- D0 앞 `__data` 95 B(`_fpu_exists`·`_fpu_version`·`_v_*`)의 주인과 미정의 이름(`_prom_*`·`_fp_emulator` 등)의 정의는 이 계획 밖입니다.
+
+### 1005.4 codex 교차검토(gpt-6.1-sol, 읽기 전용, 1005.1–1005.3 코딩 전) 판정과 계획 고침
+- **제 잘못 셋**: (1) D343 행과 1005.1 에 "memerr 두 함수가 장치표를 읽음" 이라 적었으나 `sun4m_ebe_handler` 는 빈 함수입니다(`M.body` 8 줄이 `wkdevs[1]` 을 읽고, 18–20 줄 `sun4m_ebe_handler` 는 몸이 빔) — 두 곳을 고쳤습니다(보존본 `DECISIONS.md.before-d343fix`). (2) n01 스테이지에는 manifest 사전 단정을 적고 반영 스테이지에는 빠뜨렸습니다(§1003.4 12 번에서 이미 채택한 것). (3) `_facts.out` 을 D343 을 적기 전에 뽑아 DECISIONS 를 346 줄로 남겼습니다 — 다시 돌립니다.
+
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1. ccn 은 `supported_n01` 이 거짓이어도 기록을 쓰고 정상 종료, ccadopt 도 `accepted` 거짓에 종료 1 이 없음; 장부는 `units_ok` 로 더함 | `m4_sparc_ccn.py:275`, `m4_sparc_ccadopt.py:420·443`(grep), 두 `main()` 열람(종료 코드 없음) | ✅ 채택: 새 도구는 거짓이면 종료 1, 장부는 받아들임 뒤에만 |
+| 2. 반영 스테이지의 manifest 사전 단정이 빠짐 | `stage_sparc.py` 2448(`assert not os.path.exists(stage)`)·2480(`json.dump(man, open(stage + '.manifest.json', 'w'))`) 열람, 계획 1521 줄(§1003.4 12 번) 열람 | ✅ 채택: 1005.2-5 고침 |
+| 3. 비지 않은 `__bss` 집합 검사를 받아들임 열쇠에 넣을 것; 지금 36(35 아님) | python: `m3p1003-cc` 276 객체 중 `__bss` 크기 > 0 은 36, 그중 `V1003__S4_043__machine_clock.o` 포함 | ✅ 채택: `cohort_ok` 조건, 36 |
+| 4. `_facts.out` 이 D343 전 것(346·2ab1fae2) | `_facts.out` J 절 346 확인, 지금 DECISIONS 347 줄 | ✅ 채택(제 잘못 3) |
+| 5. 1005.1 사실·셈 모두 맞음 | 제 `facts1005.py`·`calc1005.py` 출력과 같음; README 토큰 67 개 각 한 번은 제가 python 으로 따로 셈 | ✅ 사실 |
+| 6. FM_P·이름은 D333·D341·D343 와 sccsid 로 뒷받침; 단 ebe_handler 는 빈 함수 | `DECISIONS.md` 337(D333 C2 = consconf.c + dma.c)·347 줄, `M.body` 열람 | ⚖️ 부분: 꼴·이름 유지, 표현 고침(제 잘못 1) |
+| 7. 공유 선언 머리는 저장 정의를 늘리지 않음; 이름 바뀐 -g 출력은 n01 로 확인해야 함 | `head.c` 열람(매크로·형·extern·원형뿐), 계획 1005.2-2 가 이미 코드 뷰 같음을 조건으로 둠 | ✅ 사실(계획 그대로) |
+| 8. 명령 바꿈 자리 맞음; fillsysinfo `-M` 로그는 318 → 326 B, fpu 310 그대로; 키 `fsysmem` 과 파일 이름 구분 | python: p04 `00.out` 318 B 에서 `fsysmem` 2 번, 첫 줄 앞머리 바꿈 뒤 326 B | ✅ 사실: 앞머리 고정 바꿈(한 번)과 나머지 바이트째 같음을 단정 |
+| 9. 스테이지 고침 맞음; 단 시험의 `SPARC_C` 수 단정은 85 → 87 | `test_stage_sparc.py:4716` `== 85` 열람 | ✅ 채택: 1005.2-4 에 적음 |
+| 10. 회귀 112 맞음; plan 1003 기록이 둘이라 기준 대체가 None 이 됨 | `scratch/p1003/regress.py` 117–118 줄(`ref_p` 없으면 `len(recs[plan]) == 1` 일 때만), 106 줄(925 기준 p1000), 기록 1003 둘(ccn·cc-adopt) | ✅ 채택: 1003 기준을 반영 기록으로 밝힘 |
+| 11. verify1004 지금 47/48, 반영 뒤 45/48(332·339·343 줄) | 제가 돌림: 47/48(D343 때문) | ✅ 사실 |
+| 12. 앞으로 만들 도구·컴파일은 검증 못함 | — | ⏭️ 실행으로 확인 |
+
+- 이 표의 파일:줄 인용 17 개는 python 으로 그 줄의 글과 대조했습니다. 처음 적은 두 곳(`M.body` 5·17, `regress.py` 115–116)이 틀려 위처럼 고쳤습니다.
+
+### 1005.5 결과(2026-12-12; 실기는 컴파일만, 커밋 안 함)
+- **제 잘못 여섯**(모두 결과 전에 바로잡음, 파일을 잘못 쓴 것은 없음):
+  - 06 기록 초안에 `for (; dp->wk_name; dp++)` 고리와 레지스터 포인터를 `map_wellknown_devices` 의 것으로 적었습니다. p04 `F.body` 95·101 줄을 열어 보니 `map_dev` 의 것이어서, 쓰기 전에 고쳤습니다.
+  - `runn01.sh` 를 sed 로 만들 때 머리 주석 줄이 바뀌지 않았습니다(`n01` 이 글자 그대로 있음). python 으로 그 줄을 고쳤고, `1003` 이 남지 않음을 단정했습니다.
+  - `run1005.sh` 를 만드는 스크립트의 바꿀 자리 수를 5 로 적었는데 8 이 맞았습니다. 고친 뒤에는 남은 `1003` 검사가 제가 새로 쓴 머리 줄("the 276 m3p1003-cc objects")에 걸렸습니다. 두 번 다 파일을 쓰기 전에 멈췄고, 머리 줄을 빼고 검사하도록 고쳤습니다.
+  - `test_m4_sparc_fsn.py` 에 뜻 없는 단정 한 줄을 썼다가 실행 전에 지웠습니다.
+  - `m4_sparc_fsadopt.py` 의 `PROBE_OBJ` 에 기록을 읽기 전 자리 채움 값을 썼습니다. 비교 전에 n01 기록의 객체 SHA(fde69e90·17bc856e)로 바꿨습니다.
+  - fsn 의 줄 유도를 `10_tools/reconstruction` 에서 돌려 상대 경로 오류가 났습니다. 저장소 뿌리에서 다시 돌렸습니다.
+- **n01 글**(`scratch/p1005/make_n01.py`): `fillsysinfo.c` f40810ff(609 줄, 15,958 B), `fpu.c` c64b6654(377 줄, 8,404 B). 주석과 빈 줄을 빼면 p04 단위 글과 같고, 머리 주석 뒤는 p04 글(MARK 줄을 뺀 것)과 바이트째 같습니다.
+- **고지 탐침**(`m4_sparc_fsn.py` 8c102f69, 시험 `test_m4_sparc_fsn.py` 6 OK):
+  - 스테이지 `m4p1005-n01-stage` 930, run `m4p1005-sparc-n01` 의 명령 넷 모두 상태 0, 지문 = m4p1004 p04.
+  - 비교 두 번 바이트째 같음. 기록 `m4-sparc-fsn-1005-20261212.json` 1ba1f982.
+  - `supported_n01` 참. 두 단위 모두 'supported'(OBJECT_MATCH, `__data` 검사 참)이고, p04 와 코드 뷰·로그가 같습니다. fillsysinfo 의 `-M` 출력은 앞머리만 바뀌어 318 → 326 B 입니다.
+  - 파일은 p04 와 다릅니다(stab 차이 328·140; 줄 번호와 파일 이름의 디버그 항목뿐).
+- **07**(`scratch/p1005/write1005.py`, 단정 먼저·보존본 다음·쓰기 마지막):
+  - 새 파일 둘 = n01 바이트 그대로, 모드 644.
+  - PROVENANCE 1,383 → 1,385(둘 다 `authored`), MODIFICATIONS 918 → 920, README 줄바꿈 60 그대로(46 번째 항목 끝에 한 문장).
+  - 06 기록 `06_reconstruction/evidence/sparc-fillsysinfo_fpu.md`(2e5dd28d). 참조 글이 없으므로 근거 차이 파일은 없습니다.
+- **`stage_sparc.py`** 4,191 → 4,218 줄(3b7e82ed). 바뀐 옛 줄은 [382, 2474, 2475, 3986, 4174] 입니다. `test_stage_sparc.py` 는 4,774 → 4,847 줄(a9a8cc35)이고, 시험 96 OK 입니다.
+- **스테이지** `m3p1005-stage`: 만들기 전에 디렉터리·manifest·g1x 경로가 없음을 밖에서 단정했습니다(1005.4). 930·`replaced` 73·`added` 48, 사전 검사 6/6, manifest 345b3c2b. **관문** 86 모두 참(새 `sparc1003`).
+- **새 도구** `m4_sparc_fsadopt.py`(3cd15369; 앞 도구와의 차이 `scratch/p1005/fsadopt-vs-ccadopt.diff` 535 줄)와 시험 `test_m4_sparc_fsadopt.py`(10 OK).
+- **명령** `m3p1005-cc.cmd`(781f5e99): RUN 554·EXPECT 278.
+- **실기** `run1005.sh`: 지문은 앞뒤 같고 = m4p1005 n01. DONE 554, 상태 554 개 모두 0.
+- **반영 비교**(두 번 바이트째 같음; 기록 `m4-sparc-fs-adopt-20261212.json` 5b232208 = `fs1.json`; 종료 0):
+  - 받아들임 열쇠 열하나와 `accepted` 가 참입니다.
+  - 276 객체는 `m3p1003-cc` 와 파일째 같고, 명령 0–549 의 로그·상태가 같습니다. `__bss` 가 비지 않은 객체는 두 run 모두 같은 36 이고, 새 객체 둘에는 `__bss` 가 없습니다.
+  - 새 객체 둘은 n01 탐침 객체와 파일째 같고, 코드 뷰는 p04 객체와도 같으며, 로그는 n01 로그와 같습니다. COMMON 은 없습니다.
+  - 두 단위 모두 'supported'(L1 OBJECT_MATCH, `__data` 검사 참).
+  - **M4 장부** 514 → 528(OBJECT_MATCH 467·CBI 61). 이름 없는 정적 둘(0xf00981d0 `map_tree` 376 B, 0xf0098348 `map_dev` 504 B)은 주소로 따로 적었습니다.
+- **회귀** `scratch/p1005/regress.py`: ALL True 112(새 일 1003 은 반영 기록과 대조; 도구 칸 차이는 `stage_sparc.py` 뿐, 925·929 특례 예측대로).
+- **독립 검증** `scratch/p1005/verify1005.py`(eca5e92b; 프로젝트 도구를 import 하지 않음): 53/53.
+  - 새 객체 둘의 텍스트와 `__data` 의 모든 재배치 칸을 원본 자리에서 따로 계산해 맞췄습니다(fillsysinfo `__data` 110, fpu 0).
+- **앞 검증기**(D246) verify1004 본문: **45/48**, 예측과 같습니다. BAD 는 셋(마지막 결정 행이 이제 D343, 07 새 파일, git)입니다(`scratch/p1005/_verify1004-post1005.out`).
+- **아직 하지 않은 것**: 커밋. D0 앞 `__data` 95 B(`_fpu_exists`·`_fpu_version`·`_v_*`)의 주인과 미정의 이름의 정의. 파일·구조체·필드·정적 이름은 모두 가칭입니다.
