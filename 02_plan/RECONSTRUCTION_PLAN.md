@@ -1246,3 +1246,310 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 | D181 은 m68k 에 대한 결정 | `DECISIONS.md` D181 열람 | ✅ 정정 |
 | SS-20 `/mach_kernel` 해시 | 내 python(`ik.UFS`) | ✅ |
 | §783·§785 교훈을 좁힐 것 | 해당 절 내용(§783.1, §785.8) | ✅ 정정 |
+
+## 1001. M4-SPARC-71 — D339: 시계·복사 조각(행 sparc-272–281)의 나눔 조사(읽기 전용, 2026-12-11; 07 불변, 실기 run 없음; §983 꼴)
+
+### 1001.1 사실(python; `scratch/p1001/facts1001.py` → `_facts.out`(항목마다 호출·자료 대상·명령 꼴, 밖에서 들어오는 호출, 자료 낱말), `facts1001b.py` → `_factsb.out`(`fillsysinfo.c` 묶음 앞뒤 자료 기호·글과 주인, bss 대상, `alu` 꼴 참조), `facts1001c.py` → `_factsc.out`(bss [0xf0131250, 0xf01314a0) 로 가는 모든 참조와 풀이), `facts1001d.py` → `_factsd.out`(텍스트 차례·주인, `_v_*` 낱말과 사용자, `__const` 대상), `facts1001e.py` → `_factse.out`(자료 낱말, 다시 기준 잡기를 한 번 따른 참조), 셈 `calc1001.py` → `_calc.out`; 주인 객체는 run `m3p1000-cc` 의 274 객체(EXPECT 줄) 기호로 셈)
+- **조각**: §997 기록의 조각 0, 텍스트 [0xf0097744, 0xf0098e88) 5,956 B. §962 항목 40 개(크기 합 5,956 B, 이어져 있음, 모두 `save` 하나·`jmpl %i7+8` 과 `restore` 로 끝남; `_copywithin`·`_copyinmsg`·`_copyoutmsg` 셋은 값을 옮기는 `restore`)이고 이름 없는 항목은 셋(0xf0097ab4 176 B, 0xf00981d0 376 B, 0xf0098348 504 B)입니다. 앞은 받아들인 `_checksum_16`(§948), 뒤는 받아들인 `_in_cksum`(§953)입니다. M4 의 남은 텍스트 129,860 B(§997 의 134,336 B − §1000 의 4,476 B)의 4.6 % 입니다.
+- **받아들인 이웃의 텍스트 차례**: `vol`(0xf00936ac) → `kdp`(0xf0094288) → `miniMonMachdep`(0xf00947cc) → `APM`(0xf00948ac) → `midasm`(0xf0094940) → `checksum_16`(0xf00976e4) → 이 조각 → `in_cksum`(0xf0098e88) → `intr_iom`(0xf0099020). `APM`·`midasm`·`checksum_16` 객체에는 `__data` 가 없습니다.
+- **텍스트의 다섯 부분**(경계는 아래 자료·이름 단서로 나눈 것이며 원래 파일의 증명이 아님):
+
+| 부분 | 텍스트 | 크기 | 항목 | 행 |
+|---|---|---|---|---|
+| 시계 | [0xf0097744, 0xf0097cdc) | 1,432 B | 15(이름 없음 1: 0xf0097ab4) | sparc-272–278 |
+| 복사 | [0xf0097cdc, 0xf0098140) | 1,124 B | 9 | sparc-279–280 |
+| fillsysinfo | [0xf0098140, 0xf0098a44) | 2,308 B | 8(이름 없음 2) | sparc-281 |
+| memerr | [0xf0098a44, 0xf0098ab0) | 108 B | 2 | sparc-281 |
+| fpu | [0xf0098ab0, 0xf0098e88) | 984 B | 6 | sparc-281 |
+
+- **시계**(`_sparc_hardclock`·`_hardclock_init`·`_statclock_init`·`_us_spin`·`_us_spin_calibrate`·`_clock_timer_init`·`_clock_value`·`_set_clock`·`_clock_attributes`·`_timer_attributes`·`_set_timer_expire_func`·`_set_timer`·이름 없음·`_event_set_ts`·`_event_get`):
+  - 07 x86 `07_kernel/src/machdep/i386/machine_clock.c` 의 정의 15 개 가운데 11 개가 이름이 같고 차례도 같습니다(x86: `system_timer_dispatch`, `hardclock_init`, `statclock_init`, `machine_hardclock`, `us_spin_calibrate`, `clock_timer_constant`, `clock_timer_init`, `clock_value`, `set_clock`, `clock_attributes`, `timer_attributes`, `set_timer_expire_func`, `set_timer`, `system_time_stamp`, `event_get`). m68k `machine_clock.c` 와는 9 개가 같습니다. `_us_spin` 의 §962 키는 x86 `machdep.c` 이지만 SPARC 에서는 시계 함수들 사이에 있습니다.
+  - `__bss`: 쓰는 자리는 0xf0131468(8 B, `ldd`/`std`), 0xf0131478(8 B), 0xf0131480(8 B; +4 를 `ld`), 0xf0131488(8 B), 0xf0131490(4 B), 0xf0131494(4 B)이고 이름 기호는 없습니다. 쓰는 자리는 40 B 이고, 그 둘레 [0xf0131468, 0xf0131498) 48 B 는 §994 kdp 의 추론 구간 [0xf0131268, 0xf0131468) 의 끝과 §964 `machdep` 의 추론 구간 시작 0xf0131498 사이입니다. 가운데 0xf0131470–0xf0131478 의 8 B 는 쓰는 자리가 없어, 시계 객체의 쓰지 않는 변수인지, 맞춤 틈인지, 다른 객체의 것인지 열려 있습니다.
+  - 첫 훑기가 낸 0xf0131404(kdp 구간 안)는 잘못 읽은 것입니다: 이름 없는 0xf0097ab4·`_event_set_ts`·`_event_get` 은 `or %o1,128,%o1` 로 기준을 0xf0131480 으로 바꾼 뒤 `ld [%o1+4]` 를 하므로 실제 주소는 0xf0131484 입니다(`_factsc.out` 풀이). 그래서 §994 의 bss 추론과 부딪히지 않습니다.
+  - `__const`: `_clock_attributes`(둘)·`_timer_attributes`(하나)가 [0xf00f4fc8, 0xf00f4ff8) 의 16 B 셋(`ffffffff ffffffff 00000000 00989680`, `… 3b9aca00`, `… 00989680`)을 씁니다. 앞은 §994 kdp 의 `__const` [0xf00f4e68, 0xf00f4fc8)(352 B) 끝, 뒤는 `_NSPanel`(0xf00f4ff8) 입니다. 세 값의 시작은 모두 8 B 맞춤이고 16 B 맞춤은 아닙니다(주소 % 16 = 8). 쓰는 함수가 시계 함수라는 것이지 주인이 증명된 것은 아닙니다. 그 사이 텍스트 차례의 객체(`miniMonMachdep`·`APM`·`midasm`·`checksum_16`)에는 `__const` 가 없습니다.
+  - `__data`: 자기 자료를 쓰는 자리는 없습니다. `_tick`·`_time`(받아들인 `mach_clock.o` 가 정의)만 씁니다.
+- **복사**(`_lbcopytoz`·`_copyinstr`·`_copywithin`·`_copystr`·`_copyoutstr`·`_copyin`·`_copyinmsg`·`_copyout`·`_copyoutmsg`):
+  - 참조 Darwin 0.1 `kernel/machdep/ppc/fault_copy.c` 에 아홉 이름이 모두 정의되어 있습니다(그 파일의 차례는 `…copyin`, `copyout`, `copyinmsg`, `copyoutmsg` 로 SPARC 의 `copyin`, `copyinmsg`, `copyout`, `copyoutmsg` 와 한 곳이 다름; 그 파일에는 `safe_bcopy`·`safe_bzero`·`copy_for_kdp*` 도 있음). 07 x86 `07_kernel/src/machdep/i386/fault_copy.c` 에도 `lbcopytoz` 를 뺀 여덟 이름이 정의되어 있습니다(283–480 줄, `int copyin(` 꼴). 두 글 모두 내용은 아직 보지 않았습니다(이름만 셈).
+  - 자기 `__data`·`__bss`·`__const` 를 쓰는 자리는 없습니다. `_page_size`(받아들인 `vm_resident.o`), 공통 `_active_threads` 를 씁니다. 직접 호출 자리는 조각 밖에서 `_copyin` 56·`_copyout` 70 곳이고, 조각 안의 `_copyinmsg`·`_copyoutmsg` 에서 하나씩 더 있습니다(호출 자리 수이며 부르는 함수 수가 아님).
+- **fillsysinfo·memerr·fpu**:
+  - `__data` 의 SCCS 글 `@(#)fillsysinfo.c 1.60 94/01/03 SMI`(0xf0112910, §962 묶음 3)이 시작이고, 묶음 3 의 텍스트 구간 시작이 `_map_wellknown_devices`(0xf0098140) 입니다(§962 의 텍스트 구간은 그 묶음 자료를 쓰는 항목의 둘레이므로 객체 경계의 증명은 아님).
+  - 자료 차례: SCCS 글 → `_sbus_numslots`·`_sbus_basepage`·`_sbus_slotsize`·`_mach_info`·`_iommu_info`·`_mmc_info`·`_mod_info`·`_sysname`·`_modname`·`_mcname`·`_obpctx`·`_obp_mailbox`·`_debug_fillsysinfo`·`_psname`…`_pscpu`(이름 글 배열) → 함수 본문 글(`required device %s not mapped\n` 등) → 장치 설명 표 [0xf01133f8, 0xf0113470)(20 B 여섯: `memory-controller`·`eccmemctl`·`parmemctl`·`iommu`·`cpu`·`processor`; `_fill_node` 가 80 B·40 B 두 표로 씀) → `_report_ce`(1)·`_efervalue`(0x101)(0xf0113470; `_sun4m_memerr_init` 가 씀) → `_fp_ctxp`(0xf0113478; fpu 함수들이 씀) → 글 `Can't allocate FPU context structure!`(`_fpu_ctxalloc`)·`fp_traps: bad ftt`(`_fp_traps` 가 분기 지연 칸의 `sethi` 와 `_panic` 호출 지연 칸의 `or` 로 만듦; 흐름을 보지 않는 훑기는 놓침)·`fp_disabled: no FPU but EF bit set`(`_fp_is_disabled`) → 0 채움 → 0xf01134e8 `in_cksum.c` SCCS 글(받아들인 `in_cksum` 의 자료).
+  - 셈: fillsysinfo 자료 [0xf0112910, 0xf0113470) 2,912 B, memerr 자료 8 B, fpu 자료 [0xf0113478, 0xf01134e8) 112 B(글 끝 0xf01134e3 뒤 0 채움 포함). `__bss` 는 쓰지 않습니다. `__common` 은 `_hostid`(밖 `_gethostid`·`_sethostid` 도 씀)·`_utimersp`(밖 `_setcpudelay`)·`_fptraprp`(밖 `_syncfpu`)·`_active_threads` 등입니다.
+  - 밖 자료: `_small_4m`(묶음 6 `mb_machdep.c`, 이름 없음 0xf0098348 이 읽음)·`_beval`(묶음 8 `trap.c`, `_fp_traps` 가 읽음)은 받아들이지 않은 다른 객체의 자료입니다.
+  - `__data` 의 `_v_memerr_init`·`_v_ebe_handler` 가 `_sun4m_memerr_init`·`_sun4m_ebe_handler` 를 가리킵니다(이 조각을 가리키는 자료 낱말은 이 둘뿐).
+- **주인을 정할 수 없는 자료 [0xf01128b1, 0xf0112910)(95 B)**: 받아들인 `miniMonMachdep` 의 자료(0xf01128a0, 17 B) 끝과 `fillsysinfo.c` SCCS 글 사이입니다. 0 23 B 뒤 `_fpu_exists`(0xf01128c8, 값 1; +4 는 0)·`_fpu_version`(0xffffffff)·`_v_get_sysctl`…`_v_init_all_fsr`(14 낱말, `midasm` 의 `_sun4m_*` 어셈블리 함수와 이 조각의 둘, `_sun4m_l15_async_fault` 를 가리킴)·0 4 B 입니다. `_fpu_exists` 는 이 조각의 fpu 함수 셋과 밖의 `_fp_disabled`·`_fpu_probe` 가 씁니다. `_v_*` 는 대개 같은 이름에서 `v_` 를 뺀 밖의 함수가 읽지만, `_set_diagmesg`(0xf00970f8 `ld [%o5+224]`)는 `_v_get_diagmesg` 를 읽고 `_v_set_diagmesg` 를 읽는 곳은 찾지 못했으며, `_p4m35_sys_setfunc`·`_p4m50_sys_setfunc`·`_p4m690_sys_setfunc` 가 `_v_get_sysctl` 의 주소를 만듭니다. 0 23 B 가운데 7 B 는 8 B 맞춤의 틈일 수 있어(다음 8 B 자리 0xf01128b8), 객체가 가진 자료는 88 B 이하입니다. 링크 차례가 텍스트 차례와 같다면 시계·복사·fillsysinfo(SCCS 글 앞에 정의)가 후보입니다. 다만 이것이 전부는 아닙니다: 텍스트 없는 자료만의 객체, 받아들인 `APM`·`midasm`·`checksum_16` 이 원본에서 쓰지 않는 전역 자료를 가졌을 가능성(받아들인 객체의 비교는 그런 자료를 보지 못함)도 남습니다. 바이트로는 정할 수 없습니다.
+- **잡음과 훑기의 한계**: `alu` 꼴(비교·자리옮김) 참조 40 개(`_factsb.out` 끝; `subcc` 33·`srl` 3·`andcc` 2·`sll` 2)는 모두 그 사이에 레지스터가 다시 쓰인 자리라, 훑기가 낸 대상 주소는 거짓입니다(그 피연산자가 다른 포인터일 수는 있음). 이름이 `_panel_req_port+…`·`_mod_info+412`·`_cnt+64` 따위로 나오는 것이 이것입니다. 훑기는 흐름을 보지 않고 낡은 레지스터 값을 주소·메모리 꼴에도 그대로 쓰므로(0xf0131404, `fp_traps: bad ftt` 가 그 예), 이 절의 "찾지 못함" 은 훑기 결과이고 없다는 증명이 아닙니다.
+
+### 1001.2 나눔 판단(단서; 원래 파일의 증명이 아님)과 다음 제안
+- **경계**: 시계|복사 경계(0xf0097cdc)는 x86 `machine_clock.c`·x86/Darwin ppc `fault_copy.c` 의 이름 묶음과 맞고, 복사|fillsysinfo 경계(0xf0098140)는 §962 의 SCCS 묶음 3 텍스트 둘레의 시작과 맞습니다(둘 다 단서). fillsysinfo·memerr·fpu 는 자료 차례(fillsysinfo 자료 → `_report_ce`·`_efervalue` → `_fp_ctxp`·FPU 글)로 보아 이 차례의 한 파일이거나 여러 파일로 나뉜 것이며, 더 잘게 나뉘거나 자료만의 단위가 따로 있을 수도 있습니다. 초기값 있는 변수를 파일 가운데에 두면 한 파일로도 이 배치가 나올 수 있다는 것은 §998 에서 본 꼴에 기댄 가설이고, 이 조각에서 GCC 2.7.2.1 탐침으로 확인한 것은 아닙니다(글·채움 자리 포함). 바이트로는 가를 수 없습니다(§995·§999 와 같은 사정).
+- **열린 것**: 주인을 정할 수 없는 자료 95 B. fillsysinfo 쪽을 탐침할 때 이 자료를 어느 단위에 둘지 꼴을 나누어 보아야 합니다(시계·복사 탐침은 텍스트·`__const`·`__bss` 를 맞추는 시험으로 이 자료를 넣지 않습니다. 두 객체 모두 자기 자료를 쓰는 자리가 없지만, 쓰지 않는 자료를 가졌을 가능성은 탐침이 가리지 못하므로, 탐침이 맞아도 이 자료의 주인은 열린 채로 둡니다).
+- **제안(사용자 결정)**: 시계와 복사를 두 단위(가칭 `machdep/sparc/machine_clock.c`·`machdep/sparc/fault_copy.c`)로 한 run 에서 바이트 탐침하는 것을 권합니다.
+  - 시계: 원본 바이트에서 C 글을 씁니다(D024·D237). 07 x86 `machine_clock.c` 의 꼴을 참고 후보로 볼 수 있습니다(받아들임은 바이트로만). 지지 조건은 텍스트·`__const` 48 B 가 같고(8 B 맞춤), `__bss` 는 [0xf0131468, 0xf0131498) 안에 놓이며 §963 의 `__bss` 판정(text·data 지지, bss 추론)을 따릅니다. 쓰지 않는 8 B(0xf0131470)를 시계 객체에 둘지는 꼴을 나누어 봅니다.
+  - 복사: Darwin 0.1 ppc `fault_copy.c` 와 07 x86 `fault_copy.c`(여덟 이름)는 후보 글입니다(AGENTS: 후보이지 사실이 아님). 그 글을 쓰면 §994 kdp 처럼 APSL 고지와 출처 기록이 필요합니다(이 조사에서는 이름만 보았음). 자기 자료를 쓰지 않으므로 지지 조건은 텍스트가 같고 설명되지 않는 자료·bss 가 없는 것입니다.
+  - fillsysinfo·memerr·fpu(3,400 B, 자료 3,032 B + 열린 95 B)는 그 뒤 단위로 남깁니다.
+
+### 1001.3 하지 않는 것
+- 07·`stage_sparc.py`·도구·앞 기록은 바꾸지 않고, 실기 run 도 하지 않습니다(D339: 읽기 전용).
+- SunOS 등 밖의 글은 보지 않습니다(D237). Darwin 0.1 ppc `fault_copy.c`·07 x86 `machine_clock.c` 는 이름 차례만 보았고, 글 내용의 채택은 탐침 절에서 바이트로만 정합니다.
+- `alu` 꼴 잡음과 `__common` 의 `+N` 이름은 하나하나 풀지 않습니다(위에서 풀이로 본 것: 0xf0131404 → 0xf0131484, `fp_traps: bad ftt`).
+
+### 1001.4 교차검토(codex, 1001.1–1001.3 코딩 전, 2026-12-11; gpt-6.1-sol, 읽기 전용) 판정
+codex 주장 34 개를 원본 바이트·python·파일로 하나씩 다시 보았습니다(`scratch/p1001/check1001codex.py` → `_check1001codex.out`, `verify1001.py`). 틀린 주장은 없었습니다. 제 오류 셋(객체 수, x86 `fault_copy.c` 이름, 다시 기준 잡기를 하는 함수)과 과한 표현 여럿을 고쳤습니다.
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1. 객체 수는 270 이 아니라 274 | `m3p1000-cc.cmd` 의 EXPECT 줄 python 셈 274, 겹침 없음 | ✅ 채택(내 오류): 1001.1 고침 |
+| 2. x86 `fault_copy.c` 에 복사 이름 여덟이 있음(`lbcopytoz` 만 없음) | `_check1001codex.out` 2: 283·324·332·378·419·428·452·480 줄 `int name(`; 내 정규식은 줄 머리 이름만 봄 | ✅ 채택(내 오류; 같은 정규식을 쓴 첫 검증기 검사도 틀림): 1001.1·1001.2 와 검증기 고침 |
+| 3. 0xf0131484 를 `ld` 하는 곳은 `_set_timer` 가 아니라 이름 없는 0xf0097ab4·`_event_set_ts`·`_event_get` | 0xf0097b30·0xf0097be0·0xf0097ca4 풀이, `_set_timer` 는 [0xf0097a7c, 0xf0097ab4) | ✅ 채택(내 오류: `_factsc.out` 의 가까운 기호 `_set_timer+56` 을 그대로 씀): 1001.1 고침 |
+| 4. `_v_*` 를 "같은 이름 함수가 씀" 은 예외가 있음(`_set_diagmesg` 가 `_v_get_diagmesg` 를 읽음, `_p4m*_sys_setfunc` 가 주소를 만듦) | 0xf00970f4 `sethi %hi(0xf0112800)` + 0xf00970f8 `ld [%o5+224]` = 0xf01128e0; `_factsd.out` 3 | ✅ 채택: 1001.1 고침 |
+| 5. `alu` 꼴은 41 이 아니라 40(`subcc` 33·`srl` 3·`andcc` 2·`sll` 2), "주소 아님" 이 아니라 "훑기 대상이 거짓" | `_check1001codex.out` 5 | ✅ 채택: 1001.1 고침 |
+| 6. `_copyin`/`_copyout` 56/70 은 조각 밖 호출 자리이고 조각 안 1·1 이 더 있음 | 텍스트 전체 `call` python 셈 | ✅ 채택: 범위·"자리" 를 밝힘 |
+| 7. `facts1001c.py` 가 끝에서 실패(옛 객체 이름 V994) | 첫 실행 exit 1(옛 출력 `_factsc.v1-kdp-name-error.out`) | ✅ 채택(내 오류): V1000 으로 고쳐 다시 돌림(exit 0; kdp `__bss` 512 B 는 `_rdpPrintfBuf.24` 하나) |
+| 8–14·16·18·19·22·25–27·29·30. 항목·나눔·셈·이웃 차례·이름 비교·bss 사용 자리·`__const` 값·자료 간격·FPU 글·`_fp_traps` 의 글 만들기·자료 낱말 둘 | `verify1001.py` # 1–# 7 | ✅ 사실 |
+| 15. bss 는 쓰는 40 B + 쓰지 않는 8 B, 8 B 의 주인은 열림 | 사용 자리 열둘·다시 기준 셋의 너비 python | ✅ 채택: 1001.1·1001.2 고침 |
+| 17. `__const` 세 값은 8 B 맞춤(16 B 아님), 쓰는 함수 ≠ 주인 | python: 주소 % 16 = 8 | ✅ 채택: 1001.1·1001.2 에 보탬 |
+| 20·21. 95 B 는 둘레이고 7 B 는 맞춤 틈일 수 있음(88 B), 주인 후보는 다 들지 못함(자료만의 객체, 받아들인 객체의 쓰지 않는 전역) | `_calc.out`; 받아들인 객체 비교가 쓰지 않는 원본 전역을 보지 못함은 L1 비교의 꼴(객체 쪽 절만 맞대어 봄) | ✅ 채택: 1001.1 고침 |
+| 23. §962 묶음 3 의 텍스트 구간은 둘레이지 객체 경계가 아님 | §962 기록 `sccs_groups` 3 의 `text` 는 [0xf0098140, 0xf00b15bc) 103,548 B | ✅ 채택: 1001.1·1001.2 고침 |
+| 24. "메모리 제어기 표" 는 장치 설명 20 B 여섯(80 B·40 B 두 표) | `_check1001codex.out` 24 | ✅ 채택: 1001.1 고침 |
+| 28. 2,912/8/112 B, 3,032 B·3,400 B 셈 | `_calc.out` | ✅ 사실 |
+| 31. 한·둘·셋 파일 말고 더 잘게 나뉠 수도 있음 | 판단형 | ✅ 채택: 1001.2 고침 |
+| 32. "GCC 2.7 은 초기값 변수를 정의 자리에서 냄" 은 이 조각에서 탐침하지 않은 가설 | §998.1 은 배치에서 읽은 꼴이고 탐침이 아님 | ✅ 채택: 1001.2 를 가설로 고침 |
+| 33. 탐침에서 자료를 빼면 "주인" 은 정하지 못함, "설명되지 않는 자료" 로 | 판단형 | ✅ 채택: 1001.2 고침 |
+| 34. 훑기는 주소·메모리 꼴에도 낡은 레지스터를 씀, "찾지 못함" 은 증명 아님 | 0xf0131404 과 `fp_traps: bad ftt` 가 그 예 | ✅ 채택: 1001.1 잡음 항목 고침 |
+
+### 1001.5 결과(2026-12-11; 07 불변, 실기 run 없음)
+- **내 오류(먼저)**: (1) 주인 객체 수를 270 으로 적음(274). (2) 07 x86 `fault_copy.c` 에 복사 이름이 없다고 적음(여덟이 있음; 줄 머리 이름만 본 정규식 탓이며, 같은 정규식을 쓴 첫 검증기 검사도 틀렸음). (3) 0xf0131484 를 읽는 곳에 `_set_timer` 를 넣음(이름 없는 0xf0097ab4). (4) `facts1001c.py` 의 객체 이름(V994 → V1000). (5) 첫 검증기의 함수 끝 검사가 값을 옮기는 `restore` 셋을 BAD 로 냄(조건이 좁았음). 모두 1001.1–1001.2 와 스크립트·검증기를 고쳤습니다.
+- **나눔**: 조각 5,956 B 는 시계 1,432 B·복사 1,124 B·fillsysinfo 2,308 B·memerr 108 B·fpu 984 B 의 다섯 부분으로 보입니다(단서). 시계는 07 x86 `machine_clock.c` 와 11 이름·차례가 같고, `__const` 48 B 와 `__bss` 둘레 48 B(쓰는 40 B)가 이웃 추론 구간 사이에 놓입니다. 복사는 Darwin 0.1 ppc `fault_copy.c`(아홉)·07 x86 `fault_copy.c`(여덟)와 이름이 같고 자기 자료를 쓰지 않습니다. fillsysinfo·memerr·fpu 는 SCCS 글 `fillsysinfo.c` 에서 `in_cksum.c` 앞까지의 자료 3,032 B 를 씁니다. `miniMonMachdep` 자료와 그 SCCS 글 사이 88–95 B(`_fpu_exists`·`_fpu_version`·`_v_*`)의 주인은 정하지 못했습니다.
+- **제안**: 시계와 복사를 두 단위로 한 run 에서 바이트 탐침합니다(1001.2). 탐침 여부·꼴·후보 글(07 x86 글, Darwin ppc 글: 쓰면 APSL 고지와 출처 기록)은 사용자 결정입니다.
+- **검증**: 독립 검증 `scratch/p1001/verify1001.py`(프로젝트 도구 없이 원본 Mach-O·객체를 직접 읽음; 읽기 부분은 verify983 의 것을 옮김) **47/47**(`scratch/p1001/_verify1001.out`). 앞 검증기 verify1000 본문(D246) **54/57**(`scratch/p1001/_verify1000-body-post1001.out`): BAD 는 DECISIONS 마지막 행(D339), §1000 보관, git 상태의 셋으로, 돌리기 전에 예측했습니다(`scratch/p1001/verify1000-prediction.txt`).
+- **다음**: 시계·복사 탐침을 할지, 한다면 어떤 후보 글로 할지는 사용자 결정입니다. §1001 과 D339 는 커밋하지 않았습니다.
+
+## 1002. M4-SPARC-72 — D340: 시계·복사 두 단위의 바이트 탐침(2026-12-11; 07 불변, 실기는 컴파일만; §999 꼴)
+### 1002.1 사실(python; `scratch/p1002/facts1002.py` → `_facts.out`·`_facts.json`, 셈 `calc1002.py` → `_calc.out`, 놓친 자리 확인 `_check_sites.out`·`_check1002codex.out`; 나눔은 §1001)
+- `facts1002.py` 는 곧은 줄 `sethi`/낮은 값 훑기(가지 대상에서 비움)이고, 가지 지연 칸·다시 기준 잡기·레지스터+레지스터 꼴을 따라가지 못하며 호출이 레지스터를 지우는 것도 보지 않습니다. 아래 참조 목록은 그 훑기에 1002.4 에서 손으로 확인한 자리를 더한 것이고, 빠짐없다는 증명은 아닙니다(판정은 L1 이 함).
+- **시계**(텍스트 [0xf0097744, 0xf0097cdc) 1,432 B, 15 항목): `_sparc_hardclock` 248·`_hardclock_init` 24·`_statclock_init` 12·`_us_spin` 20·`_us_spin_calibrate` 20·`_clock_timer_init` 128·`_clock_value` 156·`_set_clock` 100·`_clock_attributes` 52·`_timer_attributes` 32·`_set_timer_expire_func` 32·`_set_timer` 56·이름 없는 0xf0097ab4 176·`_event_set_ts` 196·`_event_get` 180.
+  - 이름 없는 0xf0097ab4 는 `_clock_value` 가 부릅니다(파일 static 함수로 봄).
+  - `__bss` [0xf0131468, 0xf0131498) 48 B 를 쓰는 함수는 열(`_sparc_hardclock`·`_hardclock_init`·`_clock_timer_init`·`_clock_value`·`_set_clock`·`_set_timer_expire_func`·`_set_timer`·이름 없는 것·`_event_set_ts`·`_event_get`)이고, 쓰는 자리는 오프셋 0(8 B)·16(8 B)·24(8 B, +4 도 읽음)·32(8 B, +4 도 읽음: `_sparc_hardclock` 0xf00977cc·0xf0097804)·40(4 B)·44(4 B)입니다. 오프셋 8–16 은 쓰는 자리가 없습니다(§1001.1).
+  - `__const` [0xf00f4fc8, 0xf00f4ff8) 48 B 는 16 B 값 셋(`{-1, 10000000}`·`{-1, 1000000000}`·`{-1, 10000000}`)이고, `_clock_attributes` 가 앞 둘을, `_timer_attributes` 가 셋째를 씁니다. 시작은 8 B 맞춤입니다.
+  - 그 밖에는 `_tick`·`_time`(`__data`, mach_clock)을 씁니다. `_clock_timer_init` 은 `_get_tod` 를 구조 돌려받기 꼴(호출 뒤 `unimp 8`, 돌려받을 자리 `&time` 을 [%sp+64] 에)로 부르고 `_time+4` 에 0 을 넣습니다(0xf00978bc). 이름 없는 것·`_event_set_ts`·`_event_get` 은 절대 주소 0xfeffd004(`sethi 0xfeff9000` + 0x4004 의 레지스터+레지스터 읽기; 장치 레지스터로 봄)를 읽고, `_sparc_hardclock` 은 오프셋 40 의 함수 포인터를 간접 호출합니다(0xf009782c `jmpl %o3`). 밖 함수는 밖 함수 `_clock_interrupt`·`_hardclock`·`_usec_delay`·`_setcpudelay`·`_get_tod`·`_timeval_to_ns_time`·`_startrtclock`·`_ns_time_to_timeval`·`_set_tod`·`_splusclock`(같은 자리 이름 `_spl6`·`_splhigh`·`_splsched`)·`_splx`(같은 자리 `_spln`)입니다. 자기 `__data` 는 없습니다.
+- **복사**(텍스트 [0xf0097cdc, 0xf0098140) 1,124 B, 9 항목): `_lbcopytoz` 72·`_copyinstr` 312·`_copywithin` 104·`_copystr` 108·`_copyoutstr` 296·`_copyin` 88·`_copyinmsg` 28·`_copyout` 88·`_copyoutmsg` 28.
+  - 자기 자료·`__const`·`__bss` 는 없습니다. COMMON `_active_threads`(넷)·`_etext`(`_copywithin`)와 `__data` 의 `_page_size`(0xf0111d3c; `_copyinstr` 0xf0097d78·`_copyoutstr` 0xf0097f84)를 쓰고, `_setjmp`·`_bcopy`·`_pmap_change_prot` 를 부릅니다.
+  - 짜임: `_copyin` 은 `setjmp(&jb)` 가 0 이 아니면 14(EFAULT)를 돌려주고, 아니면 `current_thread()->recover`(+116) 에 `&jb` 를 넣고 `bcopy` 한 뒤 0 을 넣고 0 을 돌려줍니다. `_copywithin` 은 `setjmp` 없이 `0xefffffff`·`etext` 와 견주어 `pmap_change_prot`(7, 1)와 `bcopy` 를 부릅니다. `_copyinstr`·`_copyoutstr`·`_copystr` 는 길이를 다 쓰면 2 를 돌려줍니다(0xf0097e08·0xf0098028·0xf0097f24).
+- **후보 글**(AGENTS: 후보이지 사실이 아님):
+  - 시계: 07 x86 `07_kernel/src/machdep/i386/machine_clock.c`(D024, 이 프로젝트가 x86 바이트에서 씀, 292 줄). 같은 11 이름이 같은 차례이고, `__const` 의 16 B 기록 셋(`clock_attrs[2]`·`timer_attrs`, `{max_value, resolution}`)과 값이 SPARC 와 같습니다. 파일 static 의 짜임(`system_time`·`timer_deadline`·`timer_expire`·`hardclock_enabled` 등)과 `system_time_stamp`(static, `clock_value` 가 부름)도 대응 후보입니다.
+  - 복사: Darwin 0.1 ppc `fault_copy.c`(APSL)의 `setjmp`+`recover` 짜임이 `_copyin`·`_copyout`·`_copyinstr`·`_copyoutstr` 와 닮았으나 `cioseg` 등 ppc 부분은 SPARC 에 없고, `copywithin` 은 짜임이 다릅니다. 07 x86 `fault_copy.c` 는 Darwin 0.1 x86 글 그대로(x86 전용 몸)라 짜임 후보가 아닙니다.
+- **바탕**: 스테이지 `m3p1000-stage`(926 파일, manifest fe592d41, plan 1000; §1000 기록 `m4-sparc-pp-adopt-20261208.json` 70b9a810 의 입력과 같음). 지문 `08_build/artifacts/m3p1000/tools-post.txt`(999e6571, pre 와 같음). G1X 명령 `m3p809-g1x.cmd`(deaee386). `src/machdep/sparc/` 에는 스무 파일이 있고 `machine_clock.c`·`fault_copy.c` 는 없습니다(i386 쪽에만 있음).
+
+### 1002.2 방법(새 도구 `10_tools/reconstruction/m4_sparc_ccm.py`; §999 `m4_sparc_ppm.py` 를 옮겨 고치고, `__const` 판정은 §993 `m4_sparc_kdpm.py` 꼴)
+1. **후보 글**(`scratch/p1002/iter/pNN/`; 원본 바이트에서 씀, D024·D237): 머리 하나(`#import`·extern; 끝에 MARK)와 몸 둘 `clock.body`·`copy.body`. 단위 셋: `machine_clock`(머리 + 시계)·`fault_copy`(머리 + 복사)·`clockcopy`(머리 + 시계 + 복사, 한 파일 꼴의 진단). 꼴: K2 = machine_clock | fault_copy(주 꼴), K1 = clockcopy. 경로(가칭)는 `src/machdep/sparc/<단위>.c` 이고 모두 바탕에 없는 새 경로입니다.
+   - 첫 가설(바이트로 고침): 시계는 x86 글의 꼴(16 B 기록의 `static const` 둘, 파일 static `ns_time_t` 와 함수 포인터·플래그, static `system_time_stamp`)을 SPARC 바이트에 맞추어 씁니다. 쓰지 않는 오프셋 8 의 8 B 는 쓰지 않는 파일 static 으로 먼저 두고, 맞지 않으면 꼴을 바꿉니다. 복사는 `setjmp`/`recover` 꼴을 바이트에 맞추어 씁니다.
+   - 이름(파일·static·구조·필드)은 가칭입니다.
+2. **단위 판정**(§999 꼴 + `__const`):
+   - 절은 정확히: 시계 `__text` 1,432·`__TEXT,__const` 48(보통)·`__DATA,__bss` 48(zero-fill); 복사 `__text` 1,124 만; 합친 단위는 `__text` 2,556·`__const` 48·`__bss` 48. `__data` 는 없어야 합니다.
+   - 텍스트 정의는 단위 함수가 상대 자리에 있어야 합니다(이름 없는 하나는 국소 가칭, 나머지 23 은 외부).
+   - `__const`·`__bss` 정의는 국소만이고 이미지 이름이 아니며 절 안에 있어야 합니다. `__const` 는 재배치가 없고 48 B 가 원본과 같아야 합니다. `__bss` 국소의 차례·자리는 기록만 합니다(쓰는 오프셋은 아래 L1 의 참조 비교로 봄; 쓰지 않는 자리·이름은 바이트로 가를 수 없음).
+   - L1 은 고정한 `__TEXT` 절마다 기호 경계로 "함수" 항목을 만듭니다. 그래서 `__const` 항목은 kdpm 처럼 하나로 못 박지 않고, `__const` 항목들이 [0, 48) 을 빈틈없이 덮고(원본 [0xf00f4fc8, 0xf00f4ff8)) 모두 MATCH 이며 바이트·참조 차이가 없어야 합니다. kdpm 의 `__data` 고정은 옮기지 않습니다.
+   - 그 밖 기호: 원본에 정의된 이름(같은 자리 별칭 `_splusclock`·`_spl6` 따위 포함)의 외부 미정의(값 0) 또는 외부 COMMON(원본에 정의된 이름). ppm 의 검사는 미정의 이름을 원본 이름과 견주지 않으므로 이 도구에서 더합니다. COMMON 의 크기(`_active_threads`·`_etext` 등)는 기록만 하고 지지 판정 밖에 둡니다(링크 때 자리를 정하는 것이라 이 탐침의 범위가 아님). 외부 재배치가 국소를 가리키지 않고, 국소 재배치 대상이 제 절 안이며(`targets_inside`), 고정 자리가 맞춤의 배수여야 합니다(`__const` 0xf00f4fc8 은 16 B 맞춤이 아니므로 맞춤 2^4 이면 실패).
+   - L1(`l1_sparc`; 텍스트·`__const`·`__bss` 를 원본 자리에 고정, 텍스트만 "기호로 줌", §958 꼴): OBJECT_MATCH 이면 'supported'. 텍스트의 bss 참조는 고정한 bss 자리로 풀려 원본과 견주어지므로 bss 안 오프셋은 참조로 확인되고, 남는 것은 bss 자리 자체입니다. 그래서 함수가 모두 MATCH 이되 bss 를 쓰는 열 함수만 `MATCH_UNVERIFIED`(그 이유가 `__DATA,__bss` 하나)이고 L1 이유가 정확히 `['__DATA,__bss: unverified']` 이면 'text and const supported, bss unverified' 입니다. 그 밖은 'not supported' 입니다.
+   - `-M`·컴파일 stderr 빈 것.
+   - 위 검사는 합친 단위에도 그대로 따로 적용합니다(bss 를 쓰는 함수 열은 이름 없는 함수의 가칭 기호를 넣은 목록).
+   - 예측: 시계는 'text and const supported, bss unverified'(§963·§994 꼴), 복사는 'supported', 합친 단위는 시계와 같은 판정. 컴파일 전의 예측일 뿐입니다.
+3. **도구**(`m4_sparc_ppm.py` 를 옮겨 고침; 차이 `scratch/p1002/ccm-vs-ppm.diff`):
+   - 바탕 `m3p1000-stage`(pin fe592d41…, §1000 기록 입력과 같음을 단정), 지문 기준 `m3p1000/tools-post.txt`, 앞 기록 §1000(70b9a810), MAX_ITER 12.
+   - 단위마다 `-M`·컴파일 두 줄(G1X `machdep.c` 줄에서 원본 경로만 바꿈), run `m4p1002-sparc-pNN`, 출력 `P1002pNN__<열쇠>__<단위>.o`.
+   - `original_ok`: 함수 24 의 자리·연속, [0xf0097744, 0xf0098140) 안 기호가 정확히 외부 이름 23(이름 없는 자리에 기호 없음), `_checksum_16` 끝 = 시작, 끝에 `_map_wellknown_devices`; `__const` 구간 안 기호 없음·값 셋, 뒤 `_NSPanel`; `__bss` 구간이 zero-fill `__bss` 안이고 기호 없음.
+   - 시험 `test_m4_sparc_ccm.py`(순수 함수와 원본 검사, 음성 사례).
+4. **실기** `scratch/p1002/run1002.sh`(`run999.sh` 꼴): 돌리기 전 LOCK·gnfsd 확인, 지문 앞뒤, RUN 6·EXPECT 3.
+5. **되풀이**: 꼴 K2 가 지지되지 않으면 원본 해독과 객체 해독을 맞대어 까닭을 적고 몸을 고칩니다(최대 12; 되풀이마다 이 절에 적음). 두 단위가 같은 되풀이에서 지지되면 멈추고, K1 결과는 그대로 적습니다.
+6. **기록**: 마지막 되풀이의 비교를 두 번 돌려 바이트째 같으면 `09_validation/reconstruction/m4-sparc-ccm-1002-<날짜>.json` 에 둡니다.
+7. **독립 검증** `scratch/p1002/verify1002.py`(verify999 의 Mach-O 읽기·재배치 평가를 옮김; 프로젝트 도구 없음): 기록·run·지문·스테이지(= 바탕 + 후보 셋), 원본 검사, 단위마다 절·정의, 텍스트 재배치 평가(텍스트·`__const` 를 원본 자리에, bss 는 자리만 가정), `__const` 바이트, 합친 글 짜임, 결정·계획·git.
+8. **앞 검증기**(D246) verify1001 본문 예측: **45 / 47** 입니다. "D339 last" 가 BAD 이고, 새 도구 파일 둘과 새 기록이 `git status` 에 나타나 git 검사가 BAD 입니다.
+
+### 1002.3 하지 않는 것
+07·`stage_sparc.py`·앞 기록·도구·검증기는 바꾸지 않고, 링크·부팅·받아들임·커밋도 하지 않습니다. 원래 파일 이름과 나눔(K1·K2), static·구조·필드 이름, bss 국소의 차례와 쓰지 않는 8 B 의 정체는 이 탐침으로 정하지 않습니다(바이트로 가를 수 없으면 07 반영 때 사용자 결정). `__bss` 자리는 미검증으로 남을 수 있습니다. 후보 글(07 x86 `machine_clock.c`, Darwin 0.1 ppc `fault_copy.c`)은 짜임을 견주는 데만 쓰고 글을 옮기지 않습니다. SPARC 의 동작(`recover` 를 0 으로 지움, 길이를 다 쓰면 2, `copywithin` 의 보호 바꿈)을 따르며, Darwin 의 `recover` 되돌리기·다른 오류값·ppc 매핑·도우미 함수는 들이지 않습니다. 되풀이마다 함수별로 참고 글을 실제로 어떻게 썼는지 적고, 몸이 Darwin 글과 같아지는 함수가 있으면 07 반영 때 AGENTS 대로 APSL 고지·출처 기록이 반드시 필요합니다(D030 는 kernel/machdep 에 해당하지 않음). 탐침이 지지되어도 원래 파일의 주인·링크·부팅을 증명하지는 않습니다. SunOS 등 다른 참조 글은 쓰지 않으며 Linux 글은 보지 않습니다(D055).
+
+### 1002.4 교차검토(codex, 1002.1–1002.3 코딩 전, 2026-12-11; gpt-6.1-sol, 읽기 전용) 판정과 계획 고침
+codex 주장 여섯 묶음을 원본 해독·파일·실행으로 하나씩 다시 보았습니다(`scratch/p1002/_check_sites.out`, `_check1002codex.out`, `_verify1001-now.out`). 틀린 주장은 없었습니다. 제 잘못은 사실 훑기가 놓친 참조(`_page_size`, 0xfeffd004, `_time+4`, bss +36 읽기, 간접 호출)와 그 훑기를 "모든 쓰기에서 비움" 이라 과하게 적은 것, 그리고 판정 사양의 빈틈 둘(`__const` 항목, 미정의 이름)입니다. 1002.1–1002.3 을 고쳤습니다.
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1. 항목·크기·bss·const·호출·바탕 고정값은 맞음, 다만 복사가 `_page_size`(0xf0111d3c)를 0xf0097d78·0xf0097f84 에서 읽는 것이 빠짐 | `_check_sites.out`: `sethi 0xf0111c00` → `%i0`, `ld [%i0+316]`; 이미지 기호 `_page_size` = 0xf0111d3c(`_check1002codex.out`) | ✅ 채택(내 오류): 1002.1 에 보탬 |
+| 2. L1 은 고정한 bss 로 텍스트 참조를 풀어 견주므로 쓰는 오프셋이 틀리면 잡히고, 쓰지 않는 자리·이름은 못 가림 | `l1_sparc.py` 231–242(zero-fill 은 절 단위 unverified)·290–324(함수 판정; 참조 `differs` 면 DIFF) 읽음 | ✅ 채택: 1002.2 에 "쓰지 않는 자리·이름은 가를 수 없음" 보탬 |
+| 3. kdpm 의 `__const` 판정은 이름 없는 항목 하나를 요구하므로 이름 붙은 국소 const 와 맞지 않음; 덮음·MATCH 로 적어야 함, `__data` 고정은 옮기지 말 것 | `m4_sparc_kdpm.py` 229–236(`len(cf) == 1 and cf[0]['names'] == [PSEUDO]`) 읽음 | ✅ 채택: 1002.2 고침 |
+| 4. 사실 훑기가 놓친 자리: `_sparc_hardclock` 0xf00977cc·0xf0097804(→0xf013148c)·0xf00977e4·0xf009781c(→0xf0131488)·0xf0097828(→0xf0131490), 0xf00978bc(`_time+4`), 이름 없는 것·`_event_set_ts`·`_event_get` 의 0xfeffd004 와 0xf0131480/0xf0131484, `_page_size` 둘, 간접 호출 0xf009782c; 호출이 레지스터를 지우는 것도 안 봄 | `_check_sites.out` 에서 스물한 자리의 앞 일곱 줄을 읽음: 0xf00977c8 `or %i0,136,%i1` 뒤 `ld [%i1+4]`, 0xf00977a8 `sethi 0xf0131400` → `%l0` + 144, 0xf00978a8 `or %l0,1000`(`_time`) 뒤 `st %g0,[%l0+4]`, `sethi 0xfeff9000`+`0x4004` 의 `ld [%o1+%o2]`, 가지 지연 칸 `sethi 0xf0131400` 뒤 `+128`, 0xf009782c `jmpl %o3+%g0,%o7` | ✅ 채택(내 오류): 1002.1 에 자리와 훑기의 한계를 적음. 덧붙여 0xf00978b8 의 `unimp 8`(구조 돌려받기)을 제가 찾아 적음 |
+| 5. verify1001 본문은 지금 46/47(BAD "D339 last" 하나), 도구·기록이 생기면 45/47 | `verify1001.py` 를 지금 돌림 → 46/47, BAD 는 DECISIONS 하나 | ✅ 사실(예측 45/47 유지) |
+| 6a. ppm 의 미정의 기호 검사는 이름을 원본과 견주지 않음 | `m4_sparc_ppm.py` 231 `(k == 'UNDF' and e and v == 0)` | ✅ 채택: 원본 정의 이름(별칭 포함)으로 묶음 |
+| 6b. COMMON 크기를 보지 않음 | ppm `others_ok` 는 이름만 봄(같은 줄) | ⚖️ 부분 채택: 크기는 기록만 하고 지지 판정 밖이라고 1002.2 에 밝힘(D136 꼴; 자리는 링크가 정함) |
+| 6c. Darwin 글을 받아들이면 고지는 선택이 아님, 함수별 실제 쓰임을 적을 것 | `AGENTS.md` 5–6 줄(Darwin 0.1 은 고지·출처와 함께만, D030 은 kernel/machdep 밖) 읽음 | ✅ 채택: 1002.3 고침 |
+| 6d. SPARC 동작(recover 지움, 길이 다 쓰면 2)을 지키고 Darwin 의 다른 동작은 들이지 말 것 | 0xf0097e08·0xf0098028 `or %g0,2,%o0`, 0xf0097f24 `or %g0,2,%i0`(`_check1002codex.out`); `_copyin` 0xf00980a4 `st %g0,[%o0+116]` | ✅ 채택: 1002.1·1002.3 에 보탬 |
+
+### 1002.5 결과(2026-12-11; p07 에서 꼴 K2·K1 지지, 07 불변, 실기는 컴파일만; 기록 `09_validation/reconstruction/m4-sparc-ccm-1002-20261211.json` 8d911f46)
+- **도구**: `10_tools/reconstruction/m4_sparc_ccm.py`(556 줄, bd4d1f71; ppm 과의 차이 `scratch/p1002/ccm-vs-ppm.diff`)·`test_m4_sparc_ccm.py`(1e380d84) 시험 10 OK(`scratch/p1002/test_ccm-final.out`). 실기 `scratch/p1002/run1002.sh`(`run999.sh` 와의 차이 `run1002-vs-999.diff`), 되풀이마다 LOCK 없음·gnfsd 1 을 확인했고 지문은 앞뒤 모두 m3p1000 과 같았습니다.
+- **되풀이**(`scratch/p1002/iter/pNN/parts/`, 비교 `scratch/p1002/cmp/pNN.json`, 목록 `scratch/p1002/iter.tsv`):
+  - p01: 시계는 관문(`clock_value` 원형이 없어 int 로 암묵 선언 → 경고, `__text` 1,408 B), 복사는 `_copyinstr`·`_copyoutstr` 의 `error` 자리만 다름(-36 대 원본 -40)이고 `KERNELBASE` 다시 정의 경고.
+  - p02: `clock_value` 원형과 `static inline` 앞선 선언, 복사 두 함수에 쓰지 않는 지역 변수 하나(`setjmp` 를 부르는 함수는 선언된 변수를 모두 스택에 둠), 머리의 `KERNELBASE` 사용 → **복사 'supported'(OBJECT_MATCH)**. 시계는 `clock_value` 가 8 B 짧음(합류 뒤 `now` 를 다시 읽음).
+  - p03: `clock_value` 를 case 마다 돌려주는 꼴로 → `clock_value` MATCH. 이름 없는 함수는 `d` 가 32 비트라 8 B 짧음.
+  - p04: `d` 를 `ns_time_t` 로 → 크기 1,432 B 같음, 합을 받는 쌍과 비교 차례가 다름.
+  - p05: `d = now + d`, `last_stamp == d` → `addcc` 피연산자 차례만 다름. p06: `d += now` 도 같은 기계어.
+  - p07: 새 변수 `t = now + d` → **시계 'text and const supported, bss unverified'**(L1 이유 `['__DATA,__bss: unverified']` 하나, bss 를 쓰는 열 함수만 MATCH_UNVERIFIED, `__const` 항목 `_clock_attrs` [0, 32)·`_timer_attrs` [32, 48) MATCH, `__const` 48 B 원본과 같음), **복사 'supported'**, **합친 단위 시계와 같은 판정** → 꼴 K2·K1 모두 지지. 비교를 두 번 돌려 바이트째 같아(8d911f46) 기록으로 두었습니다.
+- **판단**: K1 과 K2 를 바이트로 가를 수 없습니다(예측대로; §995·§999 와 같은 사정). 두 파일 꼴(K2)은 x86·Darwin 의 이름 묶음과 맞는 단서입니다. bss 는 쓰는 오프셋이 참조로 맞았고, 쓰지 않는 오프셋 8 의 파일 static 은 객체에서 그 자리에 놓였으나 원본에서 그것이 무엇이었는지는 알 수 없습니다(자리 자체도 미검증).
+- **참고 글을 실제로 쓴 곳**(함수별; 07 반영 때의 출처 기록 근거):
+  - 시계: 07 x86 `machine_clock.c`(D024, 이 프로젝트 글)의 꼴을 `__const` 기록(구조·값·차례), `clock_attributes`·`timer_attributes`·`set_timer_expire_func`·`set_clock` 의 짜임, static `system_time_stamp` 를 `clock_value` 가 부르는 짜임에 썼습니다. `sparc_hardclock`·`clock_timer_init`·`clock_value`·`set_timer`·`system_time_stamp` 의 몸·`event_set_ts`·`event_get`·`us_spin`·`us_spin_calibrate`·`hardclock_init` 는 SPARC 바이트에서 썼습니다. 다른 참조 글은 쓰지 않았습니다.
+  - 복사: Darwin 0.1 ppc `fault_copy.c` 의 `lbcopytoz` 와 **몸이 같은 짜임**(ANSI 꼴로 씀)이고, `copyinstr`·`copyoutstr` 는 Darwin 의 `do`/`while` 고리와 변수 이름(`segroom`·`room`·`oto`·`l`·`error`·`jmpbuf`)을 따랐습니다(쓰지 않는 변수는 Darwin 의 `mapped_from` 에 해당). Darwin 의 `tmpbuf`/`recover` 되돌리기·`cioseg`·ENAMETOOLONG 은 SPARC 바이트에 없어 들이지 않았습니다. `copyin`·`copyout`·`copyinmsg`·`copyoutmsg`·`copywithin`·`copystr` 는 SPARC 바이트에서 썼습니다. 그러므로 `fault_copy.c` 를 07 에 들일 때는 AGENTS 대로 Darwin 0.1 의 APSL 고지와 출처 기록이 반드시 필요합니다(§994 kdp 꼴).
+- **검증**: 독립 검증 `scratch/p1002/verify1002.py`(verify999 의 Mach-O 읽기·재배치 평가를 그대로 옮김; 프로젝트 도구 없음) 50/50(첫 실행 49/50 은 검증기 잘못: 주석의 "registers" 를 `register` 키워드로 셈 → 낱말 경계로 고침, 후보 불변)(`scratch/p1002/_verify1002.out`). 앞 검증기 verify1001 본문(D246) 45/47(실패 2 = D340 행이 마지막이 됨, §1002 새 기록·도구·시험 파일; 둘 다 예측대로)(`scratch/p1002/_verify1001-post1002.out`).
+- **다음**: 07 반영(꼴 K2 두 파일 또는 K1 한 파일, 경로·이름, 복사의 APSL 고지)은 사용자 결정입니다. §1001·§1002·D339·D340 은 커밋하지 않았습니다.
+
+## 1003. M4-SPARC-73 — D341 반영: 시계·복사 꼴 K2(§1002 p07 `machine_clock.c`·`fault_copy.c`)를 SPARC 덮어쓰기 새 파일 둘로, 고지·머리 주석을 고친 글을 먼저 탐침한 뒤 274 + 2 객체 전체 재컴파일(코딩 전 계획, 2026-12-11; 실기는 컴파일만, 07 본 트리 불변; §1000 꼴에 §994 의 Darwin 고지 꼴)
+
+### 1003.1 사실(python; `scratch/p1003/facts1003.py` → `_facts.out`, 예측 셈 `scratch/p1003/calc1003.py` → `_calc.out`)
+- **먼저 제 잘못 하나**: D339·D340 행 끝에 `| §1001 |`·`| §1002 |` 칸을 더 붙여, 칸 셋인 표에 칸 넷 행을 두 번 만들었습니다(§994 의 D330 과 같은 잘못). D341 을 적기 전에 그 칸만 지웠습니다(보존본 `scratch/p1003/DECISIONS.md.bak-d341`).
+- **§1002 p07 글**(`scratch/p1002/iter/p07/`): 둘 다 ASCII, 줄 끝 공백 없음, 모드 664이고, 기록 1002 의 `source_sha256` 와 같습니다.
+
+  | 글 | SHA | 줄 | 바이트 |
+  |---|---|---|---|
+  | `machine_clock.c` | fe9c41e2 | 239 | 4,682 |
+  | `fault_copy.c` | 27044133 | 173 | 3,658 |
+
+  - 공통 머리는 20 줄입니다: 1–6 줄 탐침 주석("plan 1002 byte probe (provisional; D340): the head shared by …"), 7 줄 빈 줄, 8–19 줄 `#import` 열둘, 20 줄 MARK. 두 글 모두 `__LINE__`·`assert` 는 0 번입니다.
+  - 탐침 객체(`08_build/runs/m4p1002-sparc-p07/out/`):
+
+    | 단위 | 객체 | 구역(재배치) | stab | 미정의 | COMMON |
+    |---|---|---|---|---|---|
+    | 시계 | `P1002p07__C__machine_clock.o` ff90d319 | `__text` 1,432(157)·`__const` 48(0)·`__bss` 48 | 725 | 13 | `_master_cpu` 8 |
+    | 복사 | `P1002p07__F__fault_copy.o` d537954c | `__text` 1,124(54) | 707 | 6 | `_master_cpu` 8 |
+
+  - 탐침 로그: 명령 00/01(시계)·02/03(복사). `-M` stdout 은 3,283·3,277 B, 컴파일 stdout 은 0 B, stderr 는 모두 0 B 입니다. 경로는 `src/src/machdep/sparc/<단위>.c` 입니다.
+  - 미정의: 시계 `_clock_interrupt`·`_get_tod`·`_hardclock`·`_ns_time_to_timeval`·`_set_tod`·`_setcpudelay`·`_splusclock`·`_splx`·`_startrtclock`·`_tick`·`_time`·`_timeval_to_ns_time`·`_usec_delay`, 복사 `_active_threads`·`_bcopy`·`_etext`·`_page_size`·`_pmap_change_prot`·`_setjmp`.
+- **탐침 경로 = 받아들임 경로**: `src/machdep/sparc/<단위>.c`.
+- **07 자리**: `07_kernel/v183.34/sparc/src/machdep/sparc/`(지금 스무 파일). 두 경로는 sparc·common 덮어쓰기, 07 본 트리(`07_kernel/src/machdep/sparc/`), `m3p1000-stage` 어디에도 없습니다.
+  - 이름 찾기(함수 24 의 `_` 없는 이름과 `clock_attrs`·`timer_attrs`·`mc_counters`·`MC_COUNTERS`·`mc_attributes`, 낱말 경계): 07 SPARC·common 덮어쓰기에서 나온 것은 부름·선언·주석뿐입니다(예: `kern_clock.c:131`·`callout.c:42` 는 선언, `ipc_kmsg.c:692` 는 주석; `zs_async.c`·`zs_common.c` 의 `us_spin`, `kern_clock.c`·`callout.c` 의 `clock_value`, `callout.c` 의 `set_timer`·`set_timer_expire_func`·`timer_attributes`, `kern_exec.c`·`kern_uname.c`·`ufs_vfsops.c` 등의 copy 함수). 정의는 0 건입니다.
+  - PROVENANCE 에서 두 파일 이름이 나오는 행은 `07_kernel/src/machdep/i386/fault_copy.c`(darwin01 그대로)·`07_kernel/src/machdep/i386/machine_clock.c`(authored, D024)·`07_kernel/src/machdep/m68k/machine_clock.c`(authored+nextmach) 셋뿐입니다. README 에 두 이름은 0 번입니다.
+- **바탕 객체**(`m3p1000-cc` 274 객체의 기호표): 함수 24 와 `_clock_attrs`·`_timer_attrs` 를 정의하는 객체는 없습니다. 미정의 가운데 `_bcopy`·`_setjmp` 등은 앞서 받아들인 객체가 정의합니다(예: `_bcopy` 는 `V1000__S4_004__midasm.o`, `_clock_interrupt` 는 `V1000__L2_339__mach_clock.o`, `_hardclock` 은 `V1000__L2_172__kern_clock.o`). 링크는 하지 않습니다.
+- **`__bss`**(§825 `zerofill_sparc.analyse`, 탐침 시계 객체, 읽기만):
+  - 후보 [0xf0131468, 0xf0131498), 참조 56(HI22 26·LO10 30), 검사 일곱 참, 음성 검사 잡힘(`__TEXT,__text` 8 의 LO10), 결론 `reference-inferred`.
+  - 앞 후보 35 개(§994 `others32` 의 32 + kdp [0xf0131268, 0xf0131468) + §1000 peekpoke [0xf013178c, 0xf0131798)·memlist [0xf0131798, 0xf013179c))와 겹침이 없습니다. 이웃은 아래 `V994__S4_036__kdp.o`(정확히 맞닿음), 위 `V964__S4_020__machdep.o`(정확히 맞닿음)입니다.
+  - 바탕 run `m3p1000-cc` 에서 `__bss` 가 비지 않은 객체 35 개 = 앞 후보 35 개(빠짐·남음 없음).
+- **참고 글과의 거리**(difflib 비율, 공백을 접은 비지 않은 줄; `_facts.out` H 절):
+  - 시계: 07 x86 `machine_clock.c`(이 프로젝트, D024)와 `_statclock_init`·`_timer_attributes`·`_set_timer_expire_func` 1.0, `_clock_attributes` 0.917, `_hardclock_init` 0.8(매개변수 `(void)` 만 다름), `_set_clock` 0.769. Darwin ppc·i386 `machine_clock.c` 와는 `_hardclock_init` 1.0(문장 하나 `hardclock_enabled = TRUE;`, 들여쓰기만 다름), `_event_get` 0.667(07 x86 과도 0.667), 나머지 0.353 이하 또는 짝 없음. 따라서 시계 글은 07 x86 꼴과 SPARC 바이트에서 쓴 `authored` 로 두고, `_hardclock_init` 의 일치는 PROVENANCE 에 밝힙니다.
+  - 복사: Darwin ppc `fault_copy.c`(61aa058b, 480 줄)와 `_copyinstr` 0.6·`_lbcopytoz` 0.583·`_copyoutstr` 0.563·`_copyinmsg`·`_copyoutmsg` 0.6·`_copystr` 0.383, `_copywithin` 0.207·`_copyin`·`_copyout` 0.19. i386(= 07 x86 `fault_copy.c`, be8d871d)과는 모두 0.444 이하입니다. ppc 파일 머리의 이력에 "Created from sparc." 가 있습니다.
+  - ppc 함수 자리(유형 줄–닫는 괄호, python `scratch/p1003/_ppc_ranges.out`): `lbcopytoz` 113–126, `copyinstr` 138–186, `copywithin` 191–210, `copystr` 303–336, `copyoutstr` 348–398, `copyin` 402–434, `copyout` 436–468, `copyinmsg` 470–474, `copyoutmsg` 476–480. (처음에 눈으로 적은 끝 줄 넷 — 125·188·209·401 — 이 틀려 python 값으로 고쳤습니다.) ppc 1–23 줄은 APSL 고지(줄 끝 공백 5·13·21 줄), 24 줄 빈 줄, 25–46 줄 Apple 1997·NeXT 1994 고지와 이력, 47 줄 빈 줄입니다.
+  - 그러므로 `fault_copy.c` 는 §994 kdp 처럼 `darwin01+authored` 이고, AGENTS.md 대로 APSL 고지·Apple/NeXT 고지와 출처 기록이 함께 가야 합니다(D030 예외 아님: Darwin kernel/machdep 파일).
+- **바탕 run** `m3p1000-cc`: RUN 546·EXPECT 274, 마지막 `V1000__S4_042__obio.o`, cmd 942df928, 주석 줄 1. DONE `m3p1000-cc 546`, FAILED 없음.
+- **스테이지** `m3p1000-stage`: 926, `replaced` 73·`added` 44, 사전 검사 12, manifest fe592d41, `test_stage` = `m3p996-stage`. **관문** 84(plan 1000; `gates.json` 의 열쇠 다섯).
+- **`stage_sparc.py`** 4,164 줄(53cd99e7), 허용 계획 71(끝 1000).
+  - 바뀔 옛 줄 다섯: 377(`SPARC_C` 끝 `'src/bsd/dev/sparc/obio.c': 1000}`), 2465(`ts`), 2466(`pre`), 3959(관문 사슬 끝), 4147(허용 계획).
+  - 더할 자리: 머리 설명 §1000 문단(244 줄부터) 끝 뒤, `PP1000` 끝(2063 줄) 뒤, `def cmd_cmd` 3815 줄 앞(`precheck_1000` 뒤).
+  - 시험 파일 `test_stage_sparc.py` 4,701 줄(0c386015), 시험 94.
+- **문서**: PROVENANCE 1,381 행(f873858e), MODIFICATIONS 916 줄(a17ac304), README 줄바꿈 60(91ff7c66).
+- **M4 장부** 491(OBJECT_MATCH 444·CBI 47; 기록 1000 70b9a810).
+- **아직 없는 것**: `m3p1003-cc`·`m3p1003-stage`·`08_build/artifacts/m3p1003`·`scratch/p1003/n01`·`m4p1003-sparc-n01`·LOCK·새 도구 둘·`06_reconstruction/evidence/sparc-fault_copy.diff`.
+- **예측 셈**(python; `_calc.out`):
+  - 고지 탐침: RUN 4·EXPECT 2.
+  - 스테이지 928·`added` 46·사전 검사 6, 관문 85(새 `sparc1000`).
+  - RUN 550·EXPECT 276(새 줄 자리 546–549), 새 열쇠 S4_043(machine_clock)·S4_044(fault_copy).
+  - 장부 514 = OBJECT_MATCH 453(복사 아홉) + CBI 61(시계의 이름 있는 열넷). 이름 없는 정적 0xf0097ab4(가칭 `_system_time_stamp`)는 주소로 따로 적습니다.
+  - 허용 계획 72, 시험 95, 회귀 111, PROVENANCE 1,383·MODIFICATIONS 918, README 줄바꿈 60.
+  - 앞 검증기 verify1002 본문 47/50(BAD 셋: D340 마지막 행, 07 파일·`stage_sparc.py`, git).
+
+### 1003.2 방법(§994 의 고지 탐침 + §1000 의 반영 꼴, 단위 둘)
+1. **n01 글**(`scratch/p1003/make_n01.py` → `scratch/p1003/n01/{machine_clock,fault_copy}.c`; 단정 먼저, 쓰기 마지막):
+   - `machine_clock.c` = 새 머리 주석(이 프로젝트 저작 D024·D237·D340·D341, 원본 범위 셋, 07 x86 `machine_clock.c` 의 짜임을 따르고 함수 몸은 SPARC 바이트에서 씀, `_hardclock_init` 이 Darwin 과 문장 하나가 같음, 이름·자리 가칭) + p07 7–19 줄 + p07 21 줄–끝. 탐침 주석 1–6 줄과 MARK 20 줄만 뺍니다.
+   - `fault_copy.c` = ppc 1–23 줄(줄 끝 공백 그대로), 빈 줄, `/* Modified 2026-12-11: see 07_kernel/MODIFICATIONS.md */`, 빈 줄, ppc 25–46 줄, 빈 줄, 새 SPARC 주석 블록(원본 범위, 함수마다 출처: ppc 를 따른 것과 바이트에서 쓴 것, SPARC 쪽 차이 — `tmpbuf` 되돌리기·`cioseg`·DIAGNOSTIC·ENAMETOOLONG 없음, `page_size` 조각, `pmap_change_prot` — 이름 가칭), 빈 줄, p07 8–19 줄, p07 21 줄–끝.
+   - 단정: 두 글에서 주석과 빈 줄을 빼면 p07 글과 같음(python 으로 `/* … */` 를 지운 토큰 열), 고지 두 덩이 = ppc 의 해당 줄, ASCII, 줄 끝 공백은 ppc 고지의 세 줄뿐.
+2. **고지 탐침**(새 도구 `10_tools/reconstruction/m4_sparc_ccn.py`; ccm 은 바꾸지 않고 그 순수 함수 `gates`·`want_places`·`const_check`·`judge`·`original_ok` 를 가져다 씀):
+   - `stage n01`: `m3p1000-stage` + 두 글을 `src/machdep/sparc/` 에(`m4p1003-n01-stage`, 926 + 2 = 928 파일; manifest 꼴은 ccm 꼴로 `stage_sparc.py` 의 꼴과 다름). 돌리기 전에 스테이지 디렉터리와 `.manifest.json` 이 둘 다 없음을 단정합니다.
+   - `cmd n01`: 명령 넷(단위마다 `-M`·컴파일)과 EXPECT 둘. ccm `commands_from` 꼴로 만들고, 얼린 `m4p1002-sparc-p07.cmd` 의 명령 0–3 과 출력 낱말(`P1002p07__X__u.o` → `N1003n01__X__u.o`)만 다름을 단정합니다.
+   - 실기 `scratch/p1003/runn01.sh`(`run1002.sh` 꼴; LOCK·gnfsd 검사, 지문 기준 `m4p1002/p07-tools-post.txt`).
+   - `compare n01` 두 번(바이트째 같아야 함): 단위 판정은 ccm 것(시계 'text and const supported, bss unverified', 복사 'supported' 이어야 함), 코드 뷰(`m4_sparc_ckd.obj_view`)가 p07 탐침 객체와 같음, `-M` 로그가 p07 로그 00·02 와 바이트째 같음, 컴파일 stdout·stderr 빔. 파일째 같음과 stab 차이는 기록만.
+   - 기록 `09_validation/reconstruction/m4-sparc-ccn-1003-20261211.json`. 조건이 하나라도 거짓이면 멈추고 보고합니다(글을 되풀이로 고치지 않음).
+3. **07 기록**(`scratch/p1003/write1003.py`; 단정 먼저, 보존본 다음, 쓰기 마지막):
+   - 새 파일 둘 = n01 바이트 그대로(모드 644).
+   - PROVENANCE 두 행(7 칸):
+     - `machine_clock.c` `authored`: 근거 D024·D237·D340·D341, 07 x86 `machine_clock.c`(이 프로젝트, 3aabbc41)의 짜임; 출처 `(none; written from the original bytes)`; 고지 칸 이 프로젝트 저작(D024, D027), 이름·자리 가칭; 바뀐 것 칸에 원본 범위 셋, 이름 없는 정적 0xf0097ab4, §1002 p07·§1003 n01 판정, `_hardclock_init` 의 Darwin 일치, `__bss` CODE+BSS_INFERRED(§825 `reference-inferred`), COMMON `_master_cpu`, 파일 SHA; 기록 칸 기록 셋(§1002·§1003 탐침·§1003 반영).
+     - `fault_copy.c` `darwin01+authored`: 판 `kernel-1.tar.gz` sha256 0c19…; 원래 경로 칸 ppc 1–23·25–46 과 위 함수 자리; 고지 칸 `07_kernel/LICENSES/APSL-1.0.txt`, 고지 판단은 사용자의 것; 바뀐 것 칸 함수마다 출처와 SPARC 차이, 원본 범위, 파일 SHA; 기록 칸 기록 셋.
+   - MODIFICATIONS 두 행(`| 2026-12-11 | `, `plan 1003 (D340, D341)`; 복사 행 근거 칸에 `06_reconstruction/evidence/sparc-fault_copy.diff`).
+   - 근거 차이 `06_reconstruction/evidence/sparc-fault_copy.diff`: `diff -u` 로 ppc 파일 → 07 SPARC 파일(이름표는 두 경로, 시각 없음; `sparc-kdp_machdep.diff` 꼴).
+   - 06 기록 `06_reconstruction/evidence/sparc-machine_clock_fault_copy.md`(새 파일): 두 파일의 함수별 출처(시계: 07 x86 짜임과 SPARC 바이트, `_hardclock_init` 의 Darwin 일치; 복사: 위 1002.5 의 쓰임과 ppc 함수 자리), 원본 범위, 기록 링크. PROVENANCE 두 행의 근거 칸에도 이 파일을 적습니다(AGENTS.md: 파일·함수별 출처를 PROVENANCE 와 06 에).
+   - README: §1000 문장이 있는 항목(줄 46, 나눈 항목 45) 끝에 한 문장(줄바꿈 60 그대로; 앞 토큰 64 개는 각 한 번 그대로, 새 경로 둘·`--plan 1003` 각 한 번; 붙일 자리와 토큰 수는 python 으로 단정).
+4. **`stage_sparc.py`**(더하기만; 바뀐 옛 줄 다섯 [377, 2465, 2466, 3959, 4147]):
+   - 머리 설명 §1003 문단, `SPARC_C` 두 항목(1003), 상수 `STAGE_1000`·`STAGE_1000_SHA`(fe592d41…)·`CC1003 = {경로: SHA}`, `precheck_1003`(`precheck_1000` 꼴, 2 × 3 = 6), 사슬 `ts`·`pre`(맨 앞), 관문 `(1000, STAGE_1000)`(85, 새 `sparc1000`, 조건 `PLAN >= 1003`), 허용 계획 1003.
+   - 시험 `test_precheck_1003`(94 → 95). 고치기 스크립트 `scratch/p1003/edit_stage1003.py` 는 difflib 로 바뀐 옛 줄을 단정합니다.
+5. **스테이지** `m3p1003-stage` 예측 928·`replaced` 73·`added` 46, 사전 검사 6. 바탕 `m3p1000-stage` 와 비교해 새 경로 둘만 더해져야 합니다. **관문** 85.
+6. **명령** `m3p1003-cc`: `m3p1000-cc` 줄(`V1000__` → `V1003__`, 출력 낱말만) 다음에 n01 탐침 명령 넷을 붙이고, 컴파일 줄의 출력만 `N1003n01__C__machine_clock.o` → `V1003__S4_043__machine_clock.o`, `N1003n01__F__fault_copy.o` → `V1003__S4_044__fault_copy.o` 로 바꿉니다. 탐침 줄은 `m4_sparc_ccn.commands('n01')` 이 얼린 `m4p1003-sparc-n01.cmd` 와 같음을 먼저 단정합니다. RUN 550·EXPECT 276.
+7. **실기** `scratch/p1003/run1003.sh`(`run1000.sh` 꼴; 바꿀 자리는 diff 로 확인). 지문 기준 `08_build/artifacts/m4p1003/n01-tools-post.txt`.
+8. **반영 비교**(두 번 같음; 기록 `09_validation/reconstruction/m4-sparc-cc-adopt-20261211.json`; 새 도구 `m4_sparc_ccadopt.py` 는 `m4_sparc_ppadopt.py` 를 바탕으로, 차이는 `scratch/p1003/ccadopt-vs-ppadopt.diff`):
+   - 274 객체가 `m3p1000-cc` 와 파일째 같고, 명령 0–545 의 상태·로그가 같아야 합니다.
+   - 새 객체 둘: 코드 뷰가 n01 탐침 객체와 같고 p07 탐침 객체와도 같음(판정 조건; 파일째 같음과 stab 은 기록만), `-M`·컴파일 로그가 n01 탐침 로그와 바이트째 같고 stderr 빔, ccm 판정으로 복사 'supported'·시계 'text and const supported, bss unverified'.
+   - 단위 조건(§1000 `unit_ok` 를 ccm 판정에 맞게 바꿈): 둘 다 `const.ok` 참, `text_const_supported` 참, 코드 뷰 n01·p07 둘 다 같음, 로그 같음, stderr 빔, 상태 `['0', '0']`, COMMON 은 `[['_master_cpu', 8]]` 하나뿐(§1000 의 `commons == []` 는 쓰지 않음; §994 kdp 도 같은 COMMON). 시계는 상태 'text and const supported, bss unverified'·`supported` 거짓·`bss_only_unverified` 참·bss 분류 CODE+BSS_INFERRED, 복사는 'supported'·`supported` 참·bss 분류 없음. ccm 의 `spec` 에는 `data` 가 없으므로 §1000 의 자료 검사는 쓰지 않습니다.
+   - 시계 `__bss`: `zerofill_sparc.analyse` → 앞 후보 35 와의 겹침(`m5_sparc_minimon.overlaps`, 반쯤 열린 구간) → `conclude`. 후보 [0xf0131468, 0xf0131498)·검사 일곱 참·음성 잡힘·겹침 없음·`reference-inferred` 일 때만 CODE+BSS_INFERRED. 바탕 run 의 `__bss` 가 비지 않은 객체 35 = 앞 후보 35(`bss_set_ok`).
+   - 받아들임 열쇠(§994 의 열셋 꼴: global·stage·gates·run·cohort·bss_set·units·provenance·modifications·readme·decision·notice·evidence_diff, 모두 참이어야 함): 위 단위 조건, `bss_set_ok`, 기록·객체·지문 고정값(기록 1002·n01·1000·994·923·964·981, 탐침 객체 넷, 지문), `notice_ok`(07 `fault_copy.c` 1–23 = ppc 1–23, 25 줄 Modified, 27–48 = ppc 25–46), `evidence_diff_ok`(지금 다시 만든 것과 같음), PROVENANCE(`authored`·`darwin01+authored`, 7 칸, 파일 SHA, 기록 셋)·MODIFICATIONS·README·D340/D341 행, 스테이지·관문.
+   - **M4 장부** 491 → 514(OBJECT_MATCH 453·CBI 61; 이름 없는 0xf0097ab4 는 주소로).
+   - 반영 기록 `limits` 에 기록 1002 의 "Darwin 0.1 ppc fault_copy.c compared for shape only" 글을 바로잡습니다. 함수별 쓰임은 1002.5 의 기록 그대로입니다: `lbcopytoz` 는 Darwin ppc 몸과 같은 짜임(ANSI 꼴), `copyinstr`·`copyoutstr` 는 Darwin 의 고리와 변수 이름을 따름, `copyin`·`copyout`·`copyinmsg`·`copyoutmsg`·`copywithin`·`copystr` 는 SPARC 바이트에서 씀(difflib 비율은 참고로만 적음). 새 머리 주석·PROVENANCE·MODIFICATIONS·06 기록도 같은 글로 씁니다.
+9. **시험·회귀·검증**
+   - **시험** `test_m4_sparc_ccn.py`·`test_m4_sparc_ccadopt.py`(음성 사례: 탐침 줄 수·출력 이름·합친 단위 줄이 섞임·bss 분류 조합·고지 줄).
+   - **회귀**: 110 + §1000 반영 비교 = 111. `scratch/p1000/regress.py` 를 `scratch/p1003/regress.py` 로 옮기고 새 일 `('m4_sparc_ppadopt.py', 'compare', 1000)`, 출력 `scratch/p1003/re%d.json`, 기준 `scratch/p1000/re%d.json`(925 특례의 기준 경로도 `scratch/p1000`), 929 예외 유지. 도구 칸 차이는 `stage_sparc.py` 만 허용, `ALL True 111` 이 아니면 종료 1.
+   - **독립 검증** `scratch/p1003/verify1003.py`: verify1002 의 Mach-O 읽기·재배치 평가를 옮기고 프로젝트 도구는 쓰지 않습니다. 반영 객체 둘의 텍스트 재배치를 원본 자리에서 풀고, 시계 `__bss` 자리는 verify1000 처럼 HI22 구간과 LO10 나머지를 겹쳐 해가 하나인지 봅니다. `__const` 48 B 를 원본과 대고, 문서·고지 줄(ppc 와 바이트 비교)·근거 차이·스테이지·관문·명령·바탕 객체·로그·기록·장부를 봅니다.
+   - **앞 검증기**(D246) verify1002 본문 예측 **47 / 50**.
+
+### 1003.3 하지 않는 것
+- 링크·부팅·커밋은 하지 않습니다. 합친 단위 `clockcopy.c` 는 07 에 두지 않습니다.
+- p07 의 함수 몸·선언은 한 바이트도 바꾸지 않습니다(바뀌는 것은 머리 주석·MARK·고지뿐).
+- 앞 기록·도구·검증기(`m4_sparc_ccm.py`·`m4_sparc_ppadopt.py`·`zerofill_sparc.py` 포함)는 바꾸지 않습니다.
+- n01 이 p07 과 코드가 다르면 07 에 쓰지 않고 멈춥니다.
+- `_tick`·`_time` 등 미정의 이름의 정의와 소속은 이 계획 밖입니다.
+
+### 1003.4 codex 교차검토(gpt-6.1-sol, 읽기 전용, 1003.1–1003.3 코딩 전) 판정과 계획 고침
+- **먼저 제 잘못**:
+  - (1) D339·D340 의 넷째 칸(1003.1 맨 앞).
+  - (2) ppc 함수 자리 끝 줄 넷을 눈으로 적어 틀렸습니다(1003.1 에서 python 값으로 고침).
+  - (3) 1003.2-8 에서 복사 함수의 쓰임을 "복사 함수 넷과 `copy*msg` 는 Darwin ppc 글을 따름" 이라 적어, 제가 1002.5 에 적은 쓰임(따른 것은 `lbcopytoz`·`copyinstr`·`copyoutstr` 셋, 나머지 여섯은 바이트에서 씀)과 어긋났습니다.
+  - (4) 고지 탐침 스테이지를 "928 아님: 926 + 2" 라고 모순되게 적었습니다(926 + 2 = 928).
+  - (5) 이름 찾기 결과를 "모두 부르는 쪽" 이라 적었으나 선언·주석도 있습니다.
+  - (6) codex 와 따로, §1000 도구를 읽다가 찾은 빠짐: §1000 의 `unit_ok` 는 COMMON 이 없어야 하는데, 이번 두 객체에는 `_master_cpu`(8) COMMON 이 있습니다.
+
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| 1. 1003.2-8 의 복사 쓰임 글이 1002.5(1396 줄)와 어긋남; 비율만으로는 실제 쓴 글을 정할 수 없음 | 계획 1396·1483 줄을 `sed` 로 열어 맞댐 | ✅ 채택(제 잘못 3). 1002.5 의 함수별 쓰임으로 통일하고, 머리 주석·PROVENANCE·MODIFICATIONS·06 기록·`limits` 에 같은 글을 씀 |
+| 2. ppadopt 의 `text_data_supported`·`data.ok`·`commons == []` 는 그대로 못 씀; ccm 은 `text_const_supported` 를 돌려주고 `spec` 에 `data` 가 없음 | `m4_sparc_ccm.py` 234·267–268 줄(`text_const_supported`), 95 줄(`spec` 의 열쇠에 `data` 없음), `m4_sparc_ppadopt.py` 140–143 줄(`commons == []`, `data.ok`) | ✅ 채택. 1003.2-8 에 단위 조건을 따로 적음(COMMON 은 `_master_cpu` 8 하나만 허용; 제 잘못 6 과 같은 곳) |
+| 3. 시계의 06 기록이 계획에 없음(AGENTS.md: 파일·함수별 출처를 PROVENANCE 와 06 에) | AGENTS.md 5 줄, `06_reconstruction/README.md` 를 열람. `grep -rln 'peekpoke\|plan 1000'` 로 §1000 의 06 기록 없음 확인, `06_reconstruction/evidence/` 의 `sparc-*` 46 개는 Darwin·NeXTMach 글을 쓴 파일의 diff 와 `sparc-overlay.md` 뿐 | ⚖️ 부분 채택. 두 파일을 함께 다루는 06 기록 하나(`sparc-machine_clock_fault_copy.md`)를 더함. §935 이후 바이트에서 쓴 SPARC 파일들에 06 기록이 없는 앞선 관행은 이 계획에서 고치지 않고 보고에 적음 |
+| 4. "928 아님: 926 + 2" 모순 | 계획 1458 줄 열람, 926 + 2 = 928(`_calc.out`) | ✅ 채택(제 잘못 4) |
+| 5. 이름 찾기 결과에 선언·주석이 섞임 | `kern_clock.c:131` `extern ns_time_t clock_value();`, `callout.c:42` `extern callout_time_t clock_value();`, `ipc_kmsg.c:692` 주석 `Successful copyin.` 을 `sed` 로 열람 | ✅ 채택(제 잘못 5) |
+| 6. 1003.1 의 수·SHA·줄 번호가 모두 맞음(facts·calc 를 다시 돌려 같은 출력) | 이 세션에서 제가 돌린 `_facts.out`·`_calc.out`·`_ppc_ranges.out` 과 같은 값임을 확인. codex 의 재실행 자체는 근거로 쓰지 않음 | ✅ 사실(제 출력 기준) |
+| 7. ccm 서명 다섯이 제 가정대로 | `m4_sparc_ccm.py` 146·200·213·232·408 줄 `def` 를 grep 으로 확인(이 세션 `grep -n "def "` 출력) | ✅ 사실 |
+| 8. 코드 뷰는 `obj_view(...)[0]` 로 대야 함(둘째 값은 stab) | `m4_sparc_ckd.py` 71–82 줄 열람(`return dict(...), stabs`), `m4_sparc_ppadopt.py` 의 `[0]` 사용 | ✅ 채택(구현에서 지킴) |
+| 9. README 앞 토큰 64 개가 각 한 번, 새 토큰 셋은 0 번, 항목 45 에 붙임 | python: `TOK59 + NEW5` 64 개 모두 1 번, `--plan 1000` 이 든 항목 [45], 새 토큰 [0, 0, 0] | ✅ 채택(1003.2-3 에 적음) |
+| 10. 회귀 고칠 곳: 새 일 `('m4_sparc_ppadopt.py','compare',1000)`, 출력 p1003, 925 기준 p1000, 기준 p1000, 끝 수 111, 929 예외 유지 | `scratch/p1000/regress.py` 1–124 줄 열람(64 줄 뒤 일 목록 끝, 96·104·115·124 줄) | ✅ 사실(제 계획과 같음, 끝 수 111 을 구현에서 바꿈) |
+| 11. verify1002 지금 49/50, 계획 뒤 47/50(340·347·352 줄 검사) | 지금 수는 D341 을 적은 뒤의 예측과 같음; 반영 뒤 실행으로 확인 | ⏭️ 예측은 실행으로 확인(아래 결과) |
+| 12. `stage_sparc.py` 는 스테이지 디렉터리만 막고(2439 줄) manifest 는 늘 씀(2471 줄) | `sed -n 2436,2442p`·`2469,2473p` 로 열람: `assert not os.path.exists(stage)`, `json.dump(man, open(stage + '.manifest.json', 'w'))` | ✅ 채택. 스테이지를 만들기 전에 디렉터리와 manifest 가 둘 다 없음을 단정함 |
+| 13. 장부·스테이지·RUN 예측 수가 맞음 | `_calc.out`(python) | ✅ 사실 |
+| 14. 분류(시계 `authored`·복사 `darwin01+authored`)는 타당, D030 해당 없음 | AGENTS.md 의 D030 문장, ppc 파일 경로(`kernel/machdep`) | ✅ 사실 |
+
+### 1003.5 결과(2026-12-11; 실기는 컴파일만, 커밋 안 함)
+- **제 잘못 넷**(모두 결과 전에 바로잡음):
+  - 관문 작업 디렉터리를 선례(`m3p1000/gates`)와 달리 `08_build/artifacts/m3p1003` 바로 아래에 만들었습니다. 이 출력과 첫 실행이 남긴 `m3p1003-g1x-stage`·`.manifest.json`·`.cmd`(오늘 22:43 에 제 실행이 만든 것임을 시각으로 확인)를 지우고 `m3p1003/gates` 에서 다시 돌렸습니다.
+  - `run1003.sh` 를 만드는 스크립트에서 바꿀 자리 수를 6 으로 적었는데 8 이 맞았고, 마지막 단정이 제가 새로 쓴 머리 줄의 `m3p1000-cc` 에 걸렸습니다. 둘 다 파일을 쓰기 전에 멈췄고, 머리 줄을 빼고 검사하도록 고쳤습니다.
+  - verify1003 을 조립하는 스크립트의 import 검사가 docstring 의 "from the text…" 줄에 걸렸습니다. ast 로 import 만 보도록 고쳤습니다.
+  - verify1003 첫 실행이 56/57 이었습니다. APSL 시작 표지를 ppc 2–3 줄에서 찾도록 썼는데, 실제로는 4 줄(` * @APPLE_LICENSE_HEADER_START@`)에 있습니다. 바이트 비교 조건 여섯은 모두 참이었고, 그 첨자만 고쳐(보존본 `verify1003.py.bak-1`·`verify1003.out.bak-1`) 57/57 이 되었습니다.
+- **n01 글**(`make_n01.py`): `machine_clock.c` 06606bbe(246 줄), `fault_copy.c` 6f73b994(227 줄). 주석과 빈 줄을 빼면 p07 글과 같습니다.
+- **고지 탐침**(`m4_sparc_ccn.py` cf965a6b, 시험 `test_m4_sparc_ccn.py` dafe8ee6 6 OK): 스테이지 `m4p1003-n01-stage` 928, run `m4p1003-sparc-n01` 명령 넷 모두 상태 0, 지문 = m4p1002 p07. 비교 두 번 바이트째 같음, 기록 `m4-sparc-ccn-1003-20261211.json` 907bcba1. `supported_n01` 참: 시계 'text and const supported, bss unverified', 복사 'supported', 둘 다 p07 과 코드 뷰·로그가 같고 파일은 다름(stab 차이 180·173, 줄 번호 디버그 항목뿐).
+- **07**(`scratch/p1003/write1003.py`, 단정 먼저·보존본 다음·쓰기 마지막):
+  - 새 파일 둘 = n01 바이트 그대로, 모드 644.
+  - PROVENANCE 1,381 → 1,383(`authored`, `darwin01+authored`), MODIFICATIONS 916 → 918, README 줄바꿈 60 그대로(46 번째 항목 끝에 한 문장).
+  - 근거 차이 `06_reconstruction/evidence/sparc-fault_copy.diff`(773e5f81, 552 줄), 06 기록 `sparc-machine_clock_fault_copy.md`(0b19559f).
+- **`stage_sparc.py`** 4,164 → 4,191 줄(68744cb8). 바뀐 옛 줄은 [377, 2465, 2466, 3959, 4147] 입니다. `test_stage_sparc.py` 는 4,701 → 4,774 줄(1c8654e7)이고, 시험 95 OK 입니다.
+- **스테이지** `m3p1003-stage`: 928·`replaced` 73·`added` 46, 사전 검사 6/6, manifest 52c23bdf. **관문** 85 모두 참(새 `sparc1000`).
+- **새 도구** `m4_sparc_ccadopt.py`(3c94b028; 앞 도구와의 차이 `scratch/p1003/ccadopt-vs-ppadopt.diff` 515 줄)와 시험 `test_m4_sparc_ccadopt.py`(1187808d, 12 OK).
+- **명령** `m3p1003-cc.cmd`(753f9f88): RUN 550·EXPECT 276.
+- **실기** `run1003.sh`: 지문은 앞뒤 같고 = m4p1003 n01. DONE 550, 상태 550 개 모두 0.
+- **반영 비교**(두 번 바이트째 같음; 기록 `m4-sparc-cc-adopt-20261211.json` 03e8c6e7 = `cc1.json`):
+  - 받아들임 열쇠 열셋과 `accepted` 가 참입니다.
+  - 274 객체는 `m3p1000-cc` 와 파일째 같고, 명령 0–545 의 로그·상태가 같습니다.
+  - 새 객체 둘은 n01 탐침 객체와 파일째 같고, 코드 뷰는 p07 객체와도 같으며, 로그는 n01 로그와 같습니다. COMMON 은 `_master_cpu` 8 하나뿐입니다.
+  - fault_copy: 'supported'(L1 OBJECT_MATCH).
+  - machine_clock: 'text and const supported, bss unverified'. `__bss` 는 [0xf0131468, 0xf0131498)에 놓였고(참조 56: HI22 26·LO10 30), 앞 후보 35 와 겹침이 없으며, 결론 `reference-inferred` 로 CODE+BSS_INFERRED 입니다.
+  - `bss_set` 은 35 = 35 입니다.
+  - **M4 장부** 491 → 514(OBJECT_MATCH 453·CBI 61). 이름 없는 정적 0xf0097ab4(176 B)는 주소로 따로 적었습니다.
+  - 기록의 `limits` 에 함수별 쓰임을 1002.5 그대로 적어, 기록 1002 의 "compared for shape only" 문구를 바로잡았습니다(기록 1002 자체는 바꾸지 않음).
+- **회귀** `scratch/p1003/regress.py`: ALL True 111(새 일 1000 포함; 도구 칸 차이는 `stage_sparc.py` 뿐, 925·929 특례 예측대로).
+- **독립 검증** `scratch/p1003/verify1003.py`(c85c13d3): 57/57.
+  - bss 를 따로 풀어 낸 결과: HI22 26·LO10 30 에서 0xf0131468, 해가 하나입니다.
+- **앞 검증기**(D246) verify1002 본문: **47/50**, 예측과 같습니다. BAD 는 셋(마지막 결정 행이 이제 D341, 07 새 파일과 `stage_sparc.py`, git)입니다(`scratch/p1003/_verify1002-post1003.out`).
+- **아직 하지 않은 것**: 커밋. `_tick`·`_time` 등 미정의 이름의 정의. 앞서 받아들인 SPARC 파일 가운데 06 기록이 없는 것(1003.4 항목 3 의 관행 차이; 사용자에게 보고).
