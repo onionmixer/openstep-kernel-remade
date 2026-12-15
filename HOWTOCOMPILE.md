@@ -188,12 +188,13 @@ python3 10_tools/runtime/make_i386_pic_kernel.py --in 08_build/runs/$RID/out/mac
 - 입력(저장소에 없는 로컬 전용 포함): `08_build/runs/tools/s6ln-g1a-stage` 와 그 `.manifest.json`(x86 G1 스테이지), `08_build/artifacts/m0p413/sdk-m68k` 와 `sdk-m68k.target-sha.txt`, `07_kernel/nextdev/`·`07_kernel/nextdev_private/`.
 - 컴파일러: 같은 i386 실기의 `/bin/cc -arch m68k`(`/lib/m68k/*`). `kr_run` 은 `/lib/m68k/*` 를 해시하지 않으므로, 기준 지문(`08_build/artifacts/m0p413/tools-post.txt`)과 같은지 실기의 `krsha256-default` 로 따로 확인합니다.
 - 소스: `07_kernel/src/`, m68k 오버레이 `07_kernel/v183.34/m68k/`, NeXTMach 유래 머리 `07_kernel/nextmach/`.
-- 명령 파일: `06_reconstruction/m68k-l2-compile.cmd`(`RUN` 296 줄)와 `m68k-l2-link.cmd`(`ld`·`strip`)입니다. 컴파일 줄은 객체를 받아들일 때 쓴 줄에서 `-o` 출력 경로만 정리한 것이며 옵션 묶음이 18 가지입니다. 커널 Makefile 을 재현한 것은 아닙니다.
+- FPSP(계획 2001, D347): `07_kernel/legacynext/mk/machdep/m68k/fpsp/` 의 legacy NS 3.x 원본을 `python3 10_tools/reconstruction/gen_fpsp.py` 로 변환한 `07_kernel/v183.34/m68k/generated/fpsp/` 를 FPSP Makefile 대로 파일마다 `cc -c -g` 하고 `ld -r` 로 묶어 `M4_fpsp.o` 를 만듭니다. 스테이지 전에 `gen_fpsp.py --check` 가 통과해야 합니다. 계획 2001 스테이지로 만든 커널이 원본과 같은지는 아직 빌드 호스트에서 확인하지 않았습니다(§2001.3). 787 결과를 그대로 재현하려면 `--plan 786` 스테이지와 계획 2001 전의 명령 파일을 씁니다.
+- 명령 파일: `06_reconstruction/m68k-l2-compile.cmd`(`RUN` 295 줄과 FPSP 의 `RUNIN stage/fpsp` 42 줄; 계획 2001)와 `m68k-l2-link.cmd`(`ld`·`strip`)입니다. 컴파일 줄은 객체를 받아들일 때 쓴 줄에서 `-o` 출력 경로만 정리한 것이며 옵션 묶음이 18 가지입니다. 커널 Makefile 을 재현한 것은 아닙니다.
 
 스테이징과 빌드(호스트에서; `RID` 는 소문자, 재사용 금지):
 
 ```sh
-python3 10_tools/reconstruction/stage_m68k.py --plan 786 stage 08_build/runs/tools/m68k-stage
+python3 10_tools/reconstruction/stage_m68k.py --plan 2001 stage 08_build/runs/tools/m68k-stage
 
 A=<컴파일 RID>
 python3 10_tools/reconstruction/kr_run.py prepare $A 08_build/runs/tools/m68k-stage 06_reconstruction/m68k-l2-compile.cmd

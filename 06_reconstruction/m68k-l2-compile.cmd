@@ -31,7 +31,50 @@ RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated
 RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated/meta_features.h -DARCH_PRIVATE -D_KERNEL -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DKERNEL_BUILD -DINET -DMACH -DMULTICAST -DPOSIX_KERN -D_POSIX_SOURCE -DNeXT -D_NEXT_SOURCE -Isrc/generated -Isrc/src -Isrc/src/bsd -Isrc/src/bsd/include -Isrc/src/machdep -Isrc/components -Isrc/components/architecture -Isrc/components/driverkit-1 -Isrc/nextdev -Isrc/nextdev/bsd -Isrc/nextdev/ansi -g -O2 -c src/src/machdep/m68k/fd_driver.c -o stage/M4_fd_driver.o
 RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated/meta_features.h -DARCH_PRIVATE -D_KERNEL -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DKERNEL_BUILD -DINET -DMACH -DMULTICAST -DPOSIX_KERN -D_POSIX_SOURCE -DNeXT -D_NEXT_SOURCE -Isrc/generated -Isrc/src -Isrc/src/bsd -Isrc/src/bsd/include -Isrc/src/machdep -Isrc/components -Isrc/components/architecture -Isrc/components/driverkit-1 -Isrc/nextdev -Isrc/nextdev/bsd -Isrc/nextdev/ansi -g -O2 -c src/src/machdep/m68k/fd_io.c -o stage/M4_fd_io.o
 RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated/meta_features.h -DARCH_PRIVATE -D_KERNEL -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DKERNEL_BUILD -DINET -DMACH -DMULTICAST -DPOSIX_KERN -D_POSIX_SOURCE -DNeXT -D_NEXT_SOURCE -Isrc/generated -Isrc/src -Isrc/src/bsd -Isrc/src/bsd/include -Isrc/src/machdep -Isrc/components -Isrc/components/architecture -Isrc/components/driverkit-1 -Isrc/nextdev -Isrc/nextdev/bsd -Isrc/nextdev/ansi -g -O2 -c src/src/machdep/m68k/fd_subr.c -o stage/M4_fd_subr.o
-RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated/meta_features.h -DARCH_PRIVATE -D_KERNEL -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DKERNEL_BUILD -DINET -DMACH -DMULTICAST -DPOSIX_KERN -D_POSIX_SOURCE -DNeXT -D_NEXT_SOURCE -DASSEMBLER -Isrc/generated -Isrc/src -Isrc/src/bsd -Isrc/src/bsd/include -Isrc/src/machdep -Isrc/components -Isrc/components/architecture -Isrc/components/driverkit-1 -Isrc/nextdev -Isrc/nextdev/bsd -Isrc/nextdev/ansi -g -O2 -c src/src/machdep/m68k/fpsp.s -o stage/M4_fpsp.o
+# plan 2001 (D347): the FPSP as its own Makefile builds it (fpsp/Makefile: cc -c ${CFLAGS} x.s, CFLAGS=-g; ld -r ${TRANS} -o fpsp.o),
+# from the conv output of the legacy NS 3.x .sa sources in src/generated/fpsp (10_tools/reconstruction/gen_fpsp.py)
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/bindec.s -o bindec.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/binstr.s -o binstr.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/bugfix.s -o bugfix.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/decbin.s -o decbin.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/do_func.s -o do_func.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/gen_except.s -o gen_except.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/get_op.s -o get_op.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/kernel_ex.s -o kernel_ex.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/res_func.s -o res_func.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/round.s -o round.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/sacos.s -o sacos.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/sasin.s -o sasin.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/satan.s -o satan.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/satanh.s -o satanh.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/scale.s -o scale.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/scosh.s -o scosh.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/setox.s -o setox.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/sgetem.s -o sgetem.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/sint.s -o sint.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/skeleton.s -o skeleton.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/slog2.s -o slog2.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/slogn.s -o slogn.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/smovecr.s -o smovecr.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/srem_mod.s -o srem_mod.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/ssin.s -o ssin.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/ssinh.s -o ssinh.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/stan.s -o stan.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/stanh.s -o stanh.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/sto_res.s -o sto_res.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/stwotox.s -o stwotox.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/tbldo.s -o tbldo.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/util.s -o util.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_bsun.s -o x_bsun.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_fline.s -o x_fline.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_operr.s -o x_operr.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_ovfl.s -o x_ovfl.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_snan.s -o x_snan.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_store.s -o x_store.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_unfl.s -o x_unfl.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_unimp.s -o x_unimp.o
+RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/x_unsupp.s -o x_unsupp.o
+RUNIN stage/fpsp /bin/ld -arch m68k -r bindec.o binstr.o bugfix.o decbin.o do_func.o gen_except.o get_op.o kernel_ex.o res_func.o round.o sacos.o sasin.o satan.o satanh.o scale.o scosh.o setox.o sgetem.o sint.o skeleton.o slog2.o slogn.o smovecr.o srem_mod.o ssin.o ssinh.o stan.o stanh.o sto_res.o stwotox.o tbldo.o util.o x_bsun.o x_fline.o x_operr.o x_ovfl.o x_snan.o x_store.o x_unfl.o x_unimp.o x_unsupp.o -o @R/stage/M4_fpsp.o
 RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated/meta_features.h -DARCH_PRIVATE -D_KERNEL -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DKERNEL_BUILD -DINET -DMACH -DMULTICAST -DPOSIX_KERN -D_POSIX_SOURCE -DNeXT -D_NEXT_SOURCE -Isrc/generated -Isrc/src -Isrc/src/bsd -Isrc/src/bsd/include -Isrc/src/machdep -Isrc/components -Isrc/components/architecture -Isrc/components/driverkit-1 -Isrc/nextdev -Isrc/nextdev/bsd -Isrc/nextdev/ansi -g -O2 -c src/src/machdep/m68k/if_bus.c -o stage/M4_if_bus.o
 RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated/meta_features.h -DARCH_PRIVATE -D_KERNEL -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DKERNEL_BUILD -DINET -DMACH -DMULTICAST -DPOSIX_KERN -D_POSIX_SOURCE -DNeXT -D_NEXT_SOURCE -Isrc/generated -Isrc/src -Isrc/src/bsd -Isrc/src/bsd/include -Isrc/src/machdep -Isrc/components -Isrc/components/architecture -Isrc/components/driverkit-1 -Isrc/nextdev -Isrc/nextdev/bsd -Isrc/nextdev/ansi -g -O2 -c src/src/machdep/m68k/if_en.c -o stage/M4_if_en.o
 RUN /bin/cc -arch m68k -static -traditional-cpp -nostdinc -imacros src/generated/meta_features.h -DARCH_PRIVATE -D_KERNEL -DKERNEL -DKERNEL_PRIVATE -DDRIVER_PRIVATE -DKERNEL_BUILD -DINET -DMACH -DMULTICAST -DPOSIX_KERN -D_POSIX_SOURCE -DNeXT -D_NEXT_SOURCE -Isrc/generated -Isrc/src -Isrc/src/bsd -Isrc/src/bsd/include -Isrc/src/machdep -Isrc/components -Isrc/components/architecture -Isrc/components/driverkit-1 -Isrc/nextdev -Isrc/nextdev/bsd -Isrc/nextdev/ansi -g -O2 -c src/src/machdep/m68k/in_bootp.c -o stage/M4_in_bootp.o

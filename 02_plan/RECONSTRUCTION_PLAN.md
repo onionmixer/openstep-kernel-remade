@@ -2082,3 +2082,38 @@ codex 가 인용한 파일:줄 34 곳을 python 으로 뽑아 열었습니다(`s
   - d01 = p03 코드, 덤프 차례, `sequence`, 셈 줄, 변형 글 규칙, 기록·스테이지·명령·지문·git 도 봅니다.
 - **앞 검증기**(D246): verify1006 은 예측대로 **24 / 26** 입니다(`_verify1006-post1008.out`; BAD 는 "D344 last" 와 git, git 줄에 새 도구 넷이 보임). `stage_sparc.py` 를 바꾸지 않았으므로 회귀는 돌리지 않았습니다.
 - **한계**: SPARC 만, 컴파일만 했습니다. 변형은 탐침 자리에서, p06 은 제자리(`src/machdep/sparc/pcb.c`)에서 컴파일했습니다. 07 은 바뀌지 않았습니다. 형·필드 이름은 가칭이고, 파일 나눔과 volatile 의 자리는 열려 있습니다. 받아들임은 사용자 결정입니다.
+
+## 2001. m68k FPSP — D347: legacy NS 3.x 원본 파일과 원래 빌드 절차(2026-12-15)
+
+계획 번호 2001 은 이 포크의 작업이 위 흐름의 번호와 겹치지 않도록 띄운 번호입니다. 근거 기록은 `06_reconstruction/evidence/m68k-fpsp-legacy.md` 입니다.
+
+### 2001.1 사실
+- 원본 m68k 커널의 FPSP 영역은 [0x409ab9c, 0x40a5510) `__text` 43380 B 와 `__data` 36 B(0x40b30ec)입니다. 지금까지는 계획 767–771 의 혼성 `fpsp.s` 가 이 영역을 맡았습니다. 그 내용은 NeXTMach 줄 51.05 %, 바이트에서 쓴 코드와 `.word` 48.95 % 입니다.
+- legacy NS 3.x 코드베이스의 `mk/machdep/m68k/fpsp/` 에는 Motorola `.sa` 41 개(Makefile `SA`), `fpsp.sa`, `conv.c`, `Makefile` 이 있습니다.
+  - 이것을 그 Makefile 그대로 빌드하면 `__text` 43444 B 가 됩니다.
+  - 4.2 와 다른 곳은 `skeleton.sa` 하나뿐입니다. 4.2 는 로컬 `copyout`/`copyin` 사본 없이 커널의 `_copyout`/`_copyin` 을 부릅니다.
+  - 이 세 줄을 고치면 `__text` 43380 B·`__data` 36 B 가 되고, 원본과 재배치 자리 밖 차이가 0 입니다.
+
+### 2001.2 방법
+- **원본 파일**: `07_kernel/legacynext/mk/machdep/m68k/fpsp/` 에 44 파일을 그대로 둡니다. 고친 것은 `skeleton.sa` 의 `plan 2001` 표시 세 곳뿐입니다.
+- **생성**: `10_tools/reconstruction/gen_fpsp.py` 가 다음을 합니다.
+  - 호스트에서 `conv.c` 를 고치지 않고 빌드합니다(`conv_shim.c`: 겹치는 `strcpy`).
+  - `07_kernel/v183.34/m68k/generated/fpsp/<m>.s` 와 `fpsp.h` 를 씁니다. `--check` 로 비교합니다.
+- **스테이지**: `stage_m68k.py --plan 2001` 입니다.
+  - `M4FILES[2001]` 에서 `fpsp.s` 를 뺍니다.
+  - `M4HEADERS[2001]` 에서 07 `fpsp.h` 를 뺍니다.
+  - `OVLFROMDIR` 로 `generated/fpsp/` 를 2001 부터 올립니다.
+  - `EXCEPTS[2001]` 은 848 과 같습니다.
+  - 2001 미만 계획의 스테이지는 바뀌지 않습니다(`m4p786-base-stage` 관문 포함).
+- **빌드 명령**: `06_reconstruction/m68k-l2-compile.cmd` 의 `fpsp.s` 한 줄을 다음으로 바꿉니다.
+  - `RUNIN stage/fpsp /bin/cc -arch m68k -c -g @R/src/generated/fpsp/<m>.s -o <m>.o` 41 줄
+  - `RUNIN stage/fpsp /bin/ld -arch m68k -r <TRANS> -o @R/stage/M4_fpsp.o` 1 줄
+
+  FPSP Makefile 의 `.sa.o` 와 `fpsp.o` 규칙을 그대로 옮긴 것입니다. 출력 이름 `M4_fpsp.o` 와 링크 명령 파일은 그대로입니다.
+
+### 2001.3 결과
+- OPENSTEP 4.2 m68k(에뮬레이터, `cc-744.13`)에서 위 명령으로 `M4_fpsp.o`(SHA-256 `f453b249…`)를 만들었습니다.
+  - Makefile 빌드 결과와 같은 바이트입니다.
+  - 4.2 m68k 커널과 4.2 Patch 4 m68k 커널의 FPSP 영역에 견주면 재배치 자리를 가린 차이가 0 입니다.
+  - 외부 기호 6 개가 원본 주소로 풀립니다(`fpsp_done` 0x400221e 등).
+- 하지 않은 것: 전체 m68k 링크(§10 의 로컬 전용 입력 필요)는 돌리지 않았습니다. 빌드 호스트에서 `--plan 2001` 스테이지로 HOWTOCOMPILE §10 을 돌려 `dff6c51c…` 와 같은지 확인해야 합니다.
