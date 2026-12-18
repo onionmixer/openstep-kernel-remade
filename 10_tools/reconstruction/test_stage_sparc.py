@@ -4843,5 +4843,151 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1009(self):                                # plan 1009 (D345, D346, D347): one added SPARC overlay C file
+        import json, hashlib, tempfile, shutil, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        d = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        alt = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        keep = S.STAGE_1005
+        try:
+            with open(S.__file__) as f:
+                src = f.read()
+            allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', src).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1009][-3:], [1003, 1005, 1009])
+            ks = sorted(S.PCB1009)
+            self.assertEqual(ks, ['src/machdep/sparc/pcb.c'])
+            self.assertEqual(sorted(x for x, v in S.SPARC_C.items() if v == 1009), ks)
+            self.assertEqual(len([v for v in S.SPARC_C.values() if v <= 1009]), 88)
+            self.assertEqual(sorted(x for x, v in S.SPARC_C.items() if v == 1005), sorted(S.FS1005))                # earlier files unchanged
+            for k in ks:
+                for plan in [x for x in allowed if x < 1009]:
+                    self.assertEqual(S.overlay_kind(k, False, plan), 'skip', (k, plan))
+                self.assertEqual(S.overlay_kind(k, False, 1009), 'sparc_c')
+            with open(S.STAGE_1005 + '.manifest.json') as f:
+                base = {e[0]: (e[0], e[1], e[2]) for e in json.load(f)['files']}
+            self.assertFalse(set(ks) & set(base))
+            good = {k: open(os.path.join('07_kernel/v183.34/sparc', k), 'rb').read() for k in ks}
+            self.assertEqual({k: hashlib.sha256(v).hexdigest() for k, v in good.items()}, S.PCB1009)
+            def ent(over=None, origin=None, drop=()):
+                e = dict(base)
+                for k in ks:
+                    if k in drop:
+                        continue
+                    b = (over or {}).get(k, good[k])
+                    os.makedirs(os.path.dirname(os.path.join(d, k)), exist_ok=True)
+                    with open(os.path.join(d, k), 'wb') as f:
+                        f.write(b)
+                    e[k] = (k, (origin or {}).get(k, os.path.join('07_kernel/v183.34/sparc', k)), hashlib.sha256(b).hexdigest())
+                return e
+            def fails(make, text):
+                with self.assertRaises(AssertionError) as cm:
+                    S.precheck_1009(d, make())
+                self.assertIn(text, str(cm.exception), text)
+            pre = S.precheck_1009(d, ent())
+            self.assertEqual(len(pre), 3)
+            self.assertTrue(all(x['ok'] for x in pre))
+            ka, name = 'src/machdep/sparc/pcb.c', b'pcb_module_init(void)\n'
+            self.assertEqual(good[ka].count(name), 1)
+            fails(lambda: ent(over={ka: good[ka].replace(name, name[:-2] + b'x\n', 1)}), 'pinned plan 1009 text')       # one byte changed
+            fails(lambda: ent(origin={ka: '07_kernel/' + ka}), 'origin is the SPARC overlay')
+            fails(lambda: ent(drop=(ka,)), ka)                                                                 # the added file missing
+            k0 = sorted(base)[0]
+            def other_file():
+                e = ent(); e[k0] = (e[k0][0], e[k0][1], '0' * 64); return e
+            fails(other_file, k0)
+            def extra():
+                e = ent(); e['src/extra.c'] = ('src/extra.c', 'x', '0' * 64); return e
+            fails(extra, 'src/extra.c')
+            def missing():
+                e = ent(); del e[k0]; return e
+            fails(missing, k0)
+            m2 = os.path.join(alt, 'm3p1005-stage')
+            with open(S.STAGE_1005 + '.manifest.json', 'rb') as f:
+                mb = f.read()
+            with open(m2 + '.manifest.json', 'wb') as f:
+                f.write(mb + b'\n')
+            S.STAGE_1005 = m2
+            fails(lambda: ent(), 'pinned m3p1005 manifest')
+        finally:
+            S.STAGE_1005 = keep
+            shutil.rmtree(d)
+            shutil.rmtree(alt)
+            os.chdir(cwd)
+
+    def test_precheck_1018(self):                                # plan 1018 (D349, D355, D356): one added SPARC overlay C file
+        import json, hashlib, tempfile, shutil, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        d = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        alt = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        keep = S.STAGE_1009
+        try:
+            with open(S.__file__) as f:
+                src = f.read()
+            allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', src).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1018][-3:], [1005, 1009, 1018])
+            ks = sorted(S.TRAP1018)
+            self.assertEqual(ks, ['src/machdep/sparc/trap.c'])
+            self.assertEqual(sorted(x for x, v in S.SPARC_C.items() if v == 1018), ks)
+            self.assertEqual(len([v for v in S.SPARC_C.values() if v <= 1018]), 89)
+            self.assertEqual(sorted(x for x, v in S.SPARC_C.items() if v == 1009), sorted(S.PCB1009))                # earlier files unchanged
+            for k in ks:
+                for plan in [x for x in allowed if x < 1018]:
+                    self.assertEqual(S.overlay_kind(k, False, plan), 'skip', (k, plan))
+                self.assertEqual(S.overlay_kind(k, False, 1018), 'sparc_c')
+            with open(S.STAGE_1009 + '.manifest.json') as f:
+                base = {e[0]: (e[0], e[1], e[2]) for e in json.load(f)['files']}
+            self.assertFalse(set(ks) & set(base))
+            good = {k: open(os.path.join('07_kernel/v183.34/sparc', k), 'rb').read() for k in ks}
+            self.assertEqual({k: hashlib.sha256(v).hexdigest() for k, v in good.items()}, S.TRAP1018)
+            def ent(over=None, origin=None, drop=()):
+                e = dict(base)
+                for k in ks:
+                    if k in drop:
+                        continue
+                    b = (over or {}).get(k, good[k])
+                    os.makedirs(os.path.dirname(os.path.join(d, k)), exist_ok=True)
+                    with open(os.path.join(d, k), 'wb') as f:
+                        f.write(b)
+                    e[k] = (k, (origin or {}).get(k, os.path.join('07_kernel/v183.34/sparc', k)), hashlib.sha256(b).hexdigest())
+                return e
+            def fails(make, text):
+                with self.assertRaises(AssertionError) as cm:
+                    S.precheck_1018(d, make())
+                self.assertIn(text, str(cm.exception), text)
+            pre = S.precheck_1018(d, ent())
+            self.assertEqual(len(pre), 3)
+            self.assertTrue(all(x['ok'] for x in pre))
+            ka, name = 'src/machdep/sparc/trap.c', b'\nbadtrap(type, rp, addr, mmu_fsr, rw)\n'
+            self.assertEqual(good[ka].count(name), 1)
+            fails(lambda: ent(over={ka: good[ka].replace(name, name[:-2] + b'x\n', 1)}), 'pinned plan 1018 text')       # one byte changed
+            fails(lambda: ent(origin={ka: '07_kernel/' + ka}), 'origin is the SPARC overlay')
+            fails(lambda: ent(drop=(ka,)), ka)                                                                 # the added file missing
+            k0 = sorted(base)[0]
+            def other_file():
+                e = ent(); e[k0] = (e[k0][0], e[k0][1], '0' * 64); return e
+            fails(other_file, k0)
+            def extra():
+                e = ent(); e['src/extra.c'] = ('src/extra.c', 'x', '0' * 64); return e
+            fails(extra, 'src/extra.c')
+            def missing():
+                e = ent(); del e[k0]; return e
+            fails(missing, k0)
+            m2 = os.path.join(alt, 'm3p1009-stage')
+            with open(S.STAGE_1009 + '.manifest.json', 'rb') as f:
+                mb = f.read()
+            with open(m2 + '.manifest.json', 'wb') as f:
+                f.write(mb + b'\n')
+            S.STAGE_1009 = m2
+            fails(lambda: ent(), 'pinned m3p1009 manifest')
+        finally:
+            S.STAGE_1009 = keep
+            shutil.rmtree(d)
+            shutil.rmtree(alt)
+            os.chdir(cwd)
+
 if __name__ == '__main__':
     unittest.main()
