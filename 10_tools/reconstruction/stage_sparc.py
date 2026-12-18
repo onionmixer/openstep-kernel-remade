@@ -276,6 +276,9 @@ gates    local regression gates: stage_m68k.py --plan 786 x86gate (s6ln-g*), sta
 compare  per object against the m3p810-cc object: canon (m3_m68k_diag) and obj_sig without the STABS count
          (l2_prefix_diff) equal; L1 verdict, function verdict counts, symbol lists and evidence-site values equal to the
          plan 810 record; -M dependencies inside the new manifest; the plan 809 objects read no changed file.
+  Plan 1023 (D361) stages the five new SPARC overlay files of fragment A (SPARC_C, first plan 1023; added paths): src/machdep/sparc/ipltospl.c,
+  mb_machdep.c, module.c, swift.c and vik.c, the plan 1023 n01 texts; precheck_1023 checks the stage against m3p1020-stage.  Its gates
+  reproduce the plan 1020 SPARC stage in the real tree, before they enter the restored tree, because that tree has the texts before plan 1020.
 """
 import sys, os, re, json, shutil, subprocess, collections
 
@@ -396,7 +399,12 @@ SPARC_C = {'src/bsd/net/netbuf.c': 828,                 # plan 828 (D190): SPARC
            'src/machdep/sparc/fpu.c': 1005,
            'src/machdep/sparc/pcb.c': 1009,    # plan 1009 (D345, D346, D347); new SPARC overlay file, the plan 1009 n01 text
            'src/machdep/sparc/trap.c': 1018,    # plan 1018 (D349, D355, D356); new SPARC overlay file, the plan 1018 n01 text
-           'src/machdep/i386/libc/dihelp.s': 1020}    # plan 1020 (D358); generated from the original bytes, replaces dihelp.c
+           'src/machdep/i386/libc/dihelp.s': 1020,    # plan 1020 (D358); generated from the original bytes, replaces dihelp.c
+           'src/machdep/sparc/ipltospl.c': 1023,    # plan 1023 (D361); new SPARC overlay files, the plan 1023 n01 texts
+           'src/machdep/sparc/mb_machdep.c': 1023,
+           'src/machdep/sparc/module.c': 1023,
+           'src/machdep/sparc/swift.c': 1023,
+           'src/machdep/sparc/vik.c': 1023}    # plan 1023 (D361); new SPARC overlay files, the plan 1023 n01 texts
 NB = 'src/bsd/net/netbuf.c'
 NB_OLD = '\tm_free(m);'
 NB_NEW = ('\tm_freem(m);\t/* plan 828 (SPARC): the SPARC original _nb_free_wrapper calls _m_freem (plan 827); '
@@ -2100,6 +2108,13 @@ TRAP1018 = {'src/machdep/sparc/trap.c': 'b4651351ad15674229c1e808730356521f2033f
 STAGE_1018 = '08_build/runs/tools/m3p1018-stage'        # plan 1020: the stage the plan 1020 stage is checked against
 STAGE_1018_SHA = '2a6052fadb25f09ee491810f9d4cfc0fa034cf1753058aa871ad92ff46c3612d'    # plan 1020: its pinned manifest
 DIHELPS1020 = {'src/machdep/i386/libc/dihelp.s': 'cd393bd26e7005eb9a039d907a0a9f129af84eaa973f8417819cf82444663051'}    # plan 1020: the added text, pinned
+STAGE_1020 = '08_build/runs/tools/m3p1020-stage'        # plan 1023: the stage the plan 1023 stage is checked against
+STAGE_1020_SHA = '3e1e7d3d691ebff859fc82357635ee02ccf064647bf6494ace4f45f830685dbe'    # plan 1023: its pinned manifest
+FA1023 = {'src/machdep/sparc/ipltospl.c': 'b8924b8024ef8186c9339850f4d0d963e59a941bc8458b97a7d7ee6aa36a537b',
+          'src/machdep/sparc/mb_machdep.c': '40b84e12a394fc85e2e3518f7ebadc6aed172afbc9ee8881ec5198985e5abc6d',
+          'src/machdep/sparc/module.c': 'a80cd6fadb5668dc52b92a26d334feaa34c9fa90eb6ea28bfe795549955998fa',
+          'src/machdep/sparc/swift.c': '79f12cf8e280e6bff5b110715786777a93b5fb08fa7a42fa7efa0d69332a1f14',
+          'src/machdep/sparc/vik.c': '1912883c4bcf90f393c4df3f70acbed983fe20b69ee4a3b4c341e7e3f5e7c42c'}    # plan 1023: the added texts, pinned
 NOTICE1020 = {                                          # plan 1020 (D358): the texts with notices, pinned (code tokens as in m3p1018-stage)
     'src/bsd/dev/sparc/zs_async.c': '9ce3f37cd35505cdb5296cb73fcf966d0f80e7f9c418d5e6a1ef1af0bfdfc21e',
     'src/bsd/kern/kern_exec.c': '367f9e48bc91f42dc07cde0c32d614edb9e7b59279f0018ab0c0379916d2fb25',
@@ -2514,8 +2529,8 @@ def cmd_stage(stage):
     for e in ent.values():
         assert sha(os.path.join(stage, e[0])) == e[2], e[0]
     if PLAN >= 815:
-        ts = STAGE_1018 if PLAN >= 1020 else STAGE_1009 if PLAN >= 1018 else STAGE_1005 if PLAN >= 1009 else STAGE_1003 if PLAN >= 1005 else STAGE_1000 if PLAN >= 1003 else STAGE_996 if PLAN >= 1000 else STAGE_994 if PLAN >= 996 else STAGE_992 if PLAN >= 994 else STAGE_989 if PLAN >= 992 else STAGE_987 if PLAN >= 989 else STAGE_981 if PLAN >= 987 else STAGE_979 if PLAN >= 981 else STAGE_977 if PLAN >= 979 else STAGE_974 if PLAN >= 977 else STAGE_972 if PLAN >= 974 else STAGE_968 if PLAN >= 972 else STAGE_966 if PLAN >= 968 else STAGE_964 if PLAN >= 966 else STAGE_961 if PLAN >= 964 else STAGE_959 if PLAN >= 961 else STAGE_957 if PLAN >= 959 else STAGE_953 if PLAN >= 957 else STAGE_950 if PLAN >= 953 else STAGE_948 if PLAN >= 950 else STAGE_946 if PLAN >= 948 else STAGE_943 if PLAN >= 946 else STAGE_941 if PLAN >= 943 else STAGE_939 if PLAN >= 941 else STAGE_935 if PLAN >= 939 else STAGE_930 if PLAN >= 935 else STAGE_928 if PLAN >= 930 else STAGE_925 if PLAN >= 928 else STAGE_923 if PLAN >= 925 else STAGE_921 if PLAN >= 923 else STAGE_915 if PLAN >= 921 else STAGE_912 if PLAN >= 915 else STAGE_910 if PLAN >= 912 else STAGE_908 if PLAN >= 910 else STAGE_906 if PLAN >= 908 else STAGE_904 if PLAN >= 906 else STAGE_901 if PLAN >= 904 else STAGE_899 if PLAN >= 901 else STAGE_896 if PLAN >= 899 else STAGE_893 if PLAN >= 896 else STAGE_888 if PLAN >= 893 else STAGE_886 if PLAN >= 888 else STAGE_884 if PLAN >= 886 else STAGE_882 if PLAN >= 884 else STAGE_880 if PLAN >= 882 else STAGE_876 if PLAN >= 880 else STAGE_874 if PLAN >= 876 else STAGE_872 if PLAN >= 874 else STAGE_870 if PLAN >= 872 else STAGE_867 if PLAN >= 870 else STAGE_865 if PLAN >= 867 else STAGE_863 if PLAN >= 865 else STAGE_861 if PLAN >= 863 else STAGE_859 if PLAN >= 861 else STAGE_857 if PLAN >= 859 else STAGE_855 if PLAN >= 857 else STAGE_853 if PLAN >= 855 else STAGE_850 if PLAN >= 853 else STAGE_848 if PLAN >= 850 else STAGE_846 if PLAN >= 848 else STAGE_841 if PLAN >= 846 else STAGE_839 if PLAN >= 841 else STAGE_837 if PLAN >= 839 else STAGE_834 if PLAN >= 837 else STAGE_832 if PLAN >= 834 else STAGE_830 if PLAN >= 832 else (STAGE_828 if PLAN >= 830 else (STAGE_824 if PLAN >= 828 else (STAGE_822 if PLAN >= 824 else (STAGE_815 if PLAN >= 822 else TEST_STAGE_815))))
-        pre = (precheck_1020(stage, ent) if PLAN >= 1020 else precheck_1018(stage, ent) if PLAN >= 1018 else precheck_1009(stage, ent) if PLAN >= 1009 else precheck_1005(stage, ent) if PLAN >= 1005 else precheck_1003(stage, ent) if PLAN >= 1003 else precheck_1000(stage, ent) if PLAN >= 1000 else precheck_996(stage, ent) if PLAN >= 996 else precheck_994(stage, ent) if PLAN >= 994 else precheck_992(stage, ent) if PLAN >= 992 else precheck_989(stage, ent) if PLAN >= 989 else precheck_987(stage, ent) if PLAN >= 987 else precheck_981(stage, ent) if PLAN >= 981 else precheck_979(stage, ent) if PLAN >= 979 else precheck_977(stage, ent) if PLAN >= 977 else precheck_974(stage, ent) if PLAN >= 974 else precheck_972(stage, ent) if PLAN >= 972 else precheck_968(stage, ent) if PLAN >= 968 else precheck_966(stage, ent) if PLAN >= 966 else precheck_964(stage, ent) if PLAN >= 964 else precheck_961(stage, ent) if PLAN >= 961 else precheck_959(stage, ent) if PLAN >= 959 else precheck_957(stage, ent) if PLAN >= 957 else precheck_953(stage, ent) if PLAN >= 953 else precheck_950(stage, ent) if PLAN >= 950 else precheck_948(stage, ent) if PLAN >= 948 else precheck_946(stage, ent) if PLAN >= 946 else precheck_943(stage, ent) if PLAN >= 943 else precheck_941(stage, ent) if PLAN >= 941 else precheck_939(stage, ent) if PLAN >= 939 else precheck_935(stage, ent) if PLAN >= 935 else precheck_930(stage, ent) if PLAN >= 930 else precheck_928(stage, ent) if PLAN >= 928 else precheck_925(stage, ent) if PLAN >= 925 else precheck_923(stage, ent) if PLAN >= 923 else precheck_921(stage, ent) if PLAN >= 921 else precheck_915(stage, ent) if PLAN >= 915 else precheck_912(stage, ent) if PLAN >= 912 else precheck_910(stage, ent) if PLAN >= 910 else precheck_908(stage, ent) if PLAN >= 908 else precheck_906(stage, ent) if PLAN >= 906 else precheck_904(stage, ent) if PLAN >= 904 else precheck_901(stage, ent) if PLAN >= 901 else precheck_899(stage, ent) if PLAN >= 899 else precheck_896(stage, ent) if PLAN >= 896 else precheck_893(stage, ent) if PLAN >= 893 else precheck_888(stage, ent) if PLAN >= 888 else precheck_886(stage, ent) if PLAN >= 886 else precheck_884(stage, ent) if PLAN >= 884 else precheck_882(stage, ent) if PLAN >= 882 else precheck_880(stage, ent) if PLAN >= 880 else precheck_876(stage, ent) if PLAN >= 876 else precheck_874(stage, ent) if PLAN >= 874 else precheck_872(stage, ent) if PLAN >= 872 else precheck_870(stage, ent) if PLAN >= 870 else precheck_867(stage, ent) if PLAN >= 867 else precheck_865(stage, ent) if PLAN >= 865 else precheck_863(stage, ent) if PLAN >= 863 else precheck_861(stage, ent) if PLAN >= 861 else precheck_859(stage, ent) if PLAN >= 859 else precheck_857(stage, ent) if PLAN >= 857 else precheck_855(stage, ent) if PLAN >= 855 else precheck_853(stage, ent) if PLAN >= 853 else precheck_850(stage, ent) if PLAN >= 850 else precheck_848(stage, ent) if PLAN >= 848 else precheck_846(stage, ent) if PLAN >= 846 else precheck_841(stage, ent) if PLAN >= 841 else precheck_839(stage, ent) if PLAN >= 839 else precheck_837(stage, ent) if PLAN >= 837 else precheck_834(stage, ent) if PLAN >= 834 else precheck_832(stage, ent) if PLAN >= 832 else precheck_830(stage, ent) if PLAN >= 830 else precheck_828(stage, ent) if PLAN >= 828 else
+        ts = STAGE_1020 if PLAN >= 1023 else STAGE_1018 if PLAN >= 1020 else STAGE_1009 if PLAN >= 1018 else STAGE_1005 if PLAN >= 1009 else STAGE_1003 if PLAN >= 1005 else STAGE_1000 if PLAN >= 1003 else STAGE_996 if PLAN >= 1000 else STAGE_994 if PLAN >= 996 else STAGE_992 if PLAN >= 994 else STAGE_989 if PLAN >= 992 else STAGE_987 if PLAN >= 989 else STAGE_981 if PLAN >= 987 else STAGE_979 if PLAN >= 981 else STAGE_977 if PLAN >= 979 else STAGE_974 if PLAN >= 977 else STAGE_972 if PLAN >= 974 else STAGE_968 if PLAN >= 972 else STAGE_966 if PLAN >= 968 else STAGE_964 if PLAN >= 966 else STAGE_961 if PLAN >= 964 else STAGE_959 if PLAN >= 961 else STAGE_957 if PLAN >= 959 else STAGE_953 if PLAN >= 957 else STAGE_950 if PLAN >= 953 else STAGE_948 if PLAN >= 950 else STAGE_946 if PLAN >= 948 else STAGE_943 if PLAN >= 946 else STAGE_941 if PLAN >= 943 else STAGE_939 if PLAN >= 941 else STAGE_935 if PLAN >= 939 else STAGE_930 if PLAN >= 935 else STAGE_928 if PLAN >= 930 else STAGE_925 if PLAN >= 928 else STAGE_923 if PLAN >= 925 else STAGE_921 if PLAN >= 923 else STAGE_915 if PLAN >= 921 else STAGE_912 if PLAN >= 915 else STAGE_910 if PLAN >= 912 else STAGE_908 if PLAN >= 910 else STAGE_906 if PLAN >= 908 else STAGE_904 if PLAN >= 906 else STAGE_901 if PLAN >= 904 else STAGE_899 if PLAN >= 901 else STAGE_896 if PLAN >= 899 else STAGE_893 if PLAN >= 896 else STAGE_888 if PLAN >= 893 else STAGE_886 if PLAN >= 888 else STAGE_884 if PLAN >= 886 else STAGE_882 if PLAN >= 884 else STAGE_880 if PLAN >= 882 else STAGE_876 if PLAN >= 880 else STAGE_874 if PLAN >= 876 else STAGE_872 if PLAN >= 874 else STAGE_870 if PLAN >= 872 else STAGE_867 if PLAN >= 870 else STAGE_865 if PLAN >= 867 else STAGE_863 if PLAN >= 865 else STAGE_861 if PLAN >= 863 else STAGE_859 if PLAN >= 861 else STAGE_857 if PLAN >= 859 else STAGE_855 if PLAN >= 857 else STAGE_853 if PLAN >= 855 else STAGE_850 if PLAN >= 853 else STAGE_848 if PLAN >= 850 else STAGE_846 if PLAN >= 848 else STAGE_841 if PLAN >= 846 else STAGE_839 if PLAN >= 841 else STAGE_837 if PLAN >= 839 else STAGE_834 if PLAN >= 837 else STAGE_832 if PLAN >= 834 else STAGE_830 if PLAN >= 832 else (STAGE_828 if PLAN >= 830 else (STAGE_824 if PLAN >= 828 else (STAGE_822 if PLAN >= 824 else (STAGE_815 if PLAN >= 822 else TEST_STAGE_815))))
+        pre = (precheck_1023(stage, ent) if PLAN >= 1023 else precheck_1020(stage, ent) if PLAN >= 1020 else precheck_1018(stage, ent) if PLAN >= 1018 else precheck_1009(stage, ent) if PLAN >= 1009 else precheck_1005(stage, ent) if PLAN >= 1005 else precheck_1003(stage, ent) if PLAN >= 1003 else precheck_1000(stage, ent) if PLAN >= 1000 else precheck_996(stage, ent) if PLAN >= 996 else precheck_994(stage, ent) if PLAN >= 994 else precheck_992(stage, ent) if PLAN >= 992 else precheck_989(stage, ent) if PLAN >= 989 else precheck_987(stage, ent) if PLAN >= 987 else precheck_981(stage, ent) if PLAN >= 981 else precheck_979(stage, ent) if PLAN >= 979 else precheck_977(stage, ent) if PLAN >= 977 else precheck_974(stage, ent) if PLAN >= 974 else precheck_972(stage, ent) if PLAN >= 972 else precheck_968(stage, ent) if PLAN >= 968 else precheck_966(stage, ent) if PLAN >= 966 else precheck_964(stage, ent) if PLAN >= 964 else precheck_961(stage, ent) if PLAN >= 961 else precheck_959(stage, ent) if PLAN >= 959 else precheck_957(stage, ent) if PLAN >= 957 else precheck_953(stage, ent) if PLAN >= 953 else precheck_950(stage, ent) if PLAN >= 950 else precheck_948(stage, ent) if PLAN >= 948 else precheck_946(stage, ent) if PLAN >= 946 else precheck_943(stage, ent) if PLAN >= 943 else precheck_941(stage, ent) if PLAN >= 941 else precheck_939(stage, ent) if PLAN >= 939 else precheck_935(stage, ent) if PLAN >= 935 else precheck_930(stage, ent) if PLAN >= 930 else precheck_928(stage, ent) if PLAN >= 928 else precheck_925(stage, ent) if PLAN >= 925 else precheck_923(stage, ent) if PLAN >= 923 else precheck_921(stage, ent) if PLAN >= 921 else precheck_915(stage, ent) if PLAN >= 915 else precheck_912(stage, ent) if PLAN >= 912 else precheck_910(stage, ent) if PLAN >= 910 else precheck_908(stage, ent) if PLAN >= 908 else precheck_906(stage, ent) if PLAN >= 906 else precheck_904(stage, ent) if PLAN >= 904 else precheck_901(stage, ent) if PLAN >= 901 else precheck_899(stage, ent) if PLAN >= 899 else precheck_896(stage, ent) if PLAN >= 896 else precheck_893(stage, ent) if PLAN >= 893 else precheck_888(stage, ent) if PLAN >= 888 else precheck_886(stage, ent) if PLAN >= 886 else precheck_884(stage, ent) if PLAN >= 884 else precheck_882(stage, ent) if PLAN >= 882 else precheck_880(stage, ent) if PLAN >= 880 else precheck_876(stage, ent) if PLAN >= 876 else precheck_874(stage, ent) if PLAN >= 874 else precheck_872(stage, ent) if PLAN >= 872 else precheck_870(stage, ent) if PLAN >= 870 else precheck_867(stage, ent) if PLAN >= 867 else precheck_865(stage, ent) if PLAN >= 865 else precheck_863(stage, ent) if PLAN >= 863 else precheck_861(stage, ent) if PLAN >= 861 else precheck_859(stage, ent) if PLAN >= 859 else precheck_857(stage, ent) if PLAN >= 857 else precheck_855(stage, ent) if PLAN >= 855 else precheck_853(stage, ent) if PLAN >= 853 else precheck_850(stage, ent) if PLAN >= 850 else precheck_848(stage, ent) if PLAN >= 848 else precheck_846(stage, ent) if PLAN >= 846 else precheck_841(stage, ent) if PLAN >= 841 else precheck_839(stage, ent) if PLAN >= 839 else precheck_837(stage, ent) if PLAN >= 837 else precheck_834(stage, ent) if PLAN >= 834 else precheck_832(stage, ent) if PLAN >= 832 else precheck_830(stage, ent) if PLAN >= 830 else precheck_828(stage, ent) if PLAN >= 828 else
                precheck_824(stage, ent) if PLAN >= 824 else precheck_822(stage, ent) if PLAN >= 822 else precheck_815(stage, ent))
         man = dict(plan=PLAN, base=BASE, base_manifest_sha256=sha(BASE + '.manifest.json'), overlays=OVL,
                    replaced=replaced, added=added, test_stage=ts, test_stage_manifest_sha256=sha(ts + '.manifest.json'),
@@ -3951,6 +3966,24 @@ def precheck_1020(stage, ent):
     assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
     return pre
 
+
+def precheck_1023(stage, ent):
+    """plan 1023 (D361): the stage against m3p1020-stage (pinned manifest): its paths plus the FA1023 files (added, not in the base), no
+    old file differs; the added files' bytes = their pinned SHA = their manifest SHA; they come from the SPARC overlay."""
+    import hashlib
+    assert hashlib.sha256(open(STAGE_1020 + '.manifest.json', 'rb').read()).hexdigest() == STAGE_1020_SHA, 'pinned m3p1020 manifest'
+    tm = {e[0]: e[2] for e in json.load(open(STAGE_1020 + '.manifest.json'))['files']}
+    assert not (set(FA1023) & set(tm)) and set(ent) == set(tm) | set(FA1023), sorted(set(ent) ^ (set(tm) | set(FA1023)))[:5]
+    differ = sorted(k for k in tm if ent[k][2] != tm[k])
+    assert differ == [], differ
+    pre = [dict(file=k, check='added to the m3p1020-stage paths; no other file differs', ok=True) for k in sorted(FA1023)]
+    pre += [dict(file=k, check='= the pinned plan 1023 text', ok=hashlib.sha256(open(os.path.join(stage, k), 'rb').read()).hexdigest() == h == ent[k][2])
+            for k, h in sorted(FA1023.items())]
+    pre += [dict(file=k, check='origin is the SPARC overlay', ok=ent[k][1] == os.path.join('07_kernel/v183.34/sparc', k)) for k in sorted(FA1023)]
+    assert all(x['ok'] for x in pre), [x for x in pre if not x['ok']]
+    return pre
+
+
 def cmd_cmd(which, out):
     if which == 'cc':
         src = open(os.path.join('08_build/runs', REF_RUN, 'run.cmd')).read().splitlines()
@@ -4009,13 +4042,19 @@ def cmd_diag(rid, stage, outj):
 def cmd_gates(workdir):
     assert not os.path.exists(workdir), workdir
     os.makedirs(workdir)
+    G = {}
+    if PLAN >= 1023:                                        # plan 1023 (D361): the plan 1020 stage needs the present texts, so before the restored tree
+        st = os.path.join(os.path.abspath(workdir), 'sparc-1020')
+        subprocess.run([sys.executable, '10_tools/reconstruction/stage_sparc.py', '--plan', '1020', 'stage', st], check=True,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'), stdout=subprocess.DEVNULL)
+        a, b = json.load(open(st + '.manifest.json')), json.load(open(STAGE_1020 + '.manifest.json'))
+        G['sparc1020'] = dict(files=len(a['files']), keys_differ=sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)), ok=(a == b))
     if PLAN >= 1020:                                        # plan 1020 (D358): the earlier texts of 07_kernel, see pre1020_tree.py
         import pre1020_tree
         workdir = os.path.abspath(workdir)
         os.chdir(pre1020_tree.make(os.path.join(workdir, 'pre1020-tree')))
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
     here = '10_tools/reconstruction/'
-    G = {}
     subprocess.run([sys.executable, here + 'stage_m68k.py', '--plan', '786', 'x86gate', os.path.join(workdir, 'x86gate')], check=True, env=env,
                    stdout=subprocess.DEVNULL)
     xg = json.load(open(os.path.join(workdir, 'x86gate', 'x86gate.json')))
@@ -4292,7 +4331,7 @@ def main():
     if a[:1] == ['--plan']:
         PLAN = int(a[1])
         a = a[2:]
-        assert PLAN in (811, 815, 822, 824, 828, 830, 832, 834, 837, 839, 841, 846, 848, 850, 853, 855, 857, 859, 861, 863, 865, 867, 870, 872, 874, 876, 880, 882, 884, 886, 888, 893, 896, 899, 901, 904, 906, 908, 910, 912, 915, 921, 923, 925, 928, 930, 935, 939, 941, 943, 946, 948, 950, 953, 957, 959, 961, 964, 966, 968, 972, 974, 977, 979, 981, 987, 989, 992, 994, 996, 1000, 1003, 1005, 1009, 1018, 1020), PLAN
+        assert PLAN in (811, 815, 822, 824, 828, 830, 832, 834, 837, 839, 841, 846, 848, 850, 853, 855, 857, 859, 861, 863, 865, 867, 870, 872, 874, 876, 880, 882, 884, 886, 888, 893, 896, 899, 901, 904, 906, 908, 910, 912, 915, 921, 923, 925, 928, 930, 935, 939, 941, 943, 946, 948, 950, 953, 957, 959, 961, 964, 966, 968, 972, 974, 977, 979, 981, 987, 989, 992, 994, 996, 1000, 1003, 1005, 1009, 1018, 1020, 1023), PLAN
         assert a and a[0] in ('stage', 'gates'), 'only stage and gates take --plan'
     if a and a[0] == 'stage':
         cmd_stage(a[1])
