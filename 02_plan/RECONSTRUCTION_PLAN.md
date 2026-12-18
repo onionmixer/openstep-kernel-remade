@@ -1267,3 +1267,120 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 | D181 은 m68k 에 대한 결정 | `DECISIONS.md` D181 열람 | ✅ 정정 |
 | SS-20 `/mach_kernel` 해시 | 내 python(`ik.UFS`) | ✅ |
 | §783·§785 교훈을 좁힐 것 | 해당 절 내용(§783.1, §785.8) | ✅ 정정 |
+
+## 1022. M4-SPARC-90 — D360: 조각 A [0xf009a0b0, 0xf009b9d8) 6,440 B 의 바이트 탐침(코딩 전 계획, 2026-12-18; 07 불변, 실기 컴파일만)
+
+### 1022.1 사실(python; `scratch/p1022/dis1022.py` → `_dis.out`, `data1022.py` → `_data.out`, `facts1022.py`, `gen1022.py` → `_gen.out`, `calc1022.py` → `_calc.out`)
+- **제 잘못**: §1021 은 M 의 `__bss` 를 [0xf013153c, 0xf013155c) 32 B 로 적었습니다. 0xf009a388 이 0xf013149c 부터 16 B 짜리 열 칸을 잇는 것을 빠뜨렸습니다(+408·+444 의 주소 계산). 맞는 값은 **[0xf013149c, 0xf013155c) 192 B** = 열 칸 160 + 묶음 20 + 낱말 셋 12 입니다. 앞의 0xf0131498 은 `_callout_*`, 뒤의 0xf013155c 는 `_sparc_init` 이 씁니다. 이 구간의 이름 있는 기호는 없으므로 파일 안 static 입니다.
+- 텍스트 다섯 단위: I 20, M 1,472, O 880, S 1,520, V 2,548 B. 이름 없는 셋(0xf009a388·0xf009a4d4·0xf009a5bc)은 M 의 static 함수입니다.
+- `__data`(단위 시작에서의 자리): M 은 글 여섯(끝 196/200), O 는 포인터 38 + 글 + `_module_info` 네 포인터 + `_module_info_size`(704, 남는 틈 없음), S 는 `_swift_kdnc`·`_swift_kdnx`·이름 없는 낱말·`_swift` + 글(끝 362/368), V 는 여섯 이름 + 이름 없는 낱말 둘 + 글 + `_mod_err_type` 여덟 포인터와 그 글(끝 1,026/1,032). 포인터 낱말은 O 42, V 8 뿐입니다.
+- 텍스트 안 switch 표: 세 `*_print_sfsr` 의 +56 에 각 29 낱말, 모두 87.
+- **바이트로 가를 수 있는 나눔 둘**(맞춤): M 의 글 끝 뒤 4 맞춤 자리는 0xf011729c 인데 `_v_mmu_getcr` 은 0xf01172a0 에, S 의 글 끝 뒤는 0xf01176cc 인데 `_viking` 은 0xf01176d0 에 있습니다. 한 파일이면 4 B 앞에 놓일 것이므로 M+O, S+V 는 맞지 않을 것으로 **예측**합니다. I+M 과 O+S 는 틈이 없어 둘 다 맞을 것으로 예측합니다(바이트로 못 가름).
+- 참조 글: `_swab` 의 Darwin `Libc/string.subproj/swab.c` 는 짜임이 다릅니다(8 개씩 펼침). 원본은 `(n + 1) >> 1` 번 도는 짧은 고리라 바이트에서 씁니다. `_ipltospl` 은 07 i386 `intr.c` 에 같은 이름이 있으나 식이 다릅니다. SCCS 글이 가리키는 Sun 글은 보지 않습니다(D237).
+- `_mb_mapfree` 의 고리 앞에 쓰이지 않는 `sethi %hi(0xf0119000),%l0` 하나가 남아 있습니다. 같은 일을 하는 두 갈래가 컴파일 뒤쪽에서 합쳐지며 조건의 읽기만 지워진 자취로 보지만 확인한 것은 아닙니다. 이 글의 꼴은 시도로 정합니다.
+- `_swift_vac_init`·`_vik_module_wkaround`·`_mb_mapalloc` 은 낱말 하나를 [%fp-12] 에도 저장합니다(메모리에 놓인 공용체로 보고 시도).
+
+### 1022.2 방법
+1. 새 도구 `10_tools/reconstruction/m4_sparc_fam.py`: §1011 `m4_sparc_trm.py`(switch 표·자료 관문)에 §999 `m4_sparc_ppm.py` 의 `__bss` 관문과 "text and data supported, bss unverified" 판정을 더합니다. 바탕 스테이지 `m3p1020-stage`(932 파일, 3e1e7d3d, 기록 `notices-1020` 에 고정). 앞 도구는 고치지 않습니다.
+2. 후보: 공통 머리 하나(형과 extern 선언만)와 몸 다섯 I·M·O·S·V. 단위 아홉을 이어 붙여 만듭니다: 다섯 몸 하나씩, I+M, M+O, O+S, S+V. 파일 자리는 `src/machdep/sparc/`, 이름은 가칭(`ipltospl`, `mb_machdep`(SCCS 글의 이름), `module_srmmu`, `swift`, `vik`, 합친 꼴 넷).
+3. 실기 run `m4p1022-sparc-pNN`(단위마다 -M 과 컴파일, 18 명령), 앞뒤 도구 지문(기준 `m3p1018/tools-post.txt`), 최대 20 번.
+4. 판정(단위마다): 절은 그 단위의 것만; 텍스트 정의의 자리와 안팎; 자료 정의의 자리·이름·안팎; 이름 없는 static 자료는 정한 자리에서 이름은 안 봄; 자료 재배치는 정한 포인터 낱말에만; 글 시작 자리; switch 표 낱말마다 재배치 하나; `__bss` 크기 192 와 static 다섯; 공통 기호는 원본에 이름이 있는 것만(자료를 정의할 자리가 조각 밖인 이름은 extern 으로만 선언); 바깥 재배치가 파일 안 기호를 가리키지 않음; 맞춤; 자료 길이; `-M` 과 컴파일 stderr 빈 것; l1_sparc(텍스트·자료·bss 자리 고정). M 이 든 단위는 `__bss` 내용이 0 이라 비교할 수 없으므로 "text and data supported, bss unverified" 가 최선입니다.
+5. 꼴: F5(다섯), IM(I+M, O, S, V), MO(I, M+O, S, V), OS(I, M, O+S, V), SV(I, M, O, S+V). 각 꼴은 그 단위가 모두 지지될 때 지지입니다. F5 지지가 목표이고, 예측은 IM·OS 지지, MO·SV 불지지입니다. 예측이 틀리면 그대로 적습니다. 두 꼴이 다 맞으면 나눔은 사용자 선택으로 남깁니다.
+6. 시험 `test_m4_sparc_fam.py`, 독립 검증 `scratch/p1022/verify1022.py`(프로젝트 도구 없이 원본·객체를 해독해 텍스트·자료·재배치 대상·bss 참조를 다시 비교), 앞 검증기는 `verify1021_archived.py`(예측 BAD: D359 마지막, 10_tools 상태 등; 돌리기 전에 적음).
+
+### 1022.3 하지 않는 것
+07 변경, 받아들임, 커밋, 링크, 부팅은 하지 않습니다. `_swab` 만 따로 선 꼴, `_module_info` 만의 자료 객체, 셋 이상 합친 꼴은 보지 않고 열린 것으로 남깁니다.
+
+### 1022.4 codex 교차검토 판정(2026-12-18, 코딩 전; gpt-6.2-sol·medium, 읽기 전용; 원본 바이트로 다시 확인, `scratch/p1022/check1022codex.py` → `_check1022codex.out`)
+| codex 주장 | 내 검증 | 판정 |
+|---|---|---|
+| 1. `__bss` 192 B 가 맞고 다른 `__bss` 는 없음; `__common` 의 이름 일곱(`_mbutlmap`·`_dvmamap`·`_bigsbusmap`·`_vac_mode`·`_kernel_pmap`·`_etext`·`_active_threads`)을 읽거나 씀 | `%hi/%lo` 짝을 모두 풀어 구간별로 모음. 다른 값은 비교 상수의 가짜 | ✅ extern 으로만 선언 |
+| 2. 자료 자리·포인터 수·끝, switch 표 셋이 맞음 | `jmpl` 을 모두 나눔: 부름 셋, 표 점프 셋, 나머지는 복귀; 표 낱말 29×3 = 87 | ✅ |
+| 3. 맞춤 셈은 맞고 결론은 글 차례 조건이 붙음 | `_calc.out` | ✅ 예측으로만 둠 |
+| 4. 죽은 `sethi` 는 `_vac`·`_cache`·`_iom` 을 가리지 못함; 두 갈래가 같은 부름인 꼴을 제안 | 0xf009a2dc 뒤 `%l0` 은 쓰이지 않고 0xf009a334 에서 다시 쓰임 | ✅ 시도로 정함 |
+| 5. `ldub [%fp-12]` 는 첫 바이트; volatile 바이트 공용체를 제안 | `_dis.out` 의 두 짝 | ⚖️ 첫 바이트는 맞음. volatile 은 시도 뒤에만 정함(비트 자리 공용체를 먼저 봄) |
+| 6a. 공통 기호 허용 목록이 잘못된 임시 정의를 받아 줌 | `m4_sparc_trm.py` 의 `others_ok` 를 읽음 | ✅ 공통 기호는 0 개여야 함 |
+| 6b. 이름 없는 자료 낱말과 `__bss` 다섯의 자리를 관문에 넣을 것 | `m4_sparc_ppm.py` 의 `bss_ok` 는 이름과 범위만 봄 | ✅ 자료 0x8(S)·0x18·0x1c(V)·0(M 의 SCCS), `__bss` 0·0xa0·0xb4·0xb8·0xbc 를 정확히 |
+| 6c. 표 낱말에 겹치는 다른 종류 재배치를 볼 것 | `jt_check` 는 VANILLA 만 셈 | ✅ 더함 |
+| 6d. 원본 사전 확인·명령 상태·앞 검증기 예측을 명시할 것 | 도구의 `original_ok`·`run_info`·`judge` 가 함 | ✅ 조각 A 의 값으로 다시 씀 |
+
+### 1022.5 결과(2026-12-18; 기록 `09_validation/reconstruction/m4-sparc-fam-1022-20261218.json`, 실기 run `m4p1022-sparc-p01`–`p04`)
+- **네 번째 글 p04 에서 조각 A 의 29 함수·6,440 B 가 원본과 같습니다.** I·O·S·V 는 지지(OBJECT_MATCH), M 은 "text and data supported, bss unverified" 입니다(`__bss` 192 B 는 0 으로 채워지는 자리라 내용을 비교할 수 없음. 텍스트 안의 bss 참조 46 개의 주소는 모두 맞음).
+- 꼴: **F5·IM·OS 지지, MO·SV 불지지** — 1022.2 의 예측과 같습니다. M+O 는 `_v_mmu_getcr` 이, S+V 는 `_viking` 이 원래 자리보다 4 B 앞에 놓입니다. 이 글 차례에서의 결과입니다. `ipltospl` 이 `mb_machdep` 과 한 파일인지, `module` 과 `swift` 가 한 파일인지는 바이트로 가를 수 없습니다.
+- 되풀이(단위 다섯의 맞은 함수 수): p01 10/29, p02 27/29, p03 28/29, p04 29/29. 바꾼 것:
+| 자리 | 맞은 꼴 |
+|---|---|
+| `_mb_mapalloc`, `_swift_vac_init`, `_vik_module_wkaround` 의 [%fp-12] | 공용체가 아니라 보통 지역 변수의 주소로 읽기(`*(int *)&a`, 비트 자리 구조체 포인터) |
+| `_swift_vac_init` 의 명령 차례 | 표 항목을 낱말이 아니라 구조체 포인터로 읽고 씀(`pte->pte_int`) |
+| `_vik_module_identify` | 첫 조건이면 `r = 1`, 아니면 `else` 안에서 `r = 0` 뒤에 두 번째 조건이 맞을 때 `r = 1`(§1023.5 에서 정정; 처음에는 "`r = 0` 을 먼저 두고" 로 잘못 적음) |
+| `_vik_vac_init` 의 끝 | `(vik_rev_level == 3 && enable_sm_wa) \|\| require_sm_wa`. 바이트를 읽을 때 제가 괄호를 잘못 묶었습니다 |
+| `_module_setup`, `_get_vik_rev_level`, `_mbq_store`, 대입 사슬 둘 | 문장 차례 |
+| `_mb_mapfree` 의 죽은 `sethi` | `if (vac) X; else X;` 로 p01 부터 나옴. 변수가 `_vac` 인지는 바이트가 말하지 않음(`_cache`·`_iom` 도 같은 `%hi`) |
+- **관문을 결과를 본 뒤 고쳤습니다.** 1022.4 6a 는 공통 기호를 0 개로 정했는데, 쓰는 머리 파일(`sys/buf.h` 등)이 임시 정의 열한 개를 만듭니다. 이 열한 이름만 허용하도록 바꾸었습니다(`HEADER_COMMONS`). 이미 받아들인 `intr_iom.c` 의 객체에도 같은 이름이 들어 있습니다. 검증기는 어느 재배치도 이 기호들을 쓰지 않음을 확인합니다. p01 은 새 관문으로 다시 비교했고 처음 비교도 기록에 남겼습니다.
+- 출처 재기(§1019 의 도구, 참조 파일 6,001 개): 24 토큰 이상 같은 이음 0. 40 토큰 이상의 함수는 모두 "고쳐 쓴 글" 하위 5 % 점보다 낮습니다. 40 토큰 미만의 셋(매크로를 함수로 잘못 읽은 것 하나, `_mbq_run`, `_vik_mmu_log_module_err`)은 그 점보다 높지만 무관한 짧은 함수의 95 % 점 0.725 아래입니다. 참조 글을 따른 흔적은 없습니다.
+- 확인: 시험 `test_m4_sparc_fam.py` 10 개 통과, p04 비교 세 번 같은 해시, 독립 검증 `verify1022.py` 44/44, 앞 검증기 `verify1021_archived.py` 33/35(돌리기 전에 적은 BAD 둘과 같음: D359 마지막, HEAD).
+- `verify1022.py` 의 첫 초안은 유사도 검사를 모든 함수에 걸어 BAD 였습니다. 짧은 함수에는 맞지 않는 기준이라 위의 두 점으로 바꾸었습니다(초안 `scratch/p1022/verify1022.draft`).
+- 07 은 고치지 않았고 받아들인 것도 없습니다. 다음 후보는 07 반영(§1023)이며, 파일 나눔은 사용자 결정입니다.
+
+## 1023. M4-SPARC-91 — D361: 조각 A(§1022 p04)를 SPARC 덮어쓰기 새 파일 다섯으로 07 에 반영(코딩 전 계획, 2026-12-18; 실기는 컴파일만; §1005·§1018 꼴)
+
+### 1023.1 사실(python; `scratch/p1023/facts1023.py` → `_facts.out`)
+- 파일(D361, 사용자 확정 F5): `src/machdep/sparc/` 의 `ipltospl.c`(1 함수)·`mb_machdep.c`(7)·`module.c`(6)·`swift.c`(6)·`vik.c`(9). `mb_machdep.c` 만 원본의 SCCS 글에서 온 이름이고 넷은 가칭입니다. 07 의 세 자리(본·common·sparc)에 같은 파일이 없습니다. 이 나눔은 사용자 선택이고 바이트가 정한 것이 아닙니다(IM·OS 도 맞음).
+- 바탕: `m3p1020-cc2`(558 RUN·280 EXPECT, 마지막 `V1020__S4_048__trap.o`, cmd 90133b75), `m3p1020-stage`(932·replaced 73·added 50, 3e1e7d3d), 관문 89, `SPARC_C` 90, `stage_sparc.py` bd034bcb, PROVENANCE 1,387·MODIFICATIONS 946 줄.
+- 새 외부 정의 76 개는 바탕 280 객체의 정의와 겹치지 않습니다.
+- `__bss`(p04 `mb_machdep` 객체): `zerofill_sparc.analyse` 후보 [0xf013149c, 0xf013155c), 참조 46, 문제 0, 일곱 검사 참, 음성 검사 잡힘, 앞선 후보 36 과 겹침 없음, 결론 reference-inferred. 바로 앞은 `machdep` 의 [0xf0131498, 0xf013149c). 바탕의 `__bss` 있는 객체 36 = 앞선 후보 36.
+- 참조 글: §1022.5 의 출처 재기에서 이어진 글이 없었으므로 다섯 모두 `authored` 로 적고 참조 고지는 넣지 않습니다.
+
+### 1023.2 방법
+1. **n01 글**(`scratch/p1023/make_n01.py`): p04 의 공통 머리를 파일마다 쓰는 선언만 남겨 나눕니다. 몸(`*.body`)의 코드 토큰은 p04 와 같아야 합니다. 머리 주석에 텍스트·자료 구간, D024·D237, 이름이 가칭임, 나눔이 사용자 선택임을 적습니다. 고치는 데 세 번(n01–n03)까지만 씁니다.
+2. **글 탐침**: 새 도구 `m4_sparc_faadopt.py` 의 `probe-*`. 스테이지 `m4p1023-nNN-stage`(m3p1020-stage + 다섯), run `m4p1023-sparc-nNN`(RUN 10·EXPECT 5). 판정은 `m4_sparc_fam.py` 의 관문·자료 검사·`judge` 그대로. 조건: I·O·S·V `supported`(OBJECT_MATCH), M "text and data supported, bss unverified", stderr 빔, 상태 0. p04 와는 섹션 바이트·재배치(이름으로)·공통 기호 밖의 기호가 같아야 합니다. 쓰지 않는 머리 파일을 빼므로 공통 기호는 줄 수 있고(늘면 안 됨), 텍스트가 쓰지 않아야 합니다.
+3. **07 기록**(`scratch/p1023/write1023.py`, 단정 → 보존본 → 쓰기): 새 파일 다섯(= 통과한 글, 644), PROVENANCE 다섯 행(`authored`), MODIFICATIONS 다섯 행, README 46 번 항목 끝 한 문장, 근거 노트 `06_reconstruction/evidence/sparc-mb_machdep_module.md`.
+4. **`stage_sparc.py`**: `--plan 1023`(`SPARC_C` 다섯, `FA1023`, `STAGE_1020`, `precheck_1023`, 허용 계획). 관문에 `sparc1020` 을 더합니다. **되돌린 나무에는 §1020 의 글이 없으므로 `sparc1020` 은 되돌린 나무로 들어가기 전에 실제 나무에서 만듭니다.** 시험 `test_precheck_1023` 은 `test_stage_sparc.py` 에 더합니다(되돌린 나무에서도 통과해야 함).
+5. **전체 재컴파일** `m3p1023-cc`: `m3p1020-cc2` 줄(접두만 바꿈) + 통과한 글의 열 줄(출력 이름만 바꿈; 열쇠 S4_049–S4_053), `m3p1023-stage` 에서.
+6. **반영 비교**(`m4_sparc_faadopt.py compare`, 두 번 같음): 바탕 280 객체 파일째 같음·로그 같음·`__bss` 집합 36 + 새것 하나, 새 다섯은 글 탐침 객체와 코드 보기·로그가 같고 2 의 판정, M 의 `__bss` 분류 reference-inferred → CODE+BSS_INFERRED, 문서 행. 하나라도 거짓이면 받아들이지 않습니다.
+7. **시험·회귀·검증**: 새 도구 시험, 회귀 115(되돌린 나무) + `m4_sparc_ntadopt.py compare`(실제 나무) = 116, 독립 검증 `scratch/p1023/verify1023.py`, 앞 검증기 `verify1022.py`(예측을 먼저 적음).
+
+### 1023.3 예측
+- 스테이지 937·replaced 73·added 55. 관문 90. RUN 568·EXPECT 285. M4 장부 570 → **596** = OBJECT_MATCH 531(+22) + CBI 65(+4); 이름 없는 셋은 주소로 따로 적습니다. PROVENANCE 1,392·MODIFICATIONS 951·`SPARC_C` 95.
+- verify1022: BAD 는 "plan 1022 … D360 last" 와 git 경로·07 검사 둘(42/44).
+
+### 1023.4 하지 않는 것
+- 링크·부팅·커밋·푸시. 앞 도구·기록 변경(`stage_sparc.py` 와 그 시험에 새 계획을 더하는 것은 예외). p04 의 코드 변경. x86 전체 재빌드(따로 남은 일; 이번에는 x86 이 쓰는 파일을 고치지 않습니다).
+- SunOS·Linux 글을 보는 일(D237·D055).
+
+### 1023.5 codex 교차검토(코딩 전, 2026-12-18, 읽기 전용 27 항목)와 제 확인
+확인 도구: `scratch/p1023/check1023codex.py` → `_check1023codex.out`, 그리고 적은 파일을 직접 열어 봄.
+
+| codex 주장 | 제 확인 | 판정 |
+|---|---|---|
+| 9·10. 새 PROVENANCE·MODIFICATIONS 행이 되돌린 나무에 그대로 남으면 회귀 925 가 실패함 | `pre1020_tree.py` 의 복원을 지금 파일에 돌린 해시 = p1020·p1018 의 925 입력; 행 하나를 더하면 달라짐. `scratch/p1020/regress.py` 의 925 예외는 DECISIONS·README 차이만 허용 | ✅ 회귀는 1023 의 행·파일·README 문장까지 되돌린 나무에서 돌립니다(새 도우미는 `scratch/p1023/`, 앞 도구는 그대로) |
+| 7·8. `sparc1020` 은 실제 나무에서 먼저; 새 계획의 두 갈래(`ts`·`pre`) 필요 | `stage_sparc.py` 의 `cmd_gates`(되돌린 나무로 들어가는 줄), `overlay_kind`, `cmd_stage` | ✅ 계획대로 |
+| 11. `m4_sparc_ntadopt.py` 는 실제 나무에서 같은 결과가 나옴 | 비교 조건을 읽음: 행은 "plan 1020 (D358)" 표시만 보고 README 는 안 봄 | ✅ 실행 결과는 1023.6 에 적음 |
+| 13. 새 stage 시험은 되돌린 나무에 다섯 파일이 없으면 못 돎 | `pre1020_tree.make` 는 다섯 파일을 그대로 복사함 | ⚖️ stage 시험은 1023 을 되돌리지 않은 나무에서 돌리므로 고정 사본은 쓰지 않음 |
+| 14–19. 파일마다 남길 선언 목록 | p04 의 머리와 몸의 이름을 python 으로 대조, 스테이지의 `buf.h`·`thread.h`·`task.h`·`vm_map.h`·`pmap.h` 를 열어 봄 | ✅ 목록은 제 대조로 정하고, 맞는지는 실기 컴파일로 판정 |
+| 16·20. `struct map` 의 둘째 칸은 `intr_iom.c` 에서 `char *m_name`; `fix_addr` 는 `trap.c` 에서 인자 하나인데 V 는 둘을 넘김 | `intr_iom.c` 의 구조체, `trap.c` 의 `fix_addr(rp)` | ✅ 바이트가 맞은 글이므로 코드는 그대로 두고 근거 노트에 적음 |
+| 21. 공통 기호는 정확히 같은 기록이 빠지는 것만 허용할 것 | 다섯 객체의 공통 기호 11 개는 기록까지 서로 같고 재배치가 쓰지 않음 | ✅ 비교에 넣음(늘거나 크기가 바뀌면 거짓, 쓰이면 거짓) |
+| 22. 머리 값·재배치(짝 포함)·BSS 크기까지 비교하고 거짓 사례를 시험할 것 | `m4_sparc_ckd.obj_view` 는 절·재배치·기호를 보나 파일 머리는 안 봄 | ✅ 머리 값을 더하고 바이트·재배치·BSS 크기·공통 기호를 바꾼 시험을 둠 |
+| 23. `-M` 출력은 p04 와 다를 수 있음; 반영 run 과 글 탐침은 같아야 함 | 쓰는 머리 파일이 줄어듦 | ✅ |
+| 24·25. `__bss` 분류 절차는 맞음; `no_known_overlap` 은 늘 참이므로 겹침은 `MM.overlaps` 로 볼 것 | `zerofill_sparc.py` 의 그 줄, `facts1023.py` 출력 | ✅ 겹침 목록이 빈 것을 따로 조건으로 둠 |
+| 26. §1022.5 의 `_vik_module_identify` 설명이 p04 와 다름 | `V.body` 70–85 | ✅ **제 잘못**, 위 표를 고침 |
+| 26. 출처 재기는 정해진 파일에 대한 것; MODIFICATIONS 에 원본 주소를 적을 것(D024) | D024 행 | ✅ |
+| 27. 몸은 토큰이 아니라 바이트로 같게; n03 뒤에도 안 되면 멈춤 | — | ✅ 받아들임 |
+| 1–6. 수와 예측(937·90·568·285·596·1,392·951·95·42/44) | `_facts.out` | ✅ 실행 뒤 다시 셈 |
+
+### 1023.6 결과(2026-12-18): **받아들임**
+- **글**: n01 한 번에 통과했습니다(`scratch/p1023/iter/n01/`). 머리를 나눈 다섯 파일이 §1022 p04 객체와 파일 머리 값·절·재배치·기호까지 같고, 쓰이지 않던 공통 기호만 줄었습니다(`mb_machdep` 1, `vik` 10, 나머지 셋 11).
+- **07**: `sparc/src/machdep/sparc/` 에 `ipltospl.c`·`mb_machdep.c`·`module.c`·`swift.c`·`vik.c`. PROVENANCE 1,392·MODIFICATIONS 951 줄, README 46 번 항목 한 문장, 근거 노트 `06_reconstruction/evidence/sparc-mb_machdep_module.md`.
+- **스테이지·관문**: 937·replaced 73·added 55, 관문 90 모두 참(`sparc1020` 은 실제 나무에서 확인).
+- **전체 재컴파일** `m3p1023-cc`: RUN 568·EXPECT 285, 상태 모두 0. 앞 객체 280 과 로그 558 이 바이트까지 같고, 새 다섯은 글 탐침 객체와 파일째 같습니다.
+- **`mb_machdep` 의 `__bss`**: 후보 [0xf013149c, 0xf013155c), 참조 46, 앞선 후보 36 과 겹침 없음, reference-inferred → CODE+BSS_INFERRED. 내용은 비교할 수 없습니다.
+- **M4 장부 570 → 596** = OBJECT_MATCH 531 + CODE+BSS_INFERRED 65. 이름 없는 셋(0xf009a388·0xf009a4d4·0xf009a5bc)은 주소로 따로 적었습니다. 받아들인 뒤 남은 M4 는 444 항목·104,352 B(조각 13 과 `scsi_control` 묶음)입니다.
+- **제 잘못**: 비교 도구의 첫 판이 §1022 기록 안에서 객체 해시를 바로 찾아 "기록 확인" 이 거짓으로 나왔습니다(객체 해시는 그 기록이 고정한 비교 출력 안에 있음). 두 단계로 확인하게 고쳤고 다른 조건은 바꾸지 않았습니다. 첫 출력은 `scratch/p1023/_fan-first-attempt.json` 에 남겼습니다.
+- 기록: `m4-sparc-fan-1023-20261218.json`(글 탐침), `m4-sparc-fa-adopt-20261218.json`(반영; 비교 두 번 같음).
+
+### 1023.7 검증
+- 시험: stage 99(되돌린 나무), 고지 8, 조각 A 탐침 10, 새 도구 7 모두 통과.
+- 회귀: 115/115(§1020·§1023 을 되돌린 나무), `m4_sparc_ntadopt.py compare` 는 실제 나무에서 `stage_sparc.py` 해시만 빼고 기록과 같음.
+- 독립 검증 `scratch/p1023/verify1023.py` 44/44. 앞 검증기 `verify1022.py` 42/44(BAD 둘은 1023.3 의 예측대로).
+  - 검증기 첫 실행은 절의 자리 필드 이름을 잘못 적어(`offset`, 맞는 것은 `off`) 중간에 멈췄습니다. 이름을 고치고 재배치 비교를 하나 더 넣었으며, 조건을 늦추지는 않았습니다.
+- 하지 않은 것: 링크·부팅, 커밋, x86 전체 재빌드(§1020 뒤의 남은 일).
