@@ -1,3 +1,30 @@
+/*	@(#)zs.c	1.0	08/12/87	(c) 1987 NeXT	*/
+
+/* Modified 2026-12-18: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ *  Zilog 8530 driver
+ *  Author: Mike DeMoney, mike@next.com
+ *  Copyright 1987, 1990.  NeXT Inc.  All rights reserved.
+ */
+
+/*	@(#)km.c	1.0	10/12/87	(c) 1987 NeXT	*/
+
+/* 
+ * Mach Operating System
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)tty_pty.c	7.1 (Berkeley) 6/5/86
+ */
+
 /*
  * bsd/dev/sparc/zs_async.c -- the SPARC Zilog 8530 serial driver, the
  * asynchronous line protocol: open, close, read, write, select, ioctl,
@@ -9,6 +36,12 @@
  * original OPENSTEP 4.2 SPARC kernel text [0xf00b9654, 0xf00bac54) and
  * its data [0xf011facc, 0xf011fb0c).  The structure, field, macro and
  * static names are provisional (the original keeps no local names).
+ *
+ * The output low-water block of zsstart, the ioctl and modem-control
+ * cases and the two bit converters have the form of NeXTMach mk-108.1
+ * nextdev/zs.c, nextdev/km.c and bsd/tty_pty.c (the notices above are
+ * from those files); whether that is common BSD tty driver text or the
+ * form the bytes require is not decided (plans 1019-1020, D358).
  */
 
 #import <sys/param.h>

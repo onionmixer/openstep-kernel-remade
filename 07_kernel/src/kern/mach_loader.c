@@ -1,17 +1,59 @@
 /*
- * kern/mach_loader.c -- load a Mach-O file into a new task map
- * (plan 262).
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
  *
- * Written for this project from the OPENSTEP 4.2 x86 kernel object
- * [0x15ca74, 0x15d6b8) (D024).  NeXTMach mk-108.1 kern/mach_loader.c is an
- * older form (different arguments, no fat files, no dynamic linker) and
- * was not used.  Darwin 0.1 kern/mach_loader.c, a later form of this
- * file, was consulted for structure only; the loading steps are fixed
- * by the bytes and may resemble it (D027).  Differences
- * from Darwin 0.1: get_macho_vnode uses the 4.3BSD vnode interface
- * (lookupname, check_exec_access, vn_rdwr) and reads only the mach
- * header, vnodes are released with vn_rele, and a segment records the
- * mach header whenever its file offset is 0.
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-18: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ *	Copyright (C) 1988, 1989,  NeXT, Inc.
+ *
+ *	File:	kern/mach_loader.c
+ *	Author:	Avadis Tevanian, Jr.
+ *
+ *	Mach object file loader (kernel version, for now).
+ *
+ * 21-Jul-88  Avadis Tevanian, Jr. (avie) at NeXT
+ *	Started.
+ */
+
+/*
+ * kern/mach_loader.c -- load a Mach-O file into a new task map
+ * (plan 262; notices and this comment plan 1020, D358).
+ *
+ * This file follows Darwin 0.1 kernel/kern/mach_loader.c (the notices
+ * above are from that file), a later form of it: load_machfile,
+ * parse_machfile, load_segment, load_unixthread, load_thread,
+ * load_threadstate, load_threadstack, load_threadentry, load_fvmlib,
+ * load_idfvmlib and load_dylinker have its text, local names included
+ * (plan 1019); get_macho_vnode follows it in part.  The result was
+ * checked against the OPENSTEP 4.2 x86 kernel object
+ * [0x15ca74, 0x15d6b8) (D024).  NeXTMach mk-108.1 kern/mach_loader.c is
+ * an older form (different arguments, no fat files, no dynamic linker).
+ * Differences from Darwin 0.1, from the original bytes: get_macho_vnode
+ * uses the 4.3BSD vnode interface (lookupname, check_exec_access,
+ * vn_rdwr) and reads only the mach header, vnodes are released with
+ * vn_rele, and a segment records the mach header whenever its file
+ * offset is 0.
  */
 
 #import <sys/param.h>

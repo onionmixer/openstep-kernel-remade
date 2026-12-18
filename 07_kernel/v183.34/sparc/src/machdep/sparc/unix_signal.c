@@ -1,3 +1,17 @@
+/* 
+ * Copyright (c) 1987, 1988, 1989 NeXT, Inc.
+ */
+
+/* Modified 2026-12-18: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)machdep.c	7.1 (Berkeley) 6/5/86
+ */
+
 /*
  * machdep/sparc/unix_signal.c -- SPARC: BSD signal delivery (sendsig, sigreturn).
  *
@@ -5,7 +19,10 @@
  * [0xf00aa484, 0xf00aa798) and sigreturn [0xf00aa798, 0xf00aa908), data [0xf011bff8, 0xf011c058).  The file
  * name and place, the structure and field names are provisional.  The layout of the pcb words used here and of
  * the signal frame are read from the bytes; machdep/sparc/thread.h keeps its plan 810 placeholder pcb.  The 07
- * x86 machdep/i386/unix_signal.c (project text) was consulted for the arrangement only.
+ * x86 machdep/i386/unix_signal.c was consulted for the arrangement.  The signal-stack choice and the SIGILL reset
+ * block of sendsig have the form of NeXTMach mk-108.1 next/machdep.c, which that x86 file follows (the notices above
+ * are from next/machdep.c); whether that is common BSD text or the form the bytes require is not decided (plans
+ * 1019-1020, D358).
  */
 
 #import <mach/mach_types.h>

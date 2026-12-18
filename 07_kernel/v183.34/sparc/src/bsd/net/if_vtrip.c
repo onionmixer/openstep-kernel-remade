@@ -1,11 +1,19 @@
 /*
- * if_vtrip.c - IP and IEEE 802.2 null SAP over token ring (plans 377, 381; D054).
+ * Copyright (C) 1990 by NeXT, Inc., All Rights Reserved
+ */
+
+/* Modified 2026-12-18: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * if_vtrip.c - IP and IEEE 802.2 null SAP over token ring (plans 377, 381; D054; notice and this comment plan 1020,
+ * D358).
  *
- * Written for this project from the OPENSTEP 4.2 kernel bytes (D024,
- * __text [0x11fb84, 0x1209ea), __const [0x1d11d8, 0x1d1209),
- * __data [0x1db870, 0x1db91b)).  No reference tree has this file; the name is
- * inferred from the link order (after net/if_venip.c, before
- * net/netbuf.c) and the "if_vtrXX modules" comment of <net/tokensr.h>.
+ * vtrip_control (both), parts of vtrip_output and vtrip_getbuf and the private-data accessors follow NeXTMach mk-108.1
+ * net/if_venip.c, the Ethernet counterpart, with renamed identifiers (the notice above is from that file; plan 1019).
+ * The rest was written from the OPENSTEP 4.2 kernel bytes, and the whole was checked against them (D024,
+ * __text [0x11fb84, 0x1209ea), __const [0x1d11d8, 0x1d1209), __data [0x1db870, 0x1db91b)).  No reference tree has a file
+ * of this name; the name is inferred from the link order (after net/if_venip.c, before net/netbuf.c) and the "if_vtrXX
+ * modules" comment of <net/tokensr.h>.
  */
 
 #import <sys/types.h>

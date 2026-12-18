@@ -1,10 +1,50 @@
 /*
- * machdep/sparc/unix_startup.c -- SPARC: BSD data structures and the buffer pool at boot.
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
  *
- * Written for this project from the original SPARC mach_kernel bytes (plan 958, D024, D237, D272): startup_early
- * [0xf00aa940, 0xf00aaaf4) and startup [0xf00aaaf4, 0xf00aaf0c), data [0xf011c058, 0xf011c138).  The body of startup
- * follows the 07 x86 machdep/i386/unix_startup.c (plan 259, itself written from the x86 bytes); lines marked plan 958
- * differ from it.  startup_early is written from the SPARC bytes.
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-18: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1992 NeXT Computer, Inc.
+ *
+ * Unix data structure initialization.
+ *
+ * HISTORY
+ *
+ * 26 May 1992 ? at NeXT
+ *	Created from 68k version.
+ */
+
+/*
+ * machdep/sparc/unix_startup.c -- SPARC: BSD data structures and the buffer pool at boot (plans 958-959, D272, D273;
+ * notices and this comment plan 1020, D358).
+ *
+ * The body of startup follows the 07 x86 machdep/i386/unix_startup.c, which follows Darwin 0.1
+ * kernel/machdep/i386/unix_startup.c (the notices above are from that file; machdep/ppc/unix_startup.c of Darwin 0.1
+ * has a part of the same text), local names included; parts of startup_early follow buffer_map_sizer there (plan
+ * 1019).  Lines marked plan 958 differ from the x86 file.  The text was checked against the original SPARC mach_kernel
+ * bytes (D024, D237): startup_early [0xf00aa940, 0xf00aaaf4) and startup [0xf00aaaf4, 0xf00aaf0c), data [0xf011c058,
+ * 0xf011c138).
  */
 
 #import <mach/mach_types.h>
