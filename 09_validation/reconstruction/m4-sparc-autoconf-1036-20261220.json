@@ -1,0 +1,748 @@
+{
+ "plan": 1036,
+ "decision": "D374",
+ "date": "2026-12-20",
+ "fragment": [
+  "0xf00b060c",
+  "0xf00b1870",
+  4708
+ ],
+ "result": "p02: the unit autoconf (42 functions, 988 B of data) is supported (OBJECT_MATCH); one file is the only form tested, so the bytes do not prove that the original was one file",
+ "iterations": {
+  "p01": {
+   "run": "m4p1036-sparc-p01",
+   "compare": [
+    "scratch/p1036/cmp/p01-2.json",
+    "a30703e16b41018d52a61cf21b02bd6e83663aaf0d73b009df08d2e2232ab677"
+   ],
+   "status": {
+    "autoconf": "gate"
+   },
+   "forms": {
+    "F1": false
+   },
+   "match": {
+    "autoconf": [
+     0,
+     42
+    ]
+   },
+   "parts": {
+    "C.body": "f8c42991edf5f41fdfb3801b1e2152d7af7676e2b221dce58ffcabab15daaaf6",
+    "head.c": "826e8fae9f322199329d659084f54075677675f69b268cbdda3b869ca70c55f6"
+   },
+   "units": {
+    "autoconf": "5786f753f0e5b2bc768f2649ea9b0915df268b3df2725fd0639ef9b936c2bea5"
+   },
+   "first_compare": [
+    "scratch/p1036/cmp/p01.json",
+    "02b8f3d5e469cf3ff1d8c917516fea68c31408bc1648dac7bbe8e8514cad423a"
+   ],
+   "note": "the first comparison used 4 B for the COMMON symbols _top_devinfo and _dkn; the compiler rounds them up to 8; the status (gate) is the same with the corrected tool"
+  },
+  "p02": {
+   "run": "m4p1036-sparc-p02",
+   "compare": [
+    "scratch/p1036/cmp/p02.json",
+    "e325e09016fbbdb930e0dfbcfcd701d1d63ce9f34dd1dad7f0762ab12a3e153d"
+   ],
+   "status": {
+    "autoconf": "supported"
+   },
+   "forms": {
+    "F1": true
+   },
+   "match": {
+    "autoconf": [
+     42,
+     42
+    ]
+   },
+   "parts": {
+    "C.body": "88172f7992bf7673695f271c342471b1725da813b5acdf65f2dc1675d54e668d",
+    "head.c": "826e8fae9f322199329d659084f54075677675f69b268cbdda3b869ca70c55f6"
+   },
+   "units": {
+    "autoconf": "3c70558a16b7937ae8162c1dfb4c0a399a5ee61fadba5a58cb51cceb4702a585"
+   }
+  }
+ },
+ "p02_repeat": [
+  "scratch/p1036/cmp/p02-2.json",
+  "e325e09016fbbdb930e0dfbcfcd701d1d63ce9f34dd1dad7f0762ab12a3e153d"
+ ],
+ "diagnosis_runs": {
+  "m4p1036-diag-f1": {
+   "published": true
+  },
+  "m4p1036-diag-f2": {
+   "published": true
+  },
+  "m4p1036-diag-f3": {
+   "published": true
+  },
+  "m4p1036-diag-f4": {
+   "published": true
+  },
+  "m4p1036-diag-f5": {
+   "published": true
+  }
+ },
+ "diagnosis_variants": [
+  [
+   "scratch/p1036/v1.py",
+   "b22b3c7e92fa6048a2ca10793e69ef73369204719992ca57b3c0488dacc09849"
+  ],
+  [
+   "scratch/p1036/v2.py",
+   "94a69495daf0939a3af765a4457c5ff414b63feef3dcc420f32f1dc9ff73971b"
+  ],
+  [
+   "scratch/p1036/v3.py",
+   "28041e0da42b7dd9268acd0822ebb192bae7363fafde2e096775a5ca1d11cf59"
+  ],
+  [
+   "scratch/p1036/v4.py",
+   "addfce069f12d8cd8d7581ef424a4221b61b5da42369d8de7690fc2cce98437a"
+  ],
+  [
+   "scratch/p1036/v5.py",
+   "084a24dba85989bd1f17dfd6b30e00400afddf6a2f88f98fbe3d6dabcf104188"
+  ]
+ ],
+ "findings": [
+  "p01: 30 of 42 functions and all 988 B of data were the same free of their place; five diagnosis runs gave a matching form for each of the other twelve",
+  "_getprop and _setcputype: a case below the others that goes to the default (written case -1); the bytes do not give its value",
+  "_bustype: page >> 20 is computed before the switch on the cpu type",
+  "_decode_address: ukbuf[6] is stored before name is set; \"obmem\" is set and then replaced by the SBus slot name (the original loads only the second string)",
+  "_machineid: a variable built in two steps, the second with +",
+  "_remdk: the six counters are cleared in one chained assignment",
+  "_slaveslot: the mask 1 << slot is a variable",
+  "_map_regs: the offset, the rounded length and the space have their own variables, and the returned address is not the variable that map_alloc gives",
+  "_init_opslist, _attach_devs, _finddev: the form of the loop variables",
+  "the five arrays _dk_bps, _dk_seek, _dk_time, _dk_wds, _dk_xfer have 128 B (32 entries) in the original image but 16 B in the accepted init_main.o: some other object defined them with 32 entries; this unit, which clears all of them, is a candidate",
+  "oddities of the original kept: _map_regs maps pages for the size without the offset; _unmap_regs gives the offset to pmap_remove as its third argument; the range functions stay on an entry that has no range; _remove_slave is never called"
+ ],
+ "similarity": {
+  "tool": [
+   "scratch/p1019/scan1019.py",
+   "82112b68aca9ce820c4b31d595df276bae5c2577d6e74bcaa48f7bb949d145a3"
+  ],
+  "scan": [
+   "scratch/p1036/sim/scan.json",
+   "d022b400eced3d8db2a2cddae68dda98934975d1a019d1c1bd4ce0700e5c08bd"
+  ],
+  "refs": 6001,
+  "equal_runs_24": {},
+  "functions": [
+   {
+    "fn": "configure",
+    "tokens": 18,
+    "best": 0.72,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvApple96_SCSI/Apple96CurioPublic.m",
+     "ObjC:-(void)powerDown",
+     [
+      343,
+      353
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "sbus_config",
+    "tokens": 52,
+    "best": 0.618,
+    "ref": [
+     "07_kernel/v183.34/m68k/src/bsd/kern/kern_proc.c",
+     "alloc_posix_proc",
+     [
+      481,
+      493
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "apply_range_to_reg",
+    "tokens": 97,
+    "best": 0.428,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/net/if_ppp.c",
+     "pppalloc",
+     [
+      234,
+      260
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "apply_range_to_range",
+    "tokens": 97,
+    "best": 0.428,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/net/if_ppp.c",
+     "pppalloc",
+     [
+      234,
+      260
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fill_devinfo",
+    "tokens": 426,
+    "best": 0.247,
+    "ref": [
+     "01_resources/upstream/nextmach/msdos-11/nextdos/dos_vnodeops.c",
+     "dos_readdir",
+     [
+      1184,
+      1474
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "find_devops",
+    "tokens": 49,
+    "best": 0.671,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/src/config/mkmakefile.c",
+     "fl_lookup",
+     [
+      214,
+      224
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "have_slave",
+    "tokens": 41,
+    "best": 0.739,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netccitt/llc_subr.c",
+     "sdl_checkaddrif",
+     [
+      174,
+      184
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "add_slave",
+    "tokens": 49,
+    "best": 0.485,
+    "ref": [
+     "07_kernel/src/bsd/kern/kern_prot.c",
+     "getpgrp",
+     [
+      109,
+      124
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "remove_slave",
+    "tokens": 77,
+    "best": 0.509,
+    "ref": [
+     "01_resources/upstream/darwin01/objc/objc-utils.m",
+     "_objc_class_respondsTo",
+     [
+      99,
+      129
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "init_opslist",
+    "tokens": 39,
+    "best": 0.544,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/db.subproj/mpool.subproj/mpool.c",
+     "mpool_close",
+     [
+      316,
+      328
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "obio_identify",
+    "tokens": 14,
+    "best": 0.67,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/compat43.subproj/setpgrp.c",
+     "setpgrp",
+     [
+      64,
+      69
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "obio_attach",
+    "tokens": 12,
+    "best": 0.586,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/fstab.c",
+     "setfsent",
+     [
+      188,
+      198
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "iommu_identify",
+    "tokens": 14,
+    "best": 0.67,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/compat43.subproj/setpgrp.c",
+     "setpgrp",
+     [
+      64,
+      69
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "iommu_attach",
+    "tokens": 12,
+    "best": 0.586,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/fstab.c",
+     "setfsent",
+     [
+      188,
+      198
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "sbus_identify",
+    "tokens": 14,
+    "best": 0.67,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/compat43.subproj/setpgrp.c",
+     "setpgrp",
+     [
+      64,
+      69
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "sbus_attach",
+    "tokens": 12,
+    "best": 0.586,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/fstab.c",
+     "setfsent",
+     [
+      188,
+      198
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "attach_devs",
+    "tokens": 169,
+    "best": 0.349,
+    "ref": [
+     "07_kernel/src/machdep/m68k/fd_subr.c",
+     "fd_live_rw",
+     [
+      959,
+      1019
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "walk_devs",
+    "tokens": 39,
+    "best": 0.505,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netns/ns_ip.c",
+     "nsip_rtchange",
+     [
+      451,
+      463
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "walk_layer",
+    "tokens": 23,
+    "best": 0.572,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/chips/serial_console.c",
+     "rcputc",
+     [
+      126,
+      130
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "walk_slaves",
+    "tokens": 31,
+    "best": 0.786,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/net/if.c",
+     "ifubareset",
+     [
+      79,
+      87
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "bustype",
+    "tokens": 124,
+    "best": 0.327,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/nextdev/zs.c",
+     "zsgettype",
+     [
+      693,
+      724
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "report_dev",
+    "tokens": 217,
+    "best": 0.332,
+    "ref": [
+     "07_kernel/src/bsd/nfs/nfs_subr.c",
+     "nfs_netboot_prealloc",
+     [
+      395,
+      434
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "decode_address",
+    "tokens": 115,
+    "best": 0.289,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/ddb/db_examine.c",
+     "db_examine_cmd",
+     [
+      64,
+      93
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "getprop",
+    "tokens": 56,
+    "best": 0.461,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netat/adsp.c",
+     "adspReadHandler",
+     [
+      266,
+      285
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "getproplen",
+    "tokens": 12,
+    "best": 0.917,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/compat43.subproj/setpgrp.c",
+     "setpgrp",
+     [
+      64,
+      69
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "getlongprop",
+    "tokens": 68,
+    "best": 0.489,
+    "ref": [
+     "07_kernel/src/machdep/m68k/if_bus.c",
+     "engetbuf",
+     [
+      108,
+      126
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "newdk",
+    "tokens": 100,
+    "best": 0.504,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/machdep/ppc/diag.c",
+     "bcopy_diag",
+     [
+      220,
+      250
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "remdk",
+    "tokens": 93,
+    "best": 0.402,
+    "ref": [
+     "07_kernel/src/machdep/m68k/ev_mouse.c",
+     "ev_unregister_screen",
+     [
+      374,
+      386
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "swapconf",
+    "tokens": 6,
+    "best": 0.09,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/src/config/mkswapconf.c",
+     "swapconf",
+     [
+      38,
+      51
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "finddev",
+    "tokens": 106,
+    "best": 0.412,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/hfs/hfs_vnodeops.c",
+     "hfs_writepermission",
+     [
+      1095,
+      1117
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "idprom",
+    "tokens": 96,
+    "best": 0.292,
+    "ref": [
+     "01_resources/upstream/darwin01/driverkit-1/libDriver/ppc/IOMacRiscPCI.m",
+     "ObjC:-(IOReturn)mapRegisters:device",
+     [
+      217,
+      266
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "setcputype",
+    "tokens": 97,
+    "best": 0.304,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/nextdev/km.c",
+     "km_end_access",
+     [
+      1877,
+      1903
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "machineid",
+    "tokens": 39,
+    "best": 0.672,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/stand/fd_subr.c",
+     "fd_get_status",
+     [
+      600,
+      611
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "pseudoconfig",
+    "tokens": 50,
+    "best": 0.608,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/uipc_domain.c",
+     "pfctlinput",
+     [
+      108,
+      119
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "sbusslot",
+    "tokens": 49,
+    "best": 0.679,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netat/ddp_lap.c",
+     "pat_ID",
+     [
+      2376,
+      2387
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "slaveslot",
+    "tokens": 66,
+    "best": 0.34,
+    "ref": [
+     "07_kernel/v183.34/common/src/vm/vnode_pager.c",
+     "vnode_pager_findpage",
+     [
+      304,
+      332
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "map_regs",
+    "tokens": 169,
+    "best": 0.321,
+    "ref": [
+     "01_resources/upstream/mach4/i386/kernel/i386at/model_dep.c",
+     "alloc_dma_mem",
+     [
+      561,
+      651
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "unmap_regs",
+    "tokens": 54,
+    "best": 0.515,
+    "ref": [
+     "07_kernel/src/machdep/i386/machine_clock.c",
+     "us_spin_calibrate",
+     [
+      111,
+      127
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "adddma",
+    "tokens": 40,
+    "best": 0.494,
+    "ref": [
+     "07_kernel/src/kern/thread.c",
+     "stack_finalize",
+     [
+      2480,
+      2491
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "find_slave_devinfo",
+    "tokens": 41,
+    "best": 0.692,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/src/config/mkmakefile.c",
+     "fl_lookup",
+     [
+      214,
+      224
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "find_devinfo",
+    "tokens": 67,
+    "best": 0.507,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/kern_exec.c",
+     "check_exec_access",
+     [
+      569,
+      594
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "findDeviceinfoForDevice",
+    "tokens": 18,
+    "best": 0.771,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/kern/kern_exec.c",
+     "execv",
+     [
+      152,
+      159
+     ]
+    ],
+    "below_adapted_5pct": false
+   }
+  ],
+  "meaning": "no function of 100 tokens or more is near a reference text, and no run of 24 equal tokens was found; the short functions at the adapted level are near unrelated short functions; _swapconf is the same statement as NeXTMach next/autoconf.c (dumplo = 0)"
+ },
+ "accepted": false,
+ "kernel_source_changed": false,
+ "open": [
+  "finer cuts of the file are not tested",
+  "the owner of the nine COMMON symbols is not known",
+  "07 files declare struct dev_info with 48 B; the original allocates 56 B",
+  "07 files declare some functions of this range with other types",
+  "names, types and fields are provisional"
+ ],
+ "inputs": {
+  "03_original/sparc/binaries/mach_kernel": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1",
+  "08_build/artifacts/m3p1018/tools-post.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "09_validation/reconstruction/m4-sparc-fragc-split-1033-20261219.json": "7db07214107efbb407fb340b5a70a8c41109e538e1792bcef52d7a61376a4e53",
+  "09_validation/reconstruction/m4-sparc-prom-adopt-20261220.json": "e661c87e6497cddd1b5eb4edf85642972fc1409632aa872db9abb0abe1409cca"
+ },
+ "tools": {
+  "m4_sparc_acfm.py": "08d4eb74085ad070744b56e8a6d18ffb6225f286bc133a197a28f384be269f73",
+  "test_m4_sparc_acfm.py": "fcd5990ad2e76a34f0f6c96548362328737e5fef64a187b65864daad98e8f568"
+ }
+}
