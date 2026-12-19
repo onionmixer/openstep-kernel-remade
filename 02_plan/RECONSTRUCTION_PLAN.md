@@ -1555,3 +1555,137 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 독립 검증 `scratch/p1026/verify1026.py` 47/47. 앞 검증기 `verify1025.py` 37/39(BAD 둘은 1026.3 의 예측대로).
 - 하지 않은 것: 링크·부팅, 커밋·푸시, x86 전체 재빌드(§1020 뒤의 남은 일).
 - **다음 제안(사용자 결정)**: 조각 B 의 남은 부분 가운데 §1024 의 P4(`_srmmu_init`–`_copy_page_tables`) 앞뒤의 작은 묶음부터 바이트 탐침(§1027), 또는 §1022–§1026 의 커밋·푸시.
+
+## 1027. M4-SPARC-95 — D365: 조각 B 의 P3·P4·x3 [0xf00a32fc, 0xf00a5308) 8,204 B 의 바이트 탐침(코딩 전 계획, 2026-12-19; 07 불변, 실기 컴파일만; §1025 꼴)
+
+### 1027.1 사실(python; `scratch/p1027/dis1027.py` → `_dis.out`, `gen1027.py` → `_gen.out`, `facts1027.py` → `_facts.out`, `facts1027b.py` → `_factsb.out`)
+- 이어진 32 함수(이름 없음 4), 텍스트 8,204 B, `__data` [0xf0119268, 0xf01198d0) 1,640 B. 특권 명령은 없고, 낮은 수준의 일은 모두 밖의 함수를 부릅니다. 몸 셋으로 봅니다:
+  - **P** `_bootflags`–`_setcpudelay`: 2,884 B, 11 함수(이름 없는 0xf00a3740·0xf00a377c·0xf00a379c·0xf00a3804 는 `_sparc_init` 만 부르므로 static 으로 봄), `__data` 280 B, `__bss` 0xf013155c 4 B(`_kernargs` 의 "maxmem" 이 가리키고 `_sparc_init` 이 씀).
+  - **M** `_srmmu_init`–`_copy_page_tables`: 4,004 B, 16 함수, `__data` 1,240 B.
+  - **R** `_rminit`–`_rm_avail`(자원 지도): 1,316 B, 5 함수, `__data` 120 B(글 여섯).
+- switch 표 하나: `_getargs`+180, 19 낱말('a'–'s'), 갈래는 a·s·d·f·h 다섯. 나머지는 +316.
+- `_kernargs` 는 `nbuf`·`rootdev`·`maxmem`·`fat` 네 짝과 끝 짝(0, 0)입니다. 이름 글은 표 뒤에 거꾸로 놓여 있습니다.
+- 자료에서 이름 없는 것: M +1068 의 한 낱말(0; `_insert_in_mem_regions` 만 씀, 다음에 채울 칸의 포인터로 보임). 바로 앞 글은 +1062 에서 끝나므로 +1064 의 0 낱말이 하나 남습니다. 쓰는 곳은 찾지 못했습니다. 같은 함수에 쓰이지 않는 static 이 하나 더 있는 꼴로 **추정**하고 시도로 정합니다.
+- 공통 기호: P 쪽 아홉(`_a_head`…`_vac_pglines`, 모두 간격 8), M 쪽 열하나(`_Nel1ptbls`…`_pcontexts`; `_memlists` 만 간격 1,200 = 24 B 짜리 50 칸, 마지막 `_pcontexts` 의 간격 16 은 다음 기호가 16 맞춤이라 생긴 것으로 봄). 쓰는 글이 없는 것이 일곱입니다: `_ctxtab_align`·`_Nel1ptbls`·`_Nl1ptbls`·`_cur_l2p`·`_el2ptbls`·`_l2ptbl_addr`·`_l2ptbls`. 원본에 있으려면 어느 객체인가 정의해야 하므로 놓인 차례에 따라 P(첫째)와 M(나머지)에 둡니다. 어느 파일이 정의했는지는 바이트가 정하지 않습니다.
+- 원본의 특이한 점(그대로 둠): `_pac_flush` 는 되풀이하면서도 늘 처음 주소로 `_mmu_probe` 를 부릅니다. `_sparc_init` 에는 모듈 수만큼 도는 빈 반복이 있고, 0xf00a3804 는 `mod_info` 의 첫 낱말을 읽고 쓰지 않습니다. `_check_boot_version` 은 `_panic` 뒤에 값을 정하지 않습니다.
+- **출처**: `getargs`·`isargsep`·`argstrcpy`·`getval` 은 07 i386 `i386_init.c`(NeXTMach mk-108.1 `next/machargs.c` 에서 온 글, D013)와 같은 흐름이고, 원본과의 차이는 'h' 갈래와 자료 자리입니다. 이 넷은 그 글에서 시작하고 NeXTMach 고지를 답니다. `rm*` 다섯은 이름과 글로 보아 Berkeley·Sun 계열의 자원 지도이지만, 저장소의 참조에는 그 글이 없고(이름으로 찾음; gpl·linux 경로 제외) SunOS 글은 보지 않으므로(D237) 원본 바이트에서 씁니다. 나머지도 원본 바이트에서 씁니다(D024). Darwin i386 `i386_init.c` 의 `zero_fill_data`·`mem_region` 주석은 닮음을 탐침 뒤에 잽니다.
+
+### 1027.2 방법
+1. 새 도구 `10_tools/reconstruction/m4_sparc_srm.py`: §1025 `m4_sparc_clm.py` 에서 단언 치환으로 만듭니다(앞 도구 불변). 바탕 스테이지 `m3p1026-stage`(940 파일, 31323e83, §1026 기록 2f9863a7 에 고정).
+2. 후보: 공통 머리 하나와 몸 P·M·R. 단위 다섯: P, M, R, P+M, M+R. 자리 `src/machdep/sparc/`, 이름은 가칭(`sparc_init`, `srmmu_init`, `rmap`, `init_srmmu`, `srmmu_rmap`).
+3. 실기 run `m4p1027-sparc-pNN`(명령 10), 앞뒤 도구 지문, 최대 20 번. 진단 run 은 따로 세고 후보로 쓰지 않습니다.
+4. 관문은 §1025 의 것에서 다음만 바뀝니다: switch 표 19 낱말에는 `__text` 안을 가리키는 낱말 재배치가 꼭 하나씩 있고 다른 자리에는 없을 것; P 의 `__bss` 는 4 B·지역 하나·쓰는 함수 `_sparc_init` 하나; 이름 없는 함수 넷은 static; 제 공통 기호 스무 개는 이름과 크기가 정해진 대로(크기는 다음 기호까지의 간격, `_pcontexts` 는 8) 모두 있을 것; 이름 없는 자료는 M +1064·+1068 만.
+5. 판정: M·R 은 `supported`(OBJECT_MATCH)만, P 와 P+M 은 `__bss` 가 있으므로 "text and data supported, bss unverified" 까지 합격으로 봅니다(§1022 의 M 과 같음).
+6. 꼴: F3(P | M | R), PM(P+M | R), MR(P | M+R). 예측: **셋 다 지지**. P 의 자료는 279 B 에서 끝나고 M 의 첫 낱말이 280, M 의 끝이 1,240, R 의 첫 글이 8 맞춤 1,240 이라 이어 붙여도 자리가 같습니다. 그러면 파일 나눔은 사용자 결정입니다.
+7. 출처 재기: 지지된 글을 §1019 의 도구로 참조 파일 모두와 견줍니다.
+8. 시험 `test_m4_sparc_srm.py`, 비교 두 번, 독립 검증 `scratch/p1027/verify1027.py`, 앞 검증기는 `verify1026.py` 하나(예측을 먼저 적음).
+
+### 1027.3 하지 않는 것
+07·앞 도구·앞 기록 변경, 받아들임, 링크·부팅, 커밋은 하지 않습니다. x1·x2·P1·P2·P7 은 다루지 않습니다. SunOS·gpl·linux 글은 열지 않습니다.
+
+### 1027.4 codex 교차검토 판정(2026-12-19; gpt-6.2-sol·medium, 읽기 전용; 주장마다 원본 바이트로 다시 확인, `scratch/p1027/check1027codex.py` → `_check1027codex.out`)
+| codex 주장 | 내 검증 | 판정 |
+|---|---|---|
+| 1a. 크기·갈래표·`_kernargs`·공통 기호 수는 맞음 | `_factsb.out`, `_gen.out` | ✅ 바꿀 것 없음 |
+| 1b. `maxmem` 은 `_getargs` 가 표를 거쳐서도 씀(+544–556); 직접 참조 목록에는 없음 | `_getargs+544`·`+556` 을 풀어 읽음; 0xf013155c 를 담은 자료 낱말은 0xf011927c 하나 | ✅ 적음 |
+| 1c. M+1064 가 쓰이지 않는 static 인지 틈인지는 정할 수 없음 | +1062 에서 글이 끝나고 +1064·+1068 이 0 | ✅ 추정으로 둔 그대로 |
+| 1d. 간격은 선언 크기나 주인 파일을 확정하지 않음 | 1027.1 에 주인은 적었고 크기는 빠짐 | ✅ 크기도 추정임을 여기 적음 |
+| 1e. 이름 없는 넷을 부르는 곳은 `_sparc_init` +4·+76·+136·+932 뿐 | 텍스트 전체의 call 과 자료의 포인터 낱말을 셈 | ✅ |
+| 2. 세 꼴의 합격은 객체로 확인해야 함 | 1027.2 의 6 은 예측으로 적혀 있음 | ✅ 바꿀 것 없음 |
+| 3a. `_setcpudelay` 의 비교·나눗셈 부호, 감소 자리 | `_dis.out` 의 해당 명령 | ✅ 첫 글의 출발점 |
+| 3b. `_vm_alloc_from_regions` 의 둘째 인자 0x1000 은 맞춤 | `_vm_alloc_from_regions`+100–108 이 `%i1` 을 씀 | ✅ |
+| 3c. `_srmmu_init` +936 의 크기는 **24** × 칸 수 | +916–928 을 계산: `((n*4)+n)*8` = 40 n, 나누는 수도 40(+868) | ❌ 틀림. 40 을 씀 |
+| 3d. 나머지 할당 다섯의 크기·맞춤, 64 비트 셈, `_is_cacheable` 끝, `fp-12` 바이트, `_pac_flush`, `_rmget`·`_rmfree` 의 흐름 | `_dis.out` 을 다시 읽음; 문맥 표 크기 12 × `nctxs` 를 계산 | ✅ |
+| 4a. 갈래표 관문과 `text_refs_check` 가 서로 부딪침 | `m4_sparc_clm.py` 의 `text_refs_check` 가 VANILLA 를 모두 거부 | ✅ 표 낱말만 허용하고 밖의 것은 거부 |
+| 4b. `%lo` 재배치 누락은 따로 잡지 않음 | L1 은 있는 재배치만 견줌 | ✅ 독립 검증기에서 원본의 주소 만드는 명령마다 재배치가 있는지 봄 |
+| 4c. static 이름이 다르면 잘못 거부함 | 이름은 이 글이 정함 | ⚖️ 관문의 이름도 우리 글의 것이라 문제없음 |
+| 4d. `__bss` 규칙은 자료의 포인터(`_kernargs`+20)를 보지 않음 | `judge`·`gates` 를 읽음 | ✅ 그 재배치가 `__bss` 를 가리키는지 보는 관문을 더함 |
+| 4e. `original_ok` 의 전제 다섯을 바꿔야 함 | 해당 함수를 읽음 | ✅ 새로 씀 |
+| 5. AGENTS.md 와 어긋남 없음; 받아들일 때 함수별 출처를 적을 것 | 1027.1 의 출처 항목 | ✅ 받아들이는 절에서 지킴 |
+
+### 1027.5 도구 규칙 하나를 고침(p07 을 본 뒤)
+
+- p07 에서 F3·PM 은 모든 검사를 통과했으나 MR 은 자료의 `content` 검사만 거짓이었습니다. 이 검사는 "문자열은 0 바이트 바로 뒤나 재배치 칸 바로 뒤에서 시작한다" 는 규칙(1004.4)인데, M+R 에서는 R 의 첫 문자열(오프셋 1,240)이 M 의 마지막 자료 `_srmmu_perms` 의 끝 바이트 0x38 바로 뒤에 놓입니다. 자료 1,358 B 는 원본과 한 바이트도 다르지 않습니다(Python 대조). 규칙이 이름 있는 자료 바로 뒤의 문자열을 생각하지 못한 것이므로, 글이 아니라 도구의 잘못입니다.
+- 고치는 것: 몸과 몸의 경계(그 유닛에서 다음 몸의 자료가 시작하는 자리)에서 시작하는 문자열은 허용합니다. 그 밖의 자리는 전과 같습니다. 바이트 대조(`masked_prefix`)·재배치·크기·L1 검사는 그대로입니다. 이 변경으로 결과가 바뀌는 것은 MR 하나뿐이어야 하고, 시험에 "경계가 아닌 자리는 계속 거부" 를 넣습니다.
+- 결과를 본 뒤에 규칙을 고친 것이므로 그대로 적어 둡니다. 기록은 고친 도구로 다시 만듭니다.
+
+### 1027.6 결과(2026-12-19; 기록 `09_validation/reconstruction/m4-sparc-srm-1027-20261219.json`, f500f365)
+
+- **p07 에서 32 함수가 모두 원본과 같습니다**(텍스트 8,204 B, `__data` 1,637 B 와 그 뒤의 0 바이트들). 다섯 유닛이 모두 통과해 꼴 **F3·PM·MR 을 모두 지지**합니다. P 가 든 두 유닛(`sparc_init`, `init_srmmu`)은 `__bss` 4 B(`_maxmem`)의 자리를 추론으로 두었으므로 "텍스트·자료 지지, bss 미확인" 이고, 나머지 셋은 OBJECT_MATCH 입니다. 파일 나눔은 바이트가 정하지 못합니다(예측대로). 최종 비교를 세 번 돌려 해시가 같습니다(84018295).
+- 반복(함수 일치 P/M/R): p01 0/11·컴파일 실패·2/5 → p02 0/11·0/16·2/5 → p03 같은 수(자리 이동 때문에 낮게 보임) → p04 3/11·0/16·2/5 → p05 11/11·0/16·5/5 → p06 11/11·15/16·5/5 → p07 11/11·16/16·5/5. 진단 run 아홉(`m4p1027-diag-*`; 둘은 컴파일러 덤프).
+- 원본 글에 대해 알게 된 것:
+  - `_srmmu_init` 은 표 **여섯** 개를 부트 프로그램에서 받습니다. 할당·검사 셋·`econtig` 늘리기가 한 덩어리로 `do { } while (0)` 안에 있어야 바이트가 같습니다. 이 컴파일러의 공통식 제거는 반복문 끝에서 멈추기 때문입니다. 그래서 매크로로 썼습니다(이름 `TABLE_ALLOC` 은 가칭). 매크로가 아니라 직접 쓴 `do while` 일 수도 있습니다.
+  - 정렬 값은 `MAX` 식으로, 페이지 표 항목은 비트 필드 공용체로 읽습니다. 지역 포인터(`kb`, `mi`)를 거치는 곳이 둘 있습니다.
+  - `_setup_slot` 에 남은 `mi_type` 읽기는 값이 셋 이상 떨어진 `switch` 의 흔적으로, 모든 갈래가 같은 하위 종류(0)를 씁니다. 어떤 값들이었는지는 알 수 없어 1·3·5 를 자리 채움으로 적고 주석에 밝혔습니다. 시험한 20 변형 가운데 같아진 것은 이런 꼴 셋입니다. Darwin 0.1 i386 의 `machine_configure` 도 같은 자리에 `switch` 가 있습니다.
+  - M 자료의 이름 없는 낱말 둘 가운데 +1068 은 `_insert_in_mem_regions` 의 정적 변수이고, +1064 는 쓰는 코드가 없어 "쓰이지 않는 정적 변수" 로 두었습니다(추측).
+- **제 잘못과 정정**: ① `_is_cacheable` 의 첫 분기를 거꾸로 읽었습니다. `va >= econtig` 이면 바로 0 을 돌려줍니다(p06 에서 분기 한 낱말 차이로 드러남). ② 작업 메모에서 표 할당을 일곱으로 세었으나 여섯입니다. ③ 도구 규칙 잘못은 1027.5 에 있습니다. 또 원본 구간이 짧게 들어오면 도구가 거절하지 않고 멈추는 것을 시험이 찾아내어, 거절하도록 고쳤습니다.
+- 출처 재기(§1019 의 도구, 참조 파일 6,001 개):
+  - `getargs` 0.948, `isargsep`·`argstrcpy`·`getval` 1.000: NeXTMach mk-108.1 `next/machargs.c` 를 따른 글입니다(계획대로).
+  - **새로 나온 것**: `clear_bss` 0.762(토큰 64, 상대 Darwin 0.1 `machdep/i386/i386_init.c:208` `zero_fill_data`), `setup_slot` 0.623(토큰 77, 같은 파일 `:320` `machine_configure`)은 "고쳐 쓴 글" 하위 5 % 점(0.600)보다 높습니다. 원본 바이트를 보고 썼으나 결과가 Darwin 글과 가까우므로, 받아들일 때 고지를 어떻게 할지 정해야 합니다(§1020 의 규칙이면 Darwin 고지를 넣음).
+  - 40 토큰 미만의 짧은 함수 넷(`bootflags`·`setup_modfunc`·`text_end`·`va_to_pfn`)은 짧은 글의 낮은 기준(0.412)만 넘고 0.725 아래입니다. 나머지 함수는 모두 기준 아래입니다.
+  - `rm*` 다섯은 참조 트리에 정의가 없습니다(부르는 곳과 선언만 있음; 이름으로 전수 검색). 바이트에서 썼습니다. 인자 이름 등은 널리 알려진 BSD 자원 지도의 말투와 비슷하지만, 견줄 글이 없어 재지 못했습니다.
+- 시험 12/12. 독립 검증 `scratch/p1027/verify1027.py` 43/43(처음 42/43: 이 절이 아직 없었던 것). 원본의 주소 만드는 명령(윗부분 `sethi`, 아랫부분, 밖으로 나가는 부름)이 모두 재배치로 되어 있는지도 따로 확인했습니다.
+- 앞 검증기 `verify1026.py` 의 예측 BAD(돌리기 전에 적음): 둘 — D364 가 마지막이 아님, git 경로 집합(§1026 은 커밋됨, 새 도구·기록이 생김). 실행 결과는 HANDOFF 에 적습니다.
+- 열린 것: 파일 나눔(F3·PM·MR), `clear_bss`·`setup_slot` 의 고지, P+M+R 한 파일과 더 잘게 나눈 꼴은 시험 안 함, 공통 기호 스물(일곱은 쓰는 글 없음)을 공통으로 둘지 extern 으로 둘지, 이름·형·필드는 가칭. 07 불변, 받아들임·링크·부팅·커밋 없음.
+- **다음 제안(사용자 결정)**: 이 몸들을 07 에 받아들이기(§1028). 바이트가 나눔을 정하지 못하므로, 하는 일이 다른 셋(기계 시작, SRMMU 시작, 자원 지도)을 따로 두는 F3 을 권합니다.
+
+## 1028. M4-SPARC-96 — D366: §1027 p07 의 세 몸(기계 시작·SRMMU 시작·자원 지도)을 SPARC 덮어쓰기 새 파일 셋으로 07 에 반영(코딩 전 계획, 2026-12-19; 실기는 컴파일만; §1026 꼴)
+
+### 1028.1 사실(python; `scratch/p1028/facts1028.py` → `_facts.out`, `decl1028.py`)
+- 파일(D366, 사용자 확정 F3): `src/machdep/sparc/` 의 `sparc_init.c`(11 함수, 이름 없는 넷 포함)·`srmmu_init.c`(16)·`rmap.c`(5). 파일 이름 셋 모두 가칭입니다. 07 의 세 자리에 같은 파일이 없습니다.
+- 바탕: `m3p1026-cc2`(574 RUN·288 EXPECT, 마지막 `V1026__S4_056__p4m35_memerr.o`, cmd fda03037), `m3p1026-stage`(940·replaced 73·added 58, 31323e83), 관문 91, `SPARC_C` 98, `stage_sparc.py` 9b612b38, 그 시험 9612e932, PROVENANCE 1,395(c8360eb3)·MODIFICATIONS 954(ff4c0686) 줄, README 091bd97a.
+- 새 외부 이름은 `_master_cpu` 를 빼고 95 개이며 바탕 288 객체의 정의·공통 기호와 겹치지 않습니다.
+- `__bss`: `sparc_init` 만 4 B(`maxmem`, 0xf013155c). 쓰는 곳은 `_sparc_init` 의 명령 다섯(HI22 하나, LO10 넷)과 `_kernargs`+20 의 포인터 낱말입니다. 앞에서 쓴 추론 도구 `zerofill_sparc.py` 는 명령의 두 종류만 받으므로 이 포인터 낱말을 "unsupported VANILLA" 로 거절합니다. 앞의 37 구간 가운데 자료의 포인터가 `__bss` 를 가리킨 예는 없었습니다.
+- 다른 파일의 선언과 다른 곳(바이트가 맞은 글이므로 코드는 그대로 두고 근거 노트에 적음): `shm_alignment` 는 여기서 `int`, `intr_iom.c` 는 `u_int`; `rmalloc` 은 여기서 `u_int`, `scsi_config.c` 는 `long`; `rmfree` 는 여기서 `void`, `scsi_config.c` 는 `int`; `etext` 는 여기서 `char *`, `fault_copy.c` 는 `vm_offset_t`, `swift.c` 는 `u_int`; `struct map` 의 두 칸은 여기와 `mb_machdep.c` 가 `int`, `intr_iom.c` 는 둘 다 포인터이고 `m_addr` 는 여기서 `u_int`, `intr_iom.c` 는 `int`; `vac_mode` 는 여기서 `int`, `swift.c`·`vik.c` 는 `char *`; `utimersp` 는 여기서 `u_int *`, `fillsysinfo.c`·`fpu.c` 는 `caddr_t`; `ioptes` 는 여기서 `u_int`, `intr_iom.c` 는 `struct iopte *`; `mod_info` 는 여기와 `fillsysinfo.c`·`intr_iom.c` 가 `struct modinfo`, `vik.c`·`async_fault.c` 는 `int []`. `intr_iom.c` 는 `rmalloc`·`rmget`·`rminit` 을, `mb_machdep.c` 는 `rmfree` 를 선언 없이 부릅니다.
+- 출처(§1027.6 의 재기): `getargs`·`isargsep`·`argstrcpy`·`getval`(과 `struct kernargs`·`NUM`·`STR`)은 NeXTMach mk-108.1 `next/machargs.c` 를 따름. `clear_bss`·`setup_slot` 은 Darwin 0.1 `machdep/i386/i386_init.c` 의 `zero_fill_data`(208–225)·`machine_configure`(320–362)와 가깝습니다. NeXTMach 를 따르는 네 함수는 그 파일의 456–622 와도 가깝고, 칸이 둘인 `kernargs` 표와 첫 세 항목·`NBOOTFILE` 은 NeXTMach(칸 셋)보다 그 파일(61–74)에 가깝습니다. `srmmu_init.c` 와 `rmap.c` 는 이어진 글이 없어 `authored` 입니다.
+- HANDOFF 의 잘못 하나를 찾았습니다: 조각 B 의 남은 끝 [0xf00a6e5c, 0xf00a6f40) 228 B 를 "x3" 이라고 적었으나 P7 의 머리입니다. x3 은 `rm*` 다섯(이번의 `rmap.c`)입니다. 바이트 수는 맞습니다. 1028.6 을 쓸 때 고칩니다.
+
+### 1028.2 방법
+1. **n01 글**(`scratch/p1028/make_n01.py`): p07 의 공통 머리를 파일마다 쓰는 선언·매크로·구조체만 남겨 나눕니다. 몸은 p07 과 바이트까지 같습니다. 고치는 데 세 번(n01–n03)까지만 씁니다. `sparc_init.c` 의 머리말은 07 `trap.c` 의 꼴을 따릅니다: Darwin 파일의 1–23 줄(APSL)과 `Modified 2026-12-19` 줄, 25–34 줄(NeXT 1992–1994 고지와 HISTORY)을 글자 그대로, NeXTMach 고지 줄, 그 다음에 어느 함수가 어느 글과 가까운지를 적은 이 프로젝트의 설명.
+2. **글 탐침**: 새 도구 `m4_sparc_srmadopt.py` 의 `probe-*`. 스테이지 `m4p1028-nNN-stage`(m3p1026-stage + 셋), run `m4p1028-sparc-nNN`(RUN 6·EXPECT 3). 판정은 `m4_sparc_srm.py` 의 관문·자료 검사·`judge` 그대로이고 `srmmu_init`·`rmap` 은 `supported`(OBJECT_MATCH), `sparc_init` 은 "text and data supported, bss unverified" 이어야 합니다. p07 객체와 머리 값·절·재배치·기호가 같고, 빠질 수 있는 공통 기호는 `_master_cpu` 하나뿐이며, 제 공통 기호 스물(9·11·0)은 크기까지 그대로 있어야 합니다. §1026 과 달리 제 공통 기호 가운데 일곱은 쓰는 재배치가 없으므로(`sparc_init` 의 `_ctxtab_align`, `srmmu_init` 의 `_Nel1ptbls`·`_Nl1ptbls`·`_cur_l2p`·`_el2ptbls`·`_l2ptbl_addr`·`_l2ptbls`), "재배치가 쓰는 공통 기호" 는 p07 객체의 것과 같고 제 것에서 파일마다 정해진 이 이름들만 뺀 것과 같아야 합니다.
+3. **`__bss` 추론**(`sparc_init` 만): `zerofill_sparc.py` 의 명령 재배치 풀이(HI22·LO10 으로 자리를 하나로 정함, 음성 검사 포함)와 점검을 그대로 쓰고, 포인터 낱말은 따로 봅니다. 그 도구가 낸 문제 목록이 정확히 그 포인터 하나뿐이고, 그 재배치가 하나뿐이고 지역·비 scattered·비 pcrel·4 바이트이며 `__bss` 절을 가리키고, 객체의 낱말이 `__bss` 의 시작이며, 원본 0xf011927c 의 낱말이 풀이로 나온 자리와 같아야 합니다. 앞 도구는 고치지 않습니다. 포인터 낱말은 원본 주소를 그대로 담으므로 명령보다 약한 증거가 아니지만, 앞에 없던 규칙이므로 기록에 따로 적습니다. 앞 구간 37 개와 겹치지 않아야 하고 등급은 CODE+BSS_INFERRED 입니다.
+4. **07 기록**(`scratch/p1028/write1028.py`): 새 파일 셋(= 통과한 글, 644), PROVENANCE 셋 행(`sparc_init.c` 는 `authored+nextmach+darwin01`, 둘은 `authored`), MODIFICATIONS 셋 행, README 46 번 항목 끝 한 문장, 근거 노트 `06_reconstruction/evidence/sparc-sparc_init_srmmu_rmap.md`.
+5. **`stage_sparc.py`**: `--plan 1028`(`SPARC_C` 셋, `SR1028`, `STAGE_1026`, `precheck_1028`). 관문에 `sparc1026` 을 더하고 실제 나무에서 만듭니다. 시험 `test_precheck_1028`.
+6. **전체 재컴파일** `m3p1028-cc`: `m3p1026-cc2` 줄(접두만 바꿈) + 통과한 글의 여섯 줄(열쇠 S4_057–S4_059), `m3p1028-stage` 에서.
+7. **반영 비교**(`m4_sparc_srmadopt.py compare`, 두 번 같음): 바탕 288 객체와 로그 574 가 같음, `__bss` 있는 객체 집합은 37 에 `sparc_init` 하나만 더해짐, 새 셋은 글 탐침 객체·로그와 같고 2·3 의 판정, 문서 행, 고지 글. 하나라도 거짓이면 받아들이지 않습니다.
+8. **시험·회귀·검증**: 새 도구 시험, 회귀 115(§1020·§1028·§1026·§1023 을 이 차례로 되돌린 나무; stage 시험은 §1020 만 되돌린 나무) + 실제 나무에서 `m4_sparc_ntadopt.py`·`m4_sparc_faadopt.py`·`m4_sparc_clmadopt.py` 의 `compare` = 118, 독립 검증 `scratch/p1028/verify1028.py`, 앞 검증기 `verify1027.py`.
+
+### 1028.3 예측
+- 스테이지 943·replaced 73·added 61. 관문 92. RUN 580·EXPECT 291. M4 장부 624 → **652** = OBJECT_MATCH 580(+21) + CBI 72(+7; 이름 없는 넷은 장부에 세지 않고 따로 적음, §1023 과 같음). PROVENANCE 1,398·MODIFICATIONS 957·`SPARC_C` 101. 남은 M4 388 항목·89,152 B, 조각 B 는 29,496 B.
+- `verify1027.py`: BAD 는 "plan … D365 last" 와 "git … none of the five units in 07" 둘(41/43).
+
+### 1028.4 하지 않는 것
+- 링크·부팅·커밋·푸시. 앞 도구·기록 변경(`stage_sparc.py` 와 그 시험에 새 계획을 더하는 것은 예외). p07 의 코드 변경. 다른 파일의 선언 맞추기. x86 전체 재빌드.
+- SunOS·Linux 글을 보는 일(D237·D055).
+
+### 1028.5 codex 교차검토(코딩 전, 2026-12-19, 읽기 전용, 물음 8)와 제 확인
+확인 도구: `scratch/p1028/check1028codex.py` → `_check1028codex.out`, `scratch/p1028/check1028.py`(codex 회신 전에 따로 만든 것).
+
+| codex 주장 | 제 확인 | 판정 |
+|---|---|---|
+| 1. 1028.1·1028.3 의 수가 모두 맞음 | `_facts.out`: 95 이름, 충돌 0, 624+21+7, 388·89,152·29,496 | ✅ |
+| 2. 파일마다 남길 선언과 머리 파일; `bootmem`·`kernboot` 는 불완전 태그로 두어도 됨; 제 변수의 `extern` 은 필요 없음 | `decl1028.py` 의 목록과 같음. `mach_header.h` 39·40·44·52·63·64, `param.h` 193, `pmap.h` 134·136 을 열어 봄 | ⚖️ 선언 목록은 받아들임. 머리 파일은 이름을 직접 쓰는 것을 남김: `sparc_init.c` 에서 `sys/param.h` 만 빼고, `srmmu_init.c` 는 `mach_types.h`·`param.h`·`vm_page.h`·`pmap.h`, `rmap.c` 는 `sys/types.h`. 맞는지는 실기 컴파일과 p07 과의 비교로 판정 |
+| 3. 추론 도구가 거절하는 까닭은 포인터 하나뿐이고, 그것만 넘기면 자리가 [0xf013155c, 0xf0131560) 하나로 정해짐; 재배치의 성질과 유일함도 못박을 것 | 다시 풂: `0xf013155c unique`, 음성 검사 `LO10 residues differ`, 겹침 0/37, 재배치 {지역, 길이 2, 절 3 = `__bss`}, 객체 낱말 0xc60 = 절 시작, 원본 낱말 f013155c | ✅ 1028.2 의 3 에 더함 |
+| 4. 쓰는 재배치가 없는 제 공통 기호는 파일마다 정확히 1·6·0 | 세 객체의 재배치를 모두 셈 | ✅ 이름까지 못박음 |
+| 5. 앞 비교 셋은 README 46 번의 앞 낱말들, `plan 1020 (D358)`, 옛 경로를 새 글에 쓰지 않으면 그대로 | `readme_ok`·`provenance_ok`·`modifications_ok` 를 읽음; 지금 낱말 80+4 개가 모두 한 번씩 | ✅ 07 기록을 쓸 때 단정하고, 끝에 실제 비교로 확인 |
+| 6. 고지 둘이면 됨; `Modified` 줄은 APSL 과 NeXT 고지 사이; 칸 둘짜리 `kernargs` 표와 `NBOOTFILE` 은 Darwin 쪽이 더 가까움 | Darwin `i386_init.c` 58–75, NeXTMach `machargs.c` 89–92, `trap.c` 1–41 을 열어 봄 | ✅ **계획에서 빠뜨린 것**. 1028.1·1028.2 를 고침 |
+| 7. 선언 차이의 목록이 다 차지 않음(`struct map` 첫째 칸, `m_addr`, `vac_mode`, `utimersp`, `mod_info`, 선언 없는 부름) | 적힌 줄을 모두 열어 봄. `ioptes` 하나를 더 찾음 | ✅ 1028.1 을 고침 |
+| 8. 사실 스크립트가 거절 뒤에 없는 열쇠를 읽어 멈춤; 출처는 리비전·경로·줄을 함수마다 적을 것 | 그 오류를 이미 보았음(`KeyError: 'candidate'`) | ✅ 스크립트를 고치고, 출처 행은 줄 번호까지 적음 |
+
+### 1028.6 결과(2026-12-19): **받아들임**
+- **글**: n01 한 번에 컴파일되었고 세 파일 모두 원본과 맞았습니다(`scratch/p1028/iter/n01/`). 쓰이지 않는 공통 기호 `_master_cpu` 는 `rmap` 에서만 빠졌습니다.
+- **규칙 하나를 결과를 본 뒤 바꿨습니다.** 1028.2 는 p07 객체와 기호가 모두 같아야 한다고 적었는데, `srmmu_init` 의 함수 안 정적 변수 둘의 지역 이름이 `_next.95`·`_unused.94` 에서 `_next.37`·`_unused.36` 으로 바뀌어 처음 판정은 "불지지" 였습니다(`scratch/p1028/n1-before-amend.json`). 뒤의 수는 컴파일러가 앞선 선언의 수로 매기는 번호이고, 머리를 줄였으므로 달라집니다. 주소·바이트·재배치는 같고 원본의 그 자리에는 이름이 없습니다. 그래서 p07 과 견줄 때만, `__data` 안의 외부가 아닌 기호에서 이 번호를 떼고 봅니다. 원본과의 비교, 글 탐침과 전체 run 사이의 비교는 그대로 엄격합니다. 이름·값·절·외부 여부가 다르면 거절하는 시험을 더했습니다. 원본과의 판정은 바꾸기 전에도 세 파일 모두 같았습니다.
+- **07**: `sparc/src/machdep/sparc/` 에 `sparc_init.c`(`authored+nextmach+darwin01`, 고지 셋: APSL, NeXT 1992–1994, NeXTMach)·`srmmu_init.c`·`rmap.c`(둘은 `authored`). PROVENANCE 1,398·MODIFICATIONS 957 줄, README 46 번 항목 한 문장, 근거 노트 `06_reconstruction/evidence/sparc-sparc_init_srmmu_rmap.md`.
+- **스테이지·관문**: 943·replaced 73·added 61(manifest 292313e6), 관문 92 모두 참(`sparc1020`·`sparc1023`·`sparc1026` 은 실제 나무에서 확인).
+- **전체 재컴파일** `m3p1028-cc`: RUN 580·EXPECT 291, 상태 모두 0. 앞 객체 288 과 로그 574 가 바이트까지 같고, 새 셋은 글 탐침 객체와 파일째 같습니다.
+- **`__bss`**: `sparc_init` 의 4 B(`maxmem`)는 [0xf013155c, 0xf0131560) 하나로 정해졌고 `_kernargs`+20 의 낱말도 그 자리를 가리킵니다. 앞 구간 37 과 겹치지 않습니다. 내용은 0 채움이라 비교할 수 없으므로 CODE+BSS_INFERRED 입니다. `__bss` 가 있는 객체는 38 개가 되었습니다.
+- **M4 장부 624 → 652** = OBJECT_MATCH 580 + CODE+BSS_INFERRED 72. 이름 없는 함수 넷은 장부에 세지 않고 따로 적었습니다. 남은 M4 는 388 항목·89,152 B, 조각 B 는 29,496 B([0xf009c0a8, 0xf00a32fc) 29,268 B 와 P7 의 머리 228 B)입니다.
+- **제 잘못**: ① 1028.1 에서 다른 파일과 선언이 다른 곳 여럿과, 칸 둘짜리 `kernargs` 표·`NBOOTFILE` 이 Darwin 쪽에 가깝다는 것을 빠뜨렸습니다(codex 가 찾음). ② 위의 비교 규칙을 계획할 때 컴파일러의 번호를 생각하지 못했습니다. ③ HANDOFF 에서 P7 의 머리를 x3 이라고 적었습니다(고침). ④ 독립 검증기의 첫 실행에서 `_pcontexts` 의 간격 식이 틀려 BAD 하나가 났습니다(§1027 에 적은 16 맞춤; 식을 고침).
+- 기록: `m4-sparc-srmn-1028-20261219.json`(글 탐침), `m4-sparc-srm-adopt-20261219.json`(반영; 비교 두 번 같음).
+
+### 1028.7 검증
+- 시험: stage 101(§1020 을 되돌린 나무), 고지 8, 탐침 도구 10·10·12, 반영 도구 7·7·10 모두 통과.
+- 회귀: 115/115(§1020·§1028·§1026·§1023 을 되돌린 나무). `m4_sparc_ntadopt.py`·`m4_sparc_faadopt.py`·`m4_sparc_clmadopt.py` 의 `compare` 는 실제 나무에서 `stage_sparc.py` 해시만 빼고 기록과 같음. 모두 118.
+- 독립 검증 `scratch/p1028/verify1028.py` 52/52. 앞 검증기 `verify1027.py` 41/43(BAD 둘은 1028.3 의 예측대로).
+- 하지 않은 것: 링크·부팅, 커밋·푸시, x86 전체 재빌드(§1020 뒤의 남은 일).
+- **다음 제안(사용자 결정)**: §1027·§1028 의 커밋, 그 뒤 조각 B 의 P2(`_vm_to_srmmu_prot`…`_garbage_collect`, 7,672 B)와 x2(92 B)의 바이트 탐침(§1029).
