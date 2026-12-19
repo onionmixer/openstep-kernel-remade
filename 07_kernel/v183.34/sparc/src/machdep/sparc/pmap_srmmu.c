@@ -14,6 +14,9 @@
  * The division of [0xf00a14a8, 0xf00a32fc) into pmap_srmmu.c and
  * simple_lock.c is the user choice (D368); one file with the four lock file
  * functions written out after the others gives the same bytes.
+ * Plan 1032 (D370): set_invalidpte(), update_pte(), set_pte() and
+ * set_pte_modref() take their struct tblref by value, as pmap.c hands it
+ * over; with a pointer to it they give the same bytes.
  */
 
 #import <mach/mach_types.h>
@@ -103,7 +106,7 @@ struct segdesc {
 	vm_offset_t	sd_va;		/* 0x24 */
 };
 
-/* what the functions that change an entry get: the first word points to the descriptor */
+/* what the functions that change an entry get (by value) */
 struct tblref {
 	struct segdesc	*desc;
 };
@@ -303,11 +306,10 @@ srmmu_to_vm_prot(acc)
 }
 
 void
-set_invalidpte(entryp, va)
-	struct tblref	*entryp;
+set_invalidpte(entry, va)
+	struct tblref	entry;
 	vm_offset_t	va;
 {
-	struct segdesc	*e = entryp->desc;
 	u_int		*ptep, *end;
 	int		ctx;
 	struct ptentry	pte;
@@ -315,29 +317,28 @@ set_invalidpte(entryp, va)
 	pmap_info.pi_set_invalidpte++;
 	if (va & (page_size - 1))
 		panic("set_invalidpte: va not aligned\n");
-	TABLE_ENTRY(e, va, ptep);
-	TABLE_END(e, ptep, end);
-	e->sd_valid--;
-	ctx = get_context(e->sd_pmap);
-	CLEAR_MAPPED(e, va)
-	check_pmap(e);
+	TABLE_ENTRY(entry.desc, va, ptep);
+	TABLE_END(entry.desc, ptep, end);
+	entry.desc->sd_valid--;
+	ctx = get_context(entry.desc->sd_pmap);
+	CLEAR_MAPPED(entry.desc, va)
+	check_pmap(entry.desc);
 	WORD(pte) = 0;
 	while (ptep < end) {
-		mmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);
+		mmu_writepte(WORD(pte), ptep, va, entry.desc->sd_level, ctx);
 		ptep++;
-		if (e->sd_level == LEVEL_PAGE)
+		if (entry.desc->sd_level == LEVEL_PAGE)
 			va += PTE_SIZE;
 	}
 }
 
 void
-update_pte(entryp, va, acc, cacheable)
-	struct tblref	*entryp;
+update_pte(entry, va, acc, cacheable)
+	struct tblref	entry;
 	vm_offset_t	va;
 	u_int		acc;
 	int		cacheable;
 {
-	struct segdesc	*e = entryp->desc;
 	u_int		*ptep, *end;
 	int		ctx;
 	struct ptentry	pte;
@@ -345,29 +346,28 @@ update_pte(entryp, va, acc, cacheable)
 	pmap_info.pi_update_pte++;
 	if (va & (page_size - 1))
 		panic("update_pte: va not aligned\n");
-	TABLE_ENTRY(e, va, ptep);
-	TABLE_END(e, ptep, end);
-	ctx = get_context(e->sd_pmap);
-	check_pmap(e);
+	TABLE_ENTRY(entry.desc, va, ptep);
+	TABLE_END(entry.desc, ptep, end);
+	ctx = get_context(entry.desc->sd_pmap);
+	check_pmap(entry.desc);
 	while (ptep < end) {
 		WORD(pte) = *ptep;
 		pte.pt_acc = acc;
 		pte.pt_c = cacheable;
-		mmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);
+		mmu_writepte(WORD(pte), ptep, va, entry.desc->sd_level, ctx);
 		ptep++;
-		if (e->sd_level == LEVEL_PAGE)
+		if (entry.desc->sd_level == LEVEL_PAGE)
 			va += PTE_SIZE;
 	}
 }
 
 void
-set_pte(entryp, va, pfn, acc, cacheable, mod, ref)
-	struct tblref	*entryp;
+set_pte(entry, va, pfn, acc, cacheable, mod, ref)
+	struct tblref	entry;
 	vm_offset_t	va;
 	u_int		pfn, acc;
 	int		cacheable, mod, ref;
 {
-	struct segdesc	*e = entryp->desc;
 	u_int		*ptep, *end;
 	int		ctx;
 	union upte	pte;
@@ -375,11 +375,11 @@ set_pte(entryp, va, pfn, acc, cacheable, mod, ref)
 	pmap_info.pi_set_pte++;
 	if (va & (page_size - 1))
 		panic("set_pte: va not aligned\n");
-	TABLE_ENTRY(e, va, ptep);
-	TABLE_END(e, ptep, end);
-	e->sd_valid++;
-	ctx = get_context(e->sd_pmap);
-	check_pmap(e);
+	TABLE_ENTRY(entry.desc, va, ptep);
+	TABLE_END(entry.desc, ptep, end);
+	entry.desc->sd_valid++;
+	ctx = get_context(entry.desc->sd_pmap);
+	check_pmap(entry.desc);
 	pte.w = 0;
 	pte.b.pt_pfn = pfn;
 	pte.b.pt_acc = acc;
@@ -388,9 +388,9 @@ set_pte(entryp, va, pfn, acc, cacheable, mod, ref)
 	pte.b.pt_r = ref;
 	pte.b.pt_et = ET_PTE;
 	while (ptep < end) {
-		mmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);
+		mmu_writepte(WORD(pte), ptep, va, entry.desc->sd_level, ctx);
 		ptep++;
-		if (e->sd_level == LEVEL_PAGE)
+		if (entry.desc->sd_level == LEVEL_PAGE)
 			va += PTE_SIZE;
 		pte.b.pt_pfn++;
 	}
@@ -401,12 +401,11 @@ set_pte(entryp, va, pfn, acc, cacheable, mod, ref)
  * 2: the page was modified and only the referenced bit was asked for.
  */
 int
-set_pte_modref(entryp, va, mod, ref)
-	struct tblref	*entryp;
+set_pte_modref(entry, va, mod, ref)
+	struct tblref	entry;
 	vm_offset_t	va;
 	int		mod, ref;
 {
-	struct segdesc	*e = entryp->desc;
 	u_int		*ptep, *end;
 	int		ctx, ret;
 	struct ptentry	pte;
@@ -414,11 +413,11 @@ set_pte_modref(entryp, va, mod, ref)
 	pmap_info.pi_set_pte_modref++;
 	if (va & (page_size - 1))
 		panic("set_pte_modref: va not aligned\n");
-	TABLE_ENTRY(e, va, ptep);
-	TABLE_END(e, ptep, end);
-	ctx = get_context(e->sd_pmap);
+	TABLE_ENTRY(entry.desc, va, ptep);
+	TABLE_END(entry.desc, ptep, end);
+	ctx = get_context(entry.desc->sd_pmap);
 	ret = 0;
-	check_pmap(e);
+	check_pmap(entry.desc);
 	while (ptep < end) {
 		WORD(pte) = *ptep;
 		if (mod && ref) {
@@ -435,9 +434,9 @@ set_pte_modref(entryp, va, mod, ref)
 				pte.pt_m = 0;
 			}
 		}
-		mmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);
+		mmu_writepte(WORD(pte), ptep, va, entry.desc->sd_level, ctx);
 		ptep++;
-		if (e->sd_level == LEVEL_PAGE)
+		if (entry.desc->sd_level == LEVEL_PAGE)
 			va += PTE_SIZE;
 	}
 	return (ret);
