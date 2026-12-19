@@ -1888,3 +1888,67 @@ p04 에서 58 함수와 `__data` 는 모두 맞았고 `text_refs_ok` 만 거짓�
 - **출처**: 참조 6,001 파일과 견주어 P 의 짧은 함수들이 Darwin 0.1 `machdep/i386/pmap.c` 의 옮긴 글 수준입니다(`_pmap_page_protect` 0.912, `_pmap_enter_shared_range` 0.83, `_pmap_extract` 0.779, `_pmap_enter_range` 0.74, `_pmap_destroy` 0.695; `_pmap_reference` 는 ppc 쪽 0.671). 24 토큰 이상 같은 줄도 있습니다(Darwin i386, NeXTMach `next/pmap.c`). `_pmap_collect`(0.634) 의 짝은 무관한 파일입니다. 큰 SRMMU 함수는 어느 참조와도 가깝지 않습니다. **받아들일 때 이 파일에는 원천 고지가 필요합니다.**
 - **내 잘못과 고침**: (1) 관문을 결과를 본 뒤 고쳤습니다(1031.5; 낱말 하나, 원본 근거 있음). (2) 값 전달 진단의 첫 run 은 이름이 겹쳐 컴파일되지 않았습니다. (3) 독립 검증의 첫 실행은 무조건 분기 뒤에도 레지스터 값을 이어 가 하위 부분 두 자리(`_pmap_remove_all`+532, +544)를 잘못 짚었습니다. 원본 명령을 보고 검증기를 고쳤습니다. 같은 검증기의 "그 낱말에 재배치 없음" 검사도 짝(PAIR) 항목의 값을 자리로 세어 고쳤습니다(이제 34/34). 앞 검증기 `verify1030.py` 는 예측한 둘만 BAD(39/41)입니다.
 - **받아들일 때 정할 것**: 나눔(F2·J), 구조체 인자의 형을 값으로 통일할지, 원천 고지, 공통 기호 22 개를 어느 파일이 정의하는지. 07·장부는 그대로입니다(676).
+
+## 1032. M4-SPARC-100 — D370: §1031 p04 의 pmap 본체를 SPARC 덮어쓰기 새 파일 `pmap.c` 하나로 07 에 반영하고 `pmap_srmmu.c` 의 네 함수를 값 인자로 맞춤(코딩 전 계획, 2026-12-19; 실기는 컴파일만; §1030 꼴)
+
+### 1032.1 사실(python; `scratch/p1032/facts1032.py` → `_facts.out`)
+- 새 파일(D370, J): `src/machdep/sparc/pmap.c`, 58 함수, 텍스트 [0xf009c0a8, 0xf00a14a8) 21,504 B, 자료 [0xf0117b08, 0xf0118d78) 4,720 B(`_level3_only` 와 글줄 164), 제 공통 기호 22. 07 과 바탕 스테이지에 `machdep/sparc/pmap.c` 는 없습니다(다른 구조의 `i386`·`m68k`·`ppc` 것만 있음). 파일 이름은 가칭입니다.
+- 바탕: `m3p1030-cc`(584 RUN·293 EXPECT, 마지막 `V1030__S4_061__simple_lock.o`, cmd d71e6fe2), `m3p1030-stage`(945·replaced 73·added 63, 98169144), 관문 93, `SPARC_C` 103, `stage_sparc.py` 8e673eeb, 그 시험 c4a015d1, PROVENANCE 1,400(dd337030)·MODIFICATIONS 960(044cdebe) 줄, README 6bdff6e3, `pmap_srmmu.c` 29c8ad0f.
+- 새 외부 이름은 `_master_cpu` 를 빼고 81(함수 58·자료 1·공통 22)이며 바탕 293 객체의 정의·공통 기호와 겹치지 않습니다. 제 공통 기호 22 는 모두 이 글 안에서 쓰입니다. 이 글이 부르지만 지금 어느 객체도 정의하지 않는 이름은 `_contexts`·`_econtig`·`_kernel_pmap` 셋입니다(원본에는 있음; 링크할 때의 남은 일).
+- **`pmap_srmmu.c`(07 에 이미 있는 파일을 고침)**: 부르는 쪽(새 `pmap.c`)은 설명자 구조체를 값으로 넘깁니다. 진단 `byval3`(1031.6)에서 네 함수가 값으로 받고 필드를 바로 쓰는 글은 텍스트·재배치가 지금과 같았습니다. 바뀌는 객체는 `pmap_srmmu.o` 하나이고 디버그 기호만 달라질 것으로 봅니다.
+- 이 바꿈은 §1030 의 스테이지를 지금의 07 로는 다시 만들 수 없게 합니다(§1030 이 `pmap.h` 로 한 것과 같은 일).
+- 머리 `vm/pmap.h:136` 은 `#if OLD_VM_CODE` 갈래에서 `vm_offset_t pmap_map()` 을 선언합니다(이 빌드의 `generated/old_vm_code.h` 는 1). 1031.6 의 "끝 주소를 돌려줌" 과 맞습니다.
+- **원천**(1031.6 의 재기를 원문과 나란히 봄): `_pmap_page_protect`·`_pmap_enter_shared_range`·`_pmap_extract`·`_pmap_clear_modify`·`_pmap_clear_reference`·`_pmap_enter`·`_pmap_destroy`·`_pmap_reference`·`_pmap_allocate_mapping` 이 Darwin 0.1 `machdep/i386/pmap.c` 의 같은 이름 함수와 가깝고, `_pmap_enter_range` 는 그 `pmap_enter_shared_range` 의 고리와 가깝습니다. 측정 기준에는 못 미치지만 글을 나란히 보면 부분이 닮은 함수가 다섯 더 있습니다(1032.5): `_pmap_attribute`·`_pmap_check_page_attrib`·`_pmap_remove_all`·`_pmap_is_modified`·`_pmap_is_referenced`. `_pmap_reference` 는 ppc 쪽(0.671)이 i386 쪽(0.652)보다 조금 높게 나왔으나 두 글의 이 함수는 같은 꼴이므로 i386 하나로 적습니다. `_pmap_page_protect` 는 NeXTMach `next/pmap.c` 의 것(0.895)과도 거의 같습니다. Darwin i386 파일의 고지는 APSL(1–23 줄)과 NeXT 1992(25–34 줄)입니다.
+- 다른 파일의 선언과 다른 곳(바이트가 맞은 글이므로 그대로 두고 근거 노트에 적음): `srmmu_init.c` 의 `struct pmapinfo`(20 B)와 `u_int context_table`, `swift.c` 의 `struct ptinfo *pmap_page_table_entry()`; `trap.c` 는 `pmap_getpte` 의 셋째 인자로 `u_int` 의 주소를 줌(여기서는 `struct ptentry *`; 선언 `void` 는 같음); `pmap_srmmu.c` 의 `struct pgdesc` 는 첫 세 칸을 펼쳐 적고(여기서는 `struct pv_entry`) `struct pmap_info` 의 0x30–0xbf 는 `pi_calls0[36]` 임(여기서는 이름 서른여섯). 두 글의 구조체 크기는 모두 같습니다(`pgdesc` 20, `pmap_info` 264 등; 디버그 기호에서 읽음).
+
+### 1032.2 방법
+1. **n01 글**(`scratch/p1032/make_n01.py`): `pmap.c` = Darwin 고지 둘(원문 그대로) + `Modified` 줄 + 제 머리말(가까운 함수 이름을 적음) + p04 공통 머리에서 쓰는 선언만 + P 몸 + X 몸(바이트 그대로). `pmap_srmmu.c` = 지금 글에서 네 함수의 인자와 그 쓰임, 구조체 위 설명, 머리말 한 문단만 바꿈(코드 줄은 `byval3` 의 글과 같아야 함). 고치는 데 세 번(n01–n03)까지만 씁니다.
+2. **글 탐침 = 전체 run 을 07 을 고치기 전에 한 번**: 스테이지 `m4p1032-nNN-stage`(m3p1030-stage 에서 `pmap_srmmu.c` 를 바꾸고 `pmap.c` 를 더함), run `m4p1032-sparc-nNN`(바탕 584 줄 + 두 줄 = RUN 586·EXPECT 294).
+   - 새 객체: `m4_sparc_pmap.py` 의 관문·자료 검사·`judge` 를 `pmap_whole` 규격으로 돌려 `supported`, p04 의 `pmap_whole` 객체와 머리 값·절·재배치·기호가 같음(번호는 떼고), 빠질 수 있는 공통 기호는 `_master_cpu` 하나, 제 공통 기호 22 는 크기까지 그대로.
+   - `pmap_srmmu.o`: 바탕 객체와 디버그 기호 말고는 모두 같음(§1030 의 `code_view`), 그리고 §1029 규격으로도 `supported`.
+   - 나머지 292 객체는 파일째, 로그 584 개는 모두 바탕과 같음.
+3. **07 기록**(`scratch/p1032/write1032.py`): `pmap.c`(644), `pmap_srmmu.c`, PROVENANCE 한 행 더함(`authored+darwin01`) + `pmap_srmmu.c` 행의 글·해시 고침, MODIFICATIONS 두 행, README 46 번 항목 끝 한 문장, 새 근거 노트 `06_reconstruction/evidence/sparc-pmap.md`. 앞 노트(`sparc-pmap_srmmu_simple_lock.md`)는 §1030 기록이 해시로 묶고 있으므로 **고치지 않습니다**(1032.5).
+4. **되돌린 나무**: 새 도구 `pre1032_tree.py`·`pre1032.json`. 결과의 `07_kernel` 은 커밋 ffb8972bd 가 담은 1,021 파일과 모두 같아야 하고, 커밋에 없는 파일(`reboot.h` 와 공개하지 않는 머리 파일들)은 지금 나무의 것과 같아야 합니다. `pre1030_tree.py` 는 고치지 않고 그 나무 안에서 그대로 돕니다.
+5. **`stage_sparc.py`**: `--plan 1032`(`SPARC_C` 하나, `PS1032`, `STAGE_1030`, `precheck_1032`). 관문은 먼저 `pre1032_tree.py` 나무로 옮겨 `sparc1030` 을 만들고, 그 안에서 `pre1030_tree.py` 나무로 옮겨 앞의 것을 그대로 만듭니다. 시험 `test_precheck_1032`.
+6. **전체 재컴파일** `m3p1032-cc`: 2 와 같은 줄(접두 `V1032__`, 열쇠 S4_062), 정식 `m3p1032-stage` 에서.
+7. **반영 비교**(새 도구 `m4_sparc_pmadopt.py compare`, 두 번 같음): 두 스테이지와 두 run 이 같음(`run.json` 만 다름), 2 의 판정 모두, 문서 행, `__bss` 객체 집합 38 그대로, 관문. 하나라도 거짓이면 받아들이지 않습니다.
+8. **시험·회귀·검증**: 새 도구 시험, stage 시험, 회귀 119 + §1032 만 되돌린 나무에서 `sptadopt` 의 `compare` = 120, 독립 검증 `scratch/p1032/verify1032.py`, 앞 검증기 `verify1031.py`.
+
+### 1032.3 예측
+- 스테이지 946·replaced 73·added 64. 관문 94. RUN 586·EXPECT 294. `SPARC_C` 104. PROVENANCE 1401·MODIFICATIONS 962 줄. M4 장부 676 → **734** = OBJECT_MATCH 662(+58) + CBI 72. 남은 M4 306 항목·59,884 B, 조각 B 는 228 B(P7 의 머리).
+- `verify1031.py`: BAD 는 "plan … D369 last" 와 "git …" 둘(커밋됨, 새 경로). `pmap.c` 는 1031 의 "none of the three units in 07" 검사의 이름 `pmap.c` 와 같으므로 git 검사가 이 까닭으로도 거짓이 됩니다.
+
+### 1032.4 하지 않는 것
+- 링크·부팅·커밋·푸시. 앞 도구·기록 변경(`stage_sparc.py` 와 그 시험에 새 계획을 더하는 것은 예외). P·X 몸의 코드 변경. 두 파일이 함께 쓰는 구조체를 새 머리 파일로 옮기는 일(정해 주는 바이트가 없음). 다른 파일의 선언 맞추기. P7. x86 전체 재빌드.
+- SunOS·Linux 글을 보는 일(D237·D055).
+
+### 1032.5 codex 교차검토(코딩 전, 2026-12-19, 읽기 전용, 물음 8)와 제 확인
+확인 도구: `scratch/p1032/check1032codex.py`(→ `_check1032codex.out`), `decl1032.py`, 함수 본문 나란히 보기, 원문 다시 열기.
+
+| codex 주장 | 제 확인 | 판정 |
+|---|---|---|
+| 1. 수는 모두 맞음; 장부는 기록과 맞은 범위에서 다시 셀 것 | `_facts.out`; 새 도구는 판정된 함수 이름에서 장부를 셈(§1030 과 같음) | ✅ |
+| 2. 안 쓰는 매크로 넷, 앞선 태그 선언 둘, `page_size`·`page_mask` 를 뺄 것; 정의가 먼저 나오는 선언 일곱(`pmap_info`·`pg_desc_tbl`·`context_table`·`del_first_pool`·`add_pool`·`del_any_pool`·`check_pmap`)도 군더더기; `vm/pmap.h` 와 부딪치는 형은 없음 | `decl1032.py` 의 넷; 정의와 첫 쓰임의 줄을 셈(일곱 모두 정의가 먼저); `vm_param.h:138-139` | ✅ 모두 뺌. 맞는지는 컴파일과 p04 객체 비교로 정함 |
+| 3. 포인터로 부르는 다른 곳은 없음 | 스테이지 전체에서 네 이름이 나오는 파일은 `pmap_srmmu.c` 뿐; `byval3` 의 두 객체와 §1030 객체가 디버그 기호 말고 같음(직접 견줌) | ✅ |
+| 3-2. 부르는 쪽에 네 함수의 선언을 더하면 컴파일러가 인자 차이를 잡음 | 이 파일의 옛 꼴 선언 `void f();` 은 인자를 검사하지 않음 | ❌ 더하지 않음 |
+| 4. 관문 차례는 됨; 되돌린 나무를 커밋과 "모든 파일에서 같음" 으로 보면 안 됨(`reboot.h` 가 커밋에 없음) | 07 의 1,435 파일 가운데 커밋에 든 것은 1,021 | ✅ **계획의 잘못**. 위 4 를 고침 |
+| 5. §1030 의 `compare`·`Documents` 시험·`test_precheck_1030` 은 §1032 만 되돌린 나무에서; 근거 노트는 링크로 실제 파일을 읽으므로 앞 노트의 해시를 지킬 것 | `m4_sparc_sptadopt.py` 441–453: 노트의 해시를 기록에 넣고 옛 `pmap_srmmu.c` 해시가 노트에 있는지 봄 | ✅ **계획의 잘못**. 앞 노트는 고치지 않음 |
+| 6. i386 파일의 고지 둘이 맞음; `_pmap_is_modified`·`_pmap_is_referenced`·`_pmap_check_page_attrib`·`_pmap_remove_all` 도 견준 것을 적을 것 | 본문을 나란히 봄: 흐름이 닮음(측정값 0.535–0.584, 기준 아래) | ✅ 머리말과 근거 노트에 적음 |
+| 6-2. `_pmap_attribute` 는 ppc `pmap.c` 를 가까이 따르고 그 파일에는 다른 고지(Utah·CMU)가 있음 | 같은 함수가 i386 에도 있고 이어진 같은 토큰(17·11·8)이 두 글에서 같음. 어느 쪽이 가까운지는 재는 법에 따라 갈림: 세 측정 평균은 ppc 0.549·i386 0.481, 토큰 차례 비율은 ppc 0.476·i386 0.536 | ⚖️ 닮은 것은 사실. 같은 문장이 i386 에도 있으므로 i386 의 고지만 넣고 ppc 쪽 측정값을 근거 노트에 적음(라이선스 판단은 사용자) |
+| 6-3. NeXTMach 의 `pmap_page_protect` 도 적을 것 | 0.895; Darwin i386 0.912 와 같은 글 | ✅ 근거 노트에 나란한 근거로 적음 |
+| 7. `verify1031.py` 의 BAD 는 둘 | 직접 돌림: 32/34, 그 둘 | ✅ |
+| 8. 파일끼리 다른 구조체 선언을 적고 크기를 확인할 것; `trap.c` 의 예는 선언이 아니라 인자의 형임 | 디버그 기호의 크기 아홉이 같음; `trap.c:342,1126` | ✅ **계획의 잘못**. 1032.1 을 고침 |
+| 8-2. 의존 출력은 상태만이 아니라 내용도 볼 것, `__bss` 는 집합으로, 공통 기호는 `_master_cpu` 만 허용 | §1030 도구의 `dep_ok_text`·`bss_objects`·`same_as_p06` 이 이미 그러함 | ✅ 그대로 이어 씀 |
+
+### 1032.6 결과(2026-12-19) — **받아들임: M4 장부 676 → 734(OBJECT_MATCH 662 + CBI 72)**
+- 07: 새 파일 `sparc/src/machdep/sparc/pmap.c`(30bd8af6, 2,017 줄), 고친 파일 `pmap_srmmu.c`(7072cd05). 글은 첫 판 n01 그대로입니다.
+- 글 탐침(07 을 고치기 전, run `m4p1032-sparc-n01`, 기록 `09_validation/reconstruction/m4-sparc-pman-1032-20261219.json`, 6681f970) 과 반영 run(`m3p1032-cc`, 기록 `09_validation/reconstruction/m4-sparc-pmap-adopt-20261219.json`, da431b17): 두 run 의 파일은 `run.json` 말고 모두 같고, 비교는 각각 두 번 같음.
+  - `pmap.o`: 58 함수·자료 모두 일치(OBJECT_MATCH), p04 객체와 디버그 기호 말고 모두 같음(기호 차례와 공통 기호 23 포함; 머리에서 뺀 선언은 객체를 바꾸지 않음).
+  - `pmap_srmmu.o`: 디버그 기호만 달라짐(1466 → 1459 개). 다시 OBJECT_MATCH.
+  - 나머지 292 객체와 로그 584 개는 파일째 같음.
+- 스테이지 946·73·64, 관문 94 모두 참, RUN 586·EXPECT 294, PROVENANCE 1,401·MODIFICATIONS 962 줄: 모두 예측대로.
+- 되돌린 나무: 커밋 ffb8972bd 의 1,021 파일과 같고, 커밋에 없는 414 파일은 지금과 같음. 회귀 120(115 + 앞 비교 다섯) 모두 같음(도구 해시는 `stage_sparc.py` 만 다름). 시험 모두 통과(새 도구 10, stage 101+1+1).
+- 독립 검증 `scratch/p1032/verify1032.py` 37/37, 앞 검증기 `verify1031.py` 32/34(예측한 둘만 BAD).
+- 남은 M4: 306 항목·59,884 B. 조각 B 는 P7 의 228 B 만 남았습니다.
+- **내 잘못과 고침**: (1) 계획 세 곳이 틀려 codex 교차검토 뒤 고쳤습니다(1032.5: 되돌린 나무의 비교 기준, 앞 근거 노트를 고치려던 것, `trap.c` 예). (2) `_pmap_attribute` 가 i386 글에 더 가깝다고 적었으나 재는 법에 따라 갈려 고쳤습니다. (3) 전체 run 의 첫 명령에 스테이지 경로를 빠뜨려 실기에서 시작되기 전에 멈췄습니다(run 번호는 쓰이지 않음). 새 시험의 입력 둘도 원문과 달라 고쳤습니다.
+- **정해지지 않은 것**: 한 파일인지 두 파일인지(사용자 선택으로 하나), 공통 기호 22 개의 정의 자리, 이름들(가칭), 라이선스 판단(사용자). 정의가 아직 없는 이름 `_contexts`·`_econtig`·`_kernel_pmap` 은 링크할 때의 일입니다. 링크·부팅은 하지 않았습니다.
