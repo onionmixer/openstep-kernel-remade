@@ -1,0 +1,1114 @@
+{
+ "plan": 1034,
+ "decision": "D372",
+ "date": "2026-12-20",
+ "fragment": [
+  "0xf00aed50",
+  "0xf00b060c",
+  6332
+ ],
+ "result": "p02: R (65 functions) and R+U text and data supported, bss unverified; U (_atou) supported (OBJECT_MATCH): the forms F2 (R | U) and J (R+U) are both supported; the bytes do not decide between them, finer cuts of R are not tested",
+ "iterations": {
+  "p01": {
+   "run": "m4p1034-sparc-p01",
+   "compare": [
+    "scratch/p1034/cmp/p01.json",
+    "4e94e418180f91d5239072b148f2ce810f587d28d37c195adc3ac80429236127"
+   ],
+   "status": {
+    "prom": "gate",
+    "atou": "supported",
+    "prom_atou": "gate"
+   },
+   "forms": {
+    "F2": false,
+    "J": false
+   },
+   "match": {
+    "prom": [
+     12,
+     65
+    ],
+    "atou": [
+     1,
+     1
+    ],
+    "prom_atou": [
+     12,
+     66
+    ]
+   },
+   "parts": {
+    "R.body": "d957710286be26fc2f61237c7291a0add39d322ee66dc070b717c52291a73a97",
+    "U.body": "65db2376cafb8075ce17d1594da79e9ccf6a3e881f4f4f6168a802ad7e1fecbf",
+    "head.c": "3fee447447e5add121200e3d91704d0ffb354a3f2930660679eb50d6a8c8f30c"
+   },
+   "units": {
+    "prom": "c165aa1684d4d031713ef9d28cb4559ec672fda5859d5a2c6c1b201c8d60d6ae",
+    "atou": "f9449c854731377577e359ccc6cd29407531d17a20077cefe021d4eb4190e20f",
+    "prom_atou": "1507d7e5ff9b4881509321a287736ed9402b9593ad5ab97445c90809d3405726"
+   }
+  },
+  "p02": {
+   "run": "m4p1034-sparc-p02",
+   "compare": [
+    "scratch/p1034/cmp/p02.json",
+    "da549a77a4e3ad58db5e22be70d2cf477a821ff2688b31deb6c54fabc86730ce"
+   ],
+   "status": {
+    "prom": "text and data supported, bss unverified",
+    "atou": "supported",
+    "prom_atou": "text and data supported, bss unverified"
+   },
+   "forms": {
+    "F2": true,
+    "J": true
+   },
+   "match": {
+    "prom": [
+     65,
+     65
+    ],
+    "atou": [
+     1,
+     1
+    ],
+    "prom_atou": [
+     66,
+     66
+    ]
+   },
+   "parts": {
+    "R.body": "49f44e57da83fa93f2ac3ff7947a5af2900ae205ef090227aeeee1329fcd3f4e",
+    "U.body": "65db2376cafb8075ce17d1594da79e9ccf6a3e881f4f4f6168a802ad7e1fecbf",
+    "head.c": "57b6c72f27000d865e5f38e4d126405edc970db3c0317431967f1be41804c1da"
+   },
+   "units": {
+    "prom": "6a4059758d6acc02fcdfb54b7311c6affa5ed3bdee3c50168caa6550d33b4c01",
+    "atou": "3657f568a846f3472ef16d20b757a1c35e72fd4ab41128d8ac6ca5b6f924fc69",
+    "prom_atou": "47a88730a4f8e6c79d469b9fd3236bf0f9568ab076b554998a93ad951d32c74c"
+   }
+  }
+ },
+ "p02_repeat": [
+  "scratch/p1034/cmp/p02-2.json",
+  "da549a77a4e3ad58db5e22be70d2cf477a821ff2688b31deb6c54fabc86730ce"
+ ],
+ "diagnosis_runs": {
+  "m4p1034-diag-forms1": {
+   "published": true
+  }
+ },
+ "diagnosis_variants": [
+  "scratch/p1034/v1.py",
+  "4961563799548215e631847613360e206bcad8b1e00764509e1e321ba23af2b7"
+ ],
+ "findings": [
+  "p01: 45 of 66 functions were the same free of their place (and four more but for their own table words); one diagnosis run (forms1, 27 variants) gave a matching form for each of the others",
+  "a node number is unsigned where it is compared with 0 and -1 (_prom_findnode_byname, _prom_findnode_bydevtype, _prom_parentnode): with int the compiler joins the two tests",
+  "_prom_alloc, _prom_bootargs, _prom_bootpath, _prom_map, _prom_close, _prom_getphandle, _prom_seek, _prom_get_boot_dev_part: the version 0 case comes first in the text (if, switch and ?: give the same code)",
+  "_prom_get_boot_dev_name, _prom_get_stdin_dev_name, _prom_get_stdout_dev_name: *(buf + len - 1), not buf[len - 1]",
+  "_prom_rootnode: the value of the assignment is returned, the variable is not read again",
+  "_obp_romvec_version is defined between _prom_getidprom and _prom_init (data order)",
+  "_prom_get_stdout_unit: an explicit case 0 that returns -1 gives the table word of the original",
+  "oddities of the original kept: _prom_writestr does not advance the address when it writes again; _prom_get_stdout_unit and _prom_get_stdout_subunit read the input selector; _prom_init does not use its argument"
+ ],
+ "similarity": {
+  "tool": [
+   "scratch/p1019/scan1019.py",
+   "82112b68aca9ce820c4b31d595df276bae5c2577d6e74bcaa48f7bb949d145a3"
+  ],
+  "scan": [
+   "scratch/p1034/sim/scan.json",
+   "b731fdb7c42d2a8f69415880b8a8380dcfd799bc0bcc12064b641b6c0e232b97"
+  ],
+  "refs": 6001,
+  "equal_runs_24": {
+   "R.c": 27
+  },
+  "functions": [
+   {
+    "unit": "R",
+    "fn": "prom_alloc",
+    "tokens": 28,
+    "best": 0.723,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/device/cons.c",
+     "cnopen",
+     [
+      134,
+      141
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_bootargs",
+    "tokens": 21,
+    "best": 0.778,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/vfs_pathname.c",
+     "pn_getchar",
+     [
+      95,
+      103
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_bootparam",
+    "tokens": 19,
+    "best": 0.755,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/ufs/lfs/lfs_vnops.c",
+     "lfs_inactive",
+     [
+      510,
+      519
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_bootpath",
+    "tokens": 21,
+    "best": 0.778,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/vfs_pathname.c",
+     "pn_getchar",
+     [
+      95,
+      103
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_close",
+    "tokens": 34,
+    "best": 0.508,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/glob.c",
+     "g_opendir",
+     [
+      761,
+      776
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_devicetype",
+    "tokens": 59,
+    "best": 0.387,
+    "ref": [
+     "01_resources/upstream/mach4/i386/kernel/intel/pmap.c",
+     "pmap_verify_free",
+     [
+      865,
+      889
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_enter_mon",
+    "tokens": 9,
+    "best": 0,
+    "ref": null,
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_boot",
+    "tokens": 16,
+    "best": 0.72,
+    "ref": [
+     "07_kernel/v183.34/common/src/bsd/kern/tty.c",
+     "ttydevstart",
+     [
+      2376,
+      2380
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_exit_to_mon",
+    "tokens": 9,
+    "best": 0,
+    "ref": null,
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stdout_is_framebuffer",
+    "tokens": 38,
+    "best": 0.446,
+    "ref": [
+     "07_kernel/v183.34/common/src/kern/callout.c",
+     "internal_entry_allocate",
+     [
+      98,
+      104
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_free",
+    "tokens": 18,
+    "best": 0.722,
+    "ref": [
+     "07_kernel/v183.34/common/src/bsd/kern/tty.c",
+     "ttydevstart",
+     [
+      2376,
+      2380
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_getchar",
+    "tokens": 26,
+    "best": 0.659,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/kern/tty_subr.c",
+     "catq",
+     [
+      544,
+      551
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_getproplen",
+    "tokens": 19,
+    "best": 0.823,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/kern_descrip.c",
+     "fioctl",
+     [
+      405,
+      412
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_getprop",
+    "tokens": 21,
+    "best": 0.921,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/kern_descrip.c",
+     "fioctl",
+     [
+      405,
+      412
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_gettime",
+    "tokens": 10,
+    "best": 0.611,
+    "ref": [
+     "07_kernel/src/bsd/kern/tty.c",
+     "ttydevstart",
+     [
+      2368,
+      2372
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_sethandler",
+    "tokens": 72,
+    "best": 0.364,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/stdlib.subproj/putenv.c",
+     "putenv",
+     [
+      62,
+      78
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_idlecpu",
+    "tokens": 30,
+    "best": 0.478,
+    "ref": [
+     "07_kernel/src/machdep/i386/cons.c",
+     "cngetc",
+     [
+      161,
+      167
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_getidprom",
+    "tokens": 132,
+    "best": 0.362,
+    "ref": [
+     "01_resources/upstream/net2/sys/vm/vnode_pager.c",
+     "vnode_pager_alloc",
+     [
+      93,
+      174
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_init",
+    "tokens": 27,
+    "best": 0.421,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/scsi/adapters/scsi_7061_hdw.c",
+     "sii_end_transaction",
+     [
+      1331,
+      1371
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stdinpath",
+    "tokens": 59,
+    "best": 0.471,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/locale.subproj/ansi.c",
+     "wctomb",
+     [
+      101,
+      117
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_interpret",
+    "tokens": 12,
+    "best": 0.79,
+    "ref": [
+     "07_kernel/v183.34/common/src/bsd/kern/tty.c",
+     "ttydevstart",
+     [
+      2376,
+      2380
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stdin_is_keyboard",
+    "tokens": 41,
+    "best": 0.423,
+    "ref": [
+     "07_kernel/v183.34/common/src/kern/callout.c",
+     "internal_entry_allocate",
+     [
+      98,
+      104
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_map",
+    "tokens": 32,
+    "best": 0.666,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/device/cons.c",
+     "cncontrol",
+     [
+      206,
+      215
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_unmap",
+    "tokens": 18,
+    "best": 0.722,
+    "ref": [
+     "07_kernel/v183.34/common/src/bsd/kern/tty.c",
+     "ttydevstart",
+     [
+      2376,
+      2380
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_mayget",
+    "tokens": 56,
+    "best": 0.522,
+    "ref": [
+     "01_resources/upstream/mach4/libmach/c/stdio/fgetc.c",
+     "fgetc",
+     [
+      26,
+      33
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_mayput",
+    "tokens": 54,
+    "best": 0.449,
+    "ref": [
+     "01_resources/upstream/mach4/libmach/c/stdio/fgetc.c",
+     "fgetc",
+     [
+      26,
+      33
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_nextprop",
+    "tokens": 19,
+    "best": 0.823,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/kern_descrip.c",
+     "fioctl",
+     [
+      405,
+      412
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_nextnode",
+    "tokens": 17,
+    "best": 0.789,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/kern_descrip.c",
+     "fioctl",
+     [
+      405,
+      412
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_childnode",
+    "tokens": 17,
+    "best": 0.789,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/kern_descrip.c",
+     "fioctl",
+     [
+      405,
+      412
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_rootnode",
+    "tokens": 22,
+    "best": 0.445,
+    "ref": [
+     "07_kernel/v183.34/m68k/src/bsd/nfs/nfs_client.c",
+     "nfs_validate_caches",
+     [
+      68,
+      76
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stack_init",
+    "tokens": 26,
+    "best": 0.505,
+    "ref": [
+     "07_kernel/src/machdep/i386/pcb.c",
+     "stack_attach",
+     [
+      75,
+      90
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stack_fini",
+    "tokens": 20,
+    "best": 0,
+    "ref": null,
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_findnode_byname",
+    "tokens": 108,
+    "best": 0.38,
+    "ref": [
+     "01_resources/upstream/bsd44lite/sys/vm/vnode_pager.c",
+     "vnode_pager_uncache",
+     [
+      452,
+      486
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_getnode_byname",
+    "tokens": 58,
+    "best": 0.412,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/machdep/ppc/DeviceTree.c",
+     "FindChild",
+     [
+      128,
+      154
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_strcmp",
+    "tokens": 34,
+    "best": 0.889,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/stand/sys.c",
+     "strcmp",
+     [
+      721,
+      730
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_open",
+    "tokens": 55,
+    "best": 0.472,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvUSBCMD/ohciuim.c",
+     "OHCIUIMBulkEDCreate",
+     [
+      1184,
+      1206
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stdoutpath",
+    "tokens": 59,
+    "best": 0.471,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/locale.subproj/ansi.c",
+     "wctomb",
+     [
+      101,
+      117
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_getphandle",
+    "tokens": 27,
+    "best": 0.686,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvUSBCMD/Library/usl.c",
+     "recoverPipeIdx",
+     [
+      910,
+      918
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_printf",
+    "tokens": 292,
+    "best": 0.466,
+    "ref": [
+     "07_kernel/src/bsd/kern/subr_prf.c",
+     "prf",
+     [
+      287,
+      469
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_printn",
+    "tokens": 104,
+    "best": 0.846,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/stand/prf.c",
+     "printn",
+     [
+      251,
+      269
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_putchar",
+    "tokens": 13,
+    "best": 0.521,
+    "ref": [
+     "07_kernel/src/machdep/m68k/machine_clock.c",
+     "delay",
+     [
+      253,
+      259
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_reboot",
+    "tokens": 12,
+    "best": 0.79,
+    "ref": [
+     "07_kernel/v183.34/common/src/bsd/kern/tty.c",
+     "ttydevstart",
+     [
+      2376,
+      2380
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_resumecpu",
+    "tokens": 30,
+    "best": 0.478,
+    "ref": [
+     "07_kernel/src/machdep/i386/cons.c",
+     "cngetc",
+     [
+      161,
+      167
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_seek",
+    "tokens": 42,
+    "best": 0.546,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/glob.c",
+     "g_lstat",
+     [
+      779,
+      790
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_setprop",
+    "tokens": 23,
+    "best": 0.813,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/kern_descrip.c",
+     "fioctl",
+     [
+      405,
+      412
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_startcpu",
+    "tokens": 36,
+    "best": 0.497,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/bsd/sys_socket.c",
+     "soo_stat",
+     [
+      155,
+      164
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stopcpu",
+    "tokens": 30,
+    "best": 0.478,
+    "ref": [
+     "07_kernel/src/machdep/i386/cons.c",
+     "cngetc",
+     [
+      161,
+      167
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_boot_devi",
+    "tokens": 23,
+    "best": 0.76,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/miscfs/procfs/procfs_mem.c",
+     "procfs_domem",
+     [
+      228,
+      239
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_boot_dev_name",
+    "tokens": 123,
+    "best": 0.358,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/rcmd.c",
+     "ruserok",
+     [
+      262,
+      278
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_boot_dev_unit",
+    "tokens": 52,
+    "best": 0.519,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/ddb/db_break.c",
+     "db_find_thread_breakpoint_here",
+     [
+      174,
+      184
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_boot_dev_part",
+    "tokens": 30,
+    "best": 0.56,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/glob.c",
+     "g_lstat",
+     [
+      779,
+      790
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_path_option",
+    "tokens": 53,
+    "best": 0.649,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/nextif/if_bus.c",
+     "engetbuf",
+     [
+      96,
+      114
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_stdin_dev_name",
+    "tokens": 145,
+    "best": 0.314,
+    "ref": [
+     "07_kernel/src/bsd/kern/kern_prot.c",
+     "entergroup",
+     [
+      427,
+      441
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_stdout_dev_name",
+    "tokens": 151,
+    "best": 0.304,
+    "ref": [
+     "07_kernel/src/bsd/kern/kern_prot.c",
+     "entergroup",
+     [
+      427,
+      441
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_stdin_unit",
+    "tokens": 98,
+    "best": 0.377,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/kmDevice.m",
+     "kmtrygetc",
+     [
+      1106,
+      1122
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_stdout_unit",
+    "tokens": 99,
+    "best": 0.375,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/kmDevice.m",
+     "kmtrygetc",
+     [
+      1106,
+      1122
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_stdin_subunit",
+    "tokens": 75,
+    "best": 0.37,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/machdep/i386/pc_support/PCmiscInline.h",
+     "threadPCContext",
+     [
+      85,
+      95
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_get_stdout_subunit",
+    "tokens": 72,
+    "best": 0.382,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/machdep/i386/pc_support/PCmiscInline.h",
+     "threadPCContext",
+     [
+      85,
+      95
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_stdin_stdout_equivalence",
+    "tokens": 87,
+    "best": 0.379,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/machdep/ppc/kern_machdep.c",
+     "check_cpu_subtype",
+     [
+      104,
+      127
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_getversion",
+    "tokens": 7,
+    "best": 0,
+    "ref": null,
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_writestr",
+    "tokens": 76,
+    "best": 0.324,
+    "ref": [
+     "07_kernel/src/machdep/m68k/autoconf.c",
+     "dev_find",
+     [
+      376,
+      391
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_findnode_bydevtype",
+    "tokens": 108,
+    "best": 0.383,
+    "ref": [
+     "01_resources/upstream/bsd44lite/sys/vm/vnode_pager.c",
+     "vnode_pager_uncache",
+     [
+      452,
+      486
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_findparent",
+    "tokens": 93,
+    "best": 0.429,
+    "ref": [
+     "07_kernel/src/bsd/kern/uipc_domain.c",
+     "pffindtype",
+     [
+      65,
+      80
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_parentnode",
+    "tokens": 41,
+    "best": 0.523,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/miscfs/procfs/procfs_mem.c",
+     "procfs_domem",
+     [
+      228,
+      239
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "unit": "R",
+    "fn": "prom_panic",
+    "tokens": 23,
+    "best": 0.47,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/ctime.c",
+     "tzsetwall",
+     [
+      935,
+      950
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "unit": "U",
+    "fn": "atou",
+    "tokens": 100,
+    "best": 0.57,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/machdep/i386/miniMonMachdep.c",
+     "xx",
+     [
+      76,
+      85
+     ]
+    ],
+    "below_adapted_5pct": true
+   }
+  ],
+  "meaning": "_prom_printf and _prom_printn were written from the BSD prf/printn text (NeXTMach stand/prf.c and bsd/subr_prf.c, 07 bsd/kern/subr_prf.c) and _prom_strcmp has the BSD strcmp form: the file needs that origin and its notices at the adoption; the other functions at the adapted level are one- or two-line functions near unrelated short functions"
+ },
+ "accepted": false,
+ "kernel_source_changed": false,
+ "open": [
+  "file division F2 or J, and finer cuts of R",
+  "the contents of the __bss (552 B) are not verified; with the adoption rule of D221/D224 the grade would be CODE+BSS_INFERRED",
+  "origin and notices of the print functions and _prom_strcmp (BSD, CMU)",
+  "07 files declare the functions of this range as int; here _prom_alloc and _prom_map return caddr_t",
+  "names, types and fields are provisional"
+ ],
+ "inputs": {
+  "03_original/sparc/binaries/mach_kernel": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1",
+  "08_build/artifacts/m3p1018/tools-post.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "09_validation/reconstruction/m4-sparc-fragc-split-1033-20261219.json": "7db07214107efbb407fb340b5a70a8c41109e538e1792bcef52d7a61376a4e53",
+  "09_validation/reconstruction/m4-sparc-pmap-adopt-20261219.json": "da431b17b87d2f7a11d52dd05bdb748989c126e2b3174b9f0d4ee6eae246dbb4"
+ },
+ "tools": {
+  "m4_sparc_promm.py": "b37234e68385e4717ebd5dbc19e6849438d99a3ccd4d2a475b41504c8efaf98c",
+  "test_m4_sparc_promm.py": "14ae34bfcf46fcd9520fabff53e9a041568d23c550189886dacc749b607c727a"
+ }
+}
