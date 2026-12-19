@@ -1824,3 +1824,67 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 독립 검증 `scratch/p1030/verify1030.py` 41/41. 앞 검증기 `verify1029.py` 34/36(BAD 둘은 예측대로: D367 마지막, git 경로).
 - 하지 않은 것: 링크·부팅, 커밋·푸시, x86 전체 재빌드(§1020 뒤의 남은 일).
 - **다음 제안(사용자 결정)**: §1030 의 커밋, 그 뒤 조각 B 의 마지막 큰 묶음 P1+x1(pmap, 21,504 B)의 바이트 탐침(§1031).
+
+## 1031. M4-SPARC-99 — D369: 조각 B 의 P1·x1 [0xf009c0a8, 0xf00a14a8) 21,504 B(pmap 본체)의 바이트 탐침(코딩 전 계획, 2026-12-19; 07 불변, 실기 컴파일만; §1029 꼴)
+
+### 1031.1 사실(python; `scratch/p1031/facts1031.py` → `_facts.out`, `facts1031b.py` → `_factsb.out`, `gen1031.py` → `_gen.out`, 명령은 `scratch/p1029/dis_p1.py` → `_dis.out`)
+- 이어진 58 함수(모두 이름 있음, 모두 외부), 5,376 명령, 텍스트 21,504 B, `__data` [0xf0117b08, 0xf0118d78) 4,720 B. `__bss`·갈래표·포인터 낱말·`unimp`·특권 명령은 없습니다. 몸 둘로 봅니다(§1024):
+  - **P** `_pmap_allocate_mapping`–`_pmap_print_info`: 20,688 B, 52 함수, 자료 전부.
+  - **X** `_pmap_attribute`·`_get_context`·`_pmap_vacflush`·`_add_pool`·`_del_first_pool`·`_del_any_pool`: 816 B, 6 함수, 자료 없음.
+- 자료: `_level3_only`(0 인 낱말)와 글 164 개뿐입니다(마지막 글은 +4,719 에서 끝남). 글의 차례는 함수의 차례와 같습니다.
+- **`_pmap_print_info`(5,592 B)**: 앞은 `pmap_var_info` 일 때의 `printf` 19 개, 그 뒤 25 명령짜리 똑같은 꼴이 51 번 되풀이됩니다(주소 칸을 가리면 한 가지뿐). 글이 두 벌이고 기계어의 `printf` 호출은 하나입니다(두 갈래가 호출에서 합쳐짐; 1031.4): 수가 0 이고 `pmap_func_info0` 이면 0 을, 수가 0 이 아니고 `pmap_func_info1` 이면 그 수를 찍습니다. 매크로 하나로 봅니다. `_pmap_page_table_entry`·`_pmap_activate` 뒤에는 `pmap_opt_info` 일 때 둘을 더 찍습니다. 이 글들이 `struct pmap_info` 의 +48…+256 칸 이름을 모두 정합니다(+76 은 `pmap_page_table_entry_act`, +152 는 `pmap_activate_act`).
+- 공통 기호 22(모두 이 구간이 쓰거나 §1030 의 `pmap_srmmu.c` 가 씀): `_pmap_info` 264, `_tmp_maps` 64(60 B 를 8 로 올림), 머리 여덟(`_kseg_active` 등) 16, 나머지는 8(원본의 다음 기호까지 16 인 `_garbage_zone`·`_pg_desc_tbl` 은 다음 것이 16 맞춤이라 그럼). 어느 파일이 정의했는지는 바이트가 정하지 않습니다.
+- 구조체는 §1030 의 것 그대로입니다. 새로 정해진 것:
+  - `pg_desc` +16 은 낱말이 아니라 **바이트**입니다(비트 0 바뀜, 비트 1 읽음). 앞 12 B 는 `pv_entry`(12 B; `_pmap_init` 의 zinit 12)와 같은 꼴입니다: +0 next, +4 pmap, +8 윗 24 비트 = 가상 쪽 번호.
+  - `tmp_maps` 는 12 B 짜리 다섯: {표 설명자, 가상 주소, 잠금}. `_pmap_copy_page` 는 0·1 번(잠금은 1 번), `_pmap_zero_page` 는 2 번, `_copy_to_phys` 는 3 번, `_copy_from_phys` 는 4 번.
+  - `_pmap_init` 의 zinit: pmap 40 B(1,000×16), pv_entry 12 B(120,000 = 윗 낱말과 192), pool 32 B(4,000×16), garbage 12 B(1,500×16).
+- 잠금은 `mach/sparc/simple_lock.h` 의 `static __inline__` 함수가 펼쳐진 꼴입니다(잠금 칸을 다시 읽는 안쪽 고리와 `_simple_lock_try`). 07 의 `struct pmap` 의 잠금 칸은 `int` 이므로 탐침에서는 형을 바꾸어 부릅니다.
+- 원본의 특이한 점(그대로 둠): `_pmap_change_prot` 은 항목이 유효하지 않으면 잠금을 풀지 않음(spl 은 되돌림); `_pmap_expand` 는 `pte in l1` 의 `panic` 뒤에는 빈 항목의 갈래로 이어지고, `pte in l2` 뒤와, 단계 2 만 달라고 한 보통의 출구(+376)에서는 spl 을 되돌리지 않고 나감(1031.4); `_pmap_remove` 는 이어진 쪽을 한 항목으로 보고 `pv` 를 쪽마다 지움; `_pmap_check_page_attrib` 의 단계 3 이 아닌 경우의 `panic`.
+- `_pmap_page_protect` 의 switch 꼴(1·5 는 복사 때 쓰기, 7 은 아무것도 안 함, 그 밖은 모두 지움)과 빈 함수 넷(`_pmap_deactivate`·`_pmap_copy`·`_pmap_update`·`_pmap_pageable`)은 Mach 의 여느 pmap 과 같은 짜임입니다. **이름 40 개는 Darwin 0.1 i386 `pmap.c` 에도 있습니다**(§1024). 글은 원본 바이트에서 쓰고, 지지된 뒤에 §1019 의 도구로 참조 글 모두와의 닮음을 재어 고지가 필요한지를 사용자에게 여쭙니다.
+
+### 1031.2 방법
+1. 새 도구 `10_tools/reconstruction/m4_sparc_pmap.py`: `m4_sparc_spt.py` 에서 단언 치환으로 만듭니다(앞 도구 불변). 바탕 스테이지 `m3p1030-stage`(945 파일, 98169144, §1030 기록 199518ff 에 고정).
+2. 후보: 공통 머리 하나와 몸 P·X. 유닛 셋: `pmap`(P)·`pmap_pool`(X)·`pmap_whole`(P+X). 자리 `src/machdep/sparc/`, 파일 이름은 가칭. 머리의 구조체는 07 `pmap_srmmu.c` 의 것을 그대로 옮기고(이름이 같은 칸은 같은 이름), 새로 안 칸만 더합니다.
+3. 실기 run `m4p1031-sparc-pNN`(명령 6), 앞뒤 도구 지문, 최대 30 번. 여러 함수의 여러 꼴을 한 번에 견주는 진단 run(§1029 의 `diagm.py` 꼴)은 따로 세고 후보로 쓰지 않습니다.
+4. 관문은 §1029 의 것에서 다음만 바뀝니다: 이름 없는 자료 없음; 자료 정의는 `_level3_only` 하나; 제 공통 기호 22 개의 이름과 크기.
+5. 판정: 모두 `supported`(OBJECT_MATCH)만 합격. 다 맞지 않으면 맞은 함수의 수와 남은 차이를 그대로 적고, 안 맞는 글을 지지됨으로 적지 않습니다.
+6. 꼴: F2(P | X), J(P+X). 예측: **둘 다 지지**(X 에 자료가 없고 모든 함수가 4 바이트 맞춤). X 가 §1030 의 `pmap_srmmu.c` 앞에 붙어 있었을 가능성도 같은 까닭으로 바이트가 가리지 못할 것이나, 이번에는 시험하지 않습니다.
+7. 시험 `test_m4_sparc_pmap.py`, 비교 두 번, 독립 검증 `scratch/p1031/verify1031.py`, 앞 검증기는 `verify1030.py` 하나. **예측 BAD 둘**(39/41): "plan 1030.1-1030.7 once; D368 last" 와 git 경로 집합(§1030 은 커밋됨, 새 도구·기록이 생김).
+
+### 1031.3 하지 않는 것
+07·앞 도구·앞 기록 변경, 받아들임, 링크·부팅, 푸시는 하지 않습니다. P7 은 다루지 않습니다. SunOS·gpl·linux 글은 열지 않습니다. 참조 pmap 글은 지지되기 전에는 베끼지 않습니다.
+
+### 1031.4 codex 교차검토(코딩 전, 2026-12-19, 읽기 전용, 물음 8)와 제 확인 — 근거는 `scratch/p1031/check1031codex.py` → `_check1031codex.out`(원본 명령 낱말과 스테이지 파일)
+| codex 주장 | 제 확인 | 판정 |
+|---|---|---|
+| 1. 되풀이되는 25 명령 꼴마다 `printf` 호출은 하나(글은 두 벌) | 호출 74 = 19+51+4, +372…+471 에는 +464 하나 | ✅ **계획의 잘못**. 고침 |
+| 1-2. `_pmap_expand` 는 단계 2 를 달라고 한 보통의 출구에서도 spl 을 되돌리지 않음 | +376 `be ->696` 이 +688 의 `_spln` 을 건너뜀 | ✅ **계획에서 빠짐**. 더함 |
+| 1-3. `_pmap_change_prot` 은 찾은 결과가 0 인지 보지 않음 | +96–108 | ✅ |
+| 1-4. 수·크기·자료·공통 기호·구조체는 맞음; 공통 기호의 크기와 누구 것인지는 가정 | `_factsb.out`, 기호 간격 | ✅ 이미 그렇게 적음 |
+| 2. 함수 아홉의 흐름(캐시가 맞으면 단계를 보지 않고 돌아감; `_pmap_enter_dev` 의 되돌아가는 곳 셋; `_pmap_move_page` 는 지운 뒤에 항목을 다시 읽음 등) | 해당 명령을 다시 읽음; +700 의 `b ->116` 은 +112 의 명령을 지연 슬롯으로 옮긴 것이라 실제 자리는 112 와 같음(두 낱말이 같음) | ✅ 첫 후보의 꼴로 씀. 맞는지는 컴파일로 정함 |
+| 3. 고리의 모양은 `duplicate_loop_exit_test`·`scan_loop` 에서 옴 | GCC 글은 다시 열지 않음. 결과를 컴파일해 보면 드러남 | ⏭ 근거로 쓰지 않음 |
+| 4. `_pmap_remove` 의 8 바이트 간격은 레지스터가 모자라 내보낸 자리이며 64 비트 변수나 `register` 의 증거가 아님; 주소를 쓰는 것은 −16 하나 | 자리 −12·−16·−20…−52, `add %fp,-16` 하나뿐 | ✅ 자리는 확인. 까닭은 컴파일로 봄 |
+| 5. `VA(va)` 비트 필드로 충분; `_pmap_expand` 의 단계 2 번호는 레지스터에서 계산 | `_pmap_expand` +380–392 | ✅ |
+| 6. 잠금: 머리의 `locked` 는 `volatile`; `int` 칸은 형을 바꾸고 `tmp_maps` 의 칸은 `simple_lock_data_t` 로 | `simple_lock.h` 20–30·42–67, 1030.5 의 확인 | ✅ |
+| 7. 선언: `physmax` `u_int`, `physmaxpfn` `int`(견줌은 부호 없음), `vm_alloc_from_regions` 는 머리 파일에 단수형만 있음 | `srmmu_init.c` 97–137, `vm/pmap.h` 213–219, `vm_mem_region.c` 45–113; 원본의 견줌은 모두 `bcc` | ✅ |
+| 8. `_master_cpu` 는 이름뿐 아니라 크기도 볼 것; X 는 텍스트만; 옛 계획 번호·함수 수·표 검사를 바꿀 것; 예측한 BAD 는 이름으로 볼 것 | 도구의 `others_ok` 는 이름만 봄; §1030 의 객체에서 크기는 모두 8 | ✅ 새 도구는 크기 8 도 봄 |
+| 8-2. 오류 글이 있으면 바이트가 같아도 떨어지니 따로 적을 것 | `summ` 이 STDERR 를 따로 찍음 | ✅ 이미 그러함 |
+
+### 1031.5 관문 고침(결과를 본 뒤의 변경임을 밝힘)
+
+p04 에서 58 함수와 `__data` 는 모두 맞았고 `text_refs_ok` 만 거짓이었습니다. 걸린 낱말은 하나, 텍스트 자리 592(`0xf009c2f8`, `_pmap_bootstrap`+428) 의 `sethi %hi(0xf0000000),%o0` 입니다.
+- 관문은 "커널 상 범위 [0xf0000000, 0xf0160000) 에 드는 `sethi` 값은 모두 주소" 로 봅니다. 여기서는 값이 범위의 첫 값과 같은 상수 `VM_MIN_KERNEL_ADDRESS`(`mach/sparc/vm_param.h:50`) 입니다.
+- 원본의 근거: 바로 다음 명령이 그 레지스터를 그대로 저장하는 `st %o0,[%i2]` 이고 하위 부분(`or`·`%lo`) 이 없음; 옆의 `sethi 0xff000000` 도 같은 꼴(`VM_MAX_KERNEL_ADDRESS`); 가장 낮은 구획은 0xf0002000. 그 주소에는 절대 기호 `__mh_execute_header` 가 하나 있으나, 기호의 주소라면 하위 부분 명령이 붙습니다(`scratch/p1031/const592b.py`).
+- 고침: 도구에 `CONST_SETHI = {0xf009c2f8: 0xf0000000}` 을 두고 그 낱말만 "재배치가 **없어야** 함" 으로 바꿉니다. `original_ok` 가 위 근거를 원본 바이트로 다시 확인합니다. 다른 낱말의 규칙은 그대로입니다. p04 는 다시 컴파일하지 않고 같은 출력으로 비교만 다시 합니다(이전 비교는 `cmp/p04-before5.json`).
+
+### 1031.6 결과(2026-12-19) — **p04: 세 유닛 모두 `supported`(OBJECT_MATCH), 58 함수 전부 일치. 꼴 F2·J 모두 지지**
+- 기록 `09_validation/reconstruction/m4-sparc-pmap-1031-20261219.json`(3e6003a8), run `m4p1031-sparc-p04`, 글 `scratch/p1031/iter/p04/parts/{head.c,P.body,X.body}`. 비교 두 번 같은 결과. 시험 `test_m4_sparc_pmap.py` 11/11, 독립 검증 `scratch/p1031/verify1031.py`.
+- **나눔은 바이트가 정하지 못합니다.** 나눈 꼴(F2: `pmap` + `pmap_pool`)과 합친 꼴(J) 둘 다 지지됩니다.
+- 반복 넷(한도 30): 자리와 무관하게 견준 함수 수는 p01 40, p02 49, p03 50, p04 58. 진단 run 11 개(하나는 글 잘못으로 컴파일 실패)는 후보로 쓰지 않았습니다.
+- 바이트가 정한 글의 꼴:
+  - `_pmap_map`: **끝 주소를 돌려줍니다**(`return (end)`). 원본에서 `end` 가 처음부터 반환 레지스터에 있는 까닭이며, 이것 없이 시험한 꼴은 모두 레지스터가 달랐습니다. 07 에서 보이는 호출 자리는 값을 쓰지 않습니다.
+  - 설명자를 담은 작은 구조체를 **값으로** 넘깁니다. 받는 쪽 넷(07 `pmap_srmmu.c` 의 `_set_pte`·`_update_pte`·`_set_invalidpte`·`_set_pte_modref`)은 지금 포인터로 적혀 있으나, 값으로 받고 필드를 바로 쓰면 텍스트와 재배치가 똑같습니다(진단 `byval3`; 지역 포인터를 두면 함수마다 4 B 늘어남).
+  - `_is_ptes_contiguous` 는 `||` 셋인 조건 하나, `_pmap_getpte`·`_pmap_move_page` 는 옮긴 뒤 한 번 더 마스크, `_pmap_enter_dev` 는 옛 항목의 쪽 번호를 먼저 읽음, `_pmap_page_table_entry` 는 단계마다 표·번호 변수 한 쌍, `_pmap_copy_on_write` 는 검사가 끝에 있는 `goto` 고리, `_pmap_activate` 는 `kernel_privilege`(76) 를 씀.
+- **출처**: 참조 6,001 파일과 견주어 P 의 짧은 함수들이 Darwin 0.1 `machdep/i386/pmap.c` 의 옮긴 글 수준입니다(`_pmap_page_protect` 0.912, `_pmap_enter_shared_range` 0.83, `_pmap_extract` 0.779, `_pmap_enter_range` 0.74, `_pmap_destroy` 0.695; `_pmap_reference` 는 ppc 쪽 0.671). 24 토큰 이상 같은 줄도 있습니다(Darwin i386, NeXTMach `next/pmap.c`). `_pmap_collect`(0.634) 의 짝은 무관한 파일입니다. 큰 SRMMU 함수는 어느 참조와도 가깝지 않습니다. **받아들일 때 이 파일에는 원천 고지가 필요합니다.**
+- **내 잘못과 고침**: (1) 관문을 결과를 본 뒤 고쳤습니다(1031.5; 낱말 하나, 원본 근거 있음). (2) 값 전달 진단의 첫 run 은 이름이 겹쳐 컴파일되지 않았습니다. (3) 독립 검증의 첫 실행은 무조건 분기 뒤에도 레지스터 값을 이어 가 하위 부분 두 자리(`_pmap_remove_all`+532, +544)를 잘못 짚었습니다. 원본 명령을 보고 검증기를 고쳤습니다. 같은 검증기의 "그 낱말에 재배치 없음" 검사도 짝(PAIR) 항목의 값을 자리로 세어 고쳤습니다(이제 34/34). 앞 검증기 `verify1030.py` 는 예측한 둘만 BAD(39/41)입니다.
+- **받아들일 때 정할 것**: 나눔(F2·J), 구조체 인자의 형을 값으로 통일할지, 원천 고지, 공통 기호 22 개를 어느 파일이 정의하는지. 07·장부는 그대로입니다(676).
