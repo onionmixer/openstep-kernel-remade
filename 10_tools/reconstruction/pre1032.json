@@ -1,0 +1,201 @@
+{
+ "plan": 1032,
+ "note": "the plan 1032 change of 07_kernel, for pre1032_tree.py: hunks = [first line, end line (from 0, in the new text), old lines]; documents = SHA-256 before plan 1032",
+ "files": {
+  "07_kernel/v183.34/sparc/src/machdep/sparc/pmap_srmmu.c": {
+   "pre_sha256": "29c8ad0f9aa17dca6ec1b7dbdf997a88ad0ff65b43804b0fc6a0f5f008bf7804",
+   "post_sha256": "7072cd055a3c30b74b5d0cdf4a2ec5d0185d0d18750796628ad4a430813b580b",
+   "hunks": [
+    [
+     16,
+     19,
+     []
+    ],
+    [
+     108,
+     109,
+     [
+      "/* what the functions that change an entry get: the first word points to the descriptor */"
+     ]
+    ],
+    [
+     308,
+     310,
+     [
+      "set_invalidpte(entryp, va)",
+      "\tstruct tblref\t*entryp;"
+     ]
+    ],
+    [
+     312,
+     312,
+     [
+      "\tstruct segdesc\t*e = entryp->desc;"
+     ]
+    ],
+    [
+     319,
+     325,
+     [
+      "\tTABLE_ENTRY(e, va, ptep);",
+      "\tTABLE_END(e, ptep, end);",
+      "\te->sd_valid--;",
+      "\tctx = get_context(e->sd_pmap);",
+      "\tCLEAR_MAPPED(e, va)",
+      "\tcheck_pmap(e);"
+     ]
+    ],
+    [
+     327,
+     328,
+     [
+      "\t\tmmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);"
+     ]
+    ],
+    [
+     329,
+     330,
+     [
+      "\t\tif (e->sd_level == LEVEL_PAGE)"
+     ]
+    ],
+    [
+     335,
+     337,
+     [
+      "update_pte(entryp, va, acc, cacheable)",
+      "\tstruct tblref\t*entryp;"
+     ]
+    ],
+    [
+     341,
+     341,
+     [
+      "\tstruct segdesc\t*e = entryp->desc;"
+     ]
+    ],
+    [
+     348,
+     352,
+     [
+      "\tTABLE_ENTRY(e, va, ptep);",
+      "\tTABLE_END(e, ptep, end);",
+      "\tctx = get_context(e->sd_pmap);",
+      "\tcheck_pmap(e);"
+     ]
+    ],
+    [
+     356,
+     357,
+     [
+      "\t\tmmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);"
+     ]
+    ],
+    [
+     358,
+     359,
+     [
+      "\t\tif (e->sd_level == LEVEL_PAGE)"
+     ]
+    ],
+    [
+     364,
+     366,
+     [
+      "set_pte(entryp, va, pfn, acc, cacheable, mod, ref)",
+      "\tstruct tblref\t*entryp;"
+     ]
+    ],
+    [
+     370,
+     370,
+     [
+      "\tstruct segdesc\t*e = entryp->desc;"
+     ]
+    ],
+    [
+     377,
+     382,
+     [
+      "\tTABLE_ENTRY(e, va, ptep);",
+      "\tTABLE_END(e, ptep, end);",
+      "\te->sd_valid++;",
+      "\tctx = get_context(e->sd_pmap);",
+      "\tcheck_pmap(e);"
+     ]
+    ],
+    [
+     390,
+     391,
+     [
+      "\t\tmmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);"
+     ]
+    ],
+    [
+     392,
+     393,
+     [
+      "\t\tif (e->sd_level == LEVEL_PAGE)"
+     ]
+    ],
+    [
+     403,
+     405,
+     [
+      "set_pte_modref(entryp, va, mod, ref)",
+      "\tstruct tblref\t*entryp;"
+     ]
+    ],
+    [
+     408,
+     408,
+     [
+      "\tstruct segdesc\t*e = entryp->desc;"
+     ]
+    ],
+    [
+     415,
+     418,
+     [
+      "\tTABLE_ENTRY(e, va, ptep);",
+      "\tTABLE_END(e, ptep, end);",
+      "\tctx = get_context(e->sd_pmap);"
+     ]
+    ],
+    [
+     419,
+     420,
+     [
+      "\tcheck_pmap(e);"
+     ]
+    ],
+    [
+     436,
+     437,
+     [
+      "\t\tmmu_writepte(WORD(pte), ptep, va, e->sd_level, ctx);"
+     ]
+    ],
+    [
+     438,
+     439,
+     [
+      "\t\tif (e->sd_level == LEVEL_PAGE)"
+     ]
+    ]
+   ]
+  }
+ },
+ "added": [
+  "07_kernel/v183.34/sparc/src/machdep/sparc/pmap.c"
+ ],
+ "provenance": {
+  "07_kernel/v183.34/sparc/src/machdep/sparc/pmap_srmmu.c": "07_kernel/v183.34/sparc/src/machdep/sparc/pmap_srmmu.c\tauthored\tD024 (written from the original bytes); new SPARC-only file (no 07 main file); D237, D367, D368\t(none; written from the original bytes)\tauthored for this project (D024, D027); no function near the adapted level and no common run of 24 tokens with the 6,001 reference files measured in plan 1029; file, structure, field, macro, static and variable names are provisional\t2026-12-19 plan 1030 (D368): new SPARC overlay file = the plan 1030 n01 text byte for byte (the plan 1029 p06 body unchanged with a head that has only the declarations the file uses; struct pmap comes from machdep/sparc/pmap.h): the page tables of the reference MMU (protection codes, table entries, the pools of region, segment and page tables with their descriptors, contexts, the first kernel tables), in the original order (vm_to_srmmu_prot, srmmu_to_vm_prot, set_invalidpte, update_pte, set_pte, set_pte_modref, set_ptp, set_invalidptp, fill_pmapinfo, init_kernel_page_tables, pmap_alloc_reg_entry, pmap_dealloc_reg_entry, pmap_seg_entry, pmap_alloc_kseg_entry, pmap_dealloc_kseg_entry, pmap_alloc_seg_entry, pmap_dealloc_seg_entry, init_context_table, pmap_alloc_context, garbage_collect); the SPARC original (text [0xf00a14a8, 0xf00a32a0), 7672 B; __DATA,__data [0xf0118d78, 0xf0119268), 1264 B, 7 external names, three tables without a name; COMMON kernel_region 8 B, kernel_seg_end 8 B, kernel_seg_entries 8 B, kernel_seg_entries_end 8 B, kernel_seg_pools 8 B, kernel_seg_tables 8 B, kernel_seg_tables_end 8 B, kernel_seg_tables_phys 8 B, lru_context 8 B, kernel_pmap_store 40 B, kernel_reg_entry 88 B, of these kernel_seg_tables_end without a user in the text) matches (OBJECT_MATCH); the division of [0xf00a14a8, 0xf00a32fc) into two files is the user choice (D368): one file with the four functions written out after the others matched too; file SHA-256 29c8ad0f9aa17dca6ec1b7dbdf997a88ad0ff65b43804b0fc6a0f5f008bf7804\t09_validation/reconstruction/m4-sparc-spt-1029-20261219.json; 09_validation/reconstruction/m4-sparc-sptn-1030-20261219.json; 09_validation/reconstruction/m4-sparc-spt-adopt-20261219.json; 06_reconstruction/evidence/sparc-pmap_srmmu_simple_lock.md"
+ },
+ "readme_sentence": " 텍스트 [0xf009c0a8, 0xf00a14a8) 21,504 B 는 SPARC 덮어쓰기 새 파일 `sparc/src/machdep/sparc/pmap.c` 하나로 둡니다(D370; OBJECT_MATCH; 본체는 원본 바이트에서 썼고, 열 함수의 글이 Darwin 0.1 `machdep/i386/pmap.c` 와 가깝고 다섯이 부분으로 닮아 그 Apple·NeXT 고지를 넣음; 한 파일로 둔 것은 사용자 선택이고 바이트가 정한 것이 아님; 파일 이름과 구조체·필드·매크로 이름은 가칭). 함께 `pmap_srmmu.c` 의 네 함수가 구조체를 값으로 받게 고쳤습니다(객체는 디버그 기호 말고 그대로). `--plan 1032` 부터 스테이징되며, §1030 의 스테이지는 `10_tools/reconstruction/pre1032_tree.py` 가 만드는 나무에서 만듭니다.",
+ "documents": {
+  "07_kernel/PROVENANCE.tsv": "dd337030e5cf4de74dea7b158d392440a504e53f2708733d867f152e28f0ae4a",
+  "07_kernel/MODIFICATIONS.md": "044cdebed8b50fef47a3bd51cc6af0c2369297e0976a9447cb23040d320c71db",
+  "07_kernel/v183.34/README.md": "6bdff6e3724a0356dce901f015720ac5ad4e5b462539389a0434b169fbe3aab0"
+ }
+}
