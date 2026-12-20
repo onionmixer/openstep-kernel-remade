@@ -1380,3 +1380,79 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - **원본의 이상한 점**(그대로 둠): `InitWindow` 안쪽 윗선의 색; `createEventShmem` 은 `vm_map_find` 가 실패하면 잡은 커널 메모리를 돌려주지 않음; 크기 함수는 고정 주소 0xfeffe000 을 읽음.
 - 07 은 바꾸지 않았고 받아들인 것은 없습니다. M4 장부는 865 그대로이고, 남은 것은 110 항목·25,428 B(M6 으로 옮긴 41 항목·7,476 B 를 뺀 수)입니다.
 - **다음 제안(사용자 결정)**: §1044 = 세 파일(39 함수, 5,296 B)을 07 에 반영. 장부는 이름 있는 여섯이 더해져 871 이 되고 `scsi_control` 71 항목·20,132 B(D311·D319 로 멈춤)만 남습니다. 정할 것: 일곱 함수를 `BasicConsole.c` 에 함께 둘지(권함: 꼴 J — 근거 없는 파일 이름을 하나 덜 만듦) 따로 둘지.
+
+## 1044. M4-SPARC-112 — D382: §1043 p02 의 39 함수(PROM 콘솔·프레임 버퍼 콘솔·이벤트 드라이버 지원)를 SPARC 덮어쓰기 새 파일 `BasicConsole.c`·`FBConsole.c`·`ev.c` 로 07 에 반영(코딩 전 계획, 2026-12-21; 실기는 컴파일만; §1041 꼴)
+
+### 1044.1 사실(python; `scratch/p1044/facts1044.py` → `_facts.out`)
+- 새 파일 셋(D382, 꼴 J)
+
+| 파일(`07_kernel/v183.34/sparc/` 아래) | 텍스트 | 함수(이름 있음) | 자료 |
+|---|---|---|---|
+| `src/bsd/dev/sparc/BasicConsole.c` | [0xf00bdce4, 0xf00bdef0) 524 B | 12(2) | 없음 |
+| `src/bsd/dev/sparc/FBConsole.c` | [0xf00bdef0, 0xf00befbc) 4,300 B(갈래표 55 낱말) | 23(1) | [0xf0120550, 0xf0120a48), 내용 1,269 B |
+| `src/machdep/sparc/ev.c` | [0xf00befbc, 0xf00bf194) 472 B | 4(3) | [0xf0120a48, 0xf0120ae8) 160 B |
+
+- 세 경로는 07 의 SPARC 덮어쓰기와 바탕 스테이지에서 비어 있습니다(x86 것은 `i386/` 아래에 따로 있음). 파일 이름은 x86 의 이름을 따른 가칭입니다.
+- 바탕: `m3p1041-cc`(596 RUN·299 EXPECT, 마지막 `V1041__S4_067__fpu_sim.o`, cmd 25ff4bca), `m3p1041-stage`(951·replaced 73·added 69, 4e0d73dd), 관문 97, `SPARC_C` 109, `stage_sparc.py` 737493d3, 그 시험 9d9b49dc, PROVENANCE 1,406(ddf86d73)·MODIFICATIONS 967(c1c4be38) 줄, README e7a6cabb, `__bss` 가 있는 객체 39, §1041 기록 f386f5f6, §1043 기록 638367af.
+- 새 외부 정의 일곱: `_BasicAllocateConsole`·`_FPMsg`, `_FBAllocateConsole`·`_ohlfs12`(자료), `_createEventShmem`·`_defaultEventSources`·`_destroyEventShmem`. 바탕 299 객체의 정의·공통 기호와 겹치지 않고, 바탕에서 이 이름을 찾는 객체도 없습니다(풀리는 이름 0). 원본에서 부르는 곳은 아홉입니다: `_BasicAllocateConsole` 0xf00bc1e4(`_kminit`)·0xf00bd620(`_DoAlert`), `_FBAllocateConsole` 0xf00bc6c4·0xf00bcd00·0xf00bd470·0xf00bd6b8, `_createEventShmem` 0xf00d2ae4, `_destroyEventShmem` 0xf00d2c38, `_defaultEventSources` 0xf00d4308. `_FPMsg` 는 부르는 곳이 없습니다. 이 자리들이 M6 의 ObjC 파일이라는 것은 추정이고 여기서 정하지 않습니다.
+- 밖에서 쓰는 이름은 5·15·17 이고, 이 가운데 **열하나는 바탕에 정의가 없습니다**(링크할 때의 일감): `FBConsole` 의 `_sparcfbs` 와 `_sparcfbClearDisplay`·`DrawRect`·`FillRect`·`InvertRect`·`MoveRect`·`RestoreMode`·`RestoreRect`·`SaveRect`(아홉), `ev` 의 `_IOGetKernPort`·`_kernel_pmap`(둘). 원본에서 `_kernel_pmap` 은 공통 기호 자리(0xf013c100)에, 나머지는 텍스트나 자료에 있습니다. `_kernel_map`·`_page_mask`·`_page_shift` 는 바탕에서 공통 기호로만 있습니다.
+- `ev.o` 는 공통 기호 `_master_cpu`(8 B) 하나를 가집니다(§1043.5). 바탕의 123 객체가 같은 크기로 이미 가지고 있습니다.
+- **원천과 고지**
+  - `FBConsole.c`·`ev.c` 는 D030 이 말하는 Darwin 에만 있는 파일의 SPARC 쪽이고 글이 Darwin 0.1 과 거의 같습니다(§1043.6). 고지 없이 "authored" 로 두고 파일 머리·PROVENANCE·MODIFICATIONS 에 "nearly the same as Darwin 0.1 …" 과 큰 차이를 적습니다. 차례와 짜임은 07 의 x86 `FBConsole.c`·`ev.c` 를 따랐으므로(§1043.2) 그것도 적습니다. `ev.c` 의 다른 점은 `shmem_pfn`, 쪽을 넣는 고리 대신 `vm_object_special`, `IOLog` 대신 `printf` 입니다. NeXTMach `nextdev/ev.c` 는 `evmmap` 을 쓰는 옛 이벤트 드라이버로 다른 파일입니다(D030 이 `bsd/dev/ev.c` 를 이름으로 듦).
+  - `BasicConsole.c` 는 "authored"(D024)입니다. **1043.6 에서 빠뜨린 것**: "100 낱개 이상인 함수 가운데 가까운 것이 없다" 만 적었으나, 짧은 `get_number`(71 낱개)는 Mach4 `i386/kernel/i386at/kd.c` `kd_atoi`(1701–1716 줄)와 0.647 로 가장 가깝습니다(§1043 기록에는 있음). 하는 일도 같습니다(숫자가 없으면 −1 을 넣고, 쓴 글자 수를 돌려줌). `is_upper`·`is_lower` 도 같은 파일의 `kd_isupper`·`kd_islower`(2155–2169 줄)와 0.706 으로 가장 가깝고 하는 일이 같습니다(`scratch/p1044/kd1044.py`: 참조 6,001 파일을 모두 맞대어 봄). §1043 의 재기는 짧은 함수의 후보를 먼저 거르기 때문에 이 둘을 놓쳤습니다. p02 머리말의 "no reference text has these functions" 는 틀린 말이라 n01 에서 고칩니다.
+  - 이 세 함수의 글은 바이트와 컴파일 변형(`v1.py`·`v3.py`, 01:28–01:29)으로 썼고 참조 파일과 견준 것(`sim/scan.json`, 01:31)은 그 뒤입니다. 이름과 글이 달라 고지를 넣지 않고, 같은 일을 하는 함수가 거기 있다는 것을 머리말과 행에 적습니다. 고지를 넣을지는 사용자 판단입니다(D017).
+- 일곱 함수(con_null0–con_null2)로 가는 부름·주소 낱말·`sethi` 로 만든 주소는 원본 텍스트와 자료에서 찾지 못했습니다(python 훑기). 어느 파일의 것인지는 바이트로 정해지지 않고, `BasicConsole.c` 에 두는 것은 사용자 선택입니다(D382).
+- 새 파일은 x86 쪽 머리 파일 `bsd/dev/i386/ConsoleSupport.h`·`FBConsPriv.h`·`ohlfs12.h` 를 §1043 때 그대로 읽습니다. SPARC 쪽 경로를 새로 만들 근거가 없어 두고, 근거 노트에 적습니다.
+
+### 1044.2 방법
+1. **n01 글**(`scratch/p1044/make_n01.py`): `BasicConsole.c` = 제 머리말 + p02 `H.body` 의 첫 `#import` 부터 + `S.body` + `B.body`; `FBConsole.c`·`ev.c` = 제 머리말 + `F.body`·`E.body` 의 첫 `#import` 부터(모두 바이트 그대로). 고치는 데 세 번(n01–n03)까지만 씁니다.
+2. **글 탐침(07 을 고치기 전)**: 스테이지 `m4p1044-nNN-stage`(m3p1041-stage + 세 파일), run `m4p1044-sparc-nNN`(p02 run 의 J·F·E 여섯 줄, 나가는 이름과 `BasicConsole` 의 원본 경로만 바꿈: p02 의 유닛 파일 이름은 `BasicConsoleJ.c`). 관문·자료 검사·`judge` 는 `m4_sparc_bcm.py` 의 것을 그대로 쓰되, §1041 도구에 없는 `pointer_fields_ok` 를 함께 봅니다. 탐침 유닛 이름 `BasicConsoleJ` 와 파일 이름 `BasicConsole` 은 표 하나로만 잇습니다(같은 모듈에 5 함수만의 유닛 `BasicConsole` 이 따로 있어 잘못 고르면 다른 것이 통과함). 셋 다 `supported`(OBJECT_MATCH)여야 하고, p02 객체와 디버그 기호 말고는 모두 같아야 합니다(기호의 차례도). 절의 집합은 유닛마다 정확히, 공통 기호는 `ev` 의 `_master_cpu` 8 B 하나뿐, `__bss` 없음.
+3. **07 기록**(`scratch/p1044/write1044.py`): 파일 셋(644), PROVENANCE 세 행, MODIFICATIONS 세 행, README 46 번 항목 끝 한두 문장, 새 근거 노트 `06_reconstruction/evidence/sparc-BasicConsole-FBConsole-ev.md`. 앞 노트·앞 파일은 고치지 않습니다.
+4. **되돌린 나무**: 새 도구 `pre1044_tree.py`·`pre1044.json` 이 새 파일 셋과 문서의 §1044 행·문장만 뺍니다. 그 안에서 `pre1041_tree.py` 를 그대로 돌립니다.
+5. **`stage_sparc.py`**: `--plan 1044`(`SPARC_C` 셋, `PS1044`, `STAGE_1041`, `precheck_1044`). 관문은 먼저 `pre1044_tree.py` 나무로 옮겨 `sparc1041` 을 만들고 그 안에서 앞의 것을 그대로 만듭니다. 시험 `test_precheck_1044`.
+6. **전체 재컴파일** `m3p1044-cc`: 바탕 596 줄(접두 `V1044__`) + 탐침 여섯 줄(나가는 이름 S4_068 `BasicConsole.o`, S4_069 `FBConsole.o`, S4_070 `ev.o`), `m3p1044-stage` 에서. 바탕 299 객체와 로그 596 개는 파일째 같아야 합니다.
+7. **반영 비교**(새 도구 `m4_sparc_bcadopt.py compare`, 두 번 같음): §1041 의 조건에서 기호 검사만 바뀝니다 — 새 정의는 정확히 위 일곱, 새 공통 기호는 정확히 `ev` 의 `_master_cpu` 8 B(바탕에도 공통 기호로, 같은 크기로, 있고 정의는 없음; `ev.o` 안에 이 기호를 가리키는 재배치 없음), 풀리는 이름 없음, 정의가 없는 밖의 이름은 정확히 위 열하나.
+8. **시험·회귀·검증**: 새 도구 시험, stage 시험, 회귀 123 + §1044 만 되돌린 나무에서 `fpadopt compare` = 124, 독립 검증 `scratch/p1044/verify1044.py`, 앞 검증기 `verify1043.py`.
+
+### 1044.3 예측
+- 스테이지 954·replaced 73·added 72. 관문 98. RUN 602·EXPECT 302. `SPARC_C` 112. PROVENANCE 1,409·MODIFICATIONS 970 줄. `__bss` 객체 39.
+- M4 장부 865 → **871** = OBJECT_MATCH 735(+6) + CBI 136. 이름 없는 static 함수 33 과 자료 `_ohlfs12` 는 세지 않습니다. 남은 M4 71 항목·20,132 B(`scsi_control` 묶음뿐).
+- `verify1043.py`: BAD 는 "plan … D381 last" 와 "git …" 둘, 38/40.
+
+### 1044.4 하지 않는 것
+링크·부팅·커밋·푸시. 앞 도구·기록·근거 노트 변경(`stage_sparc.py` 와 그 시험에 새 계획을 더하는 것은 예외). 몸의 코드 변경(원본의 이상한 점도 그대로). SPARC 쪽 머리 파일 만들기, `sparcfb` 글, ObjC 파일(M6), `scsi_control`. x86 전체 재빌드. SunOS·Linux·gpl 글을 보는 일(D237·D055).
+
+### 1044.5 codex 교차검토(코딩 전, 2026-12-21, 읽기 전용, 물음 9)와 제 확인
+확인 도구: `scratch/p1044/check1044codex.py` → `_check1044codex.out`, `kd1044.py`.
+
+| codex 주장 | 제 확인 | 판정 |
+|---|---|---|
+| 1. 1044.1·1044.3 의 수가 모두 맞음 | `_facts.out` 과 계획을 만든 스크립트의 python 단언 | ✅ |
+| 2. 새 정의 일곱, 겹침·풀림 없음, 정의 없는 이름 열하나, 공통 기호로만 있는 것 셋 | `facts1044.py`(객체 299 를 읽음) | ✅ |
+| 3. 머리말의 주소·이상한 점은 맞음; "프레임 버퍼 콘솔이 있기 전에 쓰임" 은 확인되지 않은 추정 | `BasicInit` 세 낱말, `InitWindow` 의 프레임 120 B 에서 −24…−17 만 쓰임, 0xfeffe000 두 곳; 쓰는 때는 확인한 적이 없음 | ✅ 그 구절을 뺌 |
+| 4. `ev.c` 의 "except" 는 모자람: `vm_object_special` 과 `printf`; x86 글을 바탕으로 쓴 것을 적을 것 | Darwin `bsd/dev/ev.c` 60–197 줄(`IOLog` 셋), §1043.2 의 6 | ✅ 머리말과 1044.1 을 고침 |
+| 4-2. Darwin 의 `DrawRect`·`EraseRect` 는 바로 돌아감 | 1158·1283 줄의 `return -1;` | ✅ |
+| 4-3. `kd_isupper`·`kd_islower` 0.706, `kd_atoi` 0.647; §1043 의 재기는 앞의 둘을 놓침 | `kd1044.py` 로 6,001 파일을 다시 잼: 같은 값 | ✅ **§1043 기록의 빈틈**; 1044.1 에 적음 |
+| 4-4. `kd_atoi` 가 −1 을 돌려준다는 말은 틀림 | 계획 문장은 "−1, 쓴 글자 수를 돌려줌" 이라 모호함 | ⚖️ 문장을 고침 |
+| 5. 공통 기호 예외는 옳음(헤더 61 줄, 원본의 다음 기호까지 8 B, `ev.o` 안의 쓰임 없음); 쓰임 없음을 조건으로 | 세 가지를 확인: 0xf01340c8, 다음 `_nswbuf` 0xf01340d0; 재배치 0 | ✅ 조건으로 넣음 |
+| 6. `BasicConsoleJ`/`BasicConsole` 을 섞을 위험, `pointer_fields_ok` 빠짐, `ev` 자료 재배치 둘 | `m4_sparc_bcm.py` 의 `UNITS`·`compare_unit`, `m4_sparc_fpadopt.py` 의 `evaluate` | ✅(포인터 검사는 codex 답 전에 저도 찾음) |
+| 7. 앞 관문은 그대로 돎; 앞 토큰·꼬리표를 다시 적지 말 것 | `stage_sparc.py` 388–420 줄; 실행은 시험·관문에서 확인 | ✅ |
+| 8. `verify1043.py` 는 지금 38/40 이고 나머지 검사는 바뀌지 않는 파일만 읽음 | 돌려서 봄: BAD 는 그 둘 | ✅ |
+| 9. 쓰는 쪽이 M6 이라는 말은 추정 | 원본에서 부르는 곳 아홉을 찾아 적음 | ✅ 고침 |
+| 9-2. `judge` 에 실행 조건을 `True` 로 넘기고 나머지를 보지 않음 | `run_ok`·`commands_ok` 는 `global_ok` 로 들어가 거짓이면 `invalid` 가 됨 | ❌ 빈틈 아님 |
+| 9-3. 의존 파일 검사가 스테이지 밖으로 나가는 경로를 가르지 않음 | `dep_ok_text`: `normpath` 뒤에 앞머리를 자르므로 `src/../x` 는 걸러지지 않고 다른 경로로 읽힘 | ⚖️ 새 도구에서 `normpath` 가 `src/` 안인지도 봄 |
+
+### 1044.6 결과(2026-12-21) — **받아들임: M4 장부 865 → 871(OBJECT_MATCH 735 + CBI 136)**
+- 07: 새 파일 셋 `sparc/src/bsd/dev/sparc/BasicConsole.c`(53973d20, 175 줄), `sparc/src/bsd/dev/sparc/FBConsole.c`(4c43f94f, 796 줄), `sparc/src/machdep/sparc/ev.c`(13ae12a1, 144 줄). 컴파일한 글은 첫 판 n01 하나입니다.
+- 글 탐침(07 을 고치기 전, run `m4p1044-sparc-n01`, 기록 `09_validation/reconstruction/m4-sparc-bconn-1044-20261221.json`, ab8d940e)과 반영 run(`m3p1044-cc`, 기록 `09_validation/reconstruction/m4-sparc-bcon-adopt-20261221.json`, b511212e): 두 run 의 새 객체는 파일째 같고, 비교는 각각 두 번 같음.
+  - 12·23·4 함수 모두 MATCH, 자료(1,269 B·160 B)와 포인터 낱말도 같음: 셋 다 OBJECT_MATCH.
+  - §1043 p02 객체와 디버그 기호 말고 모두 같음(기호의 차례도 같음).
+  - 앞의 299 객체와 로그 596 개는 파일째 같음.
+- 기호 검사(객체 302): 새 정의 일곱은 한 번씩만 있고 앞 객체가 찾던 것은 없음. 정의가 없는 밖의 이름은 계획한 열하나 그대로(링크할 때의 일감). 새 공통 기호는 `ev.o` 의 `_master_cpu` 8 B 하나이며 가리키는 재배치가 없음.
+- 스테이지 954·73·72, 관문 98 모두 참, RUN 602·EXPECT 302, PROVENANCE 1,409·MODIFICATIONS 970 줄, `__bss` 객체 39: 모두 예측대로.
+- 되돌린 나무: 새 파일 셋만 빠지고, 커밋된 07 파일은 모두 HEAD(0d855a9fa)와 같음. 그 안의 여섯 나무는 §1041 때의 것과 07 이 파일째 같음. 회귀 124(115 + 뒤의 비교 아홉) 모두 같음(도구 해시는 `stage_sparc.py` 만 다름). 시험 모두 통과(새 도구 14).
+- 독립 검증 `scratch/p1044/verify1044.py` 53/53(문서를 쓰기 전 51/53: 문서와 git 검사 둘), 앞 검증기 `verify1043.py` 38/40(예측한 둘만 BAD).
+- 남은 M4: **71 항목·20,132 B**, 모두 `scsi_control` 묶음입니다(D319·D311 로 멈춤). 그 밖의 M4 텍스트는 모두 받아들였습니다(ObjC 쪽은 M6).
+- **내 잘못과 고침**: (1) §1043 p02 의 머리말에 "이 함수들이 있는 참조 글은 없다" 고 적었으나 `is_upper`·`is_lower`·`get_number` 와 같은 일을 하는 함수가 Mach4 `kd.c` 에 있습니다(1044.1). §1043 의 출처 재기는 짧은 둘을 놓쳤고, `get_number` 는 기록에 있었으나 1043.6 에 적지 않았습니다. n01 의 머리말과 행에 적었습니다. (2) `verify1044.py` 첫 판은 부르는 곳이 없는 `_FPMsg` 를 조회할 때 생긴 빈 항목을 부름으로 세어 거짓 BAD 하나를 냈습니다. 검증기만 고쳤습니다.
+- **정해지지 않은 것**: `kd.c` 의 고지를 넣을지(사용자, D017), 일곱 함수의 소속, x86 쪽 머리 파일 경로, 파일·구조체·칸·static 함수 이름(가칭). 링크·부팅은 하지 않았습니다.
+- **다음 제안(사용자 결정)**: §1045 = SPARC 의 남은 범위를 다시 세는 읽기 전용 조사(M6 의 ObjC 파일 목록과 크기, 링크 전에 정의가 있어야 하는 이름, 멈춰 둔 `scsi_control`·`kern_prot`·`ip_output`)로 다음 차례를 정함.
