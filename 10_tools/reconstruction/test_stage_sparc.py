@@ -5509,6 +5509,79 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1041(self):                                # plan 1041 (D379): the added SPARC overlay files map_alloc.c and fpu_sim.c
+        import json, hashlib, tempfile, shutil, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        d = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        alt = tempfile.mkdtemp(dir=os.path.join(here, 'scratch'))
+        keep = S.STAGE_1037
+        try:
+            with open(S.__file__) as f:
+                src = f.read()
+            allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', src).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1041][-3:], [1035, 1037, 1041])
+            ks = ['src/machdep/sparc/fpu_sim.c', 'src/machdep/sparc/map_alloc.c']
+            self.assertEqual(sorted(S.PS1041), ks)
+            self.assertEqual(sorted(x for x, v in S.SPARC_C.items() if v == 1041), ks)
+            self.assertEqual(len([v for v in S.SPARC_C.values() if v <= 1041]), 109)
+            self.assertEqual([x for x, v in S.SPARC_C.items() if v == 1037], ['src/machdep/sparc/autoconf.c'])           # earlier files unchanged
+            for k in ks:
+                for plan in [x for x in allowed if x < 1041]:
+                    self.assertEqual(S.overlay_kind(k, False, plan), 'skip', plan)
+                self.assertEqual(S.overlay_kind(k, False, 1041), 'sparc_c')
+            with open(S.STAGE_1037 + '.manifest.json') as f:
+                base = {e[0]: (e[0], e[1], e[2]) for e in json.load(f)['files']}
+            self.assertFalse(set(ks) & set(base))
+            good = {k: open(os.path.join('07_kernel/v183.34/sparc', k), 'rb').read() for k in ks}
+            self.assertEqual({k: hashlib.sha256(v).hexdigest() for k, v in good.items()}, S.PS1041)
+            def ent(over=None, origin=None, drop=()):
+                e = dict(base)
+                for k in ks:
+                    if k in drop:
+                        continue
+                    b = (over or {}).get(k, good[k])
+                    os.makedirs(os.path.dirname(os.path.join(d, k)), exist_ok=True)
+                    with open(os.path.join(d, k), 'wb') as f:
+                        f.write(b)
+                    e[k] = (k, (origin or {}).get(k, os.path.join('07_kernel/v183.34/sparc', k)), hashlib.sha256(b).hexdigest())
+                return e
+            def fails(make, text):
+                with self.assertRaises(AssertionError) as cm:
+                    S.precheck_1041(d, make())
+                self.assertIn(text, str(cm.exception), text)
+            pre = S.precheck_1041(d, ent())
+            self.assertEqual(len(pre), 6)
+            self.assertTrue(all(x['ok'] for x in pre))
+            for k, name in ((ks[0], b'\nfpu_simulator(ps, pc, pfsr, inst)\n'), (ks[1], b'\nmap_alloc(size, align)\n')):
+                self.assertEqual(good[k].count(name), 1)
+                fails(lambda: ent(over={k: good[k].replace(name, name[:-2] + b'x\n', 1)}), 'pinned plan 1041 text')       # one byte changed
+                fails(lambda: ent(origin={k: '07_kernel/' + k}), 'origin is the SPARC overlay')
+                fails(lambda: ent(drop=(k,)), k)
+            k0 = sorted(base)[0]
+            def other_file():
+                e = ent(); e[k0] = (e[k0][0], e[k0][1], '0' * 64); return e
+            fails(other_file, k0)
+            def extra():
+                e = ent(); e['src/extra.c'] = ('src/extra.c', 'x', '0' * 64); return e
+            fails(extra, 'src/extra.c')
+            def missing():
+                e = ent(); del e[k0]; return e
+            fails(missing, k0)
+            m2 = os.path.join(alt, 'm3p1037-stage')
+            with open(S.STAGE_1037 + '.manifest.json', 'rb') as f:
+                mb = f.read()
+            with open(m2 + '.manifest.json', 'wb') as f:
+                f.write(mb + b'\n')
+            S.STAGE_1037 = m2
+            fails(lambda: ent(), 'pinned m3p1037 manifest')
+        finally:
+            S.STAGE_1037 = keep
+            shutil.rmtree(d)
+            shutil.rmtree(alt)
+            os.chdir(cwd)
+
 
 if __name__ == '__main__':
     unittest.main()
