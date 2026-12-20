@@ -1533,3 +1533,75 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
   - (가, 권함) §1046: 기계에 매이지 않는 자료 파일 열하나(`conf`·`param`·`init_sysent`·`vers`·`vfs_conf`·`ioconf`·`tty_conf`·`in_proto`·`uipc_proto`·`ufs_tables`·`counters`)를 x86 07 글 그대로 SPARC 로 컴파일해 원본 `__data` 와 견주는 바이트 탐침(07 불변, 실기는 컴파일만). 먼저 이름마다 원본 자리와 크기, 자료 순서로 짐작되는 이웃을 셉니다. `conf.c`·`ioconf.c` 는 장치 표라 SPARC 꼴이 따로 있을 가능성이 큽니다.
   - (나) M6 첫 단위: 구멍 2 의 `driverkit/*.m`(x86 같은 이름 글이 모두 있음, 29,572 B) 또는 ObjC 런타임(구멍 10 뒤쪽). ObjC 컴파일과 절대 경로 모듈 이름(§790.3 의 6, 실기의 심볼릭 링크는 사용자 작업)이 먼저 필요합니다.
   - (다) 멈춘 것(`kern_prot`·`ip_output`·`scsi_control`)은 새 근거가 생길 때까지 그대로 둠.
+
+## 1046. M5-SPARC-DATA-1 — D384: 기계에 매이지 않는 자료 파일 열하나의 첫 SPARC 컴파일과 원본 자료 견줌(코딩 전 계획, 2026-12-21; 07 불변, 실기는 컴파일만)
+
+### 1046.1 사실(python; `scratch/p1046/facts1046.py` → `_facts.out`, §1045 기록)
+- §1045 의 링크에 모자란 자료 이름 112 가운데 30 은 x86 C 객체(`s6ln-g1a`) 열하나가 정의합니다. 이 열하나의 x86 07 글은 바탕 스테이지 `08_build/runs/tools/m3p1044-stage` 에 이미 있습니다(`src/` 아래 같은 경로; 그 스테이지의 다른 파일과 함께 07 에서 옮겨진 것). 컴파일 명령만 없었습니다.
+- 원본에서의 자리(이름이 원본 `__data` 에 있음; 크기는 다음 기호까지):
+
+| 파일(07 `src/` 아래) | x86 `__data` | 원본의 외부 이름(주소, 다음 기호까지) |
+|---|---|---|
+| `bsd/kern/init_sysent.c` | 1,476 | `_sysent` 0xf010a808 1,472, `_nsysent` 0xf010adc8 8 |
+| `bsd/kern/tty_conf.c` | 484 | `_linesw` 0xf010b8cc 480, `_nldisp` 0xf010baac 124 |
+| `bsd/kern/uipc_proto.c` | 181 | `_unixsw` 0xf010bb28 144, `_unixdomain` 0xf010bbb8 200 |
+| `bsd/vfs/vfs_conf.c` | 184 | `_vfssw` 0xf010bfd8 180, `_vfsNVFS` 0xf010c08c 4 |
+| `bsd/netinet/in_proto.c` | 377 | `_inetsw` 0xf010c5a0 336, `_inetdomain` 0xf010c6f0 216 |
+| `bsd/ufs/ufs_tables.c` | 620 | `_around` 0xf010ee20 … `_fragtbl` 0xf010f068(다섯) |
+| `conf/param.c` | 236 | `_bsd_copyright` 0xf010f2b8 … `_fifoinfo` 0xf010f394(열넷) |
+| `kern/counters.c` | 20 | `_c_thread_invoke_hits` 0xf010f8a8 … `_c_thread_handoff_misses` 0xf010f8b8(다섯) |
+| `bsd/dev/i386/conf.c` | 2,476 | `_bdevsw` 0xf011c7ac 576, `_nblkdev`, `_cdevsw` 0xf011c9f0 1,892, `_nchrdev` |
+| `conf/ioconf.c` | 24 | `_pseudo_inits` 0xf012eaec 532 |
+| `conf/vers.c` | 110 | `_version_major` 0xf012f180 … `_version` 0xf012f190(`__data` 끝까지 100) |
+
+  - 각 파일의 첫 원본 이름은 x86 L2 번호 차례(386 `init_sysent` … 397 `vers`)와 같은 차례로 놓입니다(`conf` 포함).
+  - `conf.c` 의 네 이름 간격은 x86 객체와 원본에서 같습니다(0·576·580·2,472). `ioconf.c` 의 x86 표 24 B 는 원본 `_pseudo_inits` 앞 24 B(32, `_pty_init`, 1, `_venip_config`, 0, 0)와 같고, 원본의 532 B 간격 안 나머지의 주인은 모릅니다. `vers.c` 는 판 글이 다릅니다(원본 `RELEASE_SPARC`, 1997-04-27; 07 은 x86 판). 이 셋도 x86 글 그대로 컴파일해 결과를 기록합니다.
+  - x86 에서 공통 기호인 이름 몇은 원본에서 `__data` 에 있습니다(`_nbuf`·`_bufpages`·`_tthiwat`·`_tthog`·`_ttlowat`·`_nmbclusters`). 원본에 초깃값이 있는 자리라는 뜻일 뿐, 어느 파일이 정의하는지는 정하지 않습니다.
+- 컴파일 명령: x86 `m3p809-g1x.cmd` 의 각 파일 줄을 `m4_sparc_mdc.sparc_x_line` 으로 바꾼 SPARC 줄(`-g -O2 -fno-omit-frame-pointer`, M5 객체와 같은 꼴)과 `m3_sparc_wide.dep_line` 의 `-M` 줄.
+
+### 1046.2 방법
+1. 새 도구 `10_tools/reconstruction/m5_sparc_dfp.py`(이름은 비어 있음을 확인) 와 시험:
+   - `cmd`: 열하나의 `-M`·컴파일 줄 22 와 `EXPECT` 11(나가는 이름 `D1046d01__<파일>.o`)을 `08_build/runs/tools/m5p1046-sparc-d01.cmd` 에(이미 있으면 멈춤). x86 명령 파일의 해시를 고정.
+   - `compare RECORD`: 객체마다 `l1_sparc` 로 원본 기호 자리에 놓고 견줌. 판정 `supported` 는 다음을 모두 만족할 때만: 상태 0·오류 출력 없음; 텍스트·`__const` 없음; 자료가 기호로 한 자리에 놓이고 그 범위가 원본 `__DATA,__data` 안; `l1_sparc` OBJECT_MATCH; 객체 자료 범위 안의 원본 외부 기호가 정확히 객체가 정의하는 외부 이름; 밖의 이름(미정의)과 공통 기호 이름이 모두 원본에 한 번씩 있음. 범위 끝부터 다음 원본 기호까지가 0 인지는 진단으로만 적습니다(원본에서 `_nldisp` 바로 뒤에 다른 파일의 문자열 `mbinit` 이 있음). 못 미치면 까닭을 적고 `not supported`. 같은 run 을 두 번 견주어 같아야 합니다.
+   - 진단(판정 아님): 자료 바이트가 다른 자리 수, 처음 다른 자리, 객체·원본 자료 크기, 범위 끝 뒤의 바이트, 공통 기호와 원본에서의 자리·간격(공통 기호의 크기·정렬·주인은 검증하지 않음).
+2. 실기 run `m5p1046-sparc-d01`, 스테이지는 `m3p1044-stage` 그대로(`ST=` 로 줌). 도구 지문을 run 앞뒤로 재고 plan 1018 지문과 같아야 합니다(`scratch/p1046/run1046.sh`, §1044 의 것에서 경로만 바꿈).
+3. 기록 `09_validation/reconstruction/m5-sparc-datafiles-1046-20261221.json`. 독립 검증 `scratch/p1046/verify1046.py`(프로젝트 도구 없이 객체를 원본 기호로 놓고, 재배치 자리 밖 자료 바이트를 견주며, 같은 객체 안을 가리키는 재배치와 외부 이름 재배치의 값도 스스로 셈하고, 범위 안 원본 기호를 셈), 앞 검증기 `verify1045.py`.
+4. 고쳐 보는 일은 이 절에서 하지 않습니다(첫 컴파일 그대로의 결과만). 맞는 파일의 반영과 맞지 않는 파일의 진단은 다음 절에서 사용자 결정으로.
+
+### 1046.3 예측(실행 전)
+- 22 명령 상태 0. `vers` 는 `not supported`(판 글이 다름). 나머지 열은 미리 말할 근거가 약합니다(예측하지 않음). 참고: 표 크기가 같은 것은 `init_sysent`(1,472)·`vfs_conf`(180)·`conf`(이름 간격 같음)이고, `in_proto` 는 x86 377 B 에 원본 두 이름의 간격 합 552 B 입니다(간격에는 문자열이 들어 있을 수 있음).
+- `verify1045.py`: "plan 1045 … D383 last" 와 "git …" 두 줄 BAD(12/14).
+
+### 1046.4 하지 않는 것
+07·앞 도구·앞 기록 변경, 링크, 글 고치기, SPARC 꼴 `conf.c`·`ioconf.c`·`vers.c` 쓰기, x86 에 정의가 없는 자료 이름 75(다음 조사), 커밋.
+
+### 1046.5 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 6)와 제 확인
+내 쪽 잘못: `conf`·`ioconf` 를 "크기부터 SPARC 꼴이 따로 있다" 고 예측했으나 근거가 없었습니다(아래). `_version` 의 크기 104 는 `__bss` 의 다음 기호까지 잰 값이었습니다(`facts1046.py` 가 절을 섞어 잼). "x86 공통 기호가 원본 `__data` 에 있으면 다른 파일이 정의한다" 도 지나친 말이었습니다.
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 스테이지의 열한 파일은 07 과 같고 직접 읽는 머리 파일이 모두 스테이지에 있음 | python: 열하나 모두 해시가 같고, `#include`·`#import` 가 모두 찾아짐(사이 단계의 머리는 `-M` 출력으로 봄) | ✅ 채택(사실) |
+| `sparc_x_line` 은 `i386`→`sparc`, `-O3`→`-O2` 만 바꾸고 파일별 옵션을 잃지 않음 | 제가 열하나에 돌린 결과, 뒤쪽이 `-g -O2 -fno-omit-frame-pointer` 로 M5 줄(`mach_factor.c`)과 같음 | ✅ 채택 |
+| 범위 끝부터 다음 기호까지 0 은 판정으로 쓸 수 없음: `_nldisp` 뒤에 `mbinit\0`, `_nchrdev` 뒤에 `zs\0` | python: 0xf010bab0 에 `mbinit\0\0mget`, 0xf011d158 에 `zs\0…zs` | ✅ 채택: 진단으로 내림, 범위가 `__data` 안인지는 판정에 넣음 |
+| `l1_sparc` 는 재배치 밖 비트와 VANILLA 값, 같은 절 안 포인터를 봄; 공통 기호는 주소로만 풀려 크기·정렬·주인은 미검증 | `l1_sparc.py:107-146`(평가), `l1_compare.py:49-84`(기호 찾기)을 앞 절들에서 써 온 그대로 | ⚖️ 채택: 공통 기호의 크기·정렬·주인을 "검증하지 않음" 으로 기록 |
+| 검증기가 재배치 값도 보아야 판정 전체를 검증함 | 설계 의견 | ✅ 채택(1046.2 의 3) |
+| 도메인 이름 문자열은 원본에서 각 도메인 기호 32 B 뒤에 있음(`unix` 0xf010bbd8, `internet` 0xf010c710) | python: 두 자리의 바이트와 `dom_name` 포인터 값이 그 주소 | ✅ 사실(기록만) |
+| `conf` 네 이름 간격이 x86 과 같고, `ioconf` 앞 24 B 가 x86 표와 같아 둘의 "안 맞음" 예측은 근거가 없음 | python: 간격 0·576·580·2,472 둘 다; 원본 (32, 0xf001b1c0=`_pty_init`, 1, 0xf002a900=`_venip_config`, 0, 0) | ✅ 채택: 예측을 거둠 |
+| `_version` 은 `__data` 끝까지 100 B | python: `__data` 끝 0xf012f1f4 − 0xf012f190 = 100 | ✅ 채택 |
+| x86 공통 기호 63 항목·32 이름; 원본 `__data` 에 있다는 것이 다른 파일의 정의를 증명하지 않음 | 수는 기록에서 다시 셀 것(⏭️, 판정에 쓰지 않음); 문장은 고침 | ⚖️ 문장만 채택 |
+| 각 파일의 첫 원본 이름이 x86 L2 차례와 같음(`conf` 포함) | `_facts.out` 주소: a808 < b8cc < bb28 < bfd8 < c5a0 < ee20 < f2b8 < f8a8 < c7ac(0xf011…) < eaec(0xf012…) < f180 | ✅ 채택 |
+
+### 1046.6 결과(2026-12-21)
+- 실행 `m5p1046-sparc-d01`: 명령 22 개 모두 상태 0, 오류 출력 없음; 도구 지문은 실행 앞뒤가 같고 §1018 과 같음. 기록 `09_validation/reconstruction/m5-sparc-datafiles-1046-20261221.json`(a27614ca; `compare` 를 두 번 돌려 바이트째 같음). 독립 검증 `scratch/p1046/verify1046.py` 13/13(문서를 쓰기 전 11/13: 계획 절과 git 검사 둘), 앞 검증기 `verify1045.py` 12/14(예측한 둘). 도구 시험 `test_m5_sparc_dfp.py` 7 개 통과.
+- **supported 7**: `tty_conf`·`uipc_proto`·`in_proto`·`ufs_tables`·`param`·`counters`·`ioconf`(객체 `__data` 합 1,942 B). x86 07 글 그대로 SPARC 원본 `__data` 와 같습니다(재배치 밖 바이트, 재배치 값, 범위 안 외부 이름).
+- **not supported 4**(차이는 모두 SPARC 판의 내용 차이):
+  - `init_sysent`: 0 번 항목만 다릅니다. 원본은 `{1, 0, _indir}`, 07 은 `{0, 0, _nosys}`(+1 의 `sy_narg` 바이트와 +4 의 재배치). 나머지 1,472 B 는 같습니다.
+  - `conf`: +88 의 낱말(객체 0, 원본 `_nodev`), +1216..+1236 의 재배치 여섯, +2252..+2280 의 재배치 여덟(원본은 `_zsopen`·`_zsclose`·`_zsread`·`_zswrite`·`_zsioctl`·`_nulldev`·`_nulldev`·`_zsselect`). 이름 넷의 간격은 같습니다.
+  - `vers`: 판 글이 다릅니다(원본 `RELEASE_SPARC`, 1997-04-27). 객체 117 B 는 원본 `__data` 끝(100 B 남음)을 넘습니다.
+  - `vfs_conf`: 기호가 주는 자리가 둘로 갈리고, `_swapfs_vfsops` 가 원본에 없습니다(SPARC 의 `vfssw` 는 다른 꼴).
+- 진단(판정 아님): 범위 뒤 바이트는 `init_sysent`·`ufs_tables`·`param` 에서 0 이고, 나머지는 다른 단위의 문자열로 시작합니다(`mbinit`·`icmp_error`·`exception` 등). 공통 기호는 모두 원본에 한 번씩 있고(크기·정렬·주인은 검증하지 않음), `_nbuf`·`_bufpages`·`_tthiwat`·`_tthog`·`_ttlowat`·`_nmbclusters` 는 원본 `__data` 에 있습니다.
+- 예측과 견줌: `vers` 는 예측대로 not supported. 나머지는 예측하지 않았습니다.
+- **내 잘못**: 도구 첫 판은 바이트 차이 진단을 `l1_sparc` 의 함수 목록에서 모았는데, 자료만 있는 객체에서는 그 목록이 비어 `init_sysent`·`conf` 의 바이트 차이를 0 으로 적었습니다. 검증기의 두 예측이 그 값을 따랐다가 BAD 가 났습니다. 도구를 절 항목에서 읽도록 고치고 기록을 다시 만들었으며(판정은 그대로), 검증기 예측은 원본 사실로 고쳤습니다(첫 판 `verify1046.py.first`).
+- **다음 제안(사용자 결정)**:
+  - (가, 권함) §1047: supported 일곱을 SPARC 빌드 목록에 넣는 반영(07 글은 바꾸지 않음; 장부와 링크 이름 수가 줄어듦).
+  - (나) not supported 넷의 SPARC 꼴을 바이트로 시험(`init_sysent` 0 번 항목, `vfs_conf` 표, `vers` 판 글, `conf` 장치 표). 원본 바이트로만 정하고 SunOS 글은 쓰지 않습니다(D237).
