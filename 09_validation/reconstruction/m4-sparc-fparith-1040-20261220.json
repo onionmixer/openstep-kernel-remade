@@ -1,0 +1,382 @@
+{
+ "plan": 1040,
+ "decision": "D378",
+ "date": "2026-12-20",
+ "fragments": [
+  [
+   "0xf00ab068",
+   "0xf00ad5b0",
+   9544
+  ]
+ ],
+ "data": [
+  "0xf011c138",
+  "0xf011c158",
+  "@(#)div.c 1.11 92/07/21 SMI"
+ ],
+ "result": "p02: both forms are supported (OBJECT_MATCH): F1 = fpu_arith (14 functions, 9,544 B) and F = fpu_sim (F1 and the plan 1039 functions F2 in one file, 41 functions, 15,592 B); the bytes do not decide whether the original was one file or more",
+ "iterations": {
+  "p01": {
+   "run": "m4p1040-sparc-p01",
+   "compare": [
+    "scratch/p1040/cmp/p01.json",
+    "8f3980f55e09c1c26428775dd58e076112aabdef98af039f925bffb60a2163dc"
+   ],
+   "status": {
+    "fpu_arith": "gate",
+    "fpu_sim": "gate"
+   },
+   "forms": {
+    "F1": false,
+    "F": false
+   },
+   "match": {
+    "fpu_arith": [
+     4,
+     14
+    ],
+    "fpu_sim": [
+     3,
+     41
+    ]
+   },
+   "parts": {
+    "B1.body": "37ec53a8ccd29e02475b0b6ada90b5a016d2f0d1790237123aaad0beae46e9d7",
+    "B2.body": "89a384be5b371ba43cd6b5d8ba001fa7828ad42b099b7879d47a7c8ec57aae1d",
+    "H.body": "a6fd48ae0055e183a753b16981e0b0eb9e3f2982bca396b40227cf847dd835c3"
+   },
+   "units": {
+    "fpu_arith": "f37e58064769493e3d8b918834c82ccd3ff7114dd3b252c5c8eb07960d7e4645",
+    "fpu_sim": "c1dcd0b3d00a15b90bac4b12ba29ee7592207cb7a86cfec0067a119b39bf5e07"
+   }
+  },
+  "p02": {
+   "run": "m4p1040-sparc-p02",
+   "compare": [
+    "scratch/p1040/cmp/p02.json",
+    "7f5e0f90c33474c506671d8b09bdbe61f24bcca734aa1e44375a7ce0d02417c6"
+   ],
+   "status": {
+    "fpu_arith": "supported",
+    "fpu_sim": "supported"
+   },
+   "forms": {
+    "F1": true,
+    "F": true
+   },
+   "match": {
+    "fpu_arith": [
+     14,
+     14
+    ],
+    "fpu_sim": [
+     41,
+     41
+    ]
+   },
+   "parts": {
+    "B1.body": "fc5a9f4ed294dcf593f63d75834993febcf1ca71e08eb10f0dce5da93dd3c872",
+    "B2.body": "89a384be5b371ba43cd6b5d8ba001fa7828ad42b099b7879d47a7c8ec57aae1d",
+    "H.body": "a6fd48ae0055e183a753b16981e0b0eb9e3f2982bca396b40227cf847dd835c3"
+   },
+   "units": {
+    "fpu_arith": "eedd3d5623dc1e0e5b12b0d83967db5dc0eb3b7d4e5d278dd35984ee50ceabd7",
+    "fpu_sim": "1e41000dbb855d664a2b06f4cb26ca93491e561e120f9a3c7569e6b7f90a5592"
+   }
+  }
+ },
+ "p02_repeat": [
+  "scratch/p1040/cmp/p02-2.json",
+  "7f5e0f90c33474c506671d8b09bdbe61f24bcca734aa1e44375a7ce0d02417c6"
+ ],
+ "diagnosis_runs": {
+  "m4p1040-diag-d01": {
+   "published": true
+  },
+  "m4p1040-diag-d02": {
+   "published": true
+  },
+  "m4p1040-diag-d03": {
+   "published": true
+  }
+ },
+ "diagnosis_variants": [
+  [
+   "scratch/p1040/v1.py",
+   "a5f12d13b123a408050f0596f311757ed2529844b5838ff7b2f00d085ee48f1f"
+  ],
+  [
+   "scratch/p1040/v2.py",
+   "5be76dae9c30b6453dbcc2b54a38373db4a0ecd6815e17aadf4f5dedd3ffcf1b"
+  ],
+  [
+   "scratch/p1040/v3.py",
+   "233b27b3842599542d5f7a6b74cd5fb8d24e07baf367446cf271636089b5980c"
+  ]
+ ],
+ "findings": [
+  "p01: 9 of 14 functions were the same free of their place (the tables hold their place); three diagnosis runs gave a matching form for each of the other five",
+  "unlike signs (0xf00ab218): a pointer variable for the first result word, set before the two branches; the borrow of round, guard and sticky is put in the carry variable first",
+  "__fp_compare: the result for negative numbers is turned by a switch",
+  "__fp_div: the test for the larger class names the second operand first; the later three loops count 32 down to zero (while (i--))",
+  "__fp_sqrt: the pointer to the significand is set before the test of the odd exponent",
+  "_fp_emulator: the loop is written with goto (no loop constants are moved out), and pc is used again for the next address"
+ ],
+ "not_decided": [
+  "0xf00ab218: the carry variable may hold the or of the three bits or the result of its test (d01 variants 2 and 3)",
+  "__fp_compare: two forms of the switch (d01 variants 0 and 1)",
+  "__fp_div: three forms of the count-down loop (d01 variants 0 to 2)"
+ ],
+ "oddities_kept": [
+  "_fp_emulator tests bits 21-23 of the instruction for 6, not the op2 field (bits 22-24); so a floating point branch (op2 6 gives 4 or 5 there) never goes on in the loop, only as the first instruction, and op2 3 and 7 with bit 21 clear do",
+  "__fp_div sets the round bit only if the remainder is at least the divisor, else the bit copied from the first operand stays",
+  "__fp_sqrt shifts the significand of its operand in place",
+  "the store of 0 to the trap code (0xf00ac318 + 1560) is never reached",
+  "_fp_emulator writes the state register and moves pc and npc on even when the floating point instruction traps"
+ ],
+ "similarity": {
+  "tool": [
+   "scratch/p1019/scan1019.py",
+   "82112b68aca9ce820c4b31d595df276bae5c2577d6e74bcaa48f7bb949d145a3"
+  ],
+  "scan": [
+   "scratch/p1040/sim/scan.json",
+   "4f7a15a30a52ae101760c85019aa0031eb450df01f4eccfeb81af849d1e3ce91"
+  ],
+  "refs": 6001,
+  "equal_runs_24": {},
+  "functions": [
+   {
+    "fn": "fsi_addmag",
+    "tokens": 322,
+    "best": 0.282,
+    "ref": [
+     "01_resources/upstream/mach4/i386/kernel/i386at/if_3c501.c",
+     "at3c501attach",
+     [
+      216,
+      272
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_submag",
+    "tokens": 845,
+    "best": 0.17,
+    "ref": [
+     "07_kernel/src/bsd/ufs/ufs_bmap.c",
+     "bmap",
+     [
+      68,
+      300
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_add",
+    "tokens": 35,
+    "best": 0.396,
+    "ref": [
+     "01_resources/upstream/mach4/mig/user.c",
+     "WriteCheckMsgSize",
+     [
+      878,
+      933
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_sub",
+    "tokens": 56,
+    "best": 0.319,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/kern/tty_subr.c",
+     "putc",
+     [
+      279,
+      323
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_compare",
+    "tokens": 265,
+    "best": 0.264,
+    "ref": [
+     "07_kernel/v183.34/m68k/src/bsd/ufs/ufs_dir.c",
+     "dirlook",
+     [
+      106,
+      279
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "FSI_SHL",
+    "tokens": 117,
+    "best": 0.445,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/include/db.h",
+     "M_32_SWAP",
+     [
+      189,
+      195
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_div",
+    "tokens": 904,
+    "best": 0.154,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/nfs/nfs_socket.c",
+     "nfs_connect",
+     [
+      211,
+      341
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_sqrt",
+    "tokens": 1096,
+    "best": 0.152,
+    "ref": [
+     "01_resources/upstream/mach4/i386/kernel/i386at/fd.c",
+     "rwcmdset",
+     [
+      528,
+      581
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_fpop",
+    "tokens": 1015,
+    "best": 0.185,
+    "ref": [
+     "07_kernel/src/machdep/m68k/fd_driver.c",
+     "fdioctl",
+     [
+      795,
+      1106
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fpu_simulator",
+    "tokens": 42,
+    "best": 0.601,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/kern/kern_clock.c",
+     "sysctl_clockrate",
+     [
+      428,
+      442
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fp_emulator",
+    "tokens": 286,
+    "best": 0.293,
+    "ref": [
+     "07_kernel/src/ipc/ipc_splay.c",
+     "ipc_splay_traverse_next",
+     [
+      809,
+      948
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_fbranch",
+    "tokens": 412,
+    "best": 0.269,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/stand/sainit.c",
+     "dbg_trap",
+     [
+      455,
+      524
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_fmem",
+    "tokens": 552,
+    "best": 0.275,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/scsi/adapters/scsi_53C94_hdw.c",
+     "asc_selected",
+     [
+      2243,
+      2433
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_iu_simulator",
+    "tokens": 53,
+    "best": 0.738,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/machdep/ppc/pcb.c",
+     "thread_setstatus",
+     [
+      510,
+      531
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "_fp_mul",
+    "tokens": 389,
+    "best": 0.219,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/net/if_ppp.c",
+     "ppp_dequeue",
+     [
+      759,
+      845
+     ]
+    ],
+    "below_adapted_5pct": true
+   }
+  ],
+  "meaning": "the scanner also lists the macro FSI_SHL; no function of 100 tokens or more is near a reference text and no run of 24 equal tokens was found; _fpu_simulator and __fp_iu_simulator (42 and 53 tokens) are near unrelated short functions; no notice is due from this scan"
+ },
+ "accepted": false,
+ "kernel_source_changed": false,
+ "open": [
+  "the division into files is not known",
+  "the owner of the SCCS text is an inference (order of the data and the name in the text)",
+  "names, types, fields and macros are provisional",
+  "07 fpu.c declares the same state structure and context with other field names"
+ ],
+ "inputs": {
+  "03_original/sparc/binaries/mach_kernel": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1",
+  "08_build/artifacts/m3p1018/tools-post.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "09_validation/reconstruction/m4-sparc-fpsim-split-1038-20261220.json": "81c366ab30f1d82916e497b96751396486b06f4d935dac592baf9384bd2b6451",
+  "09_validation/reconstruction/m4-sparc-fpunpack-1039-20261220.json": "662455374c4b6a166a3d9a1551473ee7482452bd0fb3bd2aa236ab505d65e679",
+  "09_validation/reconstruction/m4-sparc-autoconf-adopt-20261220.json": "084ec59e83fabedec4a8cb609f955dfe45b7571f44a6c11d46023d326f4621b9",
+  "scratch/p1039/iter/p02/parts/G.body": "f290ebde25ed5be1584738f299c02f7ba7ff1549431b1a6d8d9ebf99f5f832bc"
+ },
+ "tools": {
+  "m4_sparc_fpar.py": "d19e800807e06fec5eecc8ffadbd4aa679184d38db473a117a914e3549c0c825",
+  "test_m4_sparc_fpar.py": "be4c42440fa220f10c2644623ca0c6c108eee9b46ac510aaa844ed4c720b6992"
+ }
+}
