@@ -1,0 +1,594 @@
+{
+ "plan": 1039,
+ "decision": "D377",
+ "date": "2026-12-20",
+ "fragments": [
+  [
+   "0xf00aaf0c",
+   "0xf00ab068",
+   348
+  ],
+  [
+   "0xf00ad5b0",
+   "0xf00aed50",
+   6048
+  ]
+ ],
+ "result": "p02: the units map_alloc (2 functions, 348 B) and fpu_unpack (27 functions, 6,048 B) are both supported (OBJECT_MATCH); the units are the two groups of the plan 1038 survey, not a proof of the original files",
+ "iterations": {
+  "p01": {
+   "run": "m4p1039-sparc-p01",
+   "compare": [
+    "scratch/p1039/cmp/p01-2.json",
+    "06a774025494aa42304bde7f36d6b4637657449e1add7c0413ce8285856463e5"
+   ],
+   "status": {
+    "map_alloc": "not supported",
+    "fpu_unpack": "gate"
+   },
+   "forms": {
+    "AF2": false
+   },
+   "match": {
+    "map_alloc": [
+     1,
+     2
+    ],
+    "fpu_unpack": [
+     0,
+     27
+    ]
+   },
+   "parts": {
+    "A.body": "cc1f0f8f4f1ed674509ad471da3f20a530ed5203fc6e4201f53857ddbd8a0449",
+    "G.body": "95ab9faf57410a48810ecf0c9257e1d399d2d9a79426efedcc68e9003cebbf35"
+   },
+   "units": {
+    "map_alloc": "cc1f0f8f4f1ed674509ad471da3f20a530ed5203fc6e4201f53857ddbd8a0449",
+    "fpu_unpack": "95ab9faf57410a48810ecf0c9257e1d399d2d9a79426efedcc68e9003cebbf35"
+   },
+   "first_compare": [
+    "scratch/p1039/cmp/p01.json",
+    "0062c0c544f4d0ecefcc3ee59f2b2db66bebb5d567351ce728b3baa648fef12c"
+   ],
+   "first_status": {
+    "map_alloc": "not supported",
+    "fpu_unpack": "gate"
+   },
+   "note": "the first comparison was made before one check of the original (the place of the constant) was added to the tool; the status is the same"
+  },
+  "p02": {
+   "run": "m4p1039-sparc-p02",
+   "compare": [
+    "scratch/p1039/cmp/p02-2.json",
+    "5481b9b7f8b9b0f8f642a092f115df342bf027effb2c2e1fe01742d325c697b7"
+   ],
+   "status": {
+    "map_alloc": "supported",
+    "fpu_unpack": "supported"
+   },
+   "forms": {
+    "AF2": true
+   },
+   "match": {
+    "map_alloc": [
+     2,
+     2
+    ],
+    "fpu_unpack": [
+     27,
+     27
+    ]
+   },
+   "parts": {
+    "A.body": "1b138b6c738aa9bca2618a0e0d049b8e31e0bfee69965b266ed6831df06878f5",
+    "G.body": "f290ebde25ed5be1584738f299c02f7ba7ff1549431b1a6d8d9ebf99f5f832bc"
+   },
+   "units": {
+    "map_alloc": "1b138b6c738aa9bca2618a0e0d049b8e31e0bfee69965b266ed6831df06878f5",
+    "fpu_unpack": "f290ebde25ed5be1584738f299c02f7ba7ff1549431b1a6d8d9ebf99f5f832bc"
+   },
+   "first_compare": [
+    "scratch/p1039/cmp/p02.json",
+    "0741640c55b66ac19852f0796da04f67c9e4cf7d68a432fb61d00ac4fe1d71bd"
+   ],
+   "first_status": {
+    "map_alloc": "supported",
+    "fpu_unpack": "supported"
+   },
+   "note": "the first comparison was made before one check of the original (the place of the constant) was added to the tool; the status is the same"
+  }
+ },
+ "p02_repeat": [
+  "scratch/p1039/cmp/p02-3.json",
+  "5481b9b7f8b9b0f8f642a092f115df342bf027effb2c2e1fe01742d325c697b7"
+ ],
+ "diagnosis_runs": {
+  "m4p1039-diag-d01": {
+   "published": true
+  },
+  "m4p1039-diag-d02": {
+   "published": true
+  },
+  "m4p1039-diag-d03": {
+   "published": true
+  },
+  "m4p1039-diag-d04": {
+   "published": true
+  }
+ },
+ "diagnosis_variants": [
+  [
+   "scratch/p1039/v1.py",
+   "ecdee264bd67c1ce6d758d8604742c87d22dc5228f0f3db91b373af503b92996"
+  ],
+  [
+   "scratch/p1039/v2.py",
+   "46f0a3b771ef4c75b11b8321bc0b11710759aef0fcbd0c8c807b49e0ced74927"
+  ],
+  [
+   "scratch/p1039/v3.py",
+   "7896ebad6ee57b3e357df757fc039e8e0b9f0326933ab73c79a0a9e46a40e89e"
+  ],
+  [
+   "scratch/p1039/v4.py",
+   "7eadd45e587aee48a1c5f791fd5b2122663f2f0e4f39607997d9e87a7e3a3c7e"
+  ]
+ ],
+ "correction": "plan 1038 said that _map_alloc gives _kernel_object in the place of the map to vm_map_remove and to the second vm_map_find; that is wrong: the branch at +100 is \"be,a\", its delay slot (+104, sethi of _kernel_object) is annulled when the branch is not taken, so %l2 still holds the part of _kernel_map set at +36; both calls get kernel_map, and the text with kernel_map gives the same bytes",
+ "findings": [
+  "p01: 19 of 29 functions were the same free of their place (three of them differ only in the table words, which hold their place); four diagnosis runs gave a matching form for each of the other ten",
+  "_map_alloc: addr + (align - 1)",
+  "the overflow decision (0xf00ad5b0) has one result variable",
+  "the rounding function (0xf00ad5f8) raises the exponent before it stores the first word, and tests sticky | round",
+  "integer packing negates the stored value",
+  "__fp_pack: the exponent correction is written with the case >= 0 first; the shift is 49 in both cases",
+  "_unpacksingle, _unpackdouble: the low part is (significand & mask) << n, with the mask written out",
+  "the extended unpacking ORs the words in the order third, second, fourth and has its own variable for the first significand word",
+  "_fpu_rightshift: the mask of n bits is computed first, and the four words have their own variables",
+  "_read_iureg: a pointer variable for the saved register; the window pointer is the parameter itself"
+ ],
+ "oddities_kept": [
+  "__fp_pack: with extended precision and an exponent + 0x3fff below zero the exponent is corrected by 49 - t, but the shift stays 49",
+  "_map_alloc does not look at the result of vm_map_remove, vm_map_delete and vm_map_insert",
+  "_fpu_rightshift: above 113 with a zero significand only the class is set"
+ ],
+ "similarity": {
+  "tool": [
+   "scratch/p1019/scan1019.py",
+   "82112b68aca9ce820c4b31d595df276bae5c2577d6e74bcaa48f7bb949d145a3"
+  ],
+  "scan": [
+   "scratch/p1039/sim/scan.json",
+   "6aab857b2e6a3434207bca62b2d801b46dead2648110b5e06fc61ff8af987e52"
+  ],
+  "refs": 6001,
+  "equal_runs_24": {},
+  "functions": [
+   {
+    "fn": "map_alloc",
+    "tokens": 186,
+    "best": 0.475,
+    "ref": [
+     "07_kernel/src/vm/vm_kern.c",
+     "kmem_alloc_prim",
+     [
+      124,
+      179
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "map_free",
+    "tokens": 19,
+    "best": 0.932,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/vm/vm_kern.c",
+     "kmem_free",
+     [
+      282,
+      288
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fsi_toinf",
+    "tokens": 56,
+    "best": 0.624,
+    "ref": [
+     "01_resources/upstream/darwin01/driverkit-1/libDriver/ppc/IOFramebuffer.m",
+     "ActiveBytes",
+     [
+      782,
+      802
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fsi_round",
+    "tokens": 216,
+    "best": 0.29,
+    "ref": [
+     "07_kernel/src/bsd/kern/kern_subr.c",
+     "uwritec",
+     [
+      120,
+      164
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_packint",
+    "tokens": 160,
+    "best": 0.233,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netccitt/llc_timer.c",
+     "llc_timer",
+     [
+      104,
+      204
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_packsingle",
+    "tokens": 367,
+    "best": 0.283,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netccitt/llc_timer.c",
+     "llc_timer",
+     [
+      104,
+      204
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_packdouble",
+    "tokens": 427,
+    "best": 0.258,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netccitt/llc_timer.c",
+     "llc_timer",
+     [
+      104,
+      204
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_packext",
+    "tokens": 453,
+    "best": 0.213,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/netccitt/llc_timer.c",
+     "llc_timer",
+     [
+      104,
+      204
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_pack",
+    "tokens": 467,
+    "best": 0.215,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/hfs/hfs_vnodeops.c",
+     "hfs_advlock",
+     [
+      3670,
+      3765
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_pack_word",
+    "tokens": 16,
+    "best": 0.743,
+    "ref": [
+     "07_kernel/src/bsd/kern/kern_descrip.c",
+     "fioctl",
+     [
+      459,
+      466
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fsi_unpackint",
+    "tokens": 124,
+    "best": 0.387,
+    "ref": [
+     "07_kernel/src/machdep/m68k/video.c",
+     "vid_C16_config2",
+     [
+      937,
+      955
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "unpacksingle",
+    "tokens": 249,
+    "best": 0.281,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvSymbios8xx/Sym8xxExecute.m",
+     "ObjC:-(void)Sym8xxAdjustDataPtrs:(SRB*)srbNexus",
+     [
+      614,
+      714
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "unpackdouble",
+    "tokens": 295,
+    "best": 0.259,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvSymbios8xx/Sym8xxExecute.m",
+     "ObjC:-(void)Sym8xxAdjustDataPtrs:(SRB*)srbNexus",
+     [
+      614,
+      714
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fsi_unpackext",
+    "tokens": 225,
+    "best": 0.344,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvUSBCMD/ohciuim.c",
+     "SwapIsoc",
+     [
+      2260,
+      2276
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_unpack",
+    "tokens": 246,
+    "best": 0.291,
+    "ref": [
+     "07_kernel/src/bsd/net/if_vtrip.c",
+     "vtrip_input",
+     [
+      171,
+      233
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_unpack_word",
+    "tokens": 16,
+    "best": 0.743,
+    "ref": [
+     "07_kernel/src/bsd/kern/kern_descrip.c",
+     "fioctl",
+     [
+      459,
+      466
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "_fp_read_vfreg",
+    "tokens": 12,
+    "best": 0.467,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvUSBCMD/Library/usl.c",
+     "deallocPipe",
+     [
+      715,
+      725
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "_fp_write_vfreg",
+    "tokens": 12,
+    "best": 0.524,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/gen.subproj/malloc.c",
+     "heapadd",
+     [
+      530,
+      540
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fpu_normalize",
+    "tokens": 382,
+    "best": 0.229,
+    "ref": [
+     "01_resources/upstream/next-gcc-2.7.2/libgcc2.c",
+     "__udivmoddi4",
+     [
+      454,
+      670
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fpu_rightshift",
+    "tokens": 396,
+    "best": 0.221,
+    "ref": [
+     "07_kernel/src/machdep/m68k/video.c",
+     "vid_BW2_config",
+     [
+      588,
+      619
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fpu_set_exception",
+    "tokens": 10,
+    "best": 0.543,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/chips/dz_hdw.c",
+     "dz7085_softCAR",
+     [
+      106,
+      112
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fpu_error_nan",
+    "tokens": 51,
+    "best": 0.657,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/mach/ppc/simple_lock.h",
+     "simple_lock_init",
+     [
+      54,
+      62
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fpu_add3wc",
+    "tokens": 45,
+    "best": 0.459,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/locale.subproj/none.c",
+     "_none_sgetrune",
+     [
+      82,
+      97
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fpu_sub3wc",
+    "tokens": 45,
+    "best": 0.423,
+    "ref": [
+     "01_resources/upstream/nextmach/mk-108.1/vm/vm_user.c",
+     "vm_allocate",
+     [
+      131,
+      156
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "fpu_neg2wc",
+    "tokens": 38,
+    "best": 0.583,
+    "ref": [
+     "01_resources/upstream/darwin01/kernel/bsd/dev/ppc/drvApple96_SCSI/Timestamp.c",
+     "CompareAndSwapAligned",
+     [
+      103,
+      116
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "fpu_cmpli",
+    "tokens": 60,
+    "best": 0.617,
+    "ref": [
+     "07_kernel/src/bsd/nfs/nfs_server.c",
+     "hostinlist",
+     [
+      1960,
+      1972
+     ]
+    ],
+    "below_adapted_5pct": false
+   },
+   {
+    "fn": "_fp_read_word",
+    "tokens": 67,
+    "best": 0.442,
+    "ref": [
+     "07_kernel/v183.34/common/src/bsd/kern/vfs_syscalls.c",
+     "getvnodefp",
+     [
+      1152,
+      1165
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "_fp_write_word",
+    "tokens": 49,
+    "best": 0.443,
+    "ref": [
+     "01_resources/upstream/darwin01/Libc/drivers.subproj/evs_api.c",
+     "NXSetKeyMapping",
+     [
+      794,
+      800
+     ]
+    ],
+    "below_adapted_5pct": true
+   },
+   {
+    "fn": "read_iureg",
+    "tokens": 126,
+    "best": 0.342,
+    "ref": [
+     "01_resources/upstream/mach4/kernel/vm/vm_user.c",
+     "vm_allocate",
+     [
+      56,
+      91
+     ]
+    ],
+    "below_adapted_5pct": true
+   }
+  ],
+  "meaning": "no function of 100 tokens or more is near a reference text, and no run of 24 equal tokens was found; _map_alloc has the steps of kmem_alloc and _map_free the one statement of kmem_free (NeXTMach vm/vm_kern.c, also in 07 vm_kern.c), so the CMU notice is due at adoption; the other short functions at the adapted level are near unrelated short functions"
+ },
+ "accepted": false,
+ "kernel_source_changed": false,
+ "open": [
+  "the division into files is not known (F1, 14 functions, not probed yet, may belong to the same file)",
+  "names, types, fields and macros are provisional",
+  "07 fpu.c declares the same state structure as struct fsi_fpstate with other field names"
+ ],
+ "inputs": {
+  "03_original/sparc/binaries/mach_kernel": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1",
+  "08_build/artifacts/m3p1018/tools-post.txt": "999e65712e5d2fc67aa63da8e766b14f14df8637ee404e6e42ae4bf46995d8e7",
+  "09_validation/reconstruction/m4-sparc-fpsim-split-1038-20261220.json": "81c366ab30f1d82916e497b96751396486b06f4d935dac592baf9384bd2b6451",
+  "09_validation/reconstruction/m4-sparc-autoconf-adopt-20261220.json": "084ec59e83fabedec4a8cb609f955dfe45b7571f44a6c11d46023d326f4621b9"
+ },
+ "tools": {
+  "m4_sparc_fpum.py": "bd2e635a80877724362e250883f6e32206496876df787afd0673470cbd10b99d",
+  "test_m4_sparc_fpum.py": "df92a7ecaad4265f43d80e1feb4e36154b7114c99d921972e9a05d4ad42b5988"
+ }
+}
