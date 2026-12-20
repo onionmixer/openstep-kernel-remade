@@ -2220,3 +2220,61 @@ p04 에서 58 함수와 `__data` 는 모두 맞았고 `text_refs_ok` 만 거짓�
 - 07 은 바꾸지 않았고 받아들인 것은 없습니다. M4 장부는 799 그대로입니다. 받아들이면 835 이고 남는 M4 는 194 항목·48,844 B 입니다.
 - **원본의 이상한 점**(그대로 둠): `_map_regs` 는 오프셋을 더하지 않은 크기로 쪽 수를 셈; `_unmap_regs` 는 `pmap_remove` 의 셋째 인자로 오프셋을 넘김; 두 범위 함수는 맞는 범위가 없는 항목에서 앞으로 나가지 않음; 0xf00b0aa8 은 아무도 부르지 않음.
 - **열린 것**: 공통 기호 아홉의 임자(디스크 통계 배열 다섯은 받아들인 `init_main.o` 에서 16 B, 원본은 128 B), 다른 07 파일의 `struct dev_info`(48 B; 원본은 56 B 를 잡음)와 이 구간 함수들의 선언, 파일 나눔, 이름과 형(모두 가칭).
+
+## 1037. M4-SPARC-105 — D375: §1036 p02 의 장치 자동 구성 42 함수를 SPARC 덮어쓰기 새 파일 `autoconf.c` 하나로 07 에 반영(코딩 전 계획, 2026-12-20; 실기는 컴파일만; §1035 꼴)
+
+### 1037.1 사실(python; `scratch/p1037/facts1037.py` → `_facts.out`, `decl1037.py`, `iface1037.py` → `_iface.out`)
+- 새 파일 하나(D375): `src/machdep/sparc/autoconf.c`(42 함수, 텍스트 [0xf00b060c, 0xf00b1870) 4,708 B, 자료 [0xf011c3d0, 0xf011c7ac) 988 B, `__bss` 없음, 공통 기호 아홉). 이 경로는 07 과 바탕 스테이지에서 비어 있습니다. 이름은 m68k 의 같은 구실 파일 `machdep/m68k/autoconf.c` 를 따른 가칭입니다.
+- 바탕: `m3p1035-cc`(590 RUN·296 EXPECT, 마지막 `V1035__S4_064__atou.o`, cmd 51f19b02), `m3p1035-stage`(948·replaced 73·added 66, 1a6c817b), 관문 95, `SPARC_C` 106, `stage_sparc.py` 0349e59c, 그 시험 52fa47ba, PROVENANCE 1,403(e106feb5)·MODIFICATIONS 964(419df8d4) 줄, README 75edbc4e, `__bss` 가 있는 객체 39.
+- 새 외부 정의 45(함수 36, 자료 9)는 바탕 296 객체의 정의·공통 기호와 겹치지 않습니다. 공통 기호 아홉 가운데 다섯(`_dk_bps`·`_dk_seek`·`_dk_time`·`_dk_wds`·`_dk_xfer`)은 `init_main.o` 에도 공통 기호로 있고 거기서는 16 B, 여기서는 128 B 입니다(원본에서 다음 기호까지 128 B). 공통 기호끼리이므로 링크 때 큰 쪽이 됩니다(링크는 이번에 하지 않음). 나머지 넷은 정의가 없던 이름입니다.
+- 밖에서 쓰는 이름 33 가운데 바탕에 정의도 공통 기호도 없는 것 여섯: `_av_opstab`·`_cdevsw`·`_nchrdev`·`_pseudo_inits`(구성 파일), `_map_alloc`(묶음 A), `_kernel_pmap`. 아직 남은 링크 의무로 적습니다(새 정의나 새 이름이 아님). `_dk_time` 은 앞에도 공통 기호가 있었으므로 새로 풀린 이름이 아닙니다. `init_main.c`·`kern_clock.c` 는 앞의 네 칸만 씁니다(`DK_NDRIVE` 4).
+- **원천과 고지**: `swapconf` 의 문장 하나 `dumplo = 0;` 이 NeXTMach mk-108.1 `next/autoconf.c` 409–415 줄과 같고, `configure` 와 `dkn`(45 줄의 공통 기호 `int dkn;`)은 이름이 같고, `pseudoconfig` 는 `bus_find`(119–120 줄)처럼 `pseudo_inits` 를 돕니다(꼴은 다름: 여기는 `ps_count` 로 끝나고 차례를 넘겨 여러 번 부름; 칸 이름 `ps_count`·`ps_func` 는 NeXTMach `src/config/mkioconf.c` 495–497 줄의 것). 그래서 이 파일의 NeXT 고지(1–18 줄, HISTORY 포함)를 넣습니다(D013; §1035 에서 `prom_strcmp` 에 고지를 넣은 것과 같은 기준; 판단은 사용자, D017). 나머지는 원본 바이트에서 썼습니다(D024). 100 낱개 이상 함수 가운데 참조 글과 가까운 것은 없습니다(§1036.6).
+- 다른 07 파일의 선언과 다른 곳: `apply_range_to_range`·`apply_range_to_reg` 는 `fillsysinfo.c`·`fpu.c` 가, `attach_devs` 는 `dma.c`·`espdma.c` 가, `walk_devs`·`walk_layer` 는 `devpath.c`·`memlist.c`·`obio.c`·`peekpoke.c` 가 `int` 로 선언함(여기서는 `void`; `walk_devs` 는 `consconf.c` 도 `void`). `attach_devs` 는 `lebuffer.c`·`ledma.c`, `configure` 는 `unix_startup.c`, `setcputype` 은 `sparc_init.c`, `report_dev` 는 `s24.c`·`lebuffer.c`·`ledma.c` 가 선언 없이(곧 `int` 로) 부릅니다. `walk_devs`·`walk_layer` 에 넘기는 함수는 `devpath.c` 에서 구조체 포인터를, `consconf.c` 에서 `int` 를 돌려주는데 여기서는 `void (*)()` 로 부릅니다. 돌려준 값은 어디서도 쓰지 않습니다. `struct dev_info` 는 여기서 56 B 이고 다른 파일 아홉은 앞의 48 B 만, 여섯은 이름만 적었습니다. 그 파일들은 이 구조체를 할당하거나 배열로 쓰지 않으므로(`zs_common.c` 의 것은 포인터의 배열) 칸의 자리는 같습니다. 근거 노트에 적고 고치지 않습니다.
+
+### 1037.2 방법
+1. **n01 글**(`scratch/p1037/make_n01.py`): 고지(원문 바이트 그대로) + `Modified` 줄 + 제 머리말 + p02 공통 머리의 형·매크로·선언·공통 기호(밖의 이름은 모두 쓰임; 칸 몇은 직접 쓰이지 않으나 배치에 필요; 바이트 그대로) + C 몸(바이트 그대로). 고치는 데 세 번(n01–n03)까지만 씁니다.
+2. **글 탐침(07 을 고치기 전)**: 스테이지 `m4p1037-nNN-stage`(m3p1035-stage + 한 파일), run `m4p1037-sparc-nNN`(p02 의 두 줄, 나가는 이름만 바꿈). 관문·자료 검사·`judge` 는 `m4_sparc_acfm.py` 의 함수를 그대로 씁니다. `supported`(OBJECT_MATCH)여야 하고, p02 객체와 디버그 기호 말고는 머리 값·절·바이트·재배치·기호(공통 기호 포함)가 같아야 합니다(`m4_sparc_sptadopt.py` 의 `same_code`; 떼는 번호는 두 쪽 모두 0 이어야 함). 공통 기호는 정확히 아홉과 그 크기여야 하고 `__bss` 절이 없어야 합니다.
+3. **07 기록**(`scratch/p1037/write1037.py`): 파일(644), PROVENANCE 한 행(`authored+nextmach`), MODIFICATIONS 한 행, README 46 번 항목 끝 한두 문장, 새 근거 노트 `06_reconstruction/evidence/sparc-autoconf.md`. 앞 노트·앞 파일은 고치지 않습니다.
+4. **되돌린 나무**: 새 도구 `pre1037_tree.py`·`pre1037.json` 이 새 파일과 문서의 §1037 행·문장만 뺍니다(앞 문서의 해시로 확인). 그 나무 안에서 `pre1035_tree.py` 를 그대로 돌립니다.
+5. **`stage_sparc.py`**: `--plan 1037`(`SPARC_C` 하나, `PS1037`, `STAGE_1035`, `precheck_1037` 세 항목). 관문은 먼저 `pre1037_tree.py` 나무로 옮겨 `sparc1035` 를 만들고 그 안에서 앞의 것을 그대로 만듭니다. 시험 `test_precheck_1037`.
+6. **전체 재컴파일** `m3p1037-cc`: 바탕 590 줄(접두 `V1037__`) + 탐침 두 줄(나가는 이름 S4_065 `autoconf.o`), 정식 `m3p1037-stage` 에서. 바탕 296 객체와 로그 590 개는 파일째 같아야 합니다.
+7. **반영 비교**(새 도구 `m4_sparc_acadopt.py compare`, 두 번 같음): 새 객체가 탐침 객체와 같고 2 의 판정을 다시 통과, `__bss` 객체 집합은 그대로 39, 고지·문서 행·관문. 하나라도 거짓이면 받아들이지 않습니다.
+8. **시험·회귀·검증**: 새 도구 시험, stage 시험, 회귀 121 + §1037 만 되돌린 나무에서 `pradopt compare` = 122, 독립 검증 `scratch/p1037/verify1037.py`, 앞 검증기 `verify1036.py`.
+
+### 1037.3 예측
+- 스테이지 949·replaced 73·added 67. 관문 96. RUN 592·EXPECT 297. `SPARC_C` 107. PROVENANCE 1,404·MODIFICATIONS 965 줄. `__bss` 객체 39.
+- M4 장부 799 → **835** = OBJECT_MATCH 699(+36) + CBI 136. 이름 없는 여섯은 세지 않습니다. 남은 M4 194 항목(이름 없는 것까지)·48,844 B.
+- `verify1036.py`: BAD 는 "plan … D374 last" 와 "git …" 둘, 25/27.
+
+### 1037.4 하지 않는 것
+링크·부팅·커밋·푸시. 앞 도구·기록·근거 노트 변경(`stage_sparc.py` 와 그 시험에 새 계획을 더하는 것은 예외). 몸의 코드 변경(원본의 특이한 점도 그대로). 다른 파일의 선언이나 `struct dev_info` 맞추기. 구성 파일·A·F 묶음. x86 전체 재빌드. SunOS·Linux·gpl 글을 보는 일(D237·D055).
+
+### 1037.5 codex 교차검토(코딩 전, 2026-12-20, 읽기 전용, 물음 9)와 제 확인
+확인 도구: `scratch/p1037/check1037.py`(codex 답을 받기 전의 제 확인), `check1037codex.py` → `_check1037codex.out`.
+
+| codex 주장 | 제 확인 | 판정 |
+|---|---|---|
+| 1. 1037.1·1037.3 의 수는 모두 맞음 | `_facts.out` 과 같음 | ✅ |
+| 2. 머리말: `kfree()` 가 `map_alloc()` 이 준 것을 받는다는 말은 오프셋이 0 이 아니면 틀림 | n01 854–858 줄: `kfree(addr, size)`, `addr` 는 오프셋이 붙은 채 | ✅ **제 글이 틀림**; 머리말을 고침 |
+| 2-2. "쓰는 부분만 선언" 은 지나친 말 | `struct dev_info` 를 적은 다른 15 파일: 아홉은 48 B 까지 전부, 여섯은 이름만 | ✅ 고침 |
+| 3. `dkn` 은 36 이 아니라 45 줄 | 원문을 엶(codex 답을 받기 전에 제 확인에서도 나옴) | ✅ **제 줄 번호가 틀림**; 고침 |
+| 3-2. `pseudoconfig` 는 `bus_find` 119–120 줄과 `mkioconf.c` 495–497 줄의 같은 표를 도므로 적을 것 | 원문을 엶: 끝내는 조건과 부르는 꼴은 다름, 칸 이름은 같음 | ✅ 머리말과 노트에 적음 |
+| 4. 아홉 이름의 정의는 296 객체 가운데 `init_main.o` 의 16 B 공통 기호 다섯뿐; `sys/dk.h` 는 네 칸; 큰 쪽이 남는 것은 링크 때의 예상 | 객체 296 을 읽음; `sys/dk.h` 47–58 줄, `kern_clock.c` 268 줄 | ✅ |
+| 5. 선언 목록에 `lebuffer.c`·`ledma.c`(`attach_devs`), `unix_startup.c`(`configure`), `sparc_init.c`(`setcputype`)의 선언 없는 부름과, 넘기는 함수의 형을 더할 것 | 부르는 곳을 모두 찾음; `report_dev` 도 같음(`s24.c` 등) | ✅ 1037.1 을 고침 |
+| 6. 도구: 공통 기호 아홉을 정확히, 번호 0, `__bss` 집합 앞뒤 같음, 고지 끝줄의 빈칸, README 에 앞 계획의 토큰을 다시 적지 않기 | 앞 도구의 `notices()` 는 `\n */` 로 끝나야 하므로 이 고지를 거절함; p02 에서 뗀 번호 0 | ✅ |
+| 7. `pre1035_tree.py` 는 그 나무에서 그대로 돎; 나무마다 돌릴 시험 | 새 도구의 시험과 관문에서 실제로 돌려 확인 | ✅ |
+| 8. `verify1036.py` 25/27 | 검사 둘의 글을 봄(D374 last, git) | ✅ |
+| 9. 미리 검사 항목은 셋; "모두 쓰인다"는 지나친 말; `pmap_remove` 의 셋째 인자는 끝 주소이므로 실행 때의 문제 | `decl1037.py`; `pmap.c` 825 줄 | ✅ 고침. 원본이 그러하므로 글은 그대로 둠 |
+
+### 1037.6 결과(2026-12-20) — **받아들임: M4 장부 799 → 835(OBJECT_MATCH 699 + CBI 136)**
+- 07: 새 파일 하나 `sparc/src/machdep/sparc/autoconf.c`(6b5b7834, 917 줄). 컴파일한 글은 첫 판 n01 하나입니다.
+- 글 탐침(07 을 고치기 전, run `m4p1037-sparc-n01`, 기록 `09_validation/reconstruction/m4-sparc-autoconfn-1037-20261220.json`, 5682ea5c)과 반영 run(`m3p1037-cc`, 기록 `09_validation/reconstruction/m4-sparc-autoconf-adopt-20261220.json`, 084ec59e): 두 run 의 새 객체는 파일째 같고, 비교는 각각 두 번 같음.
+  - 42 함수 모두 MATCH, 자료 988 B 같음, 공통 기호 아홉과 크기가 정확하고 `__bss` 는 없음: OBJECT_MATCH.
+  - §1036 p02 객체와 디버그 기호 말고 모두 같음(기호의 차례도 같음).
+  - 앞의 296 객체와 로그 590 개는 파일째 같음.
+- 스테이지 949·73·67, 관문 96 모두 참, RUN 592·EXPECT 297, PROVENANCE 1,404·MODIFICATIONS 965 줄, `__bss` 객체 39: 모두 예측대로.
+- 되돌린 나무: 새 파일만 빠지고, 커밋된 07 파일은 모두 HEAD(36b3ba48a)와 같음. 그 안의 §1035·§1032·§1030·§1028 나무는 §1035 때의 것과 07 이 파일째 같음. 회귀 122(115 + 뒤의 비교 일곱) 모두 같음(도구 해시는 `stage_sparc.py` 만 다름). 시험 모두 통과(새 도구 10, stage 101 + 1 넷).
+- 독립 검증 `scratch/p1037/verify1037.py` 45/45, 앞 검증기 `verify1036.py` 25/27(예측한 둘만 BAD).
+- 남은 M4: **194 항목·48,844 B**(검증기가 §1021 기록과 원본의 이름에서 따로 다시 셈). 이 가운데 [0xf00aaf0c, 0xf00b1870) 은 15,940 B(A 348, F 15,592).
+- **내 잘못과 고침**: (1) 계획 첫 판에 NeXTMach `dkn` 의 줄을 36 으로 적었습니다(맞는 값 45). (2) 글의 머리말에 `unmap_regs` 가 `map_alloc` 이 준 것을 `kfree` 에 넘긴다고 적었으나, 오프셋이 붙은 주소를 넘깁니다. 컴파일하기 전에 고쳤습니다. (3) 전체 run 의 첫 명령에 `ST=` 를 빠뜨려 시작되기 전에 멈췄습니다(§1032·§1035 와 같은 잘못; run 번호는 쓰이지 않음).
+- **정해지지 않은 것**: 공통 기호 아홉의 임자(디스크 통계 배열 다섯은 `init_main.o` 에 16 B 공통 기호로도 있음; 링크 때 큰 쪽이 남는지는 보지 않음), 파일 나눔(한 파일 꼴만 시험), 다른 파일의 선언과 형이 다른 곳(1037.1), 아직 정의가 없는 바깥 이름 여섯, 구조체·칸·파일 이름(가칭), 라이선스 판단(사용자). 링크·부팅은 하지 않았습니다.
