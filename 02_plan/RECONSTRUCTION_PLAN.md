@@ -1456,3 +1456,80 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - **내 잘못과 고침**: (1) §1043 p02 의 머리말에 "이 함수들이 있는 참조 글은 없다" 고 적었으나 `is_upper`·`is_lower`·`get_number` 와 같은 일을 하는 함수가 Mach4 `kd.c` 에 있습니다(1044.1). §1043 의 출처 재기는 짧은 둘을 놓쳤고, `get_number` 는 기록에 있었으나 1043.6 에 적지 않았습니다. n01 의 머리말과 행에 적었습니다. (2) `verify1044.py` 첫 판은 부르는 곳이 없는 `_FPMsg` 를 조회할 때 생긴 빈 항목을 부름으로 세어 거짓 BAD 하나를 냈습니다. 검증기만 고쳤습니다.
 - **정해지지 않은 것**: `kd.c` 의 고지를 넣을지(사용자, D017), 일곱 함수의 소속, x86 쪽 머리 파일 경로, 파일·구조체·칸·static 함수 이름(가칭). 링크·부팅은 하지 않았습니다.
 - **다음 제안(사용자 결정)**: §1045 = SPARC 의 남은 범위를 다시 세는 읽기 전용 조사(M6 의 ObjC 파일 목록과 크기, 링크 전에 정의가 있어야 하는 이름, 멈춰 둔 `scsi_control`·`kern_prot`·`ip_output`)로 다음 차례를 정함.
+
+## 1045. SPARC-REST-1 — D383: M4 뒤 SPARC 의 남은 일 전체 조사(텍스트 덮음, ObjC 모듈, 링크에 모자란 이름, 자료)(코딩 전 계획, 2026-12-21; 읽기 전용, 07·도구 불변, 실기 없음)
+
+### 1045.1 사실(python 미리 셈; `scratch/p1045/facts1045.py`·`cover1045.py`·`objc1045.py`·`link1045.py` → `_place.json`·`_cover.out`·`_objc.out`·`_link.out`)
+- **텍스트 덮음**: run `m3p1044-cc` 의 객체 302 개를 원본 기호로 놓으면(`l1_sparc.placements_from_image`) 300 개가 놓이고 원본 `__text` 993,944 B 가운데 **728,052 B(73.25 %)** 를 겹침 없이 덮습니다. `l1_sparc` 로 DIFF 인 함수는 없습니다. 객체 판정 253 OBJECT_MATCH·49 NOT_MATCH 이고, NOT_MATCH 의 까닭은 모두 "unverified"(`__bss`·`__const` 나 재배치 확인 못 함)뿐이며 "다름" 은 없습니다(받아들인 등급 CBI·L1_RESOLVED 는 앞 기록이 정합니다). 놓이지 않은 둘은 보류한 M5 `kern_prot`(3,920 B)·`ip_output`(5,044 B)입니다.
+- **구멍 11 개, 265,892 B**:
+
+| 구멍 | 범위 | B | 무엇 |
+|---|---|---|---|
+| 0 | [0xf000ed4c, 0xf000fcb4) | 3,944 | 보류 M5 `kern_prot`(D231) |
+| 1 | [0xf0033480, 0xf0034850) | 5,072 | 보류 M5 `ip_output` |
+| 2 | [0xf008c328, 0xf00936ac) | 29,572 | M6: `driverkit/*.m`(KernLock … KernStringList, autoconfCommon, driverServerXXX), `SCSIDiskKern.m`·`SCSIGenericKern.m` |
+| 3 | [0xf00a6e5c, 0xf00a7620) | 1,988 | M6: `machdep/sparc/swapgeneric.m` |
+| 4 | [0xf00b374c, 0xf00b805c) | 18,704 | 멈춘 M4 `scsi_control` ESP(D319) |
+| 5 | [0xf00b8f08, 0xf00b949c) | 1,428 | 멈춘 M4 `scsi_control` S(D311) |
+| 6 | [0xf00bb6fc, 0xf00bdce4) | 9,704 | M6: `km.m`·`kmDevice.m`·`kmGraphics.m` |
+| 7 | [0xf00bf194, 0xf00c2e30) | 15,516 | M6: `EventSrcPCKeyboard.m`·`EventSrcPCPointer.m`·`PCPointer.m`·`TYPE5Keyboard.m`·`SUNMouse.m` |
+| 8 | [0xf00c2f04, 0xf00c5f30) | 12,332 | M6: `autoconf_sparc.m`·`SPARCKernBus.m`·`SPARCKernDeviceDescription.m`·`IODevice.m`·`IOConfigTable.m` |
+| 9 | [0xf00c625c, 0xf00e03f0) | 106,900 | M6: libDriver 37 모듈(IODisk … snd_server) |
+| 10 | [0xf00e4e24, 0xf00f3b60) | 60,732 | M6: `sparc/IOSPARC*`·`SPARCFrameBufferDisplay.m` 와 ObjC 런타임 |
+
+  - 보류 9,016 B 는 §931 의 `held_bytes` 와 같고, `scsi_control` 20,132 B 는 §1021 기록과 같습니다. M6 일곱 구멍 236,744 B = §931 M6 219,116 + 모호 10,152 + §1043 에서 옮긴 7,476 이고, §931 의 항목으로 1,604 개(= 1,526 + 37 + 41)입니다.
+- **ObjC 모듈 73 개**(`objc_meta_sparc.py`): 메서드가 있는 모듈 56 개의 IMP 범위는 모듈 표 차례와 같은 차례로 놓이고 서로 겹치지 않으며, IMP 1,051 개가 모두 M6 구멍 안에 있습니다. 메서드가 없는 모듈 17 개(`autoconfCommon`·`driverServerXXX`·`SCSIDiskKern`·`SCSIGenericKern`·`swapgeneric`·`km`·`autoconf_sparc`·`volCheck`·`generalFuncsPrivate`·`EventIO`·`audio_kern_server`·`audio_server`·`snd_server`·`maptable`·`objc-class`·`objc-load`·`objc-runtime`)는 이웃 모듈 사이에 있다고만 말할 수 있습니다.
+  - 07 의 x86 글: 같은 이름 파일이 있는 모듈 65, 비슷한 이름만 있는 것 3(`autoconf_sparc.m`~`autoconf_i386.m`, `IOSPARCDirectDevice.m`~`IOEISADirectDevice.m`, `IOSPARCDeviceDescription.m`~`IOEISADeviceDescription.m`), 없는 것 5(`TYPE5Keyboard.m`·`SUNMouse.m`·`SPARCKernBus.m`·`SPARCKernDeviceDescription.m`·`SPARCFrameBufferDisplay.m`).
+  - 구멍 안에는 모듈 표에 없는 M2 키도 있습니다(예: 구멍 10 의 `objc-runtime/hashtable.m` 39 항목, `_sparcfb*`·`_cg14ConfigDisplay` 같은 C 이름). 어느 파일인지는 이 조사에서 정하지 않습니다.
+- **링크에 모자란 이름**: 302 객체가 찾는 이름 2,184 개 가운데, 어느 객체도 정의하지 않고 공통 기호도 아닌 것 217 개:
+  - 텍스트 103 개(구멍 2: 4, 3: 4, 5: 2, 6: 15, 7: 4, 9: 53, 10: 21) — 모두 M6 구멍과 멈춘 `scsi_control` 안.
+  - **자료 112 개**: 원본 `__data` 57, `__common` 54, `__bss` 1. 이 가운데 x86 의 C 객체(run `s6ln-g1a`)에서 정의를 찾은 것은 `conf.o`(`_bdevsw`·`_cdevsw`·`_nblkdev`·`_nchrdev`), `param.o`, `init_sysent.o`, `vers.o`, `vfs_conf.o`, `ioconf.o`, `tty_conf.o`, `in_proto.o`, `uipc_proto.o`, `ufs_tables.o`, `counters.o`, `i386_init.o`·`pmap.o`(공통 기호) 등입니다. **텍스트가 없는 자료 파일은 지금까지의 텍스트 장부(M5·M4)에 들지 않아 SPARC 에서 한 번도 컴파일하지 않았습니다.** (정확히는 "찾은 기록에서 컴파일한 흔적이 없음": `08_build/runs/*/run.cmd` 가운데 `sparc` 가 든 594 개에서 위 열한 파일 이름을 찾지 못함, python.) `s6ln-g1a` 는 예전 x86 링크 run 이며 이름 대응에만 씁니다. 나머지(`_v_*` 벡터 13, `_level*_spurious` 등 공통 기호, `_sparcfbs`, `_scsi_conf` 등)는 x86 에 정의가 없습니다.
+  - 절대 기호 둘(`_DVMA`·`__mh_execute_header`)은 링커나 링크 옵션이 대는 것으로 봅니다(판정은 M7).
+- **자료 절**: 객체 302 개의 크기 합(놓인 것)은 `__data` 72,399(72,154), `__TEXT,__const` 2,718(2,714), `__TEXT,__cstring` 277(0), `__bss` 9,202(9,202)이고, 원본은 각각 201,204, 23,124, 12,064, 19,192, `__common` 48,912 입니다. 놓인 것끼리 겹침은 없습니다. 남은 자료의 주인은 이 조사에서 정하지 않습니다(M6·자료 파일·보류).
+
+### 1045.2 방법(조사만; 새 조사 스크립트 `scratch/p1045/survey1045.py`, 프로젝트 도구는 고치지 않음)
+1. **기록** `09_validation/reconstruction/sparc-rest-1045-20261221.json`(두 번 만들어 바이트째 같음; 시간·경로에 기대는 값 없음):
+   - 객체마다: 이름, 해시, 절 크기, 기호로 정한 자리, `l1_sparc` 객체 판정과 까닭, 텍스트 함수 판정 수.
+   - 텍스트 덮음: 놓인 범위(겹침 검사), 구멍(범위·바이트·원본 기호 이름·§931 항목 수·M2 키 셈), 구멍의 갈래(보류 M5 / 멈춘 M4 / M6)는 미리 고정한 규칙: 놓이지 않은 객체 `kern_prot`·`ip_output` 의 기호가 있는 구멍은 보류 M5, §1021 기록의 `scsi_control_group.interval` 안의 구멍은 멈춘 M4, 나머지는 M6. 갈래마다 합이 위 셈과 같은지.
+   - ObjC 모듈마다: 차례, 이름(접두를 뗀 것), 클래스·카테고리·메서드 수, IMP 범위, 구멍 번호, 07 의 x86 후보 파일(같은 경로·같은 이름 / 비슷한 이름 / 없음; 비슷한 이름은 위 셋만 손으로 고정한 표). 구멍마다 IMP 범위 사이의 틈과 그 안의 원본 기호·M2 키.
+   - 링크에 모자란 이름 217 개: 원본 절·주소·구멍, 찾는 객체 수, x86 C 객체(`s6ln-g1a` 312 개) 가운데 정의하는 것(이름 대응일 뿐 증거 아님).
+   - 자료 절 셈(위 표).
+   - 입력 해시(원본, run 의 `run.cmd` 와 객체 302, §931·§1021·§1043 기록, `s6ln-g1a` 객체 목록 해시, M2 TSV), 쓴 프로젝트 도구 해시(`l1_sparc.py`·`l1_compare.py`·`macho_obj.py`·`sparc_reloc.py`·`objc_meta_sparc.py`).
+2. **독립 검증** `scratch/p1045/verify1045.py`(프로젝트 도구 없이; Mach-O 읽기는 `scratch/p1012/verify1012.py` 의 함수를 ast 로): 객체를 원본 기호로 스스로 놓고, 재배치 자리 밖의 텍스트 바이트가 원본과 같은지 보아 덮음·구멍·합을 다시 셉니다. `__OBJC` 의 모듈·symtab·클래스·카테고리·메서드 목록을 스스로 걸어 IMP 범위와 차례를 다시 셉니다. 기호 표를 스스로 읽어 모자란 이름 217 과 그 절을 다시 셉니다. 기록과 맞댑니다.
+3. **차례 제안**(기록과 1045.6 에 적고, 사용자 결정으로 정함). 지금 생각하는 것:
+   - (가) **자료 파일**: x86 07 의 `conf.c`·`param.c`·`init_sysent.c`·`vers.c`·`vfs_conf.c`·`ioconf.c`·`tty_conf.c`·`in_proto.c`·`uipc_proto.c`·`ufs_tables.c`·`counters.c` 등을 SPARC 로 컴파일해 원본 `__data` 와 견주는 탐침(M5 꼴, 실기는 컴파일만). SPARC 에만 있는 자료(`_v_*`·`_level*_spurious` 등)는 그다음.
+   - (나) **M6 첫 단위**: x86 글이 모두 있는 구멍 2(`driverkit/*.m`, 29,572 B) 또는 ObjC 런타임(구멍 10 의 뒤쪽).
+   - (다) 멈춘 것(`kern_prot`·`ip_output`·`scsi_control`)을 다시 엶.
+
+### 1045.3 예측
+기록과 검증기의 값이 1045.1 과 같습니다: 놓인 객체 300, 덮음 728,052 B, 구멍 11·265,892 B(보류 9,016 / 멈춘 M4 20,132 / M6 236,744), 모듈 73(메서드 있음 56, IMP 1,051), x86 후보 65·3·5, 모자란 이름 217(텍스트 103, 자료 112, 절대 2). `verify1044.py` 는 "plan 1044.1-1044.6 … D382 last" 와 "git …" 두 줄이 BAD(51/53)일 것입니다.
+
+### 1045.4 하지 않는 것
+07·도구·앞 기록 변경, 컴파일·실기·링크, 파일 경계·주인 판정, M6 글 쓰기, 커밋.
+
+### 1045.5 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 7)와 제 확인
+내 쪽 잘못: 1045.1 초안에 "메서드가 있는 모듈 57" 로 적었으나 56 입니다(메서드 없는 모듈 17; codex 전에 python 으로 고침). "한 번도 컴파일하지 않았다" 는 찾은 기록 범위를 넘는 말이라 고쳤습니다.
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| `placements_from_image` 는 남는 차이 하나만 있으면 정적 기호 하나로도 자리를 정하고, 원본 기호의 절을 따지지 않으며, 같은 주소의 중복 이름은 하나로 봄 | `l1_compare.py:467-479`(절 검사 없음), `Image.symbol` 은 값 집합이 하나일 때만 돌려줌(같은 파일 `symbol`). 원본에 두 번 나오는 이름은 0(python). 외부 텍스트 기호가 둘 미만인 객체 63 | ✅ 채택: 객체마다 자리의 근거(기호 수·`given by symbol`/추론), 원본 기호가 `__text` 에 있는지, 범위가 `__text` 안인지, 재배치 밖 비트가 모두 같은지를 기록 |
+| 구분 규칙은 이 원본에서는 되지만 모호한 경우의 결과가 따로 있어야 함; §1021 봉투 23,920 B 가운데 구멍 20,132·덮인 것 3,788 | python: 0xf00b94bc − 0xf00b374c = 23,920, 23,920 − 20,132 = 3,788 | ✅ 채택: 반열린 구간, 경계를 넘는 구멍·갈래가 섞인 구멍·기호 없는 구멍을 따로 표시; M6 는 "M6 로 남긴 몫"(주인 미정)으로 적음 |
+| 카테고리는 선언한 모듈의 symtab 에서 오므로 귀속이 맞음; IMP 최소·최대는 입구일 뿐 끝·사이 바이트·메서드 없는 모듈의 자리를 정하지 않음; 순수 C 는 모듈 항목이 없을 수 있음 | `objc_meta_sparc.py:149-193`(카테고리마다 그 모듈 이름); 클래스·카테고리 키 중복 0, 다른 모듈의 클래스에 붙은 카테고리 9(`kmDevice(KmGraphics)`, `IOEthernet(EthernetDebugger)` 등) | ✅ 채택: 모듈 번호와 정의 주소를 열쇠로 쓰고, "IMP 입구 범위" 로만 적음 |
+| `link1045.py:12` 는 SECT·COMMON 밖의 모든 것을 요청으로 셈(ABS·INDR 포함) | 그 줄 확인. 302 객체의 외부 기호 종류는 UNDF·SECT·COMMON 뿐, private extern 0(python) | ⚖️ 결과는 그대로, 고침은 채택: UNDF(값 0)·COMMON·SECT 를 따로 고르고 다른 종류가 있으면 멈춤 |
+| 원본 분류는 `n_sect` 로, 주소는 맞대기로; 열린 이름마다 미정의 항목을 가리키는 재배치가 있음 | python: 217 모두 외부 재배치가 가리킴; 원본 기호는 SECT 4,436·ABS 95 | ✅ 채택 |
+| 594 run 검색은 codex 가 확인 안 함; "한 번도" 는 과함 | 제가 돌린 검색(594 개, 맞는 것 0) | ⚖️ 문구만 채택(위). 다른 기록(보관 run 등)은 이 조사 밖 |
+| 검증기는 기록을 읽기 전에 스스로 셈해야 함; 302·300·728,052·265,892, 모듈 73·56·1,051 을 다시 얻음 | 1045.1 의 제 값과 같음 | ✅ 채택(검증기 차례). codex 의 수는 근거로 쓰지 않음 |
+| 다음 단위는 의존 근거로 고르고, x86 이름이 같다는 것만으로는 근거가 아님 | 설계 의견 | ✅ 채택: 1045.2 의 3 을 "제안 후보" 로만 둠 |
+
+방법 보탬(위 채택분): 1045.2 의 1 에 객체 자리 근거·`__text` 안 검사·재배치 밖 비트 검사, 구멍 표시(경계 넘음·섞임·기호 없음), 모듈 열쇠, 기호 종류 검사, 재배치로 가리키는지를 넣습니다.
+
+### 1045.6 결과(2026-12-21)
+- 기록 `09_validation/reconstruction/sparc-rest-1045-20261221.json`(b5e39722; `survey1045.py` 를 두 번 돌려 바이트째 같음), 독립 검증 `scratch/p1045/verify1045.py` 14/14(문서를 쓰기 전 12/14: 계획 절과 git 검사 둘), 앞 검증기 `verify1044.py` 51/53(예측한 둘).
+- 1045.1 의 수가 모두 그대로 나왔습니다: 놓인 객체 300(원본 기호와의 차이가 하나이고, 재배치 자리 밖의 비트가 모두 같음), 덮음 728,052 B(73.25 %), 구멍 11·265,892 B = 보류 M5 9,016 + 멈춘 M4 20,132 + M6 몫 236,744(§931 항목 1,604). `scsi_control` 구간을 넘는 구멍이나 갈래가 섞인 구멍은 없습니다. ObjC 모듈 73(메서드 있음 56, 메서드 1,051, 다른 모듈의 클래스에 붙은 카테고리 9), x86 후보 65·3·5, 링크에 모자란 이름 217(텍스트 103, 자료 112, 절대 2; 모두 재배치가 가리킴).
+- M6 구멍 안을 메서드 입구 범위로 나눈 틈 62 개를 기록에 적었습니다. 큰 틈은 구멍 2 끝 13,372 B(`_dev_server_init` 등, M2 키 `driverServerServer.c`·`SCSIDiskKern.m`·`SCSIGenericKern.m`), 구멍 9 끝 11,220 B(audio 서버), 구멍 10 의 7,108 B(`_sparcfbConfigDisplay`·`_cg14ConfigDisplay` 등, M2 키 없음)입니다. 메서드 없는 모듈과 모듈 항목이 없는 C 파일의 경계는 정하지 않았습니다.
+- **자료 이름 112** 를 x86 C 객체의 정의로 묶으면: `param` 6, `counters` 5, `conf` 4, `ufs_tables` 3, `vfs_conf` 3, `in_proto` 2, `tty_conf` 2, `init_sysent` 2, `ioconf` 1, `uipc_proto` 1, `vers` 1(합 30, 기계에 매이지 않는 자료 파일 열하나), `i386_init` 6·`pmap` 1(x86 기계 의존부), x86 에 정의가 없는 것 75(`_v_*` 벡터, `_level*_spurious`, `_sparcfbs` 등; 주인 미정).
+- **내 잘못**: 검증기 첫 판에 "보류 둘은 닻 기호가 없어 놓이지 않는다" 고 예측했으나, 실제로는 기호가 주는 차이가 셋·둘로 갈려 놓이지 않습니다(두 객체는 원본과 길이가 다름). 검증기의 예측만 고쳤습니다. 계획 초안의 "메서드 있는 모듈 57" 과 "한 번도 컴파일하지 않음" 도 고쳤습니다(1045.5).
+- **다음 제안(사용자 결정)**:
+  - (가, 권함) §1046: 기계에 매이지 않는 자료 파일 열하나(`conf`·`param`·`init_sysent`·`vers`·`vfs_conf`·`ioconf`·`tty_conf`·`in_proto`·`uipc_proto`·`ufs_tables`·`counters`)를 x86 07 글 그대로 SPARC 로 컴파일해 원본 `__data` 와 견주는 바이트 탐침(07 불변, 실기는 컴파일만). 먼저 이름마다 원본 자리와 크기, 자료 순서로 짐작되는 이웃을 셉니다. `conf.c`·`ioconf.c` 는 장치 표라 SPARC 꼴이 따로 있을 가능성이 큽니다.
+  - (나) M6 첫 단위: 구멍 2 의 `driverkit/*.m`(x86 같은 이름 글이 모두 있음, 29,572 B) 또는 ObjC 런타임(구멍 10 뒤쪽). ObjC 컴파일과 절대 경로 모듈 이름(§790.3 의 6, 실기의 심볼릭 링크는 사용자 작업)이 먼저 필요합니다.
+  - (다) 멈춘 것(`kern_prot`·`ip_output`·`scsi_control`)은 새 근거가 생길 때까지 그대로 둠.
