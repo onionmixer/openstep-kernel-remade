@@ -1715,3 +1715,55 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증: 독립 검증 `scratch/p1048/verify1048.py` 11/11(문서를 쓰기 전 9/11: 계획 절과 git 검사 둘), 앞 검증기 `verify1047.py` 14/16(예측한 둘: D385 마지막, git). 도구 시험 `test_m5_sparc_dfsp.py` 5·`test_m5_sparc_dfp.py` 7·`test_m5_sparc_dfadopt.py` 5 통과.
 - **내 잘못**: 검증기 첫 판의 `conf` 글 검사가 줄 집합으로 견주면서 다른 항목에도 남는 줄(`nodev, nodev, nodev`)을 "지워진 줄"로 기대해 BAD 가 났습니다. 기대값만 고쳤습니다.
 - **다음 제안(사용자 결정)**: §1049 반영 — 07 에 SPARC 덮어쓰기 셋(`v183.34/sparc/src/conf/vers.c`, `…/bsd/kern/init_sysent.c`, `…/bsd/vfs/vfs_conf.c`)과 새 파일 `…/bsd/dev/sparc/conf.c` 를 넣고(`stage_sparc.py` 에 더함, `init_sysent`·`vfs_conf` 는 07 본 파일의 NeXTMach 고지를 그대로 둠, `PROVENANCE.tsv`·`MODIFICATIONS.md` 기록), 실행 = `m3p1047-cc` 의 줄 + 넷. 그러면 M5 자료 파일 열하나가 모두 끝납니다.
+
+## 1049. M5-SPARC-DATA-4 — D387: §1048 의 SPARC 꼴 넷을 07 에 반영(코딩 전 계획, 2026-12-21; 실기는 컴파일만)
+
+### 1049.1 사실(python; `scratch/p1049/facts1049.py` → `_facts.out`)
+- §1048 p01 글 넷(SHA-256): `conf/vers.c` 796001f9…, `bsd/kern/init_sysent.c` 48eca40a…, `bsd/vfs/vfs_conf.c` c2dcedf7…, `bsd/dev/sparc/conf.c` b4c1e69e…; 넷 모두 supported(기록 9b7fbd3c).
+- 07 에 이 이름의 SPARC·common 덮어쓰기는 없습니다(07 본 파일 `src/conf/vers.c`·`src/bsd/kern/init_sysent.c`·`src/bsd/vfs/vfs_conf.c` 를 SPARC 에서 가림). `bsd/dev/sparc/conf.c` 는 새 파일입니다(x86 `bsd/dev/i386/conf.c` 는 SPARC 에서 컴파일하지 않음).
+- `m3p1047-cc` 309 객체 + 넷: 두 번 정의된 이름 없음, 넷이 정의하는 외부 이름 12 개는 309 와 겹치지 않음. 부르지만 정의 없는 이름 197 → 202(공통 기호를 정의로 침; 빠짐 10 = `_sysent`·`_bdevsw` 등, 새로 15 = `conf` 가 부르는 `_km*` 5·`_sd*` 7·`_sg*` 3; 아직 정의가 없는 이름이며 어느 M6 파일 몫인지는 확인하지 않음), 공통 기호 제외 셈 351 → 357. 함께 있는 공통 기호 13 개는 크기가 같음.
+
+### 1049.2 07 에 넣는 것(§1044 의 꼴)
+1. 파일 넷(§1048 p01 글 그대로, 바이트째): `07_kernel/v183.34/sparc/src/conf/vers.c`, `…/sparc/src/bsd/kern/init_sysent.c`, `…/sparc/src/bsd/vfs/vfs_conf.c`(07 본 파일의 글과 고지를 그대로 두고 `plan 1048 (SPARC)` 표시가 붙은 SPARC 갈래와 선언을 더한 덮어쓰기), `…/sparc/src/bsd/dev/sparc/conf.c`(새 SPARC 파일). 표시 줄의 계획 번호는 꼴을 찾은 §1048 그대로 둡니다.
+2. `07_kernel/PROVENANCE.tsv` 4 행(표 `plan 1049 (D387)`): `init_sysent` 는 07 본 파일 행과 같은 `nextmach+darwin01`(CMU·Apple APSL·UC 고지는 파일 안), `vfs_conf` 는 `nextmach`(이력과 출처 줄은 파일 안), `vers`·`conf` 는 authored(D024; `vers` 는 newvers 꼴의 SPARC 생성 결과를 원본 바이트로 재구성, `conf` 는 프로젝트가 쓴 x86 07 파일에서 만듦, 다른 참고 글 없음). 표시 줄의 번호를 1048 로 둔 것(계획 977 처럼 시험 글을 바이트째 둠; 계획 921 은 번호를 바꿨음)을 MODIFICATIONS 에 적음. `07_kernel/MODIFICATIONS.md` 4 행. `07_kernel/v183.34/README.md` 46 행 끝에 한 문장. 근거 노트 `06_reconstruction/evidence/sparc-datafiles.md`(§1046–§1049 요약; `int indir();` 와 `void indir()` 의 어긋남, `conf` 가 부르는 정의 없는 이름 15 를 적음). 새 행에는 `plan 1044 (D382)` 표를 쓰지 않음(§1044 검사가 그 수를 셈).
+
+### 1049.3 도구
+1. `10_tools/reconstruction/stage_sparc.py --plan 1049`: `SPARC_C` 에 넷(1049), `PS1049`(글 해시 고정), `STAGE_1044`(+ 매니페스트 해시), `precheck_1049`(스테이지 = `m3p1044-stage` 의 경로 + `conf.c`; 내용이 다른 것은 바꾼 셋뿐; 넷이 고정 해시이고 SPARC 덮어쓰기에서 옴; `init_sysent`·`vfs_conf` 는 `m5_sparc_dfsp.make(07 본 파일)` 과 같음), 관문에 `sparc1044`(되돌린 나무에서 `--plan 1044` 스테이지를 다시 만들어 `m3p1044-stage` 매니페스트와 견줌). `PLAN < 1049` 의 동작은 바꾸지 않습니다.
+2. 새 `pre1049_tree.py` + `pre1049.json`(§1044 의 `pre1044_tree.py` 꼴: 넷과 그 행·문장을 빼고 세 문서의 이전 해시를 확인).
+3. 새 반영 도구 `m5_sparc_dfsadopt.py`(+시험; 이름 비어 있음 확인): `cmd` = 실행 `m3p1049-cc` = `m3p1047-cc` 의 줄(접두 `V1047__` → `V1049__`) + §1048 p01 의 8 줄(출력 `P1048p01__<u>.o` → `V1049__L2_<x86 번호>__<u>.o`; `conf` 는 395). `compare` 의 받아들임 조건: 스테이지 955 파일·매니페스트·precheck; 관문 99 = §1044 관문 이름 98 + `sparc1044`, 모두 참; 도구 지문이 실행 앞뒤와 §1018 과 같음; §1047·§1048 기록의 SHA-256 전체 고정; 실행 무결성(RUN 624·EXPECT 313, 차례); 앞 309 객체와 기록이 `m3p1047-cc` 와 파일째 같음; 넷이 p01 객체·기록과 파일째 같고 `m5_sparc_dfp.judge` + 크기로 다시 supported; 두 번 정의 없음; 정의 없는 이름 197 → 202·351 → 357(목록 고정); 함께 있는 공통 기호의 크기가 같음; `__bss` 가 있는 객체 집합이 39 개 그대로(이름까지); 07 의 넷이 p01 글과 같고, 07 본 파일·다른 덮어쓰기는 그대로; 문서 행이 정해진 것과 같음.
+4. 장부: M4 871 그대로, M5 자료 파일 OBJECT_MATCH 11, 남음 0.
+
+### 1049.4 회귀와 검증
+1. 되돌린 나무 `scratch/p1049/tree1049`(`pre1049_tree.py`): 그 07 이 HEAD `576c18b2f` 의 07 과 파일째 같은지(+ 로컬 `reboot.h`) 확인. 그 안에서 §1044 반영 비교(도구 해시는 `stage_sparc.py` 만 달라야 함)와 앞 회귀(§1044 의 `jobs1.sh` 묶음: 1041·1037·1035·1032·1030 비교, recheck, regress 115 + 9)를 다시 만들어 돌림. 지금 트리에서 §1047 반영 비교를 다시 돌려 기록과 같은지(§1046·§1048 시험 비교는 07 문서를 읽지 않으므로 지금 트리에서 다시 돌려 기록과 도구 칸 밖이 같은지만 봄).
+2. 도구 시험: `stage_sparc` 의 1049 precheck(지금 트리)와 1044 precheck(되돌린 나무), 지금 트리에서 `--plan 1044` 스테이지 매니페스트가 `m3p1044-stage` 와 같은지, M4 도구 10, M5 자료 도구 4. 되돌린 나무 시험(`scratch/p1044/tests.sh` 의 꼴).
+3. 독립 검증 `scratch/p1049/verify1049.py` + 앞 검증기 `verify1048.py`(예측한 BAD: 07 덮어쓰기 없음 검사, D386 마지막, git → 8/11).
+
+### 1049.5 예측
+- 616 + 8 = 624 명령 상태 0, 앞 309 와 넷이 파일째 같고 받아들여짐. 회귀는 모두 같음.
+
+### 1049.6 하지 않는 것
+- `init_sysent.c`·`vfs_conf.c` 의 고지와 글은 07 본 파일 그대로(표시 줄만 더함). M6 의 `km`·`sd`·`sg` 함수는 다루지 않습니다. 링크·부팅은 하지 않습니다.
+
+### 1049.7 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 6)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| `SPARC_C` 에 `src/…` 와 첫 계획 1049 로 넣으면 `overlay_kind` 가 그 전에는 건너뛰고 `cmd_stage` 가 바꾸거나 더함; PLAN 목록·시험 스테이지·precheck 고르기·관문·머리글을 고칠 것 | `stage_sparc.py` 2546 행 `overlay_kind`(이 세션에서 본문을 읽음: `rel in SPARC_C` 이고 `plan < SPARC_C[rel]` 이면 skip), 2580 행 `cmd_stage`(있으면 replaced, 없으면 added) | ✅ 채택 |
+| §1044 비교는 도구 해시가 달라짐(`stage_sparc.py`); 새 행에 1044 표를 쓰지 말 것 | `m4_sparc_bcadopt.py` 의 `provenance_ok`(표 수를 셈)·`readme_ok`(61 줄, 46 행 앞부분) 본문을 이 세션에서 읽음 | ✅ 채택 |
+| §1046–§1048 비교는 지금 트리에서 돌려도 됨(07 문서를 읽지 않음) | `m5_sparc_dfadopt.py`(일곱의 덮어쓰기만 봄)·`m5_sparc_dfp.py`·`m5_sparc_dfsp.py` 는 제가 이번 세션에 쓴 도구로, 문서를 읽지 않음 | ✅ 채택 |
+| 표시 번호: 계획 921 은 번호를 바꿨고(`ka_number_back`), 계획 977 은 시험 글을 바이트째 둠 | `stage_sparc.py` 의 `precheck_921`(이 세션에서 읽음: plan number set back), `MODIFICATIONS.md` 899–900 행 "the plan 976 p01 text byte for byte" | ✅ 사실: 1048 로 두고 기록 |
+| `init_sysent` 출처는 `nextmach+darwin01`(APSL 포함), `vfs_conf` 는 `nextmach` | `PROVENANCE.tsv` 1029·1032 행; 07 `init_sysent.c` 3·32–38·61 행(CMU·Apple APSL·UC) | ✅ 채택(문장 고침) |
+| 이름 수 197 − 10 + 15 = 202, 351 − 9 + 15 = 357; 차이는 `_rootfs` | `_facts.out`(이 세션의 출력) | ✅ 사실 |
+| 15 이름의 M6 몫은 확인하지 않았음 | 사실(제가 셈하지 않음) | ✅ 채택(문장 고침) |
+| 합계: 관문 99, 스테이지 955, RUN 624, EXPECT 313; 관문 이름 집합·도구 지문·기록 해시·공통 기호 크기·`__bss` 집합을 판정에 넣을 것 | python 이 아닌 셈은 하지 않음: 954 + 1, 616 + 8, 309 + 4 는 아래 도구가 다시 셈 | ✅ 채택(1049.3) |
+| 근거 노트에 `indir` 어긋남을 남길 것 | §1048 기록의 limits 문장 | ✅ 채택 |
+
+### 1049.8 결과(2026-12-21) — **받아들임: M5 자료 파일 11/11 OBJECT_MATCH(남음 0), M4 장부 871 그대로**
+- 07: SPARC 덮어쓰기 셋 `sparc/src/conf/vers.c`(796001f9), `sparc/src/bsd/kern/init_sysent.c`(48eca40a), `sparc/src/bsd/vfs/vfs_conf.c`(c2dcedf7)와 새 파일 `sparc/src/bsd/dev/sparc/conf.c`(b4c1e69e) = §1048 p01 글 바이트째. PROVENANCE 1,413 줄·MODIFICATIONS 974 줄(각 4 행 더함), README 46 행에 한 문장, 근거 노트 `06_reconstruction/evidence/sparc-datafiles.md`.
+- 스테이지 `m3p1049-stage` 955 파일·replaced 76·added 73·사전 검사 16/16(= §1048 p01 시험 스테이지와 파일째 같음), 관문 99 모두 참(`sparc1044`: 되돌린 나무의 `--plan 1044` 스테이지 = `m3p1044-stage`).
+- 실행 `m3p1049-cc`: RUN 624·EXPECT 313, 상태 모두 0, 오류 출력 없음, 도구 지문 앞뒤 = §1018. 기록 `09_validation/reconstruction/m5-sparc-datafiles-forms-adopt-20261221.json`(80159a00; `compare` 두 번 바이트째 같음): 앞 309 객체와 로그는 `m3p1047-cc` 와, 넷은 §1048 p01 객체·로그와 파일째 같고 다시 supported(크기 116·1,476·184·2,476). 두 번 정의 없음, 정의 없는 이름 197 → 202·351 → 357(목록 그대로), 공통 기호 크기 같음, `__bss` 객체 39 그대로, 문서 검사 참.
+- 회귀(되돌린 나무 `scratch/p1049/tree1049` 와 그 안의 여덟 나무; 07 이 §1044 때의 나무와 파일째 같음): 124(115 + §1030·1032·1035·1037·1041·1044 반영 비교와 recheck 넷) 모두 기록과 같음(도구 해시는 `stage_sparc.py` 만 다름), 지금 트리의 §1046·§1047·§1048 비교 셋도 도구 칸까지 기록과 같음. 시험 출력 30 개 모두 통과(새 도구 6).
+- 독립 검증 `scratch/p1049/verify1049.py` 23/23(첫 실행 22/23: 아래 (3)), 앞 검증기 `verify1048.py` 8/11(예측한 셋만 BAD: "07 덮어쓰기에 넷 없음", D386 마지막, git).
+- **내 잘못과 고침**: (1) 계획 1049.1 에 15 이름을 "모두 M6 ObjC 몫" 이라 적었으나 확인하지 않은 말이었습니다(codex 지적, 고침). (2) §1044 의 `stage_tests.py` 를 베끼면서 건너뛸 시험 수 6 을 7 로 고치지 않아 첫 시험 실행에서 그 파일 하나가 단정으로 멈췄습니다. 수만 고쳐 다시 돌렸고 101 시험 통과. (3) 검증기 첫 판이 "모든 stderr 가 빔" 을 기대했으나 앞 309 객체 가운데 58 개 명령은 `m3p1047-cc` 때와 같은 경고를 냅니다(바이트째 같음). 기대값을 "앞 309 는 `m3p1047-cc` 와 같고 넷은 빔" 으로 고쳤습니다.
+- **정해지지 않은 것**: 표시 꼴, `int indir();` 선언, `conf.c` 의 자리·이름, `cdevsw[14]` 일곱 개 꼴(바이트로 정하지 않음, §1048). 링크·부팅은 하지 않았습니다.
+- **다음 제안(사용자 결정)**: SPARC 의 남은 일은 M6(ObjC, 236,744 B)와 멈춘 `scsi_control`·`kern_prot`·`ip_output` 입니다. §1050 = M6 을 시작하기 전의 읽기 전용 조사(ObjC 파일 목록과 크기, 컴파일러 `cc1obj` 확인, 첫 단위 후보)를 제안합니다.
