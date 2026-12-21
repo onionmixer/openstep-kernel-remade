@@ -1869,3 +1869,59 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증: 독립 검증 `scratch/p1051/verify1051.py`(프로젝트 도구 없이 Mach-O·재배치를 스스로 읽어 객체마다 재배치 49·76·51 개를 다시 셈) 14/14(문서 전 12/14: 계획 절과 git, 예측대로). 망가뜨린 사본 둘(메서드 바이트, 메타클래스 이름 칸)은 그 검증이 잡음(임시 폴더는 지움). 앞 검증기 `verify1050.py` 예측 10/12(“D388 last” 가 든 계획 검사와 git).
 - **내 잘못**: (1) 실기 실행 스크립트를 처음 부를 때 스테이지 이름(`ST`)을 빠뜨려 "NO STAGE" 로 멈췄습니다(실행 전에 멈춰 실행 번호는 쓰이지 않음). (2) `verify1051` 의 시험 검사가 "파일 끝이 OK" 를 요구해, 표준 출력이 뒤에 붙은 `_t_lkp.out` 에서 BAD 가 났습니다(시험은 통과; 검사를 "Ran N tests 다음 줄 OK, FAILED 없음" 으로 고침). (3) `test_m6_sparc_lkp` 에 자기 자신과 견주는 뜻 없는 단언을 한 줄 썼다가 돌리기 전에 지웠습니다. (4) `m4_sparc_ntadopt.integrity` 가 `RUN` 줄만 세어 `RUNIN` 실행에 맞지 않는 것을 쓰기 전에 보고, 같은 검사를 `RUNIN` 도 세도록 새 도구 안에 두었습니다.
 - **다음 제안(사용자 결정)**: §1052 = 셋을 SPARC 빌드에 넣기(07 글은 x86 것 그대로라 07 의 글은 바꾸지 않고, `stage_sparc` 와 SPARC 컴파일 줄에 `RUNIN src/src/driverkit/libDriver` 꼴을 더함). 바이트가 최적화 수준을 가르지 못하므로 `-O2`(SPARC 커널 규칙 D183)와 `-O3`(x86 libDriver 꼴) 가운데 고르는 것은 사용자 결정입니다.
+
+## 1052. SPARC-M6-2 — D390: §1051 의 락 셋을 SPARC 빌드에 넣기(`-O2`; 코딩 전 계획, 2026-12-21; 07 불변, 실기는 컴파일만)
+
+### 1052.1 사실(python; `scratch/p1052/facts1052.py` → `_facts.out`)
+- 07 의 `src/driverkit/libDriver/Kernel/NXSpinLock.m`(2803b299…)·`NXConditionLock.m`(14c148b6…)·`NXLock.m`(cb6a86ff…)는 x86 글 그대로이고, §1051 에서 그대로 SPARC 로 컴파일해 OBJECT_MATCH 였습니다(기록 95600a84). 07 의 `common`·`sparc` 덮어쓰기에 이 경로는 없습니다.
+- SPARC 스테이지는 `BASE`(x86 G1X 묶음 스테이지 `m3p809-stage`) 위에 07 의 `common`·`sparc` 덮어쓰기를 얹어 만듭니다(`stage_sparc.cmd_stage`, `overlay_kind`). 07 본 트리의 파일을 더할 길은 없고, `m3p1049-stage`(955 파일, 매니페스트 376445e3…)의 libDriver 글은 `.c` 셋뿐입니다.
+- 지금의 SPARC 실행 `m3p1049-cc`(명령 파일 76040b75…): RUN 624·RUNIN 0·EXPECT 313. x86 L2 번호(`06_reconstruction/sparc-text-objects.tsv`)는 `NXSpinLock` 212·`NXConditionLock` 213·`NXLock` 214.
+- 313 객체 + §1051 의 `-O2` 객체 셋: 두 번 정의된 이름 없음; 셋이 정의하는 밖 이름은 `.objc_class_name_<이름>` 셋(절대 기호)뿐이고 313 과 겹치지 않음; 정의 없는 이름 202 → 206(공통 기호를 정의로 침), 357 → 361(치지 않음), 빠지는 이름 없음, 새 이름 넷 `.objc_class_name_Object`·`.objc_class_name_Protocol`·`_objc_msgSend`·`_objc_msgSendSuper`(M6 의 ObjC 실행 환경 몫으로 보이나 확인은 하지 않음); 셋에 공통 기호·`__bss` 없음, `__bss` 객체 39 그대로; 313 가운데 셋의 이름을 부르는 객체 없음.
+- §1051 객체에는 실행 경로가 들어 있지 않습니다(디버그 기호의 원천 이름은 `Kernel/<이름>.m`). 실행 번호가 들어가는 것은 `-M` 출력(`-I@R/…` 의 절대 경로)뿐입니다. **(틀림 — 1052.7 의 내 잘못 (1): `NXSpinLock` 3·`NXConditionLock` 5 개의 디버그 기호 이름에 `@R/src/src/mach/sparc/simple_lock.h` 의 절대 경로가 들어 있음)**
+- 관문 묶음(§1049): 약 1.5 분, 약 1 GB(`08_build/artifacts/m3p1049/gates`). `/mnt/USERS` 여유 4.5 GB.
+
+### 1052.2 도구
+1. `10_tools/reconstruction/stage_sparc.py --plan 1052`:
+   - 새 표 `MAIN_07 = {경로: 첫 계획}`: 07 본 트리 파일을 SPARC 스테이지에 더함(`07_kernel/<경로>` 를 바이트째 복사; 첫 계획으로 먼저 거르고, 그 경로가 스테이지에 없어야 하고 `common`·`sparc` 덮어쓰기 뿌리에도(건너뛸 파일이라도) 없어야 함; 디스크·매니페스트 대조 전에 넣고 added 로 셈 — added 는 x86 BASE 에 대한 누적이라 73 → 76, replaced 76 그대로). 첫 항목 셋(1052). `PLAN < 1052` 의 동작은 바꾸지 않음.
+   - `PS1052`(세 글 해시 고정), `STAGE_1049`(+ 매니페스트 해시), `precheck_1052`(스테이지 = `m3p1049-stage` 의 경로 + 셋; 다른 파일 내용은 모두 같음(경로 집합과 물려받은 항목은 단언); 파일마다 더해짐·고정 해시·출처 `07_kernel/<경로>` 이고 07 본 파일과 바이트째 같음·덮어쓰기 없음의 네 항목 → 12 항목), 고르기 줄 `ts`·`pre`, PLAN 목록, 머리글.
+   - 관문 `sparc1049`: 지금 트리에서 `--plan 1049` 스테이지를 다시 만들어 `m3p1049-stage` 매니페스트와 견줌(07 이 §1049 뒤로 바뀌지 않았으므로 되돌린 나무가 필요 없음). 다른 관문보다 먼저(되돌린 나무로 옮기기 전에, 작업 폴더는 처음 cwd 기준 절대 경로로, 스테이지는 하위 프로세스로) 돌림. 관문 100 = §1049 의 99 + `sparc1049`.
+   - 시험 `test_precheck_1052`(`test_precheck_1049` 꼴; 한 바이트 바꿈·출처·빠짐·다른 파일·더 있는 파일·빠진 파일·고정 매니페스트를 거절).
+2. 새 반영 도구 `m6_sparc_lkadopt.py`(+시험; 이름 비어 있음 확인):
+   - `cmd`: 실행 `m3p1052-cc` = `m3p1049-cc` 의 RUN 624 줄(출력 접두 `V1049__` → `V1052__` 만) + §1051 `m6p1051-sparc-p01.cmd` 의 `-O2` `RUNIN` 6 줄(출력 `P1051p01__<u>_O2.o` → `V1052__L2_<212·213·214>__<u>.o` 만). EXPECT 316. 스테이지 `m3p1052-stage`.
+   - `compare RECORD` 의 받아들임 조건(모두): 세 07 글이 고정 해시이고 `PS1052`·`MAIN_07` 과 맞고 덮어쓰기 없음; §1051 기록·두 명령 파일(`m3p1049-cc.cmd`·`m6p1051-sparc-p01.cmd`)·원본 SPARC 커널이 고정(SHA-256 전체)이고 여섯 모두 supported; 도구 지문이 실행 앞뒤와 §1018 과 같음; 스테이지 매니페스트(958 파일·replaced 76·added 76·precheck 12 모두 참, 시험 스테이지 `m3p1049-stage` 고정)와 그 내용이 §1051 시험 스테이지 `m6p1051-p01-stage` 와 파일째 같음; 관문 100 = §1049 관문 이름 + `sparc1049`, 모두 참; 실행 무결성(RUNIN 도 셈; 명령 630·EXPECT 316, 상태 줄이 00…629 차례 그대로); 앞 313 객체와 로그가 `m3p1049-cc` 와 파일째 같음; 셋의 객체가 §1051 `-O2` 객체와 파일째 같고(기록의 해시), 오류 출력은 비고, `-M` 출력은 실행 폴더 접두 전체를 바꾸면 §1051 과 같고 대상 이름·첫 원천 이름이 맞고 그 머리가 모두 스테이지 안에 있음; 셋이 `objc_sparc_place.compare` 로 다시 OBJECT_MATCH, 모듈 이름이 원본과 같음; 두 번 정의 없음, 정의 없는 이름 202 → 206·357 → 361(새 넷, 빠짐 없음, 목록 고정), 셋에 공통 기호 없음; `__bss` 객체 39 가 이름까지 그대로; 07 문서(PROVENANCE·MODIFICATIONS·README)가 §1049 기록의 해시와 같음.
+   - 장부: M4 871·M5 그대로. 새 무리 "M6 ObjC 모듈": 73 가운데 OBJECT_MATCH 3(`Kernel/NXSpinLock.m`·`Kernel/NXConditionLock.m`·`Kernel/NXLock.m`), 남음 70.
+3. 실기 실행 `m3p1052-cc`(스크립트 `scratch/p1052/run1052.sh` = §1051 꼴, `ST=08_build/runs/tools/m3p1052-stage`, 지문 `08_build/artifacts/m6p1052/full-tools-*.txt`), 기록 `09_validation/reconstruction/m6-sparc-locks-adopt-1052-20261221.json`(`compare` 두 번, 바이트째 같음).
+
+### 1052.3 회귀와 검증
+1. 07 이 바뀌지 않으므로 앞 기록의 대상(07 글·문서)은 그대로입니다. 바뀌는 것은 `stage_sparc.py` 하나이므로: (가) 관문 100(앞 계획들의 스테이지를 새 `stage_sparc.py` 로 다시 만들어 견줌)이 모두 참, (나) 지금 트리에서 §1049 반영 비교(`m5_sparc_dfsadopt.py compare`)를 다시 돌려 기록(80159a00)과 도구 칸의 `stage_sparc.py` 해시 밖이 같음, (다) `test_stage_sparc.py` 전부와 새 도구 시험·§1051 도구 시험. **(고침 — 1052.7 의 내 잘못 (2): 옛 시험은 지금 트리에서 통과할 수 없으므로 §1049 꼴의 되돌린 나무에서 돌림)**
+2. 독립 검증 `scratch/p1052/verify1052.py`(프로젝트 도구 없이; 객체 파일·이름·스테이지 파일을 스스로 셈) + 앞 검증기 `verify1051.py`(예측한 BAD: 계획 검사 줄(D389 마지막이 아님), git → 12/14).
+
+### 1052.4 예측
+- 630 명령 상태 0, 앞 313 과 셋이 파일째 같고 받아들여짐. 관문 100 모두 참. §1049 비교 다시 돌림은 `stage_sparc.py` 해시만 다름.
+
+### 1052.5 하지 않는 것
+07 글·문서 변경(셋은 이미 07 본 트리의 x86 파일), 절대 경로 모듈·실기 링크, 다른 ObjC 모듈, 링크·부팅, 커밋. 최적화 수준은 바이트가 가르지 못하므로 사용자 결정(D390)으로 `-O2` 를 씁니다.
+
+### 1052.6 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| `MAIN_07` 복사는 덮어쓰기 고리 뒤면 안전; 첫 계획으로 먼저 거르고, 덮어쓰기 뿌리에 있으면(건너뛸 것이라도) 거절; added 는 BASE 누적이라 73 → 76 | `stage_sparc.py` 2595–2625 행 `cmd_stage`(이 세션에서 읽음: 덮어쓰기 고리 뒤에 디스크·매니페스트 대조), `m5_sparc_dfsadopt.py` 41 행 `STAGE_N = (955, 76, 73, 16)` | ✅ 채택(1052.2) |
+| 07 은 §1049 도구 커밋 `613164778` 뒤로 바뀌지 않음; 관문 99 + `sparc1049` = 100; 새 관문은 첫 chdir 전에 | `git diff 613164778 HEAD -- 07_kernel` 0 줄; `08_build/artifacts/m3p1049/gates/gates.json` plan 1049·99 개·모두 참; `cmd_gates` 4313–4321 행(1049 블록이 먼저 chdir) | ✅ 채택 |
+| `RUN`·`RUNIN` 은 한 목록에 차례대로 들고 로그·상태 번호를 함께 씀 → 새 줄은 624–629 | `kr_run.py` 108–128 행(`runs.append(['RUNIN', d] + words[2:])`), 246–252 행(`n = '%02d' % i`, 같은 상태 파일) | ✅ 채택(상태 줄 차례 검사) |
+| `NT.runs_of` 는 `RUNIN` 을 빼므로 §1051 꼴 무결성을 쓸 것; `-M` 은 실행 폴더 접두 전체를 바꿔 견줄 것 | §1051 에서 같은 것을 보고 `m6_sparc_lkp.integrity` 를 둠(이 세션); `_log/00.out` 의 접두 `/ndrv/openstep-kernel-remade/08_build/runs/m6p1051-sparc-p01/src/`(이 세션에서 봄) | ✅ 채택 |
+| 회귀는 관문·§1049 비교·시험이면 충분; §1051 기록의 도구 칸에는 `stage_sparc.py` 가 없음 | §1051 `compare` 의 `tools` 목록(이 세션에서 씀: `stage_sparc.py` 없음) | ✅ 사실 |
+| 수(958·76·76·630·316·70)가 맞음; `__bss` 는 이름까지, 두 명령 파일·원본 고정, 스테이지 지도를 §1051 시험 스테이지와 견줄 것 | 수는 아래 도구가 python 으로 다시 셈; 지도 견줌은 1052.2 에 이미 있고 고정 항목을 더함 | ✅ 채택 |
+| `verify1051` 12/14 예측 | 계획 검사(D389 마지막)·git 둘이 BAD 가 됨(검증기 본문을 이 세션에서 씀) | ✅ 사실 |
+
+### 1052.7 결과(2026-12-21)
+- 스테이지 `m3p1052-stage`(`stage_sparc.py --plan 1052`): 958 파일·replaced 76·added 76·precheck 12/12 모두 참, 매니페스트 112116c6; 내용이 §1051 시험 스테이지 `m6p1051-p01-stage` 와 파일째 같음. `stage_sparc.py` abe5086e·`test_stage_sparc.py` e1f4ae04(HEAD 에 견주어 바뀐 줄은 `ts`·`pre` 고르기 줄과 PLAN 목록 셋뿐, 나머지는 더한 줄).
+- 관문 `08_build/artifacts/m3p1052/gates`(약 51 초, 약 1 GB; gates.json 26d427ec): 100 모두 참 = §1049 의 99 + `sparc1049`(지금 트리에서 다시 만든 `--plan 1049` 스테이지 955 파일, 매니페스트가 `m3p1049-stage` 와 파일째 같음). §1049 관문과 값이 다른 것은 `g1` 의 `stage` 칸(그 관문이 만드는 스테이지 이름 `m3p1049-g1x-stage` → `m3p1052-g1x-stage`)뿐.
+- 실행 `m3p1052-cc`(명령 파일 5e32a2c4 = RUN 624 + RUNIN 6, EXPECT 316; `m6_sparc_lkadopt.py cmd`): 630 명령 모두 상태 0, 지문 앞 = 뒤 = §1018 기준.
+- 기록 `09_validation/reconstruction/m6-sparc-locks-adopt-1052-20261221.json`(2e6c81e3; `compare` 를 두 번(a3·a4) 돌려 바이트째 같음) **받아들임**: 앞 313 객체와 로그가 `m3p1049-cc` 와 파일째 같음; 셋이 `objc_sparc_place.compare` 로 OBJECT_MATCH(메서드 4·8·4 모두 MATCH, 모듈 이름 `Kernel/<이름>.m`), 머리 34·40·34 모두 스테이지 안, `-M` 출력은 실행 폴더 접두를 바꾸면 §1051 과 같음, 오류 출력 빈 것; 셋의 객체(a1f2f69b·71fbb746·433f595e)는 §1051 `-O2` 객체와 머리·절(바이트·재배치)·기호 칸 모두 같고, 다른 것은 디버그 기호 이름 속 실행 폴더(3·5·0 개)뿐(`NXLock` 은 파일째 같음); 두 번 정의 없음, 정의 없는 이름 202 → 206·357 → 361(새 넷 그대로, 빠짐 없음); `__bss` 객체 39 이름까지 그대로; 07 문서가 §1049 기록 해시와 같음.
+- 장부: M4 871(OM 735 + CBI 136)·M5 그대로. **M6 ObjC 모듈: 73 가운데 OBJECT_MATCH 3(`Kernel/NXSpinLock.m`·`Kernel/NXConditionLock.m`·`Kernel/NXLock.m`), 남음 70.** 07 불변.
+- 도구: 새 `m6_sparc_lkadopt.py`(092f579b) + `test_m6_sparc_lkadopt.py`(2c4aed5b, 시험 5 OK). 앞 도구는 HEAD 와 같음.
+- 회귀: (가) 관문 100 모두 참; (나) 지금 트리에서 §1049 반영 비교 `m5_sparc_dfsadopt.py compare` 를 다시 돌려 기록(80159a00)과 견줌 → 다른 칸은 `tools` 의 `stage_sparc.py` 해시 하나뿐(예측대로); (다) 되돌린 나무 아홉(`scratch/p1052/make_trees.sh`; 07 은 §1049 의 같은 나무와 파일째 같음)에서 시험 출력 34 개 모두 OK(`scratch/p1052/tests.sh` → `_tests.out`; 나무 1020 의 `test_stage_sparc` 101(앞 계획 precheck 여덟을 뺌), 각 계획 나무의 precheck 시험 1030·1032·1035·1037·1041·1044·1049·1052, M4·M5 도구 시험, §1051 도구 시험 둘, 새 도구 시험).
+- 검증: 독립 검증 `scratch/p1052/verify1052.py`(프로젝트 도구 없이; Mach-O 는 `verify1051` 의 MO 를 ast 로 가져와 날 nlist 까지 견줌, 이름은 316 객체를 스스로 셈) 문서 전 13/15(계획 절과 git, 예측대로) → 문서 뒤 15/15 예측. 앞 검증기 `verify1051.py` 예측 12/14(계획 검사(D389 마지막 아님)와 git).
+- **내 잘못**: (1) 1052.1 의 "§1051 객체에는 실행 경로가 없다" 는 틀렸습니다. `src/mach/sparc/simple_lock.h` 를 `-I@R/…` 절대 경로로 찾아 그 디버그 기호 이름에 실행 폴더가 들어갑니다(`NXSpinLock` 3·`NXConditionLock` 5·`NXLock` 0 개). 그래서 첫 `compare`(a1·a2, 기록 아님)는 "§1051 객체와 파일째 같음" 조건에서 둘이 떨어져 받아들이지 않았고, 그 조건을 "머리·절·모든 기호 칸이 같고 기호 이름 속 실행 폴더만 다름(그 수도 같음)" 으로 고쳤습니다(고치기 전 도구는 `scratch/p1052/m6_sparc_lkadopt.py.v1`). 절 바이트는 처음부터 같았습니다. (2) 1052.3 (다) 에 "`test_stage_sparc.py` 전부를 지금 트리에서" 라고 썼으나, 옛 시험 15 개는 07 이 뒤에 바뀌어(§1020 주의문 등) 지금 트리에서는 통과할 수 없습니다(그 출력은 `_t_stage-livetree-wrongmethod.out` 으로 남김). §1049 꼴의 되돌린 나무에서 돌렸습니다. (3) 디스크 여유가 4.5 GB → 2.9 GB 로 줄었습니다(관문 약 1 GB, 되돌린 나무 약 230 MB).
+- **다음 제안(사용자 결정)**: M6 의 다음 묶음을 고르는 읽기 전용 조사(남은 상대 이름 ObjC 모듈 47 = x86 짝 있음 44 + 없음 3; 짝 있는 것부터), 또는 절대 경로 이름 모듈 23 을 위한 실기 링크(사용자 작업). 오래된 관문 폴더 `m3p1041`·`m3p1044`(각 약 1 GB) 정리는 사용자 확인 뒤에.
