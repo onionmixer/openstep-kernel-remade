@@ -1767,3 +1767,47 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - **내 잘못과 고침**: (1) 계획 1049.1 에 15 이름을 "모두 M6 ObjC 몫" 이라 적었으나 확인하지 않은 말이었습니다(codex 지적, 고침). (2) §1044 의 `stage_tests.py` 를 베끼면서 건너뛸 시험 수 6 을 7 로 고치지 않아 첫 시험 실행에서 그 파일 하나가 단정으로 멈췄습니다. 수만 고쳐 다시 돌렸고 101 시험 통과. (3) 검증기 첫 판이 "모든 stderr 가 빔" 을 기대했으나 앞 309 객체 가운데 58 개 명령은 `m3p1047-cc` 때와 같은 경고를 냅니다(바이트째 같음). 기대값을 "앞 309 는 `m3p1047-cc` 와 같고 넷은 빔" 으로 고쳤습니다.
 - **정해지지 않은 것**: 표시 꼴, `int indir();` 선언, `conf.c` 의 자리·이름, `cdevsw[14]` 일곱 개 꼴(바이트로 정하지 않음, §1048). 링크·부팅은 하지 않았습니다.
 - **다음 제안(사용자 결정)**: SPARC 의 남은 일은 M6(ObjC, 236,744 B)와 멈춘 `scsi_control`·`kern_prot`·`ip_output` 입니다. §1050 = M6 을 시작하기 전의 읽기 전용 조사(ObjC 파일 목록과 크기, 컴파일러 `cc1obj` 확인, 첫 단위 후보)를 제안합니다.
+
+## 1050. SPARC-M6-0 — D388: M6(ObjC·DriverKit)을 시작하기 전의 읽기 전용 조사(코딩 전 계획, 2026-12-21; 07·도구 불변, 컴파일 없음)
+
+### 1050.1 사실(python; `scratch/p1050/mods1050.py`·`map1050.py` → `_sparc_modules.json`·`_map.json`)
+- SPARC 원본의 ObjC 모듈 73 개(`objc_meta_sparc`): 이름이 절대 경로인 것 23(접두 `/private/Net/seaport/release/.sources/Sources6/mk_proj/mk-183.34/`: `driverkit` 9, `driverkit/sparc` 3, `bsd/dev` 2, `bsd/dev/sparc` 8, `machdep/sparc` 1), 상대 이름 50(`Kernel/…` 32, 디렉터리 없는 이름 15, `sparc/…` 3).
+- x86 원본 모듈 76 개(절대 19, 접두 `/BinarySourceCache_Mario1A/mk/mk-183.34.4/`)와 x86 컴파일 꼴(`06_reconstruction/l2_build_forms-s6p398.tsv` 의 `.m` 85 행: `RUNIN src/src/driverkit/libDriver` 51, `src/src/objc-runtime` 12, `…/objc-runtime/HashTable` 1, 절대 경로 `@ABS/` 19, 그 밖 2). x86 모듈 76 개는 모두 이 표의 `-c` 인자로 이름이 같습니다.
+- SPARC 모듈과 x86 모듈 이름(절대 접두를 바꿔 맞댐)의 대응: **같은 이름이 있는 것 58**(상대 47 = libDriver 39 + objc-runtime 8, 절대 11 = `driverkit/*.m` 9 + `bsd/dev/SCSIDiskKern.m`·`SCSIGenericKern.m`), **x86 에 같은 이름(접두를 바꾼 이름) 모듈이 없는 것 15**(그 가운데 7 은 x86 의 `bsd/dev/i386/`·`machdep/i386/` 에 같은 파일 이름 모듈이 있음: `swapgeneric`·`km`·`kmDevice`·`kmGraphics`·`EventSrcPCKeyboard`·`EventSrcPCPointer`·`PCPointer`, 같은 글인지는 미정; 절대 12: `machdep/sparc/swapgeneric.m`, `bsd/dev/sparc/` 의 `km`·`kmDevice`·`kmGraphics`·`EventSrcPCKeyboard`·`EventSrcPCPointer`·`PCPointer`·`TYPE5Keyboard`·`SUNMouse`, `driverkit/sparc/` 의 `autoconf_sparc`·`SPARCKernBus`·`SPARCKernDeviceDescription`; 상대 3: `sparc/IOSPARCDirectDevice.m`·`sparc/IOSPARCDeviceDescription.m`·`sparc/SPARCFrameBufferDisplay.m`).
+- 실기(읽기만 하는 `ls`, 2026-12-21): x86 의 링크 `/BinarySourceCache_Mario1A/mk/mk-183.34.4 -> /ndrv/openstep-kernel-remade/08_build/runs/ABSROOT` 는 있고, SPARC 접두는 `/private/Net/seaport` 부터 없습니다(`/private/Net` 은 root 소유 디렉터리). D033 은 x86 에 대해 "실기에 그 절대 경로를 링크로 만들어" 재현한다고 정했습니다(`#line` 은 쓰지 않음). `kr_run.py` 의 `@ABS/` 는 x86 접두 하나로 고정입니다(`ABS_PATH`, 계획 304). 모듈 이름은 컴파일러가 보는 파일 이름에서 옵니다: x86 계획 296 의 `s5p286-e1` 은 cc 인자를 그대로 두고 글 맨 앞에 `# 1 "Kernel/NXSpinLock.m"` 한 줄만 넣어 모듈 이름이 원본과 같아졌고, 계획 297 은 `RUNIN src/src/driverkit/libDriver` 와 상대 `-c Kernel/NXSpinLock.m` 으로 `#line` 없이 같게 했습니다(x86 의 첫 ObjC 단위도 `NXSpinLock.m`).
+- 도구: `l1_sparc.py` 에는 ObjC 배치가 없습니다(x86 `l1_compare.py` 는 `--place-from-objc` 로 메서드 입구와 `objc_place.py` 를 써서 `__text`·`__OBJC` 절을 놓음; `objc_place.py`·`objc_meta.py` 는 i386 전용). SPARC ObjC 탐침(§793)은 `cc1obj` 로 컴파일되었고 절 21 개 이름이 i386 과 같습니다.
+
+### 1050.2 방법(조사만; 새 조사 스크립트 `scratch/p1050/survey1050.py`, 프로젝트 도구는 고치지 않음)
+1. **기록** `09_validation/reconstruction/sparc-m6-survey-1050-20261221.json`(두 번 만들어 바이트째 같음; x86 대응은 x86 원본 모듈이면서 x86 표의 `-c` 이름인 것만): 모듈마다 차례·이름·절대 여부·갈래(abs-x86 / abs-sparc / rel-x86 / rel-sparc)·x86 대응(모듈 이름, 07 소스 경로, x86 컴파일 꼴의 `RUNIN` 디렉터리·등급)·§1045 기록의 구멍·클래스·카테고리·메서드 수·메서드 입구 범위; x86 대응 07 소스마다 i386 에 매인 머리(`i386`·`machdep/i386` 등이 든 `#include` 줄)와 `#if`/`#ifdef` 의 `i386` 줄 수(준비 정도를 보는 셈일 뿐, 판정 아님); SPARC 실기 SDK 사본의 `driverkit/sparc` 머리 셋이 07 쪽에 있는지.
+2. **도구 공백 목록**(기록과 1050.6 에 적음): (가) `l1_sparc` 의 ObjC 배치(메서드 입구·`__OBJC` 기록 짝짓기; `objc_place` 는 i386 전용이고 symtab 의 클래스·카테고리 수를 작은 엔디언 낱말의 아래·위 16 비트로 읽으므로 빅엔디언에서는 순서까지 고쳐야 함; 모듈 안에서의 클래스·카테고리 짝짓기, 다른 모듈의 클래스에 붙은 카테고리 9, 프로토콜 기록, 메서드 없는 모듈 17 의 닻(기호·재배치)), 원본의 `__OBJC` 절 차례·정렬과 선택자·문자열의 합침(`__cstring`·`__meth_var_names`)은 원본에서 셈(합침 규칙 판정은 M7), (나) 절대 모듈 23 을 위한 SPARC 접두(`kr_run` 의 `@ABS` 에 SPARC 접두를 고를 길과 실기의 링크 — 링크는 사용자 작업), (다) SPARC `.m` 컴파일 꼴(x86 꼴 + `sparc_x_line`; `-O` 수준은 탐침으로 정함).
+3. **독립 검증** `scratch/p1050/verify1050.py`(프로젝트 도구 없이): SPARC·x86 원본의 `__OBJC,__module_info`·symtab 을 스스로 걸어 모듈 이름과 클래스·카테고리 수를 다시 얻고, 기록이 §1045 기록에서 옮긴 칸(구멍·메서드 입구)은 §1045 기록(해시 고정)과 같은지 보고, 메서드 없는 모듈은 경계 "미정" 으로 적혔는지 보고, i386 머리 셈은 스스로 다시 세고, 갈래와 수를 다시 셉니다; x86 표의 `-c` 인자를 스스로 읽어 대응을 다시 셉니다; 기록과 맞댑니다.
+4. **차례 제안**(사용자 결정): 실기 링크 없이 할 수 있는 상대 이름 47 가운데 작은 것부터(예: `Kernel/NXSpinLock.m`·`NXConditionLock.m`·`NXLock.m`, x86 등급 A, 메서드 4·8·4, 메서드 입구 폭 228·424·200 B — 입구의 폭일 뿐 객체 크기는 아님; 배치는 메서드들이 한 차이로 모이는지와 입구 밖 도우미까지 절 전체를 봄) — 그 앞에 도구 (가)를 계획합니다.
+
+### 1050.3 예측
+기록과 검증기 값이 1050.1 과 같습니다(73 = 23 + 50; 58 + 15; x86 76·19). `verify1049.py` 는 "07: against HEAD 576c18b2f …"(HEAD 가 바뀜), "D387 last"(1049.1–1049.8 검사 줄), git 세 줄이 BAD(20/23).
+
+### 1050.4 하지 않는 것
+07·도구·앞 기록 변경, 컴파일·링크, 실기의 링크 만들기(사용자 작업), ObjC 글 쓰기, 커밋.
+
+### 1050.5 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 73·23·50·접두별 수, 58·15 가 저장된 입력과 맞음 | `mods1050.py`·`map1050.py` 출력(이 세션) | ✅ 사실(제 셈) |
+| `map1050.py` 는 x86 표 행을 x86 원본 모듈인지와 따로 찾음; 둘 다 요구할 것 | python: 행은 있으나 x86 모듈이 아닌 것 0, 반대 0 | ⚖️ 결과는 같음, 조사 스크립트는 둘 다 요구하도록(채택) |
+| "SPARC 에만 있음" 은 과함; 7 개는 x86 `i386/` 에 같은 파일 이름 | python: x86 모듈 `bsd/dev/i386/{EventSrcPCKeyboard,EventSrcPCPointer,PCPointer,km,kmDevice,kmGraphics}.m`, `machdep/i386/swapgeneric.m` | ✅ 채택(문구 고침) |
+| 모듈 이름의 출처는 확인 안 함 | 저장소 근거: 보관 `RECONSTRUCTION_PLAN-245-320.md` 1416 행(`s5p286-e1`, 줄 표지 한 줄로 이름이 같아짐), 1452 행(`s5p287-it1`, `RUNIN` + 상대 `-c`) | ✅ 제가 근거를 찾아 적음(1050.1) |
+| `objc_place` 는 클래스·카테고리 수를 작은 엔디언 낱말로 읽음 등 끝 순서만의 일이 아님; 모듈 안 짝짓기·프로토콜·메서드 없는 모듈의 닻·절 차례·정렬·합침 | `objc_place.py` 72–73 행(`ncls_ncat & 0xffff`, `>> 16`) 열람; 카테고리 9·메서드 없는 모듈 17 은 §1045 기록 | ✅ 채택(1050.2 의 2) |
+| 셋은 첫 단위로 합당; 입구 폭 NXLock 200·NXSpinLock 228·NXConditionLock 424 B, 입구 폭은 크기가 아님 | python(§1045 기록): 200·228·424 | ✅ 채택(1050.2 의 4) |
+| `verify1049` 예측은 HEAD 검사까지 셋이 BAD(20/23) | `verify1049.py` 의 HEAD 검사(`git rev-parse` = 576c18b2f) 열람; 지금 HEAD 709952a2b | ✅ 채택(1050.3) |
+| 검증기가 기록의 모든 칸을 다시 확인해야 함; 메서드 없는 모듈은 경계 미정으로 | 설계 의견 | ✅ 채택(1050.2 의 3) |
+
+### 1050.6 결과(2026-12-21, 읽기 전용)
+- 기록 `09_validation/reconstruction/sparc-m6-survey-1050-20261221.json`(fb138664; `survey1050.py` 를 두 번 돌려 바이트째 같음). 1050.1 의 수가 모두 그대로 나왔습니다: 모듈 73 = 절대 23 + 상대 50, 갈래 abs-x86 11·abs-none 12·rel-x86 47·rel-none 3, x86 모듈 76(절대 19)·`.m` 표 85 행, 메서드 없는 모듈 17(경계 미정).
+- x86 대응 07 소스 58 개는 모두 07 에 있습니다. 직접 `i386` 머리를 부르는 것은 넷(`driverkit/driverServerXXX.m`, libDriver `IODiskPartition.m`·`Kernel/AudioStream.m`·`Kernel/IOAudio.m`)입니다(간접으로 부르는 머리는 세지 않음).
+- SDK 의 `driverkit/sparc` 머리 셋(`IOSPARCDeviceDescription.h`·`directDevice.h`·`driverTypes.h`)은 SPARC 스테이지(`components/driverkit-1/driverkit/sparc/`)에 바이트째 있습니다.
+- 첫 단위 후보 `Kernel/NXSpinLock.m`·`NXConditionLock.m`·`NXLock.m`: 상대 이름, x86 등급 A, `RUNIN src/src/driverkit/libDriver`, 메서드 4·8·4, 구멍 9, 07 글에 `i386` 머리·조건 없음.
+- 도구 공백(기록 `tool_gaps`): (가) `l1_sparc` 의 ObjC 배치(빅엔디언 `__OBJC` 기록 짝짓기, 다른 모듈의 클래스에 붙은 카테고리, 프로토콜, 메서드 없는 모듈의 닻), (나) 원본 `__OBJC` 절 차례·정렬과 선택자·문자열 합침 셈, (다) `kr_run` 의 SPARC 접두와 실기 링크(사용자 작업, 절대 모듈 23 에만 필요), (라) SPARC `.m` 컴파일 꼴.
+- 검증: 독립 검증 `scratch/p1050/verify1050.py` 12/12(문서를 쓰기 전 10/12: 계획 절과 git 검사 둘, 예측대로), 앞 검증기 `verify1049.py` 20/23(예측한 셋: HEAD 검사, D387 마지막, git).
+- **내 잘못**: (1) 계획 초안에 15 개를 "SPARC 에만 있는 것" 이라 적었으나, 7 개는 x86 의 `i386/` 에 같은 파일 이름 모듈이 있습니다(codex 지적, 고침). (2) `verify1049` 예측을 21/23 으로 적었으나 HEAD 가 바뀌어 HEAD 검사도 BAD 입니다(20/23, codex 지적, 고침). (3) D388 행을 쓸 때 줄바꿈 대신 글자 `\n` 이 들어가 끝의 두 글자만 고쳤습니다.
+- **다음 제안(사용자 결정)**: §1051 = 도구 (가)·(라): `l1_sparc` 의 ObjC 배치(x86 `objc_place`·`placements_from_methods` 를 SPARC 로 옮김, 새 파일로 두고 x86 도구는 그대로)와 SPARC `.m` 컴파일 꼴을 계획하고, 셋(`NXSpinLock`·`NXConditionLock`·`NXLock`)을 07 의 x86 글 그대로 SPARC 로 컴파일하는 탐침으로 시험(07 불변, 실기는 컴파일만). 절대 모듈 23 을 위한 실기 링크는 그보다 뒤에 따로 여쭙겠습니다.
