@@ -1811,3 +1811,61 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증: 독립 검증 `scratch/p1050/verify1050.py` 12/12(문서를 쓰기 전 10/12: 계획 절과 git 검사 둘, 예측대로), 앞 검증기 `verify1049.py` 20/23(예측한 셋: HEAD 검사, D387 마지막, git).
 - **내 잘못**: (1) 계획 초안에 15 개를 "SPARC 에만 있는 것" 이라 적었으나, 7 개는 x86 의 `i386/` 에 같은 파일 이름 모듈이 있습니다(codex 지적, 고침). (2) `verify1049` 예측을 21/23 으로 적었으나 HEAD 가 바뀌어 HEAD 검사도 BAD 입니다(20/23, codex 지적, 고침). (3) D388 행을 쓸 때 줄바꿈 대신 글자 `\n` 이 들어가 끝의 두 글자만 고쳤습니다.
 - **다음 제안(사용자 결정)**: §1051 = 도구 (가)·(라): `l1_sparc` 의 ObjC 배치(x86 `objc_place`·`placements_from_methods` 를 SPARC 로 옮김, 새 파일로 두고 x86 도구는 그대로)와 SPARC `.m` 컴파일 꼴을 계획하고, 셋(`NXSpinLock`·`NXConditionLock`·`NXLock`)을 07 의 x86 글 그대로 SPARC 로 컴파일하는 탐침으로 시험(07 불변, 실기는 컴파일만). 절대 모듈 23 을 위한 실기 링크는 그보다 뒤에 따로 여쭙겠습니다.
+
+## 1051. SPARC-M6-1 — D389: SPARC ObjC 배치 도구와 첫 탐침(`NXSpinLock`·`NXConditionLock`·`NXLock`)(코딩 전 계획, 2026-12-21; 07 불변, 실기는 컴파일만)
+
+### 1051.1 사실
+- x86 의 ObjC L1(`l1_compare.py --place-from-objc`)은 두 갈래로 놓습니다: `placements_from_methods`(객체의 `-[Class(Cat) sel]` 기호를 원본 메타데이터의 IMP 와 `(owner, category, kind, selector)` 로 짝지어 한 차이일 때 `__text` 를 놓음; 엔디언에 매이지 않음, `macho_obj` 만 씀)와 `objc_place.placements`(객체의 module → symtab → class/metaclass/ivars/method list, category → method list 를 원본 기록과 짝지어 `__OBJC` 절마다 한 차이일 때 놓음; i386 전용, symtab 의 클래스·카테고리 수를 작은 엔디언 낱말의 아래·위 16 비트로 읽음, `objc_place.py` 72–73 행).
+- `objc_meta_sparc.Meta.read()` 의 클래스 기록에는 `isa`·`ivars`·`methods`·`meta_methods` 가, 카테고리 기록에는 메서드 목록 포인터가 없습니다(x86 `objc_meta.py` 76–87 행에는 있음). `objc_meta_sparc.py` 를 고치면 §1045·§1050 기록의 도구 해시 검사가 깨지므로 고치지 않습니다.
+- `l1_sparc.compare(img, obj, placements, by_symbol)` 는 주어진 절 자리에서 재배치 추론으로 나머지 절을 놓고, 문자열·리터럴 포인터 절(`S_CSTRING`·`S_4BYTE`·`S_8BYTE`·`S_LITPTR`)은 내용으로 확인합니다. ObjC 갈래는 없습니다.
+- x86 선례(보관 `RECONSTRUCTION_PLAN-245-320.md` 1452 행 `NXSpinLock` 의 `RUNIN` 결과, 1460–1461 행 나머지 둘의 진단과 방법, `l2_build_forms-s6p398.tsv` 213–215 행의 등급 A): 셋은 `RUNIN src/src/driverkit/libDriver`, libDriver 꼴(`-fwritable-strings` 없음, `-g -O3 -fno-omit-frame-pointer`), `-c Kernel/<이름>.m` 으로 07 글 그대로 OBJECT_MATCH(등급 A). 07 글은 Darwin 본문 + D030 머리 주석이고, 부르는 머리는 `machkit/NXLock.h`·`kernserv/lock.h`(`NXConditionLock` 은 `kern/sched_prim.h` 도)입니다. 셋 다 `i386` 머리·조건이 없습니다(§1050).
+- SPARC 스테이지 `m3p1049-stage` 에는 이 머리들(`nextdev/machkit/NXLock.h`, `src/kernserv/lock.h`, `src/kern/sched_prim.h`, `nextdev/objc/*.h`)이 있고 libDriver 글은 `.c` 셋뿐입니다(락 셋 없음). SPARC 커널 C 꼴은 x86 꼴의 `-O3` 를 `-O2` 로 바꾼 것입니다(D183, `m4_sparc_mdc.sparc_x_line`).
+- 원본의 `__OBJC` 절 형식(python): `__message_refs`·`__cls_refs` 는 리터럴 포인터(5), `__class_names`·`__meth_var_names`·`__meth_var_types` 는 문자열(2), 나머지는 보통(0). 셋의 클래스·메타클래스는 프로토콜 목록을 가리키는데 그 목록은 `__cat_cls_meth` 절에 있습니다(0xf0140100·0xf014010c·0xf0140118). 원본에는 밖의 절대 기호 `.objc_class_name_NXSpinLock` 등 셋이 값 0 으로 있습니다.
+- 원본(§1045 기록): 셋은 구멍 9 에 있고 메서드 4·8·4, 입구 폭 228·424·200 B, 모듈 이름 `Kernel/NXSpinLock.m`·`Kernel/NXConditionLock.m`·`Kernel/NXLock.m`.
+
+### 1051.2 도구(새 파일만; 앞 도구는 고치지 않음)
+1. **`10_tools/reconstruction/objc_sparc_place.py`**(+시험): 
+   - `image_records(img)`: `objc_meta_sparc.Meta(img).read()` 에 더해, 원본의 클래스마다 `isa`·`ivars`·인스턴스 메서드 목록·메타클래스 메서드 목록, 카테고리마다 두 메서드 목록 포인터를 빅엔디언으로 다시 읽음(모듈 이름을 열쇠에 넣음).
+   - `pairs(objpath, recs)`: 객체의 `__OBJC` 기록을 빅엔디언으로 걷고(symtab 의 수는 `>2H`), 클래스·카테고리는 **같은 모듈 안에서만** 원본과 짝지음. 클래스·메타클래스의 프로토콜 목록과 그 프로토콜 기록·메서드 설명 목록도 짝지음. 짝이 없거나 둘 이상이면 이유와 함께 거절.
+   - `placements(objpath, recs)`: 절마다 차이가 하나일 때만 자리를 줌(x86 과 같은 규칙).
+   - `compare(img, objpath)`: 원본 기호 자리(`placements_from_image`) + 메서드 자리(`l1_compare.placements_from_methods`, 원본 메서드는 `objc_meta_sparc`; 결과가 `__TEXT,__text` 이고 객체의 메서드 집합이 그 모듈의 원본 메서드 집합과 같아야 함) + 기록 자리 → `l1_sparc.compare(…, by_symbol=…)`(이름 붙인 인자). 자리가 서로 다르면 거절. 결과에 갈래별 정보를 붙임.
+   - 시험: 탐침 객체로 OBJECT_MATCH, 망가뜨린 사본(메서드 바이트, `__class` 의 한 낱말, 모듈 이름, 재배치 자리의 값, 리터럴 칸)은 DIFF/거절, 모듈이 다른 클래스로는 짝짓지 않음, 작은 엔디언 객체는 거절.
+2. **`10_tools/reconstruction/m6_sparc_lkp.py`**(+시험; §1048 `m5_sparc_dfsp.py` 꼴): `stage`(= `m3p1049-stage` + 07 의 세 `.m` 을 `src/driverkit/libDriver/Kernel/` 에 바이트째), `cmd`, `compare`.
+   - 명령: x86 표(`l2_build_forms-s6p398.tsv`)의 세 행 `argv` 에서 `-arch i386` → `-arch sparc`, 출력 이름만 바꿈, `RUNIN src/src/driverkit/libDriver`. 최적화는 **`-O2`(SPARC 커널 꼴, D183)와 `-O3`(x86 libDriver 꼴) 둘 다** 컴파일해 어느 쪽이 맞는지 봄(6 객체). 각 객체에 `-M` 줄도 둠(머리 출처 확인).
+   - 판정(객체마다): 빅엔디언 SPARC `MH_OBJECT`; 명령 성공·오류 출력 없음; `-M` 의 머리가 모두 스테이지 매니페스트에 있음; 모듈 이름과 클래스·카테고리 집합이 원본 모듈과 같음; 메서드(선택자·형식)가 원본 모듈과 같음; 각 `__OBJC` 절의 크기가 짝지은 기록에 맞음; `__bss`·COMMON 이 있으면 따로 적음; `objc_sparc_place.compare` 가 OBJECT_MATCH(`object_reasons` 없음; `__text` 는 메서드로 한 차이, `__OBJC` 기록 절은 기록으로, 나머지는 추론·내용 확인); 객체가 절에 정의하는 밖의 이름이 원본에 한 번씩 있고 놓인 주소가 같음; `.objc_class_name_*` 절대 기호는 객체와 원본 모두 값 0 인지 따로 봄; 부르는 이름과 밖의 재배치 대상이 원본에 있음. supported = 이 모두.
+3. 실행 `m6p1051-sparc-p01`(지문 앞뒤 = §1018; 한 변형이라도 실패하면 `collect` 가 전체를 거절하므로 그때는 다시 계획), 기록 `09_validation/reconstruction/m6-sparc-locks-1051-20261221.json`(같은 실행 결과로 `compare` 를 두 번 돌려 바이트째 같음).
+
+### 1051.3 예측
+- x86 과 같은 글·꼴이므로 셋 모두 어느 한 최적화 수준에서 supported 일 것이라는 가설입니다(어느 쪽인지는 예측하지 않음). 맞지 않으면 그 차이를 기록하고 07 은 그대로 둡니다.
+- 도구 시험 통과, 앞 도구 해시 불변.
+
+### 1051.4 검증
+- 독립 검증 `scratch/p1051/verify1051.py`(프로젝트 도구 없이): 객체의 `__OBJC` 기록과 원본 기록을 스스로 걸어 짝짓고, 메서드 기호로 `__text` 자리를 스스로 정하고, 재배치 자리 밖의 바이트를 스스로 맞대고, 재배치 자리의 값도 스스로 다시 셈(밖 기호·지역 절, 리터럴 칸은 가리키는 내용으로), 모듈 이름을 봄. 앞 검증기 `verify1050.py`(예측한 BAD: "D388 last" 를 포함한 계획 줄, git → 10/12).
+
+### 1051.5 하지 않는 것
+07 반영(supported 이면 다음 계획에서 사용자 결정), 절대 경로 모듈, 실기 링크, 앞 도구 수정, 커밋.
+
+### 1051.6 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| `placements_from_methods` 는 그대로 쓸 수 있으나 원본 메서드를 모듈로 좁히지 않음; 결과 절과 메서드 집합을 확인할 것 | `l1_compare.py` 437–464 행(이 세션에서 읽음: 열쇠 `(owner, category, kind, selector)`, 모듈 없음) | ✅ 채택(1051.2 의 1) |
+| 원본 `__OBJC` 절 형식: 5 = `__message_refs`·`__cls_refs`, 2 = 이름 셋, 0 = 나머지 | python(`macho_obj`, 이 세션) 같은 값 | ✅ 사실(1051.1) |
+| 클래스·메타클래스의 프로토콜 목록이 `__cat_cls_meth` 에 있어 그 사슬을 걸어야 함 | python: 셋의 +36 낱말 0xf0140100·0xf014010c·0xf0140118, 자리 `__cat_cls_meth` | ✅ 채택(1051.1·1051.2) |
+| `compare` 의 넷째 자리 인자는 `ranges`; `by_symbol=` 로 줄 것 | `l1_sparc.py` 202 행 `def compare(img, objpath, placements, ranges=None, by_symbol=())` | ✅ 채택 |
+| 원본에 `.objc_class_name_*` 밖 절대 기호가 값 0 으로 있음 | python: 셋 모두 `ABS`, 값 0, 밖 | ✅ 채택(판정에 따로 넣음) |
+| 판정 보강: MH_OBJECT·빅엔디언, 정의 집합, 선택자·형식, 기록 크기, 밖 이름의 주소, 재배치 대상; 검증기는 재배치 자리 값도 다시 셈 | 설계 의견; `l1_sparc` 의 빈 `object_reasons` 가 리터럴 절의 참조되지 않은 내용을 보지 않는다는 말은 `l1_sparc.py` 231–235 행(리터럴은 참조로만 확인)과 맞음 | ✅ 채택(1051.2·1051.4) |
+| `-M` 은 `RUNIN` 에서도 되고 `EXPECT` 는 기본 이름 | `kr_run.py` 108–128 행(이 세션에서 읽음: `RUNIN` 은 낱말 규칙만 같음); 명령 파일은 만든 뒤 `kr_run.parse_cmdfile` 로 확인 | ⚖️ 만든 뒤 제가 확인 |
+| 인용 고침: `objc_meta.py` 76–87, 보관 1452 은 `NXSpinLock` 만, 나머지 둘은 1460–1461 과 표 213–215 | 그 줄들을 열어 봄 | ✅ 채택(고침) |
+| "두 번 같음" 은 같은 실행 결과로 `compare` 를 두 번이라는 뜻을 적을 것 | 제 뜻이 그것 | ✅ 채택(문구) |
+
+### 1051.7 결과(2026-12-21)
+- 실행 `m6p1051-sparc-p01`(스테이지 `m6p1051-p01-stage` 958 = `m3p1049-stage` 955 + 07 의 세 `.m` 바이트째): 명령 12(`RUNIN`, `-M` 6 + 컴파일 6) 모두 상태 0, 오류 출력 모두 빈 것, 지문 앞 = 뒤 = §1018 기준.
+- 기록 `09_validation/reconstruction/m6-sparc-locks-1051-20261221.json`(95600a84; 같은 실행 결과로 `compare` 를 두 번 돌려 바이트째 같음). **셋 × `-O2`·`-O3` 여섯 객체 모두 supported**: `objc_sparc_place.compare` OBJECT_MATCH(이유 없음), 메서드 4·8·4 모두 MATCH, 기록 짝 10, `__OBJC` 보통 절 아홉 + `__text` 를 놓음, 리터럴 절 다섯은 참조로 내용 확인; 모듈 이름 `Kernel/<이름>.m`; 머리(`-M`) 34·40·34 개 모두 스테이지 안; 클래스 이름 표지 `.objc_class_name_<이름>` 은 객체·원본 모두 값 0 의 밖 절대 기호; 부르는 이름 8·16·10 이 원본에 한 번씩, 밖 재배치 대상은 그 부분집합; zero-fill·COMMON 없음; 절에 정의한 밖 이름은 없음(그 검사는 빈 것).
+- **`-O2` 와 `-O3` 의 절 바이트는 셋 모두 같습니다**(다른 것은 디버그 기호 차례뿐). 따라서 바이트는 최적화 수준을 가르지 못합니다.
+- 원본 자리(python): `__text` 가 `0xf00c9ca4`(252 B)·`0xf00c9da0`(512 B)·`0xf00c9fa0`(224 B) 로 `NXSpinLock` → `NXConditionLock` → `NXLock` 차례로 이어집니다.
+- 도구: 새 `objc_sparc_place.py`(+시험 10 OK)·`m6_sparc_lkp.py`(+시험 6 OK). 앞 도구(`objc_place`·`objc_meta`·`objc_meta_sparc`·`l1_sparc`·`l1_compare`·`sparc_reloc`·`macho_obj`·`kr_run`·`m5_sparc_probe`)는 HEAD 와 같습니다. 07 불변.
+- 확인한 사실: §1050 이 쓴 x86 원본 `03_original/x86/binaries/mach_kernel` 은 x86 재구성 도구(`l2_*.py`)가 쓰는 원본이고(모듈 접두 `mk-183.34.4`), `03_original/x86-mk-183.34/` 는 계획 410 의 4.2J 설치 조각이라 다른 파일입니다. §1050 은 맞는 쪽을 썼습니다.
+- 검증: 독립 검증 `scratch/p1051/verify1051.py`(프로젝트 도구 없이 Mach-O·재배치를 스스로 읽어 객체마다 재배치 49·76·51 개를 다시 셈) 14/14(문서 전 12/14: 계획 절과 git, 예측대로). 망가뜨린 사본 둘(메서드 바이트, 메타클래스 이름 칸)은 그 검증이 잡음(임시 폴더는 지움). 앞 검증기 `verify1050.py` 예측 10/12(“D388 last” 가 든 계획 검사와 git).
+- **내 잘못**: (1) 실기 실행 스크립트를 처음 부를 때 스테이지 이름(`ST`)을 빠뜨려 "NO STAGE" 로 멈췄습니다(실행 전에 멈춰 실행 번호는 쓰이지 않음). (2) `verify1051` 의 시험 검사가 "파일 끝이 OK" 를 요구해, 표준 출력이 뒤에 붙은 `_t_lkp.out` 에서 BAD 가 났습니다(시험은 통과; 검사를 "Ran N tests 다음 줄 OK, FAILED 없음" 으로 고침). (3) `test_m6_sparc_lkp` 에 자기 자신과 견주는 뜻 없는 단언을 한 줄 썼다가 돌리기 전에 지웠습니다. (4) `m4_sparc_ntadopt.integrity` 가 `RUN` 줄만 세어 `RUNIN` 실행에 맞지 않는 것을 쓰기 전에 보고, 같은 검사를 `RUNIN` 도 세도록 새 도구 안에 두었습니다.
+- **다음 제안(사용자 결정)**: §1052 = 셋을 SPARC 빌드에 넣기(07 글은 x86 것 그대로라 07 의 글은 바꾸지 않고, `stage_sparc` 와 SPARC 컴파일 줄에 `RUNIN src/src/driverkit/libDriver` 꼴을 더함). 바이트가 최적화 수준을 가르지 못하므로 `-O2`(SPARC 커널 규칙 D183)와 `-O3`(x86 libDriver 꼴) 가운데 고르는 것은 사용자 결정입니다.
