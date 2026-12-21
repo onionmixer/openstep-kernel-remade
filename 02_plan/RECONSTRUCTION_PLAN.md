@@ -1657,3 +1657,61 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - **다음 제안(사용자 결정)**:
   - (가, 권함) §1048: not supported 넷의 SPARC 꼴을 원본 바이트로 시험(`vers` 판 글, `init_sysent` 0 번 항목, `vfs_conf` 표, `conf` 장치 표; 작은 것부터). SPARC 덮어쓰기 파일이 되며, SunOS 글은 쓰지 않습니다(D237).
   - (나) M6 첫 단위(ObjC).
+
+## 1048. M5-SPARC-DATA-3 — D386: 남은 자료 파일 넷의 SPARC 꼴 바이트 시험(코딩 전 계획, 2026-12-21; 07 불변, 실기는 컴파일만)
+
+### 1048.1 사실(python; `scratch/p1048/dump1048.py` → `_dump.out`, `conf1048.py` → `_conf.out`; §1046 객체와 원본)
+- `vers`: 원본 `__data` [0xf012f180, 0xf012f1f4) 116 B = `_version_major` 4, `_version_minor` 2, `_version_variant` "" (+8), 0 채움, `_version` (+16) 100 B 글 `NeXT Mach 4.2: Sun Apr 27 14:33:09 PDT 1997; root(rcbuilder):Objects/mk-183.34.obj~4/RELEASE_SPARC\n`(원본에 한 번). 07 x86 글은 101 B.
+- `init_sysent`: 원본 0 번 항목 = `{1, 0, _indir}`(07: `syss(nosys,0)` = `{0, 0, _nosys}`). 나머지 1,468 B(1 번부터 183 번 항목과 `_nsysent`)는 같음(§1046). `_indir` 는 이미 반영한 SPARC `machdep/sparc/trap.c` 의 `indir()` 입니다.
+- `vfs_conf`: 원본 `_vfssw` 20 항목 가운데 6 번이 `{0, 0}`(07: `"swapfs", &swapfs_vfsops`). 문자열은 +160 `spec`, +168 `nfs`, +176 `4.3`, `_vfsNVFS`(+180) = `&vfssw[20]`. 원본에 `_swapfs_vfsops` 가 없습니다.
+- `conf`(07 `bsd/dev/i386/conf.c`, 프로젝트 작성 D024): 다른 자리는 셋뿐입니다(§1046 진단, 바이트 4 + 재배치 14).
+  - 블록 3 번: 원본 `{nodev, nodev, nodev, nodev, nodev, 0}`(07: `NO_BDEVICE`, 다섯째 칸이 0).
+  - 문자 14 번: 원본 `{sdopen, sdclose, sdread, sdwrite, sdioctl, nulldev, seltrue, 0, 0, 0, 0}` — 07 의 `nodev`(여섯째) 하나가 없는 꼴로 뒤가 당겨짐.
+  - 문자 38 번: 원본 `{zsopen, zsclose, zsread, zswrite, zsioctl, nulldev, nulldev, zsselect, nodev, nodev, nodev}`(07: `NO_CDEVICE`). `zs*` 는 반영한 SPARC `zs` 파일들의 함수입니다.
+- 같은 이름 참고: NeXTMach `mk-108.1/bsd/init_sysent.c`·Darwin `bsd/kern/init_sysent.c` 모두 0 번이 `syss(nosys,0)`; NeXTMach `bsd/vfs_conf.c` 는 6 번이 비어 있음(07 의 swapfs 는 plan 397 x86 판). m68k 덮어쓰기 `v183.34/m68k/src/bsd/kern/init_sysent.c`(계획 774)는 `#if !m68k /* plan 774 (m68k) */ … #else … #endif` 꼴입니다.
+
+### 1048.2 글(p01; `scratch/p1048/iter/p01/src/…`, 07 은 바꾸지 않음)
+1. `conf/vers.c`(SPARC 덮어쓰기 자리 `v183.34/sparc/src/conf/vers.c`): 07 글의 꼴 그대로, 머리 주석의 범위를 SPARC 로, 판 글을 원본 글로.
+2. `bsd/kern/init_sysent.c`(덮어쓰기 자리 `v183.34/sparc/src/bsd/kern/init_sysent.c`): 07 글 + m68k 꼴의 표시 줄(`plan 1048 (SPARC)`): `int indir();` 선언을 `#if sparc` 안에(파일의 다른 선언과 같은 `int` 꼴; `trap.c` 의 정의는 `void indir()` 이며 이 어긋남은 기록함), 0 번 항목을 `#if !sparc … #else syss(indir,1), … #endif`.
+3. `bsd/vfs/vfs_conf.c`(덮어쓰기 자리 `v183.34/sparc/src/bsd/vfs/vfs_conf.c`): 07 글 + 같은 꼴의 표시: `swapfs_vfsops` 선언과 6 번 항목을 `#if !sparc` 안에 두고, `#else` 에 `(char *)0, (struct vfsops *)0,`.
+4. `bsd/dev/sparc/conf.c`(새 SPARC 파일, D024 프로젝트 작성): 07 x86 `conf.c` 글에서 머리 주석을 SPARC 범위 [0xf011c7ac, 0xf011d158) 로, 블록 3 번·문자 14 번·문자 38 번을 원본대로, `zs` 함수 선언을 더함.
+- 바이트로 정할 수 없는 것(표시 꼴, 선언을 지우느냐 남기느냐, 파일 자리·이름)은 위처럼 m68k·SPARC 앞 절의 꼴을 따르고, 결과에 "바이트로 정하지 않음"으로 적습니다.
+
+### 1048.3 방법
+1. 새 도구 `10_tools/reconstruction/m5_sparc_dfsp.py`(+ `test_m5_sparc_dfsp.py`; 이름이 비어 있음을 확인함):
+   - `stage`: 시험 스테이지 `08_build/runs/tools/m5p1048-p01-stage` = `m3p1044-stage` 복사 + 글 넷(셋은 같은 자리를 바꾸고, `conf.c` 는 더함; 매니페스트에 바꾼·더한 것을 적음).
+   - `cmd`: x86 G1X 줄(`m4_sparc_mdc.sparc_x_line`, `m3_sparc_wide.dep_line`)로 단위마다 `-M` 과 컴파일 둘, 모두 8 줄; `conf` 는 소스 이름만 `src/src/bsd/dev/sparc/conf.c` 로 바꿈. 출력 `P1048p01__<u>.o`, 실행 `m5p1048-sparc-p01`.
+   - `compare RECORD`: 단위마다 `m5_sparc_dfp.judge`(§1046 과 같은 판정: 상태 0·오류 없음, `__data` 만, 기호로 놓이고 원본 `__data` 안, l1 OBJECT_MATCH, 범위 안 외부 이름이 정확히 자기 것, 미정의·공통 이름이 원본에 한 번씩) + 객체 `__data` 크기가 원본 범위와 같음(`vers` 116, `init_sysent` 1,476, `vfs_conf` 184, `conf` 2,476) + 글이 07 과 다른 줄 목록(표시 줄만인지) + 새 미정의 이름(`_indir`·`_zs*`)이 원본에 있음. 기호가 주는 자리가 하나라는 판정이 곧 정의 이름마다 원본과 같은 오프셋이라는 뜻입니다.
+2. 실기 실행(`scratch/p1048/run1048.sh`, `ST=08_build/runs/tools/m5p1048-p01-stage`), 기록 `09_validation/reconstruction/m5-sparc-datafiles-forms-1048-20261221.json`(컴파일은 한 번, `compare` 를 두 번 돌려 바이트째 같아야 함).
+3. 독립 검증 `scratch/p1048/verify1048.py` + 앞 검증기 `verify1047.py`(예측한 BAD: D385 마지막, git → 14/16).
+
+### 1048.4 예측(실행 전)
+- 8 명령 상태 0, 넷 모두 supported(§1046 에서 다른 자리가 위의 것뿐이었음). 틀릴 수 있는 곳: `vfs_conf` 의 문자열 차례, `conf` 14 번 항목의 꼴.
+
+### 1048.5 하지 않는 것
+- 07 에 넣지 않습니다(반영은 다음 절, 사용자 결정). SunOS 글은 보지도 쓰지도 않습니다(D237). 링크·부팅은 하지 않습니다.
+
+### 1048.6 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 7)와 제 확인
+내 쪽 잘못: `init_sysent` 의 같은 부분을 1,472 B 라고 적었으나, 0 번 항목(8 B)을 뺀 1,468 B 입니다(1,472 B 는 표 전체).
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 넷의 사실(`vers` 116 B·글 100 B, `sysent[0]`, `vfssw[6]`·문자열 자리·`_vfsNVFS`, `conf` 세 항목)이 맞고, `conf` 에는 다른 차이가 없음 | `_dump.out`·`_conf.out`(이 세션에서 만든 출력)과 §1046 진단(`conf` 바이트 4·재배치 14, `init_sysent` 1·1) | ✅ 사실 |
+| `init_sysent` 의 같은 부분은 1,468 B | python: 1476 − 8 = 1468, 항목 184 | ✅ 채택(고침) |
+| `cdevsw[14]` 는 초기값 일곱 개로 `d_stop`=`nulldev`, `d_reset`=`seltrue`; 열한 개를 다 쓴 꼴도 같은 바이트 | `conf.h` 의 `struct cdevsw` 필드 차례(이 세션에서 읽음: open, close, read, write, ioctl, stop, reset, select, mmap, getc, putc) | ✅ 사실: 꼴은 바이트로 정하지 않음(p01 은 일곱 개 꼴) |
+| `NO_BDEVICE` 는 `{nodev ×4, 0, 0}`, 원본 3 번은 `d_psize` 가 `nodev` | `conf.h` 의 정의(이 세션에서 읽음) | ✅ 사실 |
+| `sparc` 는 정의됨(`specs-sparc` 의 `-Dsparc`, 앞 SPARC 덮어쓰기의 `#if sparc`) | `specs-sparc` 38 행에 `-Dsparc`; `ufs_dir.c` 78 행 `#ifndef sparc`, 94 행 `#if sparc` | ✅ 사실 |
+| `indir` 는 `void` 이므로 `extern void indir();` 와 명시 변환을 쓸 것 | `trap.c` 992–993 행 `void` / `indir()`. 그러나 `init_sysent.c` 의 선언은 모두 `int f();` 꼴이고, 변환을 넣으면 원본에 근거 없는 글이 늘어남; 바이트는 같음 | ⚖️ 사실만 채택: `int indir();` 로 두고 어긋남을 기록 |
+| `vfs_conf` 에서 `swapfs` 를 빼면 문자열이 +160/+168/+176 에 올 것(예측, 미확인) | §1046 객체의 차례 `swapfs`·`spec`·`nfs`·`4.3`(codex 출력; 실행 결과로 확인할 것) | ⏭️ 실행으로 확인 |
+| `conf.c` 를 옮겨도 `<sys/…>` 만 읽으므로 괜찮음; 두 `-M` 목록을 견줄 것 | `conf.c` 10–15 행이 모두 `#import <sys/…>`(이 세션에서 읽음) | ✅ 채택: `-M` 목록 비교를 진단에 넣음 |
+| 판정에 정확한 `__data` 크기를 넣을 것; 반복 확인이 무엇인지 밝힐 것 | 설계 의견 | ✅ 채택(1048.3) |
+| 반영 때 고지·출처 기록을 할 것 | 반영 절의 일 | ⏭️ 다음 절 |
+
+### 1048.7 결과(2026-12-21)
+- 글 p01(도구 `10_tools/reconstruction/m5_sparc_dfsp.py texts 01` 이 07 글에서 정해진 고침만으로 만듦), 시험 스테이지 `m5p1048-p01-stage`(955 파일: `m3p1044-stage` + 바꾼 셋 + 더한 `bsd/dev/sparc/conf.c`), 실행 `m5p1048-sparc-p01`: 명령 8 개 상태 0, 오류 출력 없음, 도구 지문은 실행 앞뒤가 같고 §1018 과 같음.
+- 기록 `09_validation/reconstruction/m5-sparc-datafiles-forms-1048-20261221.json`(9b7fbd3c; `compare` 를 두 번 돌려 바이트째 같음): **넷 모두 supported**(첫 시도). `__data` 크기 `vers` 116·`init_sysent` 1,476·`vfs_conf` 184·`conf` 2,476 이 원본 범위와 같고, 바이트·재배치 차이 0, 자리는 원본 기호(0xf012f180·0xf010a808·0xf010bfd8·0xf011c7ac). `vfs_conf` 의 문자열은 예측대로 +160/+168/+176 에 옵니다.
+- 글이 07 과 다른 곳: `init_sysent` 표시 줄 7 줄 더함(지운 줄 없음), `vfs_conf` 6 줄 더함(지운 줄 없음), `conf` 는 머리 주석·세 항목·`zs` 선언. `conf` 의 `-M` 목록은 §1046 과 소스 이름 하나만 다름(50 항목).
+- 바이트로 정하지 않은 것: 표시 꼴(`#if !sparc … #else … #endif`), `swapfs_vfsops` 선언을 남긴 것, `conf.c` 의 자리·이름, `cdevsw[14]` 의 일곱 개 꼴, `int indir();` 선언(정의는 `void`).
+- 검증: 독립 검증 `scratch/p1048/verify1048.py` 11/11(문서를 쓰기 전 9/11: 계획 절과 git 검사 둘), 앞 검증기 `verify1047.py` 14/16(예측한 둘: D385 마지막, git). 도구 시험 `test_m5_sparc_dfsp.py` 5·`test_m5_sparc_dfp.py` 7·`test_m5_sparc_dfadopt.py` 5 통과.
+- **내 잘못**: 검증기 첫 판의 `conf` 글 검사가 줄 집합으로 견주면서 다른 항목에도 남는 줄(`nodev, nodev, nodev`)을 "지워진 줄"로 기대해 BAD 가 났습니다. 기대값만 고쳤습니다.
+- **다음 제안(사용자 결정)**: §1049 반영 — 07 에 SPARC 덮어쓰기 셋(`v183.34/sparc/src/conf/vers.c`, `…/bsd/kern/init_sysent.c`, `…/bsd/vfs/vfs_conf.c`)과 새 파일 `…/bsd/dev/sparc/conf.c` 를 넣고(`stage_sparc.py` 에 더함, `init_sysent`·`vfs_conf` 는 07 본 파일의 NeXTMach 고지를 그대로 둠, `PROVENANCE.tsv`·`MODIFICATIONS.md` 기록), 실행 = `m3p1047-cc` 의 줄 + 넷. 그러면 M5 자료 파일 열하나가 모두 끝납니다.
