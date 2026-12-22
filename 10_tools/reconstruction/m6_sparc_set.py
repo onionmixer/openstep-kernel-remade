@@ -6,7 +6,7 @@ the output name changed (and, only when the spec says so, more -I first), a -M l
 A probe only: nothing in 07 is changed or accepted.  SPARC only, compile only.
   python3 10_tools/reconstruction/m6_sparc_set.py stage SPEC | cmd SPEC | compare SPEC RECORD.json
 Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, out (object name, default name), row, row_from, start (the exact address inside the first row where the file begins), kind, module,
-  first_I, drop (options of the x86 line left out), swap {option of the x86 line: option used}, like [unit whose x86 line is used, source as given to cc] (for a unit without an x86 row), source (the SPARC file of the same name as given to cc), class (the class of the marker check when it is not the name), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
+  first_I, drop (options of the x86 line left out), swap {option of the x86 line: option used}, like [unit whose x86 line is used, source as given to cc] (for a unit without an x86 row), source (the SPARC file of the same name as given to cc), class (the class of the marker check when it is not the name), abs (true: the source is given as @ABS/<path>, the run has the line ABSROOT sparc and the original's absolute module path is the name the compiler sees; plan 1072), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
 """
 import sys, os, json, collections, shutil, csv, re
 
@@ -20,6 +20,7 @@ import m6_sparc_g3p as G3
 
 ROOT, R, NDRV, sha, rb, TSV, ROWS = K.ROOT, K.R, A.NDRV, K.sha, K.rb, K.TSV, G3.ROWS
 KINDS = ('objc', 'objccat', 'objc0', 'plain')
+ABSLINE = 'ABSROOT sparc'                                             # plan 1072 (D401)
 LIMITS = ('a probe stage only, nothing in 07 is changed or accepted; COMMON size, alignment and owner and the contents and owner of zero-fill sections are not verified; '
           'literal sections are checked through the references to them, not byte for byte; rule F does not tell two addresses with equal contents apart')
 
@@ -107,6 +108,9 @@ def lines(s, table=None):
         assert m and a.count(' -arch i386 ') == 1 and 'i386' not in a.replace(' -arch i386 ', ' ').replace(m.group(2), ''), u['name']
         cc = u.get('source', m.group(2))                                # the SPARC file of the same name in another directory
         assert os.path.basename(cc) == os.path.basename(m.group(2)), u['name']
+        if u.get('abs'):                                                # plan 1072: the absolute path of the original through the link of the real machine
+            assert u['abs'] is True and cc.startswith('src/src/') and not r['runin_dir'] and u['module'] == abs_path() + cc[8:], u['name']
+            cc = '@ABS/' + cc[8:]
         c = m.group(1).replace(' -arch i386 ', ' -arch sparc ')
         for x in u.get('drop', []):
             assert c.count(' ' + x) == 1, x
@@ -123,6 +127,11 @@ def lines(s, table=None):
     return res
 
 
+def abs_path():
+    import kr_run
+    return kr_run.ABS_PATHS[ABSLINE.split()[1]]
+
+
 def flat(s):
     x = lines(s)
     return [l for t in x for l in t[1:3]], [t[3] for t in x]
@@ -134,22 +143,26 @@ def cmd(s):
     stage_check(s)
     p = R + 'tools/' + rid(s) + '.cmd'
     runs, exps = flat(s)
+    top = [ABSLINE] if any(u.get('abs') for u in s['units']) else []
     with open(p, 'x') as f:
-        f.write('# plan %d (%s) %s: %s for SPARC, from %s\n' % (s['plan'], s['decision'], s['iteration'], ', '.join(u['name'] for u in s['units']), stage_dir(s)) + '\n'.join(runs + exps) + '\n')
+        f.write('# plan %d (%s) %s: %s for SPARC, from %s\n' % (s['plan'], s['decision'], s['iteration'], ', '.join(u['name'] for u in s['units']), stage_dir(s)) + '\n'.join(top + runs + exps) + '\n')
     r, e = kr_run.parse_cmdfile(p)
-    assert len(r) == len(runs) == 2 * len(s['units']) and len(e) == len(exps)
+    assert r[:len(top)] == [x.split() for x in top] and len(r) - len(top) == len(runs) == 2 * len(s['units']) and len(e) == len(exps)
     print('wrote', p, len(runs), len(exps))
 
 
-def deps(run_id, directory, text):
-    """(the -M target, stage paths of the dependencies); a name outside the stage starts with '?'."""
+def deps(run_id, directory, text, absolute=False):
+    """(the -M target, stage paths of the dependencies); a name outside the stage starts with '?'.  absolute (plan 1072): the prefix of ABSROOT is the stage's src/."""
     pre = NDRV + R + run_id + '/src/'
+    ab = abs_path() if absolute else None
     base = directory[4:] + '/' if directory else None
     w = text.replace('\\\n', ' ').split()
     res = []
     for x in w[1:]:
         if x.startswith(pre):
             res.append(x[len(pre):])
+        elif ab and x.startswith(ab):
+            res.append('src/' + x[len(ab):])
         elif x.startswith('/') or base is None:
             res.append(x[4:] if x.startswith('src/') else '?' + x)
         else:
@@ -435,9 +448,11 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     v['stderr'] = [log(k, 'err').decode('latin1').replace(NDRV + R + run_id + '/', '@R/') for k in (n, n + 1)]
     if v['stderr'][0] or v['stderr'][1] != ''.join(x + '\n' for x in u.get('warnings', [])) or log(n + 1, 'out'):
         bad.append('stderr')
-    tgt, dp = deps(run_id, line[0], log(n, 'out').decode('latin1'))
+    tgt, dp = deps(run_id, line[0], log(n, 'out').decode('latin1'), u.get('abs'))
     v['deps'] = dp
-    src = os.path.normpath((line[0][4:] + '/' if line[0] else '') + line[4]) if line[0] else re.sub(r'^(@R/)?src/', '', line[4])
+    if u.get('abs'):
+        v['deps_twice'] = sorted(x for x in set(dp) if dp.count(x) > 1)      # one file read under two names
+    src = os.path.normpath((line[0][4:] + '/' if line[0] else '') + line[4]) if line[0] else re.sub(r'^(@R/)?src/', '', line[4]) if not u.get('abs') else 'src/' + line[4][len('@ABS/'):]
     if tgt != [os.path.basename(src)[:-2] + '.o:'] or not dp or dp[0] != src or not all(x in man for x in dp):
         bad.append('deps')
     bad += ['deps: without ' + x for x in u.get('deps_with', []) if x not in dp] + ['deps: with ' + x for x in u.get('deps_without', []) if x in dp]
@@ -524,6 +539,19 @@ def context():
     return img, o, DF.orig_symbols(o), Q.image_records(img), rows
 
 
+def abs_integrity(s, run):
+    """plan 1072: a run with ABSROOT has one more input, the marker src/src/.krabs (its content is the run ID); the rest is the stage, and both command files
+    have the one line ABSROOT sparc before the commands."""
+    d = R + rid(s) + '/'
+    ent = {l.split(' ')[2]: l.split(' ')[0] for l in open(d + 'input.expected').read().split('\n') if l}
+    mark = ent.pop('src/src/.krabs', None)
+    import hashlib
+    run['inputs_are_stage'] = {k[4:]: h for k, h in ent.items() if k.startswith('src/')} == P.walk(stage_dir(s))
+    run['absroot_marker'] = mark == hashlib.sha256((rid(s) + '\n').encode()).hexdigest() == sha(d + 'src/src/.krabs')
+    ls = [[l for l in open(p).read().split('\n') if l and not l.startswith('#')] for p in (R + 'tools/' + rid(s) + '.cmd', d + 'run.cmd')]
+    run['absroot_line'] = ls[0] == ls[1] and ls[0][0] == ABSLINE and sum(l.startswith('ABSROOT') for l in ls[0]) == 1
+
+
 def compare(s, path, outp):
     os.chdir(ROOT)
     assert outp.endswith('.json') and not os.path.exists(outp), outp
@@ -532,6 +560,8 @@ def compare(s, path, outp):
     run, names = A.integrity(rid(s), stage_dir(s))
     runs, exps = flat(s)
     run['derived_commands'] = K.run_lines(rid(s)) == runs and ['EXPECT ' + x for x in names] == exps
+    if any(u.get('abs') for u in s['units']):
+        abs_integrity(s, run)
     L_ = lines(s)
     units = collections.OrderedDict((u['name'], judge(img, o, g, recs, rows, man, rid(s), u, out(s, u), 2 * n, L_[n])) for n, u in enumerate(s['units']))
     d = R + rid(s) + '/'

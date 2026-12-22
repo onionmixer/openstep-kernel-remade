@@ -32,6 +32,13 @@ check('N2 ABSROOT twice', 'more than once' in str(parse('ABSROOT\n' + GOOD)))
 check('N3 @ABS mid-word', 'bad @ABS' in str(parse(GOOD.replace('@ABS/driverkit', 'x@ABS/driverkit'))))
 check('N4 @ABS twice in a word', 'bad @ABS' in str(parse(GOOD.replace('@ABS/driverkit', '@ABS/@ABS/driverkit'))))
 
+SP = GOOD.replace('ABSROOT', 'ABSROOT sparc')                # plan 1072 (D401)
+r = parse(SP)
+check('P9 ABSROOT sparc parsed with its name', isinstance(r, tuple) and r[0][0] == ['ABSROOT', 'sparc'], r)
+check('N5 unknown ABSROOT name', 'unknown ABSROOT name' in str(parse(GOOD.replace('ABSROOT', 'ABSROOT vax'))))
+check('N6 plain and named ABSROOT together', all('more than once' in str(parse(x)) for x in ('ABSROOT\n' + SP, 'ABSROOT sparc\n' + GOOD, 'ABSROOT sparc\n' + SP)))
+check('N7 ABSROOT with two names', 'unknown' in str(parse(GOOD.replace('ABSROOT', 'ABSROOT sparc sparc'))))
+
 # prepare against temporary RUNS / REGISTRY
 old = (K.RUNS, K.REGISTRY, K.tool_hashes)
 K.RUNS = os.path.join(TMP, 'runs'); os.makedirs(K.RUNS); K.REGISTRY = os.path.join(K.RUNS, 'REGISTRY')
@@ -57,6 +64,17 @@ try:
     sh2 = open(os.path.join(K.RUNS, 't-plain-1', 'run.sh')).read()
     check('P8 without ABSROOT: no link, no marker, no trap', 'ln -s' not in sh2 and '.krabs' not in sh2 and 'trap' not in sh2
           and not os.path.exists(os.path.join(K.RUNS, 't-plain-1', 'src', 'src', '.krabs')))
+    PRE = '/private/Net/seaport/release/.sources/Sources6/mk_proj/mk-183.34/'
+    open(cmd, 'w').write(SP + 'RUNIN src/src /bin/cc -c @ABS/driverkit/KernLock.m -o @R/stage/b.o\n')
+    K.prepare('t-abs-2', src, cmd)
+    rd3 = os.path.join(K.RUNS, 't-abs-2')
+    sh3 = open(os.path.join(rd3, 'run.sh')).read()
+    check('P10 the sparc prefix in RUN, RUNIN and the marker check, the x86 one nowhere',
+          '\n/bin/cc -c ' + PRE + 'driverkit/KernLock.m -o stage/F__KernLock.o >' in sh3 and '(cd src/src && /bin/cc -c ' + PRE + 'driverkit/KernLock.m -o $R/stage/b.o)' in sh3
+          and '`cat ' + PRE + '.krabs ' in sh3 and 'Mario1A' not in sh3 and '@ABS' not in sh3)
+    check('P11 marker and inputs as with the plain form', open(os.path.join(rd3, 'src', 'src', '.krabs')).read() == 't-abs-2\n' and 'src/src/.krabs' in open(os.path.join(rd3, 'input.expected')).read())
+    drop = lambda t, i: [l.replace(i, 'ID') for l in t.split('\n') if '/bin/cc -c' not in l]
+    check('P12 but for the commands and the prefix the same script', [l.replace(PRE, K.ABS_PATH) for l in drop(sh3, 't-abs-2')] == drop(sh, 't-abs-1'))
 finally:
     K.RUNS, K.REGISTRY, K.tool_hashes = old
 shutil.rmtree(TMP)

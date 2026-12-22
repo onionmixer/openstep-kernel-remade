@@ -18,6 +18,8 @@ CMDFILE lines (blank lines and '#' comments ignored):
                                   src/src under the LOCK; RUN/RUNIN words starting with @ABS/
                                   become /BinarySourceCache_Mario1A/mk/mk-183.34.4/ (the real
                                   machine links that path to ABSROOT)
+  ABSROOT <name>                  (plan 1072, D401) the same with the prefix of that name in
+                                  ABS_PATHS (sparc: /private/Net/seaport/.../mk-183.34/)
   EXPECT <path under stage/>      required non-empty output (Mach-O magic if it ends in .o)
 Arguments may only use [A-Za-z0-9_./=+,:@%-]; no shell metacharacters, no
 redirection, no background.  Inputs are src/...; outputs must go to stage/...
@@ -88,6 +90,7 @@ def walk_regular(root, top):
 
 
 ABS_PATH = '/BinarySourceCache_Mario1A/mk/mk-183.34.4/'   # plan 304 (D033)
+ABS_PATHS = {'sparc': '/private/Net/seaport/release/.sources/Sources6/mk_proj/mk-183.34/'}   # plan 1072 (D401): ABSROOT <name>
 
 
 def _abs_ok(no, w):
@@ -98,7 +101,7 @@ def _abs_ok(no, w):
 
 def parse_cmdfile(path):
     runs, expects = [], []
-    absroot, absused = 0, False
+    absroot, absused, absname = 0, False, []
     stagedirs = {}   # plan 361.1: lowercase -> stage/<name>
     for no, line in enumerate(open(path).read().splitlines(), 1):
         line = line.strip()
@@ -128,6 +131,11 @@ def parse_cmdfile(path):
             runs.append(['RUNIN', d] + words[2:])
         elif words == ['ABSROOT']:   # plan 304
             absroot += 1
+        elif words[0] == 'ABSROOT' and len(words) == 2:   # plan 1072
+            if words[1] not in ABS_PATHS:
+                die('line %d: unknown ABSROOT name %r' % (no, words[1]))
+            absroot += 1
+            absname = [words[1]]
         elif words[0] == 'RUN' and len(words) >= 2:
             if words[1] not in ALLOWED_TOOLS:
                 die('line %d: tool %s not allowed' % (no, words[1]))
@@ -151,7 +159,7 @@ def parse_cmdfile(path):
     if absused and not absroot:
         die('@ABS used without ABSROOT')
     if absroot:
-        runs.insert(0, ['ABSROOT'])   # plan 304: marker entry, not a command
+        runs.insert(0, ['ABSROOT'] + absname)   # plan 304: marker entry, not a command; plan 1072: with its name
     return runs, expects
 
 
@@ -195,7 +203,8 @@ def prepare(rid, src, cmdfile):
     os.makedirs(rdir)
     shutil.copytree(src, os.path.join(rdir, 'src'), symlinks=True)
     shutil.copyfile(cmdfile, os.path.join(rdir, 'run.cmd'))
-    absroot = bool(runs and runs[0] == ['ABSROOT'])
+    absroot = bool(runs and runs[0][0] == 'ABSROOT')
+    abspath = ABS_PATHS[runs[0][1]] if absroot and len(runs[0]) == 2 else ABS_PATH   # plan 1072
     if absroot:   # plan 304: marker inside src/src, hashed with the inputs
         runs = runs[1:]
         if not os.path.isdir(os.path.join(rdir, 'src', 'src')):
@@ -241,10 +250,10 @@ def prepare(rid, src, cmdfile):
     if absroot:   # plan 304: replace a stale link only, then check the real-machine path reaches this run
         L += ['if [ -h $A ]; then rm -f $A || fail "ABSROOT stale link"; elif [ -f $A -o -d $A ]; then fail "ABSROOT is not a link"; fi',
               'ln -s %s/src/src $A || fail "ABSROOT ln"' % rid,
-              '[ "`cat %s.krabs 2>/dev/null`" = "%s" ] || fail "ABSROOT marker"' % (ABS_PATH, rid)]
+              '[ "`cat %s.krabs 2>/dev/null`" = "%s" ] || fail "ABSROOT marker"' % (abspath, rid)]
     for i, cmd in enumerate(runs):
         n = '%02d' % i
-        ab = lambda w: ABS_PATH + w[len('@ABS/'):] if w.startswith('@ABS/') else w   # plan 304
+        ab = lambda w: abspath + w[len('@ABS/'):] if w.startswith('@ABS/') else w   # plan 304
         if cmd[0] == 'RUNIN':   # plan 297: (cd DIR && TOOL ARGS), @R -> $R (the run directory)
             line = '(cd %s && %s)' % (cmd[1], ' '.join(ab(w).replace('@R/', '$R/', 1) for w in cmd[2:]))
         else:

@@ -93,6 +93,22 @@ class Set(unittest.TestCase):
         self.assertNotIn('EventServer', x[1] + x[2])
         self.assertNotIn('i386', x[2])
 
+    def test_abs(self):                                                          # plan 1072: the absolute module path through ABSROOT sparc
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1072-p01.json')
+        L = T.lines(s)
+        self.assertEqual(len(L), 23)
+        for u, x in zip(s['units'], L):
+            c = ' -c @ABS/%s -o stage/%s' % (u['module'][len(T.abs_path()):], T.out(s, u))
+            self.assertTrue(x[2].endswith(c) and x[1].endswith(' -M ' + x[4]) and ' -O2 ' in x[2] and 'i386' not in x[2] and x[0] is None)
+            t = dict(s, units=[{k: v for k, v in u.items() if k != 'abs'}])
+            self.assertEqual(T.lines(t)[0][2], x[2].replace('@ABS/', 'src/src/'))          # without the key the line of the earlier probes
+        with self.assertRaises(AssertionError):
+            T.lines(dict(s, units=[dict(s['units'][0], module=s['units'][1]['module'])]))
+        a, pre = T.abs_path(), T.NDRV + T.R + 'x/src/'
+        text = 'k.o: %sdriverkit/k.m %sdriverkit/k.h src/driverkit/k.h %sq.h /usr/z.h\n' % (a, a, pre)
+        self.assertEqual(T.deps('x', None, text, True), (['k.o:'], ['src/driverkit/k.m', 'src/driverkit/k.h', 'driverkit/k.h', 'q.h', '?/usr/z.h']))
+        self.assertEqual(T.deps('x', None, text)[1][0], '?' + a + 'driverkit/k.m')
+
     def test_source(self):
         s = T.load('10_tools/reconstruction/m6_sparc_specs/1065-p02.json')
         L = T.lines(s)
