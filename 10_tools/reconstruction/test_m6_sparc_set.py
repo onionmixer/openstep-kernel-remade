@@ -143,6 +143,42 @@ class Set(unittest.TestCase):
             finally:
                 shutil.rmtree(T.R + new)
 
+    def test_asm(self):                                                          # plan 1076: an assembly unit with literals; each case is a changed copy of the object or the unit
+        import shutil
+        import macho_obj
+        img, o, g, recs, rows = self.ctx
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1076-p01.json')
+        man, L_ = T.stage_check(s), T.lines(s)
+        U = {u['name']: (n, u) for n, u in enumerate(s['units'])}
+        J = lambda name, run=T.rid(s), **k: T.judge(img, o, g, recs, rows, man, run, dict(U[name][1], **k), T.out(s, U[name][1]), 2 * U[name][0], L_[U[name][0]])
+        self.assertEqual([J(n)['status'] for n in ('memcpy', 'objc_msg')], ['OBJECT_MATCH'] * 2)
+        for k, why in ((dict(kind='plain'), 'unexpected ObjC section'), (dict(row='sparc-474'), 'asm: text does not fill the row'), (dict(row_from='sparc-474'), 'asm: text does not fill the row'),
+                       (dict(deps_with=['x']), 'deps: without x')):
+            x = J('objc_msg', **k)
+            self.assertTrue(x['status'] == 'not supported' and why in x['checks'], (k, x['checks']))
+        new = 'm6p1076-sparc-test-asm'
+        self.assertFalse(os.path.exists(T.R + new))
+        good = open(T.R + T.rid(s) + '/out/' + T.out(s, U['objc_msg'][1]), 'rb').read()
+        ss = {z['sectname']: z for z in macho_obj.parse(good)['sections']}
+        head = lambda n: good.index(n.encode().ljust(16, b'\0'))                  # the section header; its size is 36 bytes after the name
+        refs = [r for r in ss['__message_refs']['relocs']]
+        self.assertEqual(len(refs), 1)
+        rel = int.from_bytes(good[head('__message_refs') + 48:head('__message_refs') + 52], 'big')
+        for at, new_bytes, why in ((ss['__text']['offset'] + 883, b'\1', 'l1'), (ss['__meth_var_names']['offset'], b'F', 'l1'), (ss['__cstring']['offset'], b'd', 'l1'),
+                                   (ss['__cstring']['offset'] + 8, b'\0', 'asm: strings without a reference __TEXT,__cstring'),
+                                   (head('__text') + 36, (880).to_bytes(4, 'big'), 'asm: text does not fill the row'),
+                                   (rel + 7, bytes([good[rel + 7] ^ 0x20]), 'asm: pointer slots')):          # another length of the relocation
+            os.makedirs(T.R + new + '/out')
+            try:
+                os.symlink(os.path.join(T.ROOT, T.R, T.rid(s), 'out/_log'), T.R + new + '/out/_log')
+                b = bytearray(good)
+                b[at:at + len(new_bytes)] = new_bytes
+                open(T.R + new + '/out/' + T.out(s, U['objc_msg'][1]), 'wb').write(b)
+                x = J('objc_msg', new)
+                self.assertTrue(x['status'] == 'not supported' and any(c.startswith(why) for c in x['checks'] + x['reasons']), (at, why, x['checks'], x['reasons']))
+            finally:
+                shutil.rmtree(T.R + new)
+
     def test_source(self):
         s = T.load('10_tools/reconstruction/m6_sparc_specs/1065-p02.json')
         L = T.lines(s)

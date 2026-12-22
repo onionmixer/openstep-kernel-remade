@@ -19,7 +19,7 @@ import m6_sparc_g2p as G2
 import m6_sparc_g3p as G3
 
 ROOT, R, NDRV, sha, rb, TSV, ROWS = K.ROOT, K.R, A.NDRV, K.sha, K.rb, K.TSV, G3.ROWS
-KINDS = ('objc', 'objccat', 'objc0', 'plain', 'data')                # data: plan 1075 (D404), an object without text
+KINDS = ('objc', 'objccat', 'objc0', 'plain', 'data', 'asm')         # data: plan 1075 (D404), an object without text; asm: plan 1076 (D405), an assembly file with literals
 ABSLINE = 'ABSROOT sparc'                                             # plan 1072 (D401)
 LIMITS = ('a probe stage only, nothing in 07 is changed or accepted; COMMON size, alignment and owner and the contents and owner of zero-fill sections are not verified; '
           'literal sections are checked through the references to them, not byte for byte; rule F does not tell two addresses with equal contents apart')
@@ -30,7 +30,7 @@ def load(path):
     assert set(s) == {'plan', 'decision', 'iteration', 'base', 'base_manifest_sha256', 'files', 'replace', 'units'}
     assert os.path.basename(path) == '%d-%s.json' % (s['plan'], s['iteration']) and re.match(r'p\d\d$', s['iteration'])
     n = [u['name'] for u in s['units']]
-    assert len(set(n)) == len(n) > 0 and len({out(s, u).lower() for u in s['units']}) == len(n) and all(u['kind'] in KINDS and (u['module'] is None) == (u['kind'] in ('plain', 'data')) for u in s['units'])
+    assert len(set(n)) == len(n) > 0 and len({out(s, u).lower() for u in s['units']}) == len(n) and all(u['kind'] in KINDS and (u['module'] is None) == (u['kind'] in ('plain', 'data', 'asm')) for u in s['units'])
     return s
 
 
@@ -458,11 +458,11 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     if tgt != [os.path.basename(src)[:-2] + '.o:'] or not dp or dp[0] != src or not all(x in man for x in dp):
         bad.append('deps')
     bad += ['deps: without ' + x for x in u.get('deps_with', []) if x not in dp] + ['deps: with ' + x for x in u.get('deps_without', []) if x in dp]
-    if u['kind'] == 'plain':
+    if u['kind'] in ('plain', 'asm'):
         sp = L.placements_from_image(img, p)
         r = L.compare(img, p, sp, by_symbol=set(sp))
         v['module'] = None
-        if any(s['segname'] == '__OBJC' and s['size'] for s in ob['sections']):
+        if u['kind'] == 'plain' and any(s['segname'] == '__OBJC' and s['size'] for s in ob['sections']):
             bad.append('unexpected ObjC section')
     else:
         r = Q.compare(img, p, recs)
@@ -487,6 +487,8 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
             t = [q for q in o['sections'] if key(q) == key(s)]
             if len(t) != 1 or not (t[0]['addr'] <= x and x + s['size'] <= t[0]['addr'] + t[0]['size']):
                 bad.append('outside the original section: ' + key(s))
+    if u['kind'] == 'asm':
+        bad += asm_checks(img, ob, rb(p), g, pl, start, end, last)
     ys = [y for y in ob['symbols'] if not y['stab'] and y['ext']]
     for y in ys:
         q = g.get(y['name'], [])
@@ -510,6 +512,8 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     v['methods'] = [im, om]
     v['status'], v['reasons'], k = grade(v, (im, om))
     v['first_status'], v['first_reasons'], v['rule_f'], v['rule_j'], v['rule_k'] = v['status'], list(v['reasons']), None, None, None
+    if u['kind'] == 'asm':                                         # no rule F, J or K: OBJECT_MATCH or nothing
+        return v
     at = {a: x for a, x in pl.items() if x is not None}
     if k is None and pl.get('__TEXT,__text') is not None and any(f['ref_diff_offsets'] for f in v['functions']):
         wrong = []
@@ -525,6 +529,49 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
             v['reasons'] = []
             v['status'] = 'text+data supported (rule F), bss unverified' if v['zero_fill'] else 'L1_RESOLVED_MATCH' + (', COMMON allocation unverified' if v['commons'] else '')
     return v
+
+
+ASM_LIT = {'__OBJC,__message_refs': 5, '__OBJC,__meth_var_names': 2, '__TEXT,__cstring': 2}      # section type: literal pointers, C strings
+
+
+def asm_checks(img, ob, b, g, pl, start, end, last):
+    """plan 1076 (D405): the reasons against an assembly unit that l1_sparc does not see: __text fills its row exactly and has every external name of it; besides
+    __text only the literal sections of ASM_LIT; every pointer slot has one plain 32-bit relocation; every pointer and nonempty string is referred to."""
+    import l1_sparc as L
+    import sparc_reloc as RL
+    bad, ss = [], {L.key(s): s for s in ob['sections'] if s['size']}
+    t = ss.get('__TEXT,__text')
+    if t is None or set(ss) - {'__TEXT,__text'} - set(ASM_LIT) or any(ss[k]['flags'] & 0xff != n for k, n in ASM_LIT.items() if k in ss):
+        return ['asm: sections']
+    x = pl.get('__TEXT,__text')
+    if x is None or start != last or (x, x + t['size']) != (start, end):
+        bad.append('asm: text does not fill the row')
+    names = {n: q[0]['value'] for n, q in g.items() if q[0]['kind'] == 'SECT' and start <= q[0]['value'] < end}
+    if x is None or names != {y['name']: x + y['value'] - t['addr'] for y in ob['symbols'] if not y['stab'] and y['ext'] and y['kind'] == 'SECT'}:
+        bad.append('asm: names of the row')
+    used, delta = {k: set() for k in ss}, {s['index']: 0 for s in ob['sections']}
+    for i, r, pr in RL.entries(t['relocs']):
+        e = L.evaluate(img, ob, b, delta, t, i, r, pr)
+        if e['lit']:
+            q = ob['sections'][e['lit'][0] - 1]
+            used[L.key(q)].add(e['lit'][1] - q['addr'])
+    m = ss.get('__OBJC,__message_refs')
+    if m:
+        if sorted(r['address'] for r in m['relocs']) != list(range(0, m['size'], 4)) or any(r['scattered'] or r['extern'] or r['pcrel'] or r['type'] != 0 or r['length'] != 2 for r in m['relocs']):
+            bad.append('asm: pointer slots')
+        else:
+            for r in m['relocs']:
+                q = ob['sections'][r['symbolnum'] - 1]
+                a = m['offset'] + r['address']
+                used.setdefault(L.key(q), set()).add(int.from_bytes(b[a:a + 4], 'big') - q['addr'])
+        if used['__OBJC,__message_refs'] != set(range(0, m['size'], 4)):
+            bad.append('asm: pointer without a reference')
+    for k in ('__OBJC,__meth_var_names', '__TEXT,__cstring'):
+        if k in ss:
+            tx = b[ss[k]['offset']:ss[k]['offset'] + ss[k]['size']]
+            if used[k] != {i for i in range(len(tx)) if tx[i] and (i == 0 or tx[i - 1] == 0)} or tx[-1:] != b'\0' or ss[k]['relocs']:
+                bad.append('asm: strings without a reference ' + k)
+    return bad
 
 
 def judge_data(img, o, g, man, run_id, u, obj, n, line):
