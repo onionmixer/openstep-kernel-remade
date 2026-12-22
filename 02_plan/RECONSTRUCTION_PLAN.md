@@ -1389,3 +1389,38 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 회귀: §1062 비교를 되돌린 나무에서 다시 돌려 도구 셋(`stage_sparc.py`·`m6_sparc_set.py`·`m6_sparc_adopt.py`)의 해시만 다름; 시험 출력 44 개 OK.
 - 검증: `scratch/p1069/verify1069.py`(도구 없이) 28/28. 앞 검증기 `verify1068.py` 29/32: 07 의 새 글, 마지막 결정 행, git 상태.
 - 열린 것: COMMON 할당, 링크 때의 이름·절 차례.
+
+## 1070. SPARC-M6-20 — D399: 행 461 의 `sparcfb` C 함수 탐침
+
+### 1070.1 원본에서 읽은 사실
+- 행 `sparc-461` = [0xf00e4e7c, 0xf00e6a34) 7,096 B, 전역 함수 16 개(`_sparcfbConfigDisplay` … `_Sparc_Framebuffer_Map`), 앞뒤 행은 상대 경로 모듈 `sparc/IOSPARCDeviceDescription.m` 과 `sparc/SPARCFrameBufferDisplay.m`. 16 이름은 모두 바깥 이름이고 ObjC 기록이 없음 → 한 C 파일로 봄(파일 이름은 모름; `src/driverkit/libDriver/sparc/sparcfb.c` 는 임시 이름).
+- `__data` [0xf012ef64, 0xf012ef7c) 여섯 낱말: `_sparcfbs`(0)와 이름 없는 다섯(0xf012ef68 쓰는 목록, ef6c 빈 목록, ef70 번호, ef74 빈 목록의 수, ef78 = 0xc04 정적 버퍼의 크기). `__bss` 0xf01330e4: 정적 버퍼(코딩 전에는 머리 0x1c + 0xc04 로 보았으나 틀림; 1070.4 에서 0xc04 로 고침). COMMON `_fakeshmem` 0x448 = 8 + 16 × 68. `__const` [0xf00fa060, 0xf00fa084): 색 표 넷(int 2, char 2, int 4, char 4). 문자열 0xf00fca90 부터 아홉 가지.
+- 화면 구조체(68 B): +0 종류(1 cg6, 2 cg14, 3 tcx), +4, +8, +0xc 장치 레지스터, +0x14 8 비트 화면, +0x18 32 비트 화면, +0x1c 폭 × 높이, +0x20 폭, +0x24 높이, +0x30 깊이, +0x34 화소 바이트, +0x38 줄 바이트, +0x40 함수. 방금 쓴 상수를 다시 읽으므로(0xf00e5144 → 0xf00e514c) `volatile`.
+- 원본의 잘못으로 보이는 곳은 그대로 둠: `len = prom_getproplen(…) > 0`(0/1 을 8 과 견줌), `if (id = s->id)`(번호를 견주지 않음), `kmem_free` 에 크기를 주지 않음, `_cg6ConfigDisplay` 가 값을 넣지 않은 지역 변수를 레지스터 칸에 씀, `sparcfbClearDisplay` 가 색을 24 비트만 밀어 합침.
+- 참고 나무에는 같은 이름의 글이 없음(`01_resources` 의 .c/.h/.m 에 `sparcfb`·`cgfourteen`·`cgsix` 0 곳) → 바이트로만 쓴 프로젝트 글(D024/D237).
+
+### 1070.2 방법
+1. 탐침 글은 `scratch/p1070/texts/` 에만 두고 07 은 바꾸지 않음. 바탕 스테이지는 `m3p1069-stage`. 명령은 libDriver 의 C 파일(`EventServer`) x86 줄에서 `-arch sparc`(-O3)로 바꾼 것.
+2. 도구 `m6_sparc_set.py` 의 `like` 는 `.m` 만 받으므로 `.c` 도 받게 넓힘(정규식 한 곳). 앞 사양 전체의 명령 줄이 앞과 같은지 견주어 회귀를 봄.
+3. 판정: 글·데이터·상수·참조가 원본과 같아야 지지. `__bss` 와 COMMON 의 자리는 확인하지 않음으로 적음. 이름 없는 데이터·지역 이름은 임시 이름.
+4. 경고가 나면 사양에 그대로 적음. 새 검증기 `scratch/p1070/verify1070.py` 와 앞 검증기 `verify1069.py` 를 돌리고 로컬 커밋.
+
+### 1070.3 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 저장 기록의 자리(+0 번호 … +0x18 크기, +0x1c 자료)와 이름 없는 다섯 낱말의 구실이 맞음 | 역어셈블 0xf00e5dcc–0xf00e5f00·0xf00e61d4–0xf00e6250 을 읽음; 그 배치로 쓴 글이 바이트째 같음 | ✅ |
+| `_sparcfbRestoreRect` 는 둘째 인자를 쓰지 않고 번호가 0 이 아닌 첫 기록에서 멈춤 | `raw.py` 로 0xf00e6064–0xf00e609c 의 레지스터를 봄(0xf00e6078 = `cmp %o0,0`) | ✅ |
+| `kmem_free` 는 셋째 인자를 쓰는 함수인데 부르는 쪽은 넣지 않음(`%o2` 는 남은 값) | 0xf0083890 = `add %i1,%i2`, 0xf00e6200–0xf00e6230 에 `%o2` 를 인자로 넣는 명령 없음 | ✅ |
+| `_cg6ConfigDisplay` 의 0xf00e550c 가 쓰는 `%l1` 에 앞서 값을 넣는 명령이 없음 | 그 함수의 명령에서 목적지가 `%l1` 인 것을 셈: 0 | ✅ |
+| 점프 표: 0·1 은 그리기, 7·11·23 은 0xf00e5d6c, 나머지는 0xf00e5d70 | 표의 24 낱말을 읽음 | ✅ |
+| 정규식을 넓혀도 사양 43 개의 줄이 같음 | 두 도구를 나란히 불러 견줌: 43 개 같고 실제 실행 명령 파일과도 같음 | ✅ |
+| `1061-p01.json` 은 `load()` 의 확인에서 멈춤 | 내 비교는 `load()` 를 거치지 않아 걸리지 않음. 이번 일과 무관해 더 보지 않음 | ⏭️ |
+
+### 1070.4 결과(2026-12-22)
+- **탐침 `1070-p06`: `text+data supported (rule F), bss unverified`.** 글 7,096 B, `__data` 24 B, `__const` 36 B, 문자열 127 B, 바깥 참조가 모두 원본과 같음. 규칙 F 는 `_sparcfbConfigDisplay` 의 글자 상수 셋. 기록 `09_validation/reconstruction/m6-sparc-g1-1070-20261222.json`(5cbfbe5f; 두 번 바이트째 같음), 글 `scratch/p1070/texts/p06/src/driverkit/libDriver/sparc/sparcfb.c`(8541f71d).
+- 판정기가 p05 를 물리침: 정적 버퍼를 3,104 B 로 잡아 원본 `__bss` 의 끝을 넘음. 앞(`audio_kern_server`, 0xf01330e4 에서 끝)과 뒤(`objc_runtime`, 0xf0133ce8 에서 시작)의 자리로 0xc04 B 가 정해짐. 원본은 기록의 머리 28 B 를 셈하지 않음.
+- 길(실행 p01–p06, 진단 va–ve, 덤프 da): `getproperty` 는 -1 을 가진 `switch`; cg14 색표 포인터는 `volatile` 이 아님; cg6 의 `address` 는 배열; `_sparcfbInvertRect` 는 쓰지 않는 네 값을 `(short)` 로 읽음; `_sparcfbDrawRect` 의 `skip` 은 case 마다 따로; `_s24ConfigDisplay` 는 물리 주소 변수를 둘째 매핑에도 다시 씀(뒤 둘은 배정 우선순위). 이 글 형태가 유일하다는 뜻은 아님.
+- 도구: `m6_sparc_set.py` 의 `like` 가 `.c` 도 받음, 시험 하나 더함. 앞 사양 12 개를 다시 판정해 바로 앞 도구와 같은 결과.
+- 엔디언: 원본과 객체는 모두 빅 엔디언으로 읽음(`cputype` 14·`big` 확인은 판정기에 있음). x86 에서 가져온 것은 컴파일 옵션 줄뿐.
+- 이로써 행 461 도 맞는 글이 있음. **07 은 바꾸지 않음.** COMMON `_fakeshmem`(0x448) 의 할당은 확인하지 않음. 파일 이름이 상대 경로 폴더의 임시 이름이라 반영에 실기의 링크가 필요하지 않음.
+- 검증: `scratch/p1070/verify1070.py` 21/21; 앞 검증기 `verify1069.py` 24/28: 도구 해시 둘, 마지막 결정 행, git 상태.
