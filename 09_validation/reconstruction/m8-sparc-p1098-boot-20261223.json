@@ -1,0 +1,188 @@
+{
+ "plan": "1098",
+ "date": "2026-12-23",
+ "kernel": {
+  "path": "08_build/runs/m3p1097-cc/out/k.kernel",
+  "sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1",
+  "original_sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1",
+  "name_on_disk": "/mach_kernel.l2",
+  "version": "NeXT Mach 4.2: Sun Apr 27 14:33:09 PDT 1997; root(rcbuilder):Objects/mk-183.34.obj~4/RELEASE_SPARC",
+  "same_bytes_as_installed": true
+ },
+ "disks": {
+  "base": {
+   "name": "openstep42-sparc-ss20.raw",
+   "before": "1cd6b27bd6f22b1e2e51af4fcf3d0161547a6412f8221cd5abd74f0fd877d548",
+   "after": "1cd6b27bd6f22b1e2e51af4fcf3d0161547a6412f8221cd5abd74f0fd877d548"
+  },
+  "test": {
+   "name": "openstep42-sparc-ss20.l2test.raw",
+   "after_prep": "5476a06bfa5ea2211dc5a396e7c207440e59b88ab6b7ff58f8ac1d056a324b50",
+   "after_boots": "5476a06bfa5ea2211dc5a396e7c207440e59b88ab6b7ff58f8ac1d056a324b50"
+  },
+  "nvram": {
+   "name": "nvram-ss20.bin",
+   "before": "a5acd9373078d4f42c02a71d04b25540b5df1ef0726054e0ccda6d4fd817f8f8",
+   "after": "a5acd9373078d4f42c02a71d04b25540b5df1ef0726054e0ccda6d4fd817f8f8"
+  },
+  "fsck": {
+   "before": "33529 files, 511658 used, 499870 free (2830 frags, 62130 blocks, 0.3% fragmentation)",
+   "after": "33530 files, 513074 used, 498454 free (2830 frags, 61953 blocks, 0.3% fragmentation)"
+  },
+  "files": {
+   "/mach_kernel.l2": {
+    "ino": 73,
+    "mode": "100444",
+    "uid": null,
+    "gid": null,
+    "nlink": 1,
+    "size": 1441656,
+    "sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1"
+   },
+   "/mach_kernel": {
+    "ino": 17025,
+    "mode": "100444",
+    "uid": null,
+    "gid": null,
+    "nlink": 2,
+    "size": 1441656,
+    "sha256": "287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1"
+   }
+  }
+ },
+ "qemu": {
+  "script": "11_emulation/scripts/vm-sparc20.sh",
+  "script_sha256": "3c47d33fc71f0b81278601bb01fb333ff12eaefd164905bc9887df2c0b0ba560",
+  "binary_sha256": "d64a3948524cda028a29f5177420b8910ae988e46abccaaf97bbcb3fca7259d1",
+  "options": "boot --disk <test disk> --snapshot --vnc <socket>",
+  "driver_sha256": "96b2bbf3f8c603b36ad30bc7b02069d5f7b8b3d4c91d8d034ddc6b368aceaed8"
+ },
+ "runs": {
+  "P": {
+   "input": "none",
+   "result": "OBP 2.22, OPENSTEP boot v40.13.1, boot: at about 10 s, starts by itself; stopped after 75 s; used only for the look of the prompt"
+  },
+  "R0": {
+   "input": "nosuchkern -v -s",
+   "result": "Can't find nosuchkern, then a new boot: prompt; no kernel",
+   "verdict": "pass"
+  },
+  "R1": {
+   "input": "mach_kernel.l2 -v -s",
+   "result": "version string as in the file; root on sd0; single-user shell at about 45 s; hostinfo: same version, SPARC (Generic), 448.00 MB, 10 tasks, 26 threads; ls -li: inode 73, 1441656 bytes; cmp with /mach_kernel: no output",
+   "booter_message": "Loading OPENSTEP (the booter does not print the file name)",
+   "verdict": "pass"
+  },
+  "R2": {
+   "input": "mach_kernel.l2 -v",
+   "result": "file system clean, device drivers, then a wait with one blank line about every 15 s (automatic address of en0); after 341 s the driver typed c (no effect), at 354 s Ctrl+C: rc went on (lo0, nmserver, swapfile, daemons) and the login window was there within 20 s; no login",
+   "verdict": "login window reached"
+  }
+ },
+ "text_memory": {
+  "address": "0xf0000000",
+  "size": 1040384,
+  "differing_words": [
+   "0xf0002000",
+   "0xf0002004",
+   "0xf0002008",
+   "0xf000200c",
+   "0xf0002ff0",
+   "0xf0002ff4",
+   "0xf0002ff8",
+   "0xf0002ffc",
+   "0xf0003030",
+   "0xf0003038",
+   "0xf00051c8",
+   "0xf00051cc",
+   "0xf00051d0",
+   "0xf00051d4"
+  ],
+  "note": "trap table entries 0 and 0xff, mon_breakpoint_vec, _romp, _bootops; recorded only, not a criterion"
+ },
+ "screens": {
+  "R0/prompt.png": "0afdda3f4787e94e43f412541358f1fb6ed093f1c2f1d53122878b006fb2e016",
+  "R0/t012.7.png": "6945c2d4a4533e088df50fec271af0c8b422d4b06f2c9e41ea8915330f2c3e2f",
+  "R0/typed.png": "5df6e6a6014c0e4927a14688cc5b95f8449775e2837ec1223cc0fde70ef9cda8",
+  "R1/cmp.png": "476d84d0f0ff971b547064a8f154e06857ecba3e3a8ce51e3374b63ecd59a8bb",
+  "R1/prompt.png": "0afdda3f4787e94e43f412541358f1fb6ed093f1c2f1d53122878b006fb2e016",
+  "R1/shell.png": "b89ebddd2380e9661740ab464d375a72facbcb8a3364217146104f004fe04801",
+  "R1/t013.5.png": "0639303db90371da2c60f14a0c5a2e0e18d9f7600e054f20d66b7e1b9ffd2d98",
+  "R1/t013.9.png": "3cd5764da8a9123ca05906d8afbf2e0f0b1707a6575b37a9e05a39164ef8e92a",
+  "R1/t014.4.png": "093b7b0729b774a923405b4001115ffa7812a2a73418029fcf77e6ce4d5065df",
+  "R1/t014.8.png": "99326aaedfd755202512a27b3c7aa2b4b8d8b2af64ecb8de7fa6a67d23f64406",
+  "R1/t017.0.png": "b3db26d2a261f7beccab10d6b5563f0cbf6b211f2182447cb836fe9b1b60bcf9",
+  "R1/t023.9.png": "379af26fb9078cd3b68cd344853de64356bd7094b7f721478790d900c7fce9f3",
+  "R1/t025.3.png": "1a75f8854707f0e179c56994604aec9ee61cff14f267a586b26d8865b16f33f4",
+  "R1/t026.1.png": "58f64c117225c2e97486d5ceff73e005a4f231b7681525c94c359314b5e6bfdd",
+  "R1/t027.0.png": "56f0785fa6bc00347e781527f9a4c080ae96428892eacf88b385a1d67df0e805",
+  "R1/t028.4.png": "f3ded901e2baf97fb160d53c9ea5d214312c7980b525b51f392a6890cfbcb4c6",
+  "R1/t029.3.png": "fb90f0cb800d308a4362ba5b33ba28cec167f55e8d843625294e6ed5c082b0a7",
+  "R1/t030.6.png": "fdb90693d463374330040ef79d6e76c4ed3e04e83d2c5cc04f63429c97db5ca6",
+  "R1/t031.5.png": "5a5a65df7845264ce8c22d6c73b2a2f460639ef99c6ecb933ec2ba1d0a5500f9",
+  "R1/t032.9.png": "37112db15e1333242c6e9056164c07c9057f01b66cfca109c18a8841bef5a462",
+  "R1/t033.8.png": "811e8504673d35989d4ea9ced29862704c378e2458566f2d5476eace7b3db9b0",
+  "R1/t035.2.png": "d7afeb9f38430f907011464b4e90cec2ffeb541c60557d42ff5e02ee680710ec",
+  "R1/t036.1.png": "63130c78e7de50473ec3cc8c24028f7a057e14b872ece835052cfbe9271238cc",
+  "R1/t037.4.png": "ca84a70bcec87a058f4fd971bc7657f7622da9895527a7ad9e996228ebc913ee",
+  "R1/t038.3.png": "a36832baf97dfe8c932d23205d27b1a5f93f6d30a561b6f5acc9508b7fdedabc",
+  "R1/t039.7.png": "bf2342b309b966c567c36c2f7c25081cf1ff1bc57a8424f6403594f2cee950a5",
+  "R1/t040.6.png": "12c6a9441763a0d4501018af606cedf116880a9ddb44d2a7c858a0bca008766a",
+  "R1/t041.0.png": "15a55eb4c48921b37e5be0471994a3110f657cd3aa371e1f94efcd54f852f12c",
+  "R1/t043.3.png": "ad51dcd85ea87b3faf25ab01a326fbef99dcbb97f77d1613bd4f8a5bad5664ea",
+  "R1/t044.6.png": "dcdf312cc86435a8ee092e1aa78299326eacb5cc9b6bb8938057685cc09725fb",
+  "R1/typed.png": "326efb29c3debc04944b53f2abd71fe7ef1b09e0916fd4192406a1abfc6ba67b",
+  "R2/after-c.png": "346dce353b0053014adfa5e1640ce4d63d2162882fd5c5cb54e93711c73f2a3f",
+  "R2/after-ctrlc.png": "c6d6e83d13366c87cb9fe6b03c66c07e5a1aeb514d0c4fab04d0e87ec239c063",
+  "R2/before-c.png": "0e3ab8790178442a2a1873af54a4c59844a21bd66f90b99d88cc83ffec836d47",
+  "R2/now.png": "06450b7591b924ae4ee2addf7085ec2cd74d6a7343fa9905c3668c4a6b043c72",
+  "R2/now2.png": "744d7d6c7c16d03126c927060733c52321e4eb3a4b1b8087cea4c7b66c823cbf",
+  "R2/prompt.png": "0afdda3f4787e94e43f412541358f1fb6ed093f1c2f1d53122878b006fb2e016",
+  "R2/t012.2.png": "ca0b9692b2e275a6e78374d490f1112aa0bee342fa7245ebb1eea0ddc1b00a0f",
+  "R2/t014.2.png": "7cbd79748753ac08f0a40421784d212c0a46dcbfad8b218b7336e0653b4148c7",
+  "R2/t016.3.png": "8f60cb9c6991228b0e41b0a09ab9114dc7b510b1823b3833e6a442c59b9e935e",
+  "R2/t022.4.png": "1a75f8854707f0e179c56994604aec9ee61cff14f267a586b26d8865b16f33f4",
+  "R2/t024.5.png": "56f0785fa6bc00347e781527f9a4c080ae96428892eacf88b385a1d67df0e805",
+  "R2/t026.5.png": "fb90f0cb800d308a4362ba5b33ba28cec167f55e8d843625294e6ed5c082b0a7",
+  "R2/t028.6.png": "5a5a65df7845264ce8c22d6c73b2a2f460639ef99c6ecb933ec2ba1d0a5500f9",
+  "R2/t030.6.png": "811e8504673d35989d4ea9ced29862704c378e2458566f2d5476eace7b3db9b0",
+  "R2/t032.7.png": "63130c78e7de50473ec3cc8c24028f7a057e14b872ece835052cfbe9271238cc",
+  "R2/t034.7.png": "a36832baf97dfe8c932d23205d27b1a5f93f6d30a561b6f5acc9508b7fdedabc",
+  "R2/t036.8.png": "12c6a9441763a0d4501018af606cedf116880a9ddb44d2a7c858a0bca008766a",
+  "R2/t038.8.png": "0ae2cf6dff6e1bbbc72547cc1aaa3f3a2adecb73b2db470870afc5d005a2fc18",
+  "R2/t040.9.png": "39412d2cd3fa09ef0d33b3fb8ccb68a22bb586a81bdee8da15992d44a1b8b71f",
+  "R2/t057.3.png": "bb6ff9011be92883fd9690474182d0d75ca0a2ca9295ea7811a987eb4a6eb5dc",
+  "R2/t071.7.png": "0f72520cc95905be846582dac740508d0cad121b7d9aa4dc3d8fba2295110307",
+  "R2/t073.8.png": "0f72520cc95905be846582dac740508d0cad121b7d9aa4dc3d8fba2295110307",
+  "R2/t089.1.png": "fe0e62f89f4ead58279bbc3ffef115b80fc9dc5129d06a07c92b82babef263e2",
+  "R2/t104.3.png": "66999bbc1b502ce1c53e4f9cdb7ccbc99a7f0c22ca6c36785b7e01b4aeb9c7cf",
+  "R2/t125.9.png": "06450b7591b924ae4ee2addf7085ec2cd74d6a7343fa9905c3668c4a6b043c72",
+  "R2/t136.0.png": "89c9fe991cad28d1a8e945829e1775c449f82b26db588c801267d14be346d1bb",
+  "R2/t151.2.png": "2fcffb9048a59068997b79eda07ab738aeecd8c9b5c98703cc20fbd2a895f89f",
+  "R2/t166.4.png": "81fb6643e45b535a8ed1eec50731a5671990511891940301121547e37b3936ba",
+  "R2/t188.9.png": "744d7d6c7c16d03126c927060733c52321e4eb3a4b1b8087cea4c7b66c823cbf",
+  "R2/t199.0.png": "3a6edbb86970b58494ba0beb735cda783349646eb4da4a4f22e3e96215db4e3f",
+  "R2/t219.1.png": "049bdd8f7ec1e6dbbe2d56c0b506ce677cb360db6874e2116874879bffa4968d",
+  "R2/t229.2.png": "8745b8d93dd0d4d37b68e58b94e2e9f006966e887ba8289edf012367b26806a0",
+  "R2/t249.3.png": "049efc1342bba2d757eb38bf97b2d8bf321d11966beb71c4348f5afb1cf48210",
+  "R2/t259.4.png": "64c55a7e90b91f221e03568da29e743e58b7e4693518f46ad00e04761e95abf4",
+  "R2/t279.5.png": "2327949dedc22bd1063e59abc0c69989bcbbda8cbb215dc5b782309c874b1e3a",
+  "R2/t289.5.png": "ba343134f282e36ec34ead6150f52df94ff2761b425202b2fb8b7664a4d6b413",
+  "R2/t309.6.png": "f1d7eeb0b261e388c76877e51dc1a3556afeae81688b165972915dab2bbe2a4b",
+  "R2/t319.7.png": "21df9b94c65b7fd56f867f39628f9006b37de675e94e73859303e6bec7d41251",
+  "R2/t341.6.png": "d1344fb4f324115fcb50cf2c06a9d578ffc69bc56739f0b948042ac7f1a9ffe3",
+  "R2/t347.8.png": "346dce353b0053014adfa5e1640ce4d63d2162882fd5c5cb54e93711c73f2a3f",
+  "R2/t354.2.png": "1e00aaab7acc7bf86dc6bd3d2ea6fa304b8ddc7480a1c2ee41caab9ca8fdc87f",
+  "R2/t356.3.png": "ffea5b71531d0a58bbb2305991b1d55318c8c1b0cd4316f7999e13d6f26475a0",
+  "R2/t358.3.png": "a983675451b68185edb728b8b0e94a0b5fc362933f3773fc53ce272ba943ac3e",
+  "R2/t360.3.png": "3d1e4539ebc1ba89700bd82d7b97e42c4cb48306d88923158c863cf639f84301",
+  "R2/t362.4.png": "c6d6e83d13366c87cb9fe6b03c66c07e5a1aeb514d0c4fab04d0e87ec239c063",
+  "R2/t364.4.png": "e92e31d13aabfde7cf58606936535ac7e4f824c64a7e6c9da163a7d649acdb4f",
+  "R2/t366.5.png": "c6d6e83d13366c87cb9fe6b03c66c07e5a1aeb514d0c4fab04d0e87ec239c063",
+  "R2/t368.5.png": "e92e31d13aabfde7cf58606936535ac7e4f824c64a7e6c9da163a7d649acdb4f",
+  "R2/t370.6.png": "c6d6e83d13366c87cb9fe6b03c66c07e5a1aeb514d0c4fab04d0e87ec239c063",
+  "R2/t372.6.png": "e92e31d13aabfde7cf58606936535ac7e4f824c64a7e6c9da163a7d649acdb4f",
+  "R2/typed.png": "bbe3c20cbe154e9fcc27d2b181d12f20ca6a25b580e6353e3e291095ac71fb70"
+ },
+ "limits": "QEMU only. The kernel has the same bytes as the installed one, so the boot is no new evidence about the sources."
+}

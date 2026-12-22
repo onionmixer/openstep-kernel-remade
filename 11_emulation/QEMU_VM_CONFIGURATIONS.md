@@ -161,6 +161,8 @@ $QI snapshot -a NAME $D     # 되돌리기
   - 빈 NVRAM 은 OBP 가 "Incorrect configuration checksum" 으로 기본값(`diag-switch?` true → 네트워크 부팅)을 쓴다. `--snapshot` 은 NVRAM 쓰기도 버리므로, 디스크에만 `snapshot=on` 을 준 한 번의 실행에서 `setenv diag-switch? false` 를 저장했다(NVRAM SHA-256 `9cad19fe…`). 그 뒤 `--snapshot` 부팅은 입력 없이 디스크로 자동 부팅한다.
   - OPENSTEP 의 power off 뒤에도 QEMU 는 끝나지 않는다. QMP `quit` 나 창을 닫아 끝낸다.
   - 기록: `02_plan/EMULATION_PLATFORM_PLAN.md` "SS-20 첫 부팅 관찰과 CG14 화면 드라이버 설정 계획".
+- 다른 커널로 부팅(plan 1098, 2026-12-23): `boot:` 가 나온 뒤 10 초 안에 `이름 [-v] [-s]` 를 넣는다(예: `mach_kernel.l2 -v -s`). 없는 이름이면 `Can't find 이름` 뒤 `boot:` 로 돌아온다. 시험 디스크 `openstep42-sparc-ss20.l2test.raw` 에 `/mach_kernel.l2` 가 있다(`--disk … --snapshot`).
+  - 다중 사용자 부팅이 `Setting tape block size` 뒤 15 초마다 빈 줄만 내면 `en0` 주소 자동 설정을 기다리는 것이다. Ctrl+C 로 넘어간다(`c` 는 듣지 않았다).
 - 확인(2026-10-24, 버릴 매체와 PROM 2.22 사본으로, `-S` 멈춘 채): 장치(cg14·lance·scsi-hd SUN/SUN2.1G SCSI 3·scsi-cd SCSI 6·m48t08)와 블록 연결을 QMP 로 확인했다. `--snapshot` 이면 일부러 쓴 디스크·초기화된 NVRAM 모두 파일이 그대로였고, 없으면 둘 다 바뀌었다. 실제 PROM 2.25·설치 디스크로의 부팅은 매체가 이 호스트에 없어 시험하지 않았다.
 
 ---
