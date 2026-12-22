@@ -24,6 +24,35 @@
  * the rights to redistribute these changes.
  */
 
+/*
+ * The lines marked plan 349 follow Darwin 0.1 kernel/mach_debug/zone_info.h, whose
+ * notices are the CMU notice above and:
+ */
+/*
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
+ *
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
 #ifndef	_MACH_DEBUG_ZONE_INFO_H_
 #define _MACH_DEBUG_ZONE_INFO_H_
 
@@ -58,7 +87,7 @@ typedef struct zone_info {
 
 typedef zone_info_t *zone_info_array_t;
 
-/* plan 349 (D024): free-space structures for host_zone_free_space_info, authored (structure as Darwin 0.1) */
+/* plan 349 (D024): free-space structures for host_zone_free_space_info; the text follows Darwin 0.1 kernel/mach_debug/zone_info.h (plan 1112) */
 typedef struct zone_free_space_info {
 	vm_size_t	zf_alloc_unit;	/* unit size of alloc */
 	vm_size_t	zf_alloc_max;	/* max size of alloc */

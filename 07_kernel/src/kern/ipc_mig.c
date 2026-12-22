@@ -24,7 +24,7 @@
  * the rights to redistribute these changes.
  */
 
-/* Parts marked "plan 476 (Darwin)" follow Darwin 0.1 kernel/kern/ipc_mig.c (kernel-1), whose notice is: */
+/* The old-IPC entry points (plan 265) are adapted from, and the line marked "plan 476 (Darwin)" follows, Darwin 0.1 kernel/kern/ipc_mig.c (kernel-1), whose notices are the CMU notice above and: */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
  *
@@ -357,9 +357,9 @@ mach_msg(msg, option, send_size, rcv_size, rcv_name, time_out, notify)
 
 #if	MACH_IPC_COMPAT
 /*
- *	plan 265: old-IPC entry points.  Written from the original
- *	bytes (D024); the control flow the bytes require resembles
- *	Darwin 0.1 kern/ipc_mig.c, consulted for structure only (D027).
+ *	plan 265: old-IPC entry points, checked against the original
+ *	bytes (D024).  The text is adapted from Darwin 0.1 kernel/kern/ipc_mig.c
+ *	(its notices are at the head of this file; measured in plan 1110).
  */
 
 msg_return_t

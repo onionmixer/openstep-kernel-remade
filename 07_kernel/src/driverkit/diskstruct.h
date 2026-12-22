@@ -4,9 +4,11 @@
  *
  * Written for this project (D024): every value below is used by
  * disk_label.c / label_subr.c and checked by building them to the
- * original bytes (0x1bd3e8-0x1bdb8a); Darwin's SIZEOF_DISKTAB_T is not
- * used and is left out.  Darwin 0.1 has a generated header of the same
- * name with the same macro names and values (D027).
+ * original bytes (0x1bd3e8-0x1bdb8a).  The text is nearly the same as
+ * Darwin 0.1 driverkit-1/driverkit/diskstruct.h, a generated header (the
+ * same macro names and values; its SIZEOF_DISKTAB_T is not used and is left
+ * out); kept as project-authored under D030, without Darwin's notices
+ * (license judgement: D017).
  */
 
 #ifndef	_DRIVERKIT_DISKSTRUCT_H_
