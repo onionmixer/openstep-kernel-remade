@@ -2414,3 +2414,40 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 검증: `scratch/p1062/verify1062.py`(도구 없이) 23/23.
 - 제 잘못: (1) 실행을 118 초 제한 안에서 기다리다 끊어, 남은 단계(기다림·수집·지문)를 `finish.sh` 로 이어 함(실기 실행은 영향 없음). (2) 첫 SPARC 꼴 시험은 입력 파일이 많아 실기 인수 한도에 걸림(`m6p1062-sparc-eth`, 쓰지 않음).
 - 열린 것: COMMON 할당, 링크 때의 이름·절 차례, x86 전체 재빌드(글 넷이 더해짐; 객체 넷만 확인).
+
+## 1063. SPARC-M6-13 — D396: 커널 `driverkit/`·`bsd/dev/` 의 절대 경로 모듈 열둘의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 6회; 07 불변, 실기는 컴파일만)
+
+### 1063.1 사실
+- 대상 행 231–243·245–247: `objc_support`·`autoconfCommon`·`KernLock`·`KernBus`·`KernBusMemory`·`KernBusInterrupt`·`KernDevice`·`KernDeviceDescription`·`KernStringList`·`driverServerXXX`·`SCSIDiskKern`·`SCSIGenericKern`. 행 241·243(주인 없음)의 기호(`_kern_IOMapLockShmem`·`_kern_IOUnMapLockShmem`·`_kern_IOMapSparcDeviceMemory`·`_kern_IOGetDeviceConfig`)는 07 `driverServerXXX.m` 의 `sparc` 갈래에 있음 → 이 파일은 행 240–243.
+- `driverServerServer.c`(행 244)는 MIG 산출물이고 07 의 것은 `-arch i386` 으로 만든 것 → SPARC 는 `-arch sparc` 로 다시 만들어야 함. 이 절의 뒤 반복 또는 다음 회.
+- 원본 모듈 이름은 절대 경로(`/private/Net/seaport/release/.sources/Sources6/mk_proj/mk-183.34/driverkit/…`). x86 은 실기의 심볼릭 링크로 재현했고(D033; `#line` 은 쓰지 않음) SPARC 접두의 링크는 사용자 작업(§1050).
+
+### 1063.2 방법
+- 스테이지 파일은 07 글 **끝에** `# <줄> "<원본 모듈 이름>"` 한 줄만 더한 탐침 글: 모듈 이름은 파일을 다 읽은 때의 이름에서 오므로(계획 296 의 진단) 앞쪽의 따옴표 include·경고·디버그 줄은 그대로. **탐침에만 쓰고 07 에는 넣지 않음**; 반영은 링크가 생긴 뒤 그 줄 없이 다시 컴파일해 판정함.
+- `m6_sparc_set.py`: x86 표의 `@ABS/` 는 스테이지의 `src/src/` 로 바꿈. 선택지는 x86 표대로 `-O3 -fwritable-strings`(다르면 바이트로 정함).
+- 바탕 `m3p1062-stage`, 의존 파일은 `closure.py`(풀리지 않는 이름 0). 글이 다르면 원본 바이트가 요구하는 만큼만 `scratch/p1063/texts/pNN/` 에서 고침.
+- 검증 `verify1063.py` + `verify1062.py`.
+
+### 1063.3 codex 교차검토(읽기 전용) 판정
+순서를 어김(내 잘못): 첫 질문이 넓어 시간 초과가 났고, 좁힌 질문의 회신을 받기 전에 p01 을 컴파일함. p02 부터는 회신 뒤임.
+
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| `kern_IOMapLockShmem`·`kern_IOUnMapLockShmem`·`kern_IOMapDeviceMemory`·`kern_IOMapSparcDeviceMemory` 는 07 의 sparc 갈래와 실행상 차이 없음 | p05 의 객체가 네 함수에서 원본 바이트와 같음 | ✅ |
+| space ID 비트에 관한 주석이 식과 다름 | `driverServerXXX.m` 의 식 `phys & 0x0f`, 원본 0xf0090f94 `and %i2, 0xf`; 주석만 다르고 바이트에 영향 없음 | ✅(고치지 않음) |
+| `kern_IOGetDeviceConfig` 는 비교하지 않음 | sparc 갈래에 있고(파일의 820 행 뒤) p05 에서 원본과 같음 | ⏭️ |
+
+### 1063.4 결과(2026-12-22; 07 불변)
+- p01 은 `cache_spec_t` 가, p02 는 `IOSPARCInterruptList` 등이 SPARC 에 선언되지 않아 일부가 컴파일되지 않음(두 실행은 수집되지 않아 쓰지 않음). p03 부터 모두 컴파일됨.
+- **수준은 `-O2`**: x86 표의 `-O3` 로는(p03) 아홉이 다름(정적 함수·앞선 함수가 인라인됨). `-O2` 로(p04) 열이 지지됨. libDriver 의 `-O3`, objc-runtime 의 `-O` 와 다름. `-O` 는 해 보지 않음.
+- 원본 바이트가 요구한 글의 차이 넷(p05; 07 에는 아직 넣지 않음):
+  1. `machdep/sparc/pmap.h` 에 `cache_spec_t`(0·1·2; 원본 0xf0090958–0xf0090964 이 넘기는 값, 이름은 i386 과 같은 Darwin 의 것).
+  2. `driverkit/sparc/driverTypesPrivate.h` 에 `IO_NUM_SPARC_INTERRUPTS` 128·`IO_NUM_SPARC_MEMORY_RANGES` 16(원본 0xf0091014·0xf009109c 의 비교값)과 두 배열형. 이름은 07 글이 쓰는 것.
+  3. `driverServerXXX.m`: EISA 함수 다섯(`_kern_IOGetEISADeviceConfig` … `_kern_dev_map_port_com`)이 SPARC 원본에도 있음(0xf009053c–0xf009093c, 1,024 B) → `#ifdef i386` 를 `#if defined(i386) || defined(sparc)` 로.
+  4. `SCSIDiskKern.m`: `sdread`·`sdwrite` 의 `sll` 자리가 `SCSIDisk_dev` 의 요소가 구조체일 때만 원본과 같음(꼴 여섯을 따로 비교, 실행 `m6p1063-sparc-sd`). 머리글에 이미 있는 `SCSIDisk_dev_t`(`struct buf *physbuf`)를 씀. x86 객체가 그대로인지는 반영할 때 확인해야 함.
+- 기록 `09_validation/reconstruction/m6-sparc-g8-1063-20261222.json`(0e45279f): OBJECT_MATCH 다섯(`objc_support`·`KernLock`·`KernBusInterrupt`·`KernStringList`·`driverServerXXX`), L1_RESOLVED_MATCH 셋(`KernBusMemory`·`KernDevice`·`KernDeviceDescription`), bss 미확인 넷(`autoconfCommon`; 규칙 F `KernBus`·`SCSIDiskKern`·`SCSIGenericKern`). 25,952 B.
+- 행 경계: 열이 0xf008c328 부터 0xf0091118 까지 이어짐 → `driverServerServer` 는 [0xf0091118, 0xf0091f3c); 뒤의 둘은 0xf00936ac 까지.
+- 경고: 네 파일의 줄이 x86 과 접두만 다르고 같음.
+- 도구 `m6_sparc_set.py`: `@ABS/`, `swap`(선택지 바꿈), `class`(파일 이름과 다른 클래스의 표지; `KernBusMemory` 의 첫 판정은 이 가정이 틀려 거부된 것). 시험 14. §1058–§1062 의 다섯 명세를 다시 판정해 상태가 같음.
+- 한계: 탐침 글은 모듈 이름을 끝줄로 맞춤. 반영은 SPARC 접두의 링크(사용자 작업)가 생긴 뒤이며 원장은 그대로 47/73.
+- 검증: `scratch/p1063/verify1063.py` 47/47. 앞 검증기 `verify1062.py` 20/23: 두 기록의 도구 해시(바뀐 `m6_sparc_set.py` 하나)와 커밋 뒤의 git 상태.
