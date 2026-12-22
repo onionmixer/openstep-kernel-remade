@@ -109,6 +109,43 @@ class Set(unittest.TestCase):
         self.assertEqual(T.deps('x', None, text, True), (['k.o:'], ['src/driverkit/k.m', 'src/driverkit/k.h', 'driverkit/k.h', 'q.h', '?/usr/z.h']))
         self.assertEqual(T.deps('x', None, text)[1][0], '?' + a + 'driverkit/k.m')
 
+    def test_copy(self):                                                         # plan 1078: a section of an accepted object once more, placed by the open range
+        import shutil, struct, macho_obj
+        img, o, g, recs, rows = self.ctx
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1078-p01.json')
+        man, L_, u = T.stage_check(s), T.lines(s), s['units'][0]
+        J = lambda run=T.rid(s), **k: T.judge(img, o, g, recs, rows, man, run, dict(u, **k), T.out(s, u), 0, L_[0])
+        self.assertTrue(L_[0][0] is None and L_[0][2].startswith('RUN /bin/cc -arch sparc ') and L_[0][2].endswith(' -c src/src/bsd/dev/sparc/PCKeymap.c -o stage/' + T.out(s, u)))
+        x = J()
+        self.assertEqual((x['status'], x['placements'], x['content_at'], x['before'], x['after']), ('OBJECT_MATCH (copy, place by the open range)', {'__TEXT,__const': '0xf00f9218'}, ['0xf00f8e90', '0xf00f9218'], 4, 6))
+        for k, why in ((dict(place_by='content'), 'content: 2 places'), (dict(place_by='symbol'), 'no place'), (dict(copy_of=['0xf00f8e90', '0xf00f91ec']), 'not the copy'), (dict(copy_of=['0xf00f8e8c', '0xf00f91e6']), 'not the copy'),
+                       (dict(copy_of=['0xf00f9218', '0xf00f9572']), 'not the copy'), (dict(hole=['0xf00f9210', '0xf00f9578']), 'not the hole'), (dict(hole=['0xf00f9214', '0xf00f957c']), 'not the hole'),
+                       (dict(hole=['0xf00f921c', '0xf00f9578']), 'content: 0 places')):
+            x = J(**k)
+            self.assertTrue(x['status'] == 'not supported' and why in x['checks'], (k, x['checks']))
+        new = 'm6p1078-sparc-test-copy'
+        self.assertFalse(os.path.exists(T.R + new))
+        for change in ('byte', 'longer', 'shorter'):                             # one byte; the zeros after the table taken into the section; the last byte left out
+            os.makedirs(T.R + new + '/out')
+            try:
+                os.symlink(os.path.join(T.ROOT, T.R, T.rid(s), 'out/_log'), T.R + new + '/out/_log')
+                b = bytearray(open(T.R + T.rid(s) + '/out/' + T.out(s, u), 'rb').read())
+                q = [z for z in macho_obj.parse(bytes(b))['sections'] if z['sectname'] == '__const'][0]
+                h = b.index(b'__const\0')                                       # the section header: its size is 36 bytes on
+                self.assertEqual(struct.unpack('>I', b[h + 36:h + 40])[0], 858)
+                if change == 'byte':
+                    b[q['offset'] + 100] ^= 1
+                else:
+                    if change == 'longer':
+                        self.assertEqual(bytes(b[q['offset'] + 858:q['offset'] + 860]), b'\0\0')
+                    b[h + 36:h + 40] = struct.pack('>I', 860 if change == 'longer' else 857)
+                with open(T.R + new + '/out/' + T.out(s, u), 'wb') as f:
+                    f.write(b)
+                x = J(new)
+                self.assertTrue(x['status'] == 'not supported' and 'not the copy' in x['checks'], (change, x['checks']))
+            finally:
+                shutil.rmtree(T.R + new)
+
     def test_data(self):                                                         # plan 1075: objects without text; each case is a changed copy of an object, a unit or the log
         import shutil
         img, o, g, recs, rows = self.ctx

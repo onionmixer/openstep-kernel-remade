@@ -577,7 +577,8 @@ def asm_checks(img, ob, b, g, pl, start, end, last):
 def judge_data(img, o, g, man, run_id, u, obj, n, line):
     """plan 1075 (D404): a unit without text: one section of data (u['section']), at most one of C strings.  u['hole'] = [first, end) of the original that no
     other object covers; u['place_by']: 'symbol', or 'content' for an object that defines no external name and has no relocation: its bytes stand once in the
-    original section.  The place must be the start of the hole rounded up to the alignment of the section, with zeros before and after (under 8 bytes each)."""
+    original section; or 'copy' (plan 1078): u['copy_of'] = [first, end) of the original section of an accepted object, and this object is that section once more,
+    with the same size and bytes, which stand in the original there and once in the hole, nowhere else.  The place must be the start of the hole rounded up to the alignment of the section, with zeros before and after (under 8 bytes each)."""
     import macho_obj
     import l1_sparc as L
     p = R + run_id + '/out/' + obj
@@ -593,7 +594,7 @@ def judge_data(img, o, g, man, run_id, u, obj, n, line):
         bad.append('stderr')
     tgt, dp = deps(run_id, line[0], log(n, 'out').decode('latin1'), u.get('abs'))
     v['deps'] = dp
-    src = os.path.normpath(line[0][4:] + '/' + line[4])
+    src = os.path.normpath(line[0][4:] + '/' + line[4]) if line[0] else re.sub(r'^(@R/)?src/', '', line[4])      # plan 1078: also a RUN line
     if tgt != [os.path.basename(src)[:-2] + '.o:'] or not dp or dp[0] != src or not all(x in man for x in dp):
         bad.append('deps')
     ss = [s for s in ob['sections'] if s['size']]
@@ -620,6 +621,12 @@ def judge_data(img, o, g, man, run_id, u, obj, n, line):
             whole, q, by = at(t['addr'], t['size']), -1, []
             while (q := whole.find(own, q + 1)) >= 0:
                 by.append(t['addr'] + q)
+            if u['place_by'] == 'copy':
+                a, z = (int(x, 16) for x in u['copy_of'])
+                v['copy_of'], v['content_at'] = u['copy_of'], ['%#010x' % x for x in by]
+                if z - a != d['size'] or at(a, z - a) != own or not (z <= lo or hi <= a) or a not in by or len(by) != 2:
+                    bad.append('not the copy')
+                by = [x for x in by if lo <= x and x + d['size'] <= hi]
             if v['defined'] or d['relocs'] or not any(own) or len(by) != 1:
                 bad.append('content: %d places' % len(by))
             by = {u['section']: by[0]} if len(by) == 1 else {}
@@ -657,7 +664,7 @@ def judge_data(img, o, g, man, run_id, u, obj, n, line):
         elif y['kind'] not in ('SECT', 'COMMON', 'UNDF'):
             bad.append('symbol kind: ' + y['name'])
     v['checks'] = bad
-    v['status'] = 'not supported' if bad else 'OBJECT_MATCH' + (' (place by content)' if u['place_by'] == 'content' else '') + (', COMMON allocation unverified' if v['commons'] else '')
+    v['status'] = 'not supported' if bad else 'OBJECT_MATCH' + {'symbol': '', 'content': ' (place by content)', 'copy': ' (copy, place by the open range)'}[u['place_by']] + (', COMMON allocation unverified' if v['commons'] else '')
     v['reasons'] = bad
     return v
 
