@@ -77,6 +77,15 @@ class Set(unittest.TestCase):
         with self.assertRaises(AssertionError):
             T.lines(s)
 
+    def test_like(self):
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1064-p01.json')
+        L = [x for x in T.lines(s) if x[4] == 'sparc/IOSPARCDirectDevice.m'][0]
+        self.assertEqual(L[0], 'src/src/driverkit/libDriver')
+        self.assertTrue(' -O3 ' in L[2] and L[2].endswith(' -c sparc/IOSPARCDirectDevice.m -o @R/stage/P1064p01__IOSPARCDirectDevice.o'))
+        s['units'][1]['name'] = 'IODisk'                                # a unit with its own x86 row must not borrow one
+        with self.assertRaises(AssertionError):
+            T.lines(s)
+
     def test_deps(self):
         a = T.deps('m6x', 'src/src/driverkit/libDriver', 'A.o: Kernel/A.m \\\n /ndrv/openstep-kernel-remade/08_build/runs/m6x/src/src/b.h /usr/include/c.h')
         self.assertEqual(a, (['A.o:'], ['src/driverkit/libDriver/Kernel/A.m', 'src/b.h', '?/usr/include/c.h']))
