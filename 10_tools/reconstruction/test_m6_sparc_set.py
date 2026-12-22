@@ -86,6 +86,13 @@ class Set(unittest.TestCase):
         with self.assertRaises(AssertionError):
             T.lines(s)
 
+    def test_like_c(self):
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1070-p06.json')     # plan 1070: a C unit without an x86 row
+        x, = T.lines(s)
+        self.assertTrue(x[2].endswith(' -c src/src/driverkit/libDriver/sparc/sparcfb.c -o stage/P1070p06__sparcfb.o') and ' -O3 ' in x[2])
+        self.assertNotIn('EventServer', x[1] + x[2])
+        self.assertNotIn('i386', x[2])
+
     def test_source(self):
         s = T.load('10_tools/reconstruction/m6_sparc_specs/1065-p02.json')
         L = T.lines(s)

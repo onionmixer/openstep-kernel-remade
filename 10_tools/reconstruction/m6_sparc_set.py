@@ -100,7 +100,7 @@ def lines(s, table=None):
         r = table['x86-' + n]
         a = r['argv'].replace(' @ABS/', ' src/src/')                    # an absolute module path: the stage file (the spec's text gives the name)
         if src:
-            old = re.findall(r' -c (?:\S*/)?%s\.m -o ' % re.escape(n), a)        # with or without a directory
+            old = re.findall(r' -c (?:\S*/)?%s\.[cm] -o ' % re.escape(n), a)     # with or without a directory
             assert 'x86-' + u['name'] not in table and len(old) == a.count('stage/F__%s.o' % n) == 1, u['name']
             a = a.replace(old[0], ' -c %s -o ' % src).replace('stage/F__%s.o' % n, 'stage/F__%s.o' % u['name'])
         m = re.match(r'(/bin/cc -arch i386 .*) -c (\S+) -o (@R/)?stage/F__%s\.o$' % re.escape(u['name']), a)
