@@ -1518,3 +1518,58 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증: `scratch/p1072/verify1072.py`(도구 없이) 86/86. 앞 검증기 `verify1071.py` 31/35(예측한 종류 넷: 고친 도구의 해시 둘, 마지막 결정 행, git 줄).
 - 반영 전에 할 것(다음 절): `m6_sparc_adopt.py`·`stage_sparc.py` 에 이 꼴을 더함; `driverServerXXX.m`·`SCSIDiskKern.m` 의 SPARC 갈래가 x86·m68k 객체를 바꾸지 않는지 확인; `pmap.h` 를 읽는 앞 객체의 변화 확인; `kmDevice.m` 머리말의 모듈 이름과 주소(i386 것)를 고침; `autoconf_sparc.m` 의 `parsenum` 고지(D017).
 - 열린 것: `__bss` 12 의 자리와 임자, COMMON 할당. 07 은 바뀌지 않음.
+
+## 1073. SPARC M6: 절대 경로 ObjC 모듈 23 의 반영(D402, 코딩 전 2026-12-22)
+
+### 1073.1 사실(`scratch/p1073/facts.py`·`sim.py`)
+- §1072 의 23 모듈은 `m3p1071-stage` 에 파일 52 를 더하거나 바꿔 컴파일함: 07 에 이미 있는 것 23, 07 의 두 `.m`(`SCSIDiskKern.m`·`driverServerXXX.m`)을 고친 것, 오버레이 `pmap.h` 를 고친 것, 새 파일 26(`.m` 12, `.h` 13, `PCKeymap.c`).
+- 07 에서 바뀌는 셋: `driverServerXXX.m` 은 `#ifdef i386` 한 줄이 `#if defined(i386) || defined(sparc)`; `SCSIDiskKern.m` 은 조건 없는 여섯 곳(`SCSIDisk_Data_t *` 대신 머리글의 `SCSIDisk_dev_t`); `pmap.h` 는 `cache_spec_t` 여섯 줄이 더해짐. ObjC 는 m68k 빌드에 없으므로 두 `.m` 은 x86 만 확인하면 됨.
+- `pmap.h` 를 읽는 앞 객체 155: 새 타입이 디버그 기록에 들어가므로 디버그 기록만 다를 것으로 예측. §1071 의 `debug_only` 는 객체마다 탐침을 요구해 이 수에는 맞지 않음.
+- 이름: 정의 두 번 0, 겹침 0, COMMON 크기 다름 0; 정의 없는 이름 173 → 99(해소 75, 새로 `_keytables` 하나; 원본 `__data` 0xf011da3c 의 표, 주인 모름), COMMON 을 빼면 329 → 264(해소 74, 새로 9).
+- `__bss` 12: `zerofill_sparc.analyse` 로 열은 하나로 정해지고 서로와 앞 자리 48 에 겹치지 않음. 나머지 둘:
+  - `kmGraphics`(3,781 B): `__data`+0x10 의 포인터 낱말 하나가 `__bss` 를 가리켜 도구가 거절함(§1028 의 `sparc_init` 과 같은 꼴). 원본의 그 낱말은 0xf0132078 이고 `kmDevice` 의 끝과 같음.
+  - `SCSIGenericKern`(4 B, `static int sg_major`): 이 `__bss` 를 가리키는 재배치가 없음(x86 도 같음, §329 에서 등급 P). 모듈 차례의 앞 이웃 `SCSIDiskKern` 의 끝 0xf013124c 와 뒤 이웃 `vol` 의 앞 0xf0131250 사이가 꼭 4 B.
+- 글의 닮음: 새 파일의 머리말이 닮은 정도와 맞지 않는 것이 넷(`PCKeymap.c`·`SPARCKernBus.h`·`SUNMouse.h`·`kernBootStruct.h`). `kernBootStruct.h` 는 Darwin `machdep/ppc` 의 글과 거의 같아 D030 의 예외 밖이므로 APSL 고지가 있어야 함. `parsenum` 은 Darwin `KernDeviceDescription.m` 의 것과 낱말째 같고, BSD `strtoul` 과 0.85 닮음.
+
+### 1073.2 x86 확인(07 을 고치기 전)
+`s6ln-g3a-stage` 의 사본에서 두 `.m` 만 바꿔 `s6ln-g3a.cmd` 의 두 줄(`ABSROOT`)로 컴파일(실행 `m6p1073-x86-a`). 받아들인 x86 객체(`s6ln-g3a`)와 절 머리·바이트·재배치·디버그 아닌 기호가 같으면 07 의 공통 파일을 고침. 다르면 그 파일은 `#if sparc` 로 나누거나 SPARC 오버레이로 둠.
+
+### 1073.3 07 의 변경
+1. SPARC 에만 있는 `.m` 12 와 `SPARCKernBus.h`·`SPARCKernDeviceDescription.h`·`kernBootStruct.h` 는 SPARC 오버레이 `07_kernel/v183.34/sparc/src/` 아래(`bsd/dev/sparc`, `driverkit/sparc`, `machdep/sparc`).
+2. 나머지 비공개 머리 10 과 `PCKeymap.c` 는 D032 대로 `07_kernel/nextdev_private/bsd/dev/sparc/`(git 밖).
+3. 머리말만 고침: 위 넷, `kmDevice.m`(i386 모듈 이름·주소 → SPARC), `autoconf_sparc.m`(BSD 고지, D402), `kernBootStruct.h`(APSL 고지). 코드 줄은 탐침 글과 같아야 함(주석을 뺀 낱말 비교).
+4. PROVENANCE 새 행 26·고친 행 3, MODIFICATIONS 행 29, x86 근거 문서 둘에 문단.
+
+### 1073.4 탐침·도구·실행
+1. 07 의 글로 탐침을 다시 함(`1073-p01`, 바탕 `m3p1071-stage`, 단위 23 모두 `abs`): 상태가 §1072 와 같고, 객체가 디버그 기록 밖에서 §1072 의 것과 같아야 함.
+2. `stage_sparc.py --plan 1073`: 표 `stage_sparc_add/1073.json`, 오버레이의 `.m`(등록한 것만), `precheck_1073`, 관문 `sparc1071`(되돌린 나무 `pre1073_tree.py`).
+3. `m6_sparc_adopt.py`: (가) `abs` 단위가 있으면 명령 파일 첫 줄 `ABSROOT sparc` 와 표지 파일 검사. (나) `debug_only_header`: 머리글 하나와 객체 수를 설정에 고정; 디버그 기록만 다른 앞 객체는 모두 그 머리글을 읽어야 하고(`-M` 기록), 디버그 기록의 차이는 형 번호를 하나씩 맞바꿔 견줄 때 그 머리글이 더한 타입의 기록뿐이어야 함. (다) `bss_pointer`: 자료 포인터 하나를 §1028 의 규칙으로 봄(명령 참조로 자리를 정한 뒤 포인터 낱말이 그 자리와 맞는지). (라) `bss_unreferenced`: 참조가 없는 `__bss` 는 재배치 0 과 빈칸의 크기를 확인하고 등급을 따로 적음(`L1_RESOLVED+BSS_UNREFERENCED`; 자리는 이웃에서 추정한 것이며 원본에 이 변수가 있었다는 증거는 아님).
+4. 실행 `m3p1073-cc` = `m3p1071-cc` 의 744 줄 + 새 46 줄, 객체 396.
+
+### 1073.5 받아들임 조건
+§1071 과 같음: 고정 입력·기록·지문·무결성; 스테이지가 탐침의 것과 파일째 같음; 앞 객체 373 은 같거나 (나)의 꼴; 새 23 은 탐침 객체와 같고 다시 판정해 같은 상태; `__bss` 12 는 위와 같고 겹침 없음; 이름 셈 위와 같음; `__bss` 객체 48 → 60. 장부 M6 ObjC 50 + 23 = 73/73. 앞 반영 비교(§1071)를 되돌린 나무에서 다시 돌려 도구 해시 밖이 같음. 검증 `verify1073.py` 와 `verify1072.py`. SPARC 만, 컴파일만.
+
+### 1073.6 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 `ABSROOT` 줄은 `cmd_cmd` 에서 한 번, 표지 검사는 `run_ok` 앞에서; `abs_integrity` 는 명세의 이름을 쓰므로 실행·스테이지를 받게 해야 함; 로그와 `canon` 은 고칠 것 없음 | `m6_sparc_adopt.py` 의 `cmd_cmd`·`cmd_compare`, `m6_sparc_set.py` 의 `abs_integrity` 를 읽음(`rid(s)`·`stage_dir(s)` 를 씀). `kr_run.parse_cmdfile` 은 표지를 첫 항목으로 돌려줌(codex 가 말하지 않은 것; 첫 실행에서 개수 검사가 걸려 앎) | ✅ 채택 |
+| 2 디버그 기록만 다른 객체는 받아도 되나, 형 번호를 그냥 지우면 다른 타입을 가리키게 된 것을 놓침; 번호를 하나씩 맞바꿔 견주고 더한 타입의 기록만 허용할 것 | 옳음. 형 번호와 크기·자리 수를 가르는 stabs 읽개를 씀(`stab_type`; 앞 객체 373 과 새 23 의 기록 232,771 개를 모두 읽음). 시험에 가짜 여섯(다른 타입·크기·값·줄 번호·빠진 기록) | ✅ 채택(계획의 "번호를 지우고" 를 고침) |
+| 3 `kmGraphics` 는 `bss_infer` 의 검사를 모두 쓸 것(재배치 꼴, 포인터 낱말, 정렬, 절 안, 기호 없음, 음성 대조, L1 의 자리) | `m4_sparc_srmadopt.py` 150–183 과 견줌. 처음 글에서 L1 의 자리와 같은지를 빠뜨려 시험에서 걸림 → 넣음 | ✅ 채택 |
+| 4 4 B 빈칸은 `sg_major` 와 채움을 가르지 못함; 이웃 둘의 자리가 따로 확인된 것인지, 절 안의 기호를 거친 재배치까지 없는지 볼 것 | `to_bss` 가 지역·흩어진 꼴·기호 꼴을 모두 봄(0); `SCSIDiskKern` 은 이번에, `vol` 은 앞에서 추정된 자리. 등급을 따로 두고 한계를 적음 | ✅ 채택 |
+| 5 등록한 `.m` 은 접미사 검사에 걸리고, 등록하지 않은 `.m` 은 머리글로 지나감; 앞 관문은 `pre1073_tree` 를 맨 앞에 두면 됨; 살아 있는 나무의 규칙과 x86 확인은 따로 | `overlay_kind` 를 읽음 → 등록 안 한 `.m` 을 거부하도록 고치고 시험 둘 | ✅ 채택 |
+
+### 1073.7 결과(2026-12-22)
+- **x86 확인**(실행 `m6p1073-x86-a`, 기록 `09_validation/reconstruction/m6-sparc-x86-1073-20261222.json`): `driverServerXXX` 객체는 바이트째 같고, `SCSIDiskKern` 은 절·재배치·디버그 아닌 기호가 같음 → 두 공통 파일을 탐침 글 그대로 고침.
+- **07**: 새 파일 26(SPARC 오버레이 15, 로컬 `nextdev_private` 11), 고친 파일 3, PROVENANCE 새 행 26·고친 행 3, MODIFICATIONS 행 29. 머리말을 고친 여섯은 주석을 뺀 낱말이 탐침 글과 같음. 고지: `autoconf_sparc.m` 의 `parsenum` 앞에 BSD(1990, 1993), `kernBootStruct.h` 머리에 APSL.
+- **탐침** `1073-p01`(07 의 글, 기록 `m6-sparc-g15-1073-20261222.json`, d4de718b): 상태가 §1072 와 같고 객체도 디버그 기록 밖에서 같음.
+- **스테이지** `m3p1073-stage` 1164 파일(더한 것 51, 바뀐 것 `pmap.h`), 사전 검사 208/208, 매니페스트 fc2e5a12; 관문 106 모두 참.
+- **실행** `m3p1073-cc`: 790 명령 상태 0, 객체 396, 지문 앞 = 뒤 = §1018.
+- 기록 `09_validation/reconstruction/m6-sparc-g16-adopt-1073-20261222.json`(eebcb401; 두 번 바이트째 같음) **받아들임**. 등급: OBJECT_MATCH 5, L1_RESOLVED_MATCH 6, CODE+BSS_INFERRED 8, L1_RESOLVED+BSS_INFERRED 3, L1_RESOLVED+BSS_UNREFERENCED 1(`SCSIGenericKern`).
+- `__bss` 12: 열하나는 명령 참조로 하나로 정해짐(`kmGraphics` 는 [0xf0132078, 0xf0132f3d), 자료의 포인터 낱말도 맞음). `SCSIGenericKern` 의 4 B 는 참조가 없어 이웃 사이의 빈칸 [0xf013124c, 0xf0131250)으로 추정함(원본에 이 변수가 있었다는 증거는 아님).
+- 앞 373 객체: 206 이 바이트째, 10 이 실행 폴더 이름 밖에서 같고, **157 은 디버그 기록에 `cache_spec_t` 기록 둘이 늘고 형 번호가 밀린 것뿐**. 예측 155 는 `-M` 기록이 있는 것만 센 것이라 틀렸음: `-M` 줄이 없는 `kalloc`·`ns_timer` 둘이 더 있고, 앞 객체의 `struct pmap` 기록으로 그 머리글을 읽었음을 확인함.
+- 이름: 정의 없는 이름 173 → 99(새로 `_keytables`), COMMON 을 빼면 329 → 264. `__bss` 객체 48 → 60.
+- 장부: **M6 ObjC 모듈 73/73**(OBJECT_MATCH 32, L1_RESOLVED_MATCH 21, CODE+BSS_INFERRED 10, L1_RESOLVED+BSS_INFERRED 9, L1_RESOLVED+BSS_UNREFERENCED 1); M6 바이트 176,796 + 58,980 = 235,776.
+- 진행 중 고친 것: `-M` 줄이 컴파일 줄 앞에 온다고 가정한 것(앞쪽 222 쌍은 반대); `kmGraphics` 검사에서 L1 의 자리 비교를 빠뜨린 것; §925 시험이 `OVLFROM` 전체를 고정한 것(그때까지의 항목만 보게 함).
+- 회귀: §1071 비교를 되돌린 나무에서 다시 돌려 도구 셋의 해시만 다름; §1072 의 재판정은 `m6_sparc_set.py` 의 해시만 다름; 시험 출력 48 개 OK.
+- 검증: `scratch/p1073/verify1073.py`(도구 없이) 95/95(검증기 쪽 고친 것 둘: `-M` 이 없는 줄의 셈, COMMON 을 뺀 이름 셈의 정의). 앞 검증기 `verify1072.py` 81/86(예측한 종류 다섯: 고친 도구의 해시 둘, 07 의 변화, 마지막 결정 행, git 줄).
+- 열린 것: 07 의 `KernDeviceDescription.m` 에도 같은 `parsenum` 이 있으나 BSD 고지가 없음(D017, 사용자); `_keytables` 의 주인; `__bss` 의 임자, COMMON 할당, 링크 때의 이름·절 차례; x86 전체 재빌드.
