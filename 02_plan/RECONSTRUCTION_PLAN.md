@@ -2192,3 +2192,66 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 제 잘못: 첫 실행에서 `ST=` 를 빠뜨려 시작 전에 멈춤(§1054 와 같은 실수; 실행 번호는 쓰이지 않음).
 - 열린 것: COMMON 할당, 링크 때의 이름·절 차례, x86 전체 재빌드(§1020·§1055 의 항목).
 - 다음 제안(사용자 결정) §1058: `EventIO`+`IOEventSource`+`KeyMap` 5,996 B 의 `-O3` 탐침(`ev_private.h` 를 거침), 그 뒤 `IODisplay`+`EventDriver` 11,560 B.
+
+## 1058. SPARC-M6-8 — D396: `IODisplay`·`EventDriver`·`EventIO`·`IOEventSource`·`KeyMap` 의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 1회; 07 불변, 실기는 컴파일만)
+
+### 1058.1 사실(python; `scratch/p1058/facts1058.py` → `_facts.out`)
+- 대상(§1053 기록, 항목 모두 확인됨): `sparc-433` `IODisplay.m` 492 B(메서드 11), `sparc-434` `EventDriver.m` 11,068 B(메서드 37, 이름 없는 함수 1), `sparc-436` `EventIO.m` 800 B(모듈 기록 있음·메서드 0, C 함수 10), `sparc-437` `IOEventSource.m` 716 B(메서드 8), `sparc-438` `KeyMap.m` 4,480 B(메서드 12); 합 17,556 B. x86 실행 `s6l4-g2ba`, 명령 줄은 모두 `-O3`. x86 객체에 `__bss` 없음.
+- `m3p1057-stage` 에 없는 것(x86 `-M` 기준) 14: `.m` 다섯, 07 머리 `driverkit/IODisplay.h`·`IODisplayPrivate.h`·`EventDriver.h`·`EventInput.h`·`KeyMap.h`, `bsd/dev/machine/ev_private.h`·`machine/event.h`, i386 의 `ev_private.h`·`event.h`. 다른 바이트의 머리 일곱은 모두 SPARC(또는 common) 덮어쓰기.
+- SPARC 에서 달라지는 곳: `machine/ev_private.h`(07 authored, Darwin 0.1 과 거의 같음)는 `__ppc__`·`__i386__` 만 알고 나머지는 `#error`; `IODisplayPrivate.h` 는 `sparc` 이면 `<bsd/dev/sparc/ConsoleSupport.h>` 를 읽는데 그런 파일이 없음(§1043 의 SPARC `FBConsole.c`·`BasicConsole.c` 는 `<bsd/dev/i386/ConsoleSupport.h>` 를 직접 읽음); `machine/event.h`(SDK)는 `ARCH_INCLUDE` 로 고르고 `src/bsd/dev/sparc/event.h`(SDK)는 스테이지에 있음. 참조 나무에 SPARC 용 `ev_private.h` 는 없음(Darwin 은 i386·ppc 둘이고 둘은 가드 이름만 다름).
+
+### 1058.2 시험 글(07 밖, `scratch/p1058/texts/pNN/`)
+p01: `machine/ev_private.h` = 07 글 + `#elif defined (__sparc__)` 갈래; `sparc/ev_private.h` = 07 i386 글에서 가드 이름만 `_SPARC_DEV_EV_PRIVATE_`; `sparc/ConsoleSupport.h` = 07 i386 글. 머리 주석은 새로 씀(D030/D032 의 형제 파일과 같은 처지). 상수(대기 커서 시간·밝기 등)가 SPARC 에서 다르면 원본 바이트로만 고침.
+
+### 1058.3 도구(새 `10_tools/reconstruction/m6_sparc_set.py` + 시험; 앞 도구 불변)
+연속 진행을 위해 명세(JSON, `10_tools/reconstruction/m6_sparc_specs/<계획>-<반복>.json`)를 읽는 공용 탐침 도구.
+- 명세: 바탕 스테이지와 매니페스트 해시, 더할 파일 {스테이지 경로: [원천, SHA]}(바탕에 있는 경로는 `replace` 로 밝힌 것만 바꿈), 단위(이름, 행, 종류, 모듈 이름, 줄의 변형: 맨 앞 `-I` 추가).
+- `stage`·`cmd`: §1056 도구와 같은 규칙(명령 줄은 x86 표의 줄에서 `-arch` 와 출력 이름만 바꿈; `-M` 과 컴파일 둘씩).
+- `compare`: §1054 `judge` 의 검사(머리·stderr·`-M` 의 목표와 스테이지 안 경로·모듈 이름·행 시작과 끝·절이 원본 절 안·밖 이름 한 번씩·클래스 표지·COMMON·메서드 배치)를 단위의 폴더와 모듈 이름을 받도록 옮겨 적고, `m6_sparc_g2p.grade` 와 §1056 의 규칙 F(`flow`·`rule_f`·`open_items`)를 그대로 불러 씀. 규칙 F 의 조건은 §1056.8 과 같고, `objc0`(메서드 없는 모듈)의 "methods: not placed" 만 `grade` 와 같이 뺌. `__bss` 가 있는 단위는 자리만 적고 bss 미확인으로 둠.
+- 회귀: 이 도구로 §1056 의 두 단위와 §1054 의 다섯 단위를 다시 판정해 기록과 같은 상태가 나오는지 봄(시험).
+
+### 1058.4 예측
+`IODisplay`·`IOEventSource`·`KeyMap` 은 OBJECT_MATCH 나 L1_RESOLVED_MATCH. `EventDriver`·`EventIO` 는 `ev_private.h` 의 SPARC 상수나 `EventDriver.m` 의 아키텍처 차이로 첫 반복에서 다를 수 있음. 그러면 원본 명령어를 근거로 글을 고쳐 다시 돌리고, 글을 바꿀 때는 x86 객체가 그대로인지 봄.
+
+### 1058.5 검증
+독립 검증 `scratch/p1058/verify1058.py` + 앞 검증기 `verify1057.py`(예측 BAD 둘: D395 마지막·git → 20/22).
+
+### 1058.6 하지 않는 것
+07 변경, SPARC 빌드 반영(다음 회), 링크·부팅, 푸시.
+
+### 1058.7 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 `__sparc__`·`sparc` 모두 정의됨; `machine/event.h` 는 `sparc/event.h` 를 고름; **`IODisplay.m` 이 읽는 `driverTypesPrivate.h` 가 `driverkit/sparc/driverTypesPrivate.h` 를 고르는데 스테이지에 없음** | `m0p792-abi2/out/_log/31.err` 의 `-Dsparc … -D__sparc__`(같은 줄에 `__BIG_ENDIAN__`·`__NATURAL_ALIGNMENT__` 도 있음); `machine/driverTypesPrivate.h` 의 `ARCH_INCLUDE` 줄과 스테이지 `sparc/` 폴더의 세 파일을 봄; `IODisplay.m:15` | ✅ — 시험 글에 최소 꼴(`driverTypes.h` 를 읽기만 함)을 더함. 1058.1 의 목록이 x86 `-M` 만 봐서 놓친 것은 제 잘못 |
+| 2 원본 `EventDriver` 의 커서 100·클릭 30/3·밝기 16·대기 커서 상수·메시지 버퍼 512/5,120 은 i386 글과 맞음 | 직접 해독하지 않음; 컴파일한 객체와 원본의 바이트 비교가 정함 | ⏭️ |
+| 3 `objc0` 는 규칙 F 의 조건에서도 `grade` 와 같이 거른 사유를 써야 함; `__data` 는 한 자리로 놓이고 바이트가 맞아야 함 | `m6_sparc_g3p.eligible` 이 거르기 전 사유와 견주는 것을 내가 씀 | ✅ 채택 |
+| 4 행·합·14 | `_facts.out`·§1053 기록 | ✅ |
+
+### 1058.8 첫 실행 `m6p1058-sparc-p01` 과 규칙 F 의 보완(고치기 전 계획)
+- 실행 10 명령 상태 0, 지문 앞 = 뒤 = §1018. 다섯 모두 바이트·참조 차이 0. `IODisplay`·`EventIO`·`IOEventSource` OBJECT_MATCH, `KeyMap` L1_RESOLVED_MATCH. `EventDriver`(11,068 B)는 경고 두 개가 x86 때(`s6l4-g2ba` 의 `_log/19.err`)와 바이트째 같아 명세의 `warnings` 로 정확히 같은 글만 허용함. 남은 것은 짝 없는 HI22 다섯 가운데 셋을 규칙 F 가 못 풂.
+- 셋(`scratch/show_sparc.py` 로 봄): 0x26d4·0x22b4 는 한 갈래가 `ret; restore`(81c7e008 81e80000)로 끝나 "해독하지 못한 명령"; 0x1524 는 소비자가 분기 쪽(0x157c)에 있고 떨어지는 쪽은 `call _objc_getClass` 가 먼저.
+- **보완(규칙 F2, `m6_sparc_set.py` 안의 새 `flow`; §1056 도구는 그대로)**:
+  1. 떨어진 갈래가 `ret`(0x81c7e008)와 그 지연 슬롯의 `restore`(op 2, op3 0x3d)로 끝나면: `restore` 가 rd 를 읽으면 그것도 "읽는 명령"(LO10 이 아니므로 뒤에서 거부됨); 아니면 rd 가 `%o0–%o7`·`%l0–%l7`(8–23)일 때만 죽은 것으로 보고 갈래를 끝냄(창이 버려짐). `%i`·`%g` 는 거부.
+  2. `call` 과 그 지연 슬롯을 지난 뒤: rd 가 부르는 쪽이 지키지 않는 레지스터(`%g1–%g4`·`%o0–%o5`·`%o7`)면 갈래를 끝냄(소비자를 만났는지와 무관); `%l`·`%i`(16–31)면 `call` 다음 다음 명령에서 **계속 따라감**(앞 규칙은 소비자를 지나면 여기서 멈춰 뒤의 소비자를 놓칠 수 있었음 — 내 규칙의 허점); 그 밖(`%g5–%g7`·`%sp`)은 거부.
+  3. 소비자가 하나 이상이어야 하는 조건, 모든 소비자가 같은 (절, V)·같은 U·같은 내용이라는 조건은 그대로.
+- 건전함: x 는 명령 하나이고 원본과 객체에서 재배치 칸 밖이 같음. 소비자 하나가 확인되면 원본의 h 는 hi22(U) 이고, 다른 갈래에서 값이 `call` 의 쓰이지 않는 인수로 넘어가더라도 두 쪽의 값이 같음. 따라간 모든 갈래의 소비자가 V 를 확인하므로 다른 V 의 소비자는 남지 않음.
+- 회귀: 앞에서 규칙 F 로 푼 곳(§1056 의 열 곳, `audio_mix` 다섯, `KeyMap` 넷)이 같은 소비자로 풀리는지 시험에 넣음.
+
+### 1058.9 규칙 F2 의 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 호출된 잎 함수가 `%o1` 을 그대로 두면 `call` 뒤의 다른 LO10 독자를 놓침 → 일반 규칙으로는 불건전 | 이론상 맞음. `call` 에서 갈래를 끝내지 않고 뒤까지 따라가도록 바꿈: 다시 쓰이기 전의 LO10 독자는 거부, `%o0`·`%o1` 의 다른 독자(돌려받는 값)만 허용 | ✅ 채택(1058.8 의 2 를 고침) |
+| 1 독자가 레지스터를 LO10 의 주소로 쓰는지(저장할 값이 아닌지) 봐야 함 | §1056 `flow`·`rule_f` 는 "그 자리에 LO10 이 있음" 만 봄 — 코드를 읽어 확인 | ✅ `address_reader` 추가 |
+| 1 분기 앞의 다른 제어 이동(fbcc·cbcc·jmpl 등)도 거부 | §1056 코드는 Bicc·call 만 봄 | ✅ `leaves` |
+| 1 `call; restore` 꼬리 부름, 지연 슬롯 안의 제어 이동 거부 | `regs` 가 해독하지 않으므로 거부됨; 제어 이동은 따로 거부 | ✅ |
+| 2 `ret; restore` 뒤 `%o`·`%l` 은 죽음; `%l`·`%i` 는 `call` 을 넘어 살고 `%g1–4`·`%o0–5`·`%o7` 은 아님 | `next-gcc-2.7.2/config/sparc/sparc.h` 의 `CALL_USED_REGISTERS` 첫 두 줄(1)과 16–29(0) | ✅ |
+| 3 세 자리의 독자 0x2700·0x2300·0x157c | `scratch/show_sparc.py` 출력, 규칙 F2 의 결과와 같음 | ✅ |
+| 4 구조체를 돌려주는 `call` 은 `call+8` 이 `unimp`; 거부 | `m0p792-abi2/out/sparc_O_c_call.s` 의 `unimp 8` | ✅ |
+
+### 1058.10 결과(2026-12-22; 07 불변)
+- 스테이지 `m6p1058-p01-stage`(999 파일 = 984 + 15), 실행 `m6p1058-sparc-p01`(10 명령 상태 0, 지문 앞 = 뒤 = §1018), 기록 `09_validation/reconstruction/m6-sparc-g4-1058-20261222.json`(82d02af1). **다섯 모두 첫 반복에서 지지됨**: `IODisplay`·`EventIO`·`IOEventSource` OBJECT_MATCH, `EventDriver`(다섯 자리)·`KeyMap`(네 자리) L1_RESOLVED_MATCH(규칙 F2). `KeyMap` 밖의 넷은 COMMON 할당 미확인. 합 17,556 B.
+- 새 SPARC 글 셋(`sparc/ev_private.h`·`sparc/ConsoleSupport.h`·`machine/ev_private.h` 의 갈래)은 i386 글 그대로로 맞음. `sparc/driverTypesPrivate.h` 는 선언이 없는 최소 꼴; 원본의 선언은 바이트로 알 수 없음.
+- 도구 `m6_sparc_set.py`(명세 방식)와 시험 8: §1054 의 다섯·§1056 의 셋을 다시 판정해 기록과 같고, 규칙 F2 가 §1056 의 자리들과 §826 `audio_mix` 다섯에서 앞 규칙과 같은 결과.
+- 검증: `scratch/p1058/verify1058.py`(도구 없이; 공용 `scratch/m6v.py`) 21/21, `verify1057.py` 20/22(예측대로).
+- 제 잘못: 1058.1 이 x86 `-M` 만 보아 `sparc/driverTypesPrivate.h` 를 빠뜨림(codex 가 찾음); 규칙 F2 의 첫 초안이 `call` 뒤 독자를 놓칠 수 있었음.
+- 반영은 디스크(회당 약 1.4 GB)를 아끼려고 몇 묶음을 모아 한 번에 합니다.
