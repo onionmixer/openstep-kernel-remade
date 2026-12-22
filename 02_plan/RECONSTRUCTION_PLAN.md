@@ -2479,3 +2479,38 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 도구: `like`(x86 행이 없는 단위가 다른 단위의 줄을 빌림). 시험 15. §1058–§1063 의 여섯 명세를 다시 판정해 상태가 같음.
 - `driverServerServer` 와 §1063 의 `objc_support` 는 모듈 기록이 없어 링크 없이도 반영할 수 있음. 반영은 `SPARCFrameBufferDisplay` 와 함께 다음 반영 회에서.
 - 검증: `scratch/p1064/verify1064.py` 20/20(처음 18/20: 독립 검증기가 `표 - 2700×4` 꼴 참조의 자리를 32비트로 접지 않은 것과, 외부 참조가 없는 파일을 거부한 것; 검증기 쪽을 고침). 앞 검증기 `verify1063.py` 45/47: 바뀐 도구의 해시와 커밋 뒤의 git 상태.
+
+## 1065. SPARC-M6-15 — D396: `bsd/dev/sparc/` 의 이벤트 원천 셋의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 8회; 07 불변, 실기는 컴파일만)
+
+### 1065.1 사실
+- 대상: 행 381 `EventSrcPCKeyboard`(4,060 B), 382 `EventSrcPCPointer`(2,136 B), 383–385 `PCPointer`(532 B, 0xf00c09c8–0xf00c0bdc). 07 에 같은 이름의 i386 글이 있음(D030/D032). 원본 모듈 이름은 절대 경로 `…/bsd/dev/sparc/<이름>.m` → §1063 의 끝줄 방식.
+- 원본 ObjC 기록(`scratch/objcdump.py`)의 차이:
+  - `EventSrcPCKeyboard`: 메서드 27 과 필드가 i386 과 같은 차례.
+  - `EventSrcPCPointer`(396 B): 필드 `deviceLock`·`pointerDevice`·`lastPointerEvent`(unsigned)·`resolution`·`buttonMode`·`pointerScaling`. i386 의 `lastTimestamp`·`resScaling`·`dxRemainder`·`dyRemainder`·`inverted` 와 `setResolution:`·`setInverted:` 이 없음.
+  - `PCPointer`(300 B): 필드 `target` 하나, `getIntValues`·`setIntValues`·`getInverted` 없음. `probe:` 가 `sprintf`·`setName:` 을 부름(i386 글에는 주석으로 남아 있음).
+  - 이벤트 구조의 비트는 `b6 b1 b1 b8 b8`(i386 글은 `b1 b1 b6 b8 b8`).
+- 바이트에서 읽은 `EventSrcPCPointer` 의 다른 본문:
+  - `dispatchPointerEvent:`: 0x1000000 비트 → `EV_LB`(4), 0x2000000 비트 → `EV_RB`(1). `time = timeStamp >> 24`; `dt` 는 `lastPointerEvent` 가 0 이면 2, 아니면 `time - lastPointerEvent`. `dt <= 1` 이고 정적 정수(0xf0120cc8)가 0 이 아니면 그것을 0 으로 하고 잠금을 풀고 돌아감; 아니면 1 을 더함. 그 뒤 `scalePointerInX:…`, `lastPointerEvent = time`, 단추 처리는 i386 과 같음.
+  - `scalePointerInX:…`: `dt == 0` 이면 2. `velocity = delta * 62 / (res * dt)`. 첫 문턱을 넘을 때만 표를 찾아 `*dxp = dx * scale`, `*dyp = dy * scale`.
+
+### 1065.2 방법
+- 글: i386 글에서 원본이 요구하는 차이만 고친 SPARC 판(`scratch/p1065/texts/pNN/src/bsd/dev/sparc/`)과 SPARC 머리글(`nextdev_private/bsd/dev/sparc/` 에 놓일 것). 명령 줄은 x86 행의 줄에서 폴더 이름만 바꿈(`like` 의 확장), 수준은 §1063 처럼 `-O2` 에서 시작.
+- 예측: `PCPointer` 는 첫 반복에 맞음, `EventSrcPCPointer`·`EventSrcPCKeyboard` 는 몇 번 고쳐야 함.
+- 검증 `verify1065.py` + `verify1064.py`.
+
+### 1065.3 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| `over:` 는 `dt`, `lastPointerEvent` 가 0 이면 2; `time` 은 첫 이벤트에서도 `timeStamp >> 24` 의 아래 낱말 | 1065.1 의 해석과 같고, 그 해석으로 적은 p02 의 객체가 원본 바이트와 같음 | ✅ |
+| 배율은 부호 없는 나눗셈이고 첫 문턱과 같으면 배율을 하지 않음 | 같은 까닭 | ✅ |
+
+### 1065.4 결과(2026-12-22; 07 불변)
+- p01: `PCPointer` 지지. `EventSrcPCPointer` 는 메서드 하나(배율을 변수에 담지 않고 표를 두 번 읽음), `EventSrcPCKeyboard` 는 키 코드·기본 키맵·`_wserver_on` 만 다름.
+- p02: 셋 다 지지. 기록 `09_validation/reconstruction/m6-sparc-g10-1065-20261222.json`(9a691271): L1_RESOLVED_MATCH 둘(`EventSrcPCKeyboard` 4,060 B·`EventSrcPCPointer` 2,136 B), `PCPointer`(532 B) 는 bss 미확인.
+- `EventSrcPCKeyboard` 의 SPARC 차이: 키 코드 0x63·0x6e shift, 0x4c control, 0x13 alt, 0x78·0x7a command; 이름 `TYPE5Keyboard0`; 전역 `_wserver_on`(0xf0120aec, `__data`)을 `becomeOwner:` 에서 1, `relinquishOwnership:` 에서 0 으로 함.
+- 기본 키맵: 원본 0xf00f8e90 의 858 B 를 i386 키맵 파일의 형식대로 푼 것(키 128, 특수 키 9; 풀어서 858 B 가 정확히 끝남)을 C 로 씀(`scratch/p1065/mk2.py`). 원본 파일 이름은 모름.
+- 새로 적은 글: `bsd/dev/sparc/` 의 `.m` 셋·`PCKeymap.c`·머리글 셋(`PCPointer.h`·`PCPointerDefs.h`·`EventSrcPCPointer.h`). `EventSrcPCKeyboard.h`·`PCKeyboardDefs.h`·`kbd_entries.h` 는 i386 것을 그대로 씀(필드가 같음).
+- 수준은 `-O2`(§1063 과 같음; 다른 수준은 해 보지 않음). 경고는 `EventSrcPCKeyboard` 의 열 줄로 x86 과 접두만 다름.
+- 도구: `source`(같은 이름의 SPARC 파일). 시험 16. §1058–§1064 의 일곱 명세를 다시 판정해 상태가 같음.
+- 반영은 SPARC 접두의 링크 뒤.
+- 검증: `scratch/p1065/verify1065.py` 20/20. 앞 검증기 `verify1064.py` 18/20: 바뀐 도구의 해시와 커밋 뒤의 git 상태.
