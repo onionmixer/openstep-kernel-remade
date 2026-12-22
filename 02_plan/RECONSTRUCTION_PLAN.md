@@ -1313,3 +1313,37 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 | D181 은 m68k 에 대한 결정 | `DECISIONS.md` D181 열람 | ✅ 정정 |
 | SS-20 `/mach_kernel` 해시 | 내 python(`ik.UFS`) | ✅ |
 | §783·§785 교훈을 좁힐 것 | 해당 절 내용(§783.1, §785.8) | ✅ 정정 |
+
+## 1068. SPARC-M6-18 — D397: 탐침 전인 다섯 모듈(`km`·`kmDevice`·`TYPE5Keyboard`·`SUNMouse`·`SPARCFrameBufferDisplay`)의 SPARC 탐침(코딩 전 계획, 2026-12-22; 07 불변, 실기는 컴파일만)
+
+### 1068.1 사실(원본 바이트; `scratch/p1068/*.dis`, `objc-*.txt`)
+- 범위: `km` 0xf00bb6fc 3,008 B, `kmDevice` 0xf00bc2bc 5,572 B, `TYPE5Keyboard` 0xf00c0bdc 5,132 B, `SUNMouse` 0xf00c1fe8 3,656 B, `SPARCFrameBufferDisplay` 0xf00e6a34 14,248 B. 행 461 의 `_sparcfb…` C 함수 7,096 B(0xf00e4e7c)가 마지막 모듈과 한 파일인지는 자료로 정함.
+- `km`·`kmDevice`: 07 의 i386 글(APSL + NeXT 고지)과 짜임이 같음. `km` 의 차이: `cons_tp` 를 씀, 콘솔 장치 2 번에서 `kbdopen`, 창 크기를 0xfeffe016·50·51 의 바이트에서 얻음, `KMIOCRESTORE` 가 콘솔을 글자 모드로 다시 엶, `KMIOCDRAWRECT` 의 복사가 여기 있음, `kmoutput` 이 2,048 B 정적 버퍼를 `spl1` 에서 채움, `kmgetc` 가 `prom_getchar` 를 씀. `kmDevice` 의 차이: `FBAllocateConsole`·`sparcfb…` 사용, `prettyp` 콘솔, 키 코드 0x4c·0x63·0x6e·0x78·0x7a, `TYPE5Keyboard0`, `boot(1, 0x90000)` 은 같음.
+- `TYPE5Keyboard`·`SUNMouse`: ObjC 부분은 Darwin 의 `PCKeyboard`·`PCMouse` 계열, C 부분(`kbd…`·`ms…`)은 어느 참조 나무에도 없음 → 바이트에서 씀(D024). 지역 함수 이름은 원본에 없으므로 잠정.
+- `SPARCFrameBufferDisplay`: 클래스 이름 `IOFrameBufferDisplay`. 07 의 `IOFrameBufferDisplay.m` 과 짜임이 같고 메서드 수가 적음.
+
+### 1068.2 방법
+- 차례: `km`+`kmDevice` → `TYPE5Keyboard`+`SUNMouse` → `SPARCFrameBufferDisplay`. 글은 `scratch/p1068/texts/pNN/`, 바탕 스테이지 `m6p1067-p02-stage`. 앞 넷은 `-O2` 와 끝줄 방식, 마지막은 상대 경로·`-O3`.
+- 풀리지 않는 단위는 다른 함수와 함께 결과(바이트 차이)를 그대로 적고 "not supported" 로 둠.
+- SunOS·Linux 글은 보지 않음(D237, D055). 검증 `verify1068.py` + `verify1067.py`.
+
+### 1068.3 codex 교차검토(컴파일 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| `kmopen` 의 `EBUSY` 는 상태 비트 0x84 와 uid 로 정함 | `scratch/p1068/km.dis` 의 `kmopen` 을 직접 읽음; 글의 조건과 같음 | ✅(글과 같음) |
+| `kmPutc` 의 고리는 버퍼 첫 주소 0xf0131848 에서 시작; `ndqb` 의 인자와 -1 판정; 낮은 수위에서 깨움 | 같은 역어셈블; 컴파일한 워드가 원본과 같음 | ✅(글과 같음) |
+| `drawRect:` 가 값을 `self->0x284` 에 넣음 | 0xf00bc994 의 `sethi` 가 `%i0` 을 덮으므로 주소는 전역 `_first_prettyboot` 0xf011fe84 | ❌ |
+
+### 1068.4 결과(2026-12-22; 07 불변)
+- p17 에서 다섯 모두 지지됨. 기록 `09_validation/reconstruction/m6-sparc-g13-1068-20261222.json`(699d2a81):
+  - `km` 3,008 B(bss 2,052 B 미확인), `kmDevice` 5,572 B(규칙 F 8 곳; bss 44 B 미확인), `TYPE5Keyboard` 5,132 B(bss 128 B 미확인), `SUNMouse` 3,656 B(bss 36 B 미확인), `SPARCFrameBufferDisplay` 14,248 B OBJECT_MATCH(`-O3`).
+- `SPARCFrameBufferDisplay` 의 07 i386 글과 다른 점: 16 비트 커서 없음(12·15 비트는 하는 일 없음); 8 비트 커서의 변수는 `int` 이고 높이를 분기 전에 구하며 색 변환 표 둘을 RGB 분기 안에서 읽음; 화면 모드 메서드 없음; `validMode:` 가 `ColorSpace:` 를 8·256·888·0 으로 바꿈; `IODisplayDoBlit` 은 `IO_R_RESOURCE`, `SPARCFBConfigure` 는 성공만 돌려줌.
+- `TYPE5Keyboard` 의 `detachMouse` 는 `mouseObject` 를 보고 돌아가는 형태(Darwin `PS2Keyboard.m` 과 같음)라야 프레임이 0x70. 빈 본문은 0x68.
+- 바이트로 정해지지 않아 잠정인 것: C 부분의 지역 함수·필드 이름, 쓰지 않는 지역 변수(창 크기 구조)의 모양, 공개 SDK `IOFrameBufferDisplay.h` 를 그대로 쓴 것(그 때문에 메서드 일곱이 없다는 경고가 나며 명세에 줄 그대로 적음).
+- 반영 때 고칠 것: `kmDevice.m` 의 머리말이 i386 원본의 모듈 이름과 주소를 적고 있음(SPARC 것으로 바꿈).
+- **행 461 의 C 함수 7,096 B(`_sparcfbConfigDisplay` … `_Sparc_Framebuffer_Map`)는 다섯 모듈에 들지 않음**: 모듈은 이 함수들 없이 혼자서 원본과 일치함. 한 파일이었는지는 바이트로 정해지지 않으며 탐침 전임.
+- 도구: `open_rows`(시작이 범위로만 알려진 안쪽 행을 파일이 통째로 덮을 때 그 행의 이름을 적음). 시험 19. 앞의 열 명세를 다시 판정해 상태가 같음.
+- **M6 의 남은 모듈 26 모두 탐침이 지지됨**(반영 전). 절대 경로 모듈의 반영에는 실기의 SPARC 접두 링크(사용자 일)가 필요함.
+
+### 1068.5 검증
+- `scratch/p1068/verify1068.py` 32/32(첫 실행 31/32 는 0xf00ea1dc 에 기호가 있다고 본 검사의 잘못; 그 구간에는 기호가 없고 다음 함수가 바로 시작함). 앞 검증기 `verify1067.py` 19/22: 바뀐 도구의 해시, 마지막 결정 행, git 상태.
