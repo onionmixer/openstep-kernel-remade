@@ -62,6 +62,12 @@ class Set(unittest.TestCase):
         with self.assertRaises(AssertionError):
             T.row_range(rows, dict(row='sparc-4', row_from='sparc-3'))
 
+    def test_out(self):
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1061-p02.json')
+        self.assertEqual([T.out(s, u) for u in s['units']][:2], ['P1061p02__HashTable_class.o', 'P1061p02__List.o'])
+        with self.assertRaises(AssertionError):                                                          # HashTable.o and hashtable.o
+            T.load('10_tools/reconstruction/m6_sparc_specs/1061-p01.json')
+
     def test_deps(self):
         a = T.deps('m6x', 'src/src/driverkit/libDriver', 'A.o: Kernel/A.m \\\n /ndrv/openstep-kernel-remade/08_build/runs/m6x/src/src/b.h /usr/include/c.h')
         self.assertEqual(a, (['A.o:'], ['src/driverkit/libDriver/Kernel/A.m', 'src/b.h', '?/usr/include/c.h']))

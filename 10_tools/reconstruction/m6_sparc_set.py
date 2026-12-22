@@ -5,8 +5,8 @@ the output name changed (and, only when the spec says so, more -I first), a -M l
 (plan 1054) with the source directory and the module name given by the spec, its grade(), and rule F of m6_sparc_g3p (plan 1056.8) as amended (F2, plan 1058.8-1058.9).
 A probe only: nothing in 07 is changed or accepted.  SPARC only, compile only.
   python3 10_tools/reconstruction/m6_sparc_set.py stage SPEC | cmd SPEC | compare SPEC RECORD.json
-Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, row, row_from, kind, module,
-  first_I, deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
+Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, out (object name, default name), row, row_from, kind, module,
+  first_I, drop (options of the x86 line left out), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
 """
 import sys, os, json, collections, shutil, csv, re
 
@@ -29,7 +29,7 @@ def load(path):
     assert set(s) == {'plan', 'decision', 'iteration', 'base', 'base_manifest_sha256', 'files', 'replace', 'units'}
     assert os.path.basename(path) == '%d-%s.json' % (s['plan'], s['iteration']) and re.match(r'p\d\d$', s['iteration'])
     n = [u['name'] for u in s['units']]
-    assert len(set(n)) == len(n) > 0 and all(u['kind'] in KINDS and (u['module'] is None) == (u['kind'] == 'plain') for u in s['units'])
+    assert len(set(n)) == len(n) > 0 and len({out(s, u).lower() for u in s['units']}) == len(n) and all(u['kind'] in KINDS and (u['module'] is None) == (u['kind'] == 'plain') for u in s['units'])
     return s
 
 
@@ -42,7 +42,7 @@ def stage_dir(s):
 
 
 def out(s, u):
-    return 'P%d%s__%s.o' % (s['plan'], s['iteration'], u['name'])
+    return 'P%d%s__%s.o' % (s['plan'], s['iteration'], u.get('out', u['name']))
 
 
 def manifest(s):
@@ -101,6 +101,9 @@ def lines(s, table=None):
         m = re.match(r'(/bin/cc -arch i386 .*) -c (\S+) -o @R/stage/F__%s\.o$' % re.escape(u['name']), a)
         assert m and a.count(' -arch i386 ') == 1 and 'i386' not in a.replace(' -arch i386 ', ' ').replace(m.group(2), ''), u['name']
         c = m.group(1).replace(' -arch i386 ', ' -arch sparc ')
+        for x in u.get('drop', []):
+            assert c.count(' ' + x) == 1, x
+            c = c.replace(' ' + x, '')
         for i in reversed(u.get('first_I', [])):
             j = c.index(' -I')
             c = c[:j] + ' -I@R/src/' + i + c[j:]
