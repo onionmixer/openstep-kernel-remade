@@ -5,7 +5,7 @@ the output name changed (and, only when the spec says so, more -I first), a -M l
 (plan 1054) with the source directory and the module name given by the spec, its grade(), and rule F of m6_sparc_g3p (plan 1056.8) as amended (F2, plan 1058.8-1058.9).
 A probe only: nothing in 07 is changed or accepted.  SPARC only, compile only.
   python3 10_tools/reconstruction/m6_sparc_set.py stage SPEC | cmd SPEC | compare SPEC RECORD.json
-Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, out (object name, default name), row, row_from, kind, module,
+Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, out (object name, default name), row, row_from, start (the exact address inside the first row where the file begins), kind, module,
   first_I, drop (options of the x86 line left out), swap {option of the x86 line: option used}, like [unit whose x86 line is used, source as given to cc] (for a unit without an x86 row), source (the SPARC file of the same name as given to cc), class (the class of the marker check when it is not the name), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
 """
 import sys, os, json, collections, shutil, csv, re
@@ -407,10 +407,15 @@ def rule_j(functions, l1, items, lo_unj, wrong):
 
 
 def row_range(rows, u):
-    """(lower bound of the start, upper bound of the end, upper bound of the start); row_from: an earlier row the file begins in; the rows between must follow each other."""
+    """(lower bound of the start, upper bound of the end, upper bound of the start); row_from: an earlier row the file begins in; the rows between must follow each other;
+    start: the exact address (hex) inside that first row where the file begins."""
     first = u.get('row_from', u['row'])
     k = [r for r in rows if first <= r <= u['row']]
     assert k[0] == first and k[-1] == u['row'] and all(rows[a][1] == rows[b][0] == rows[b][2] for a, b in zip(k, k[1:])), 'rows'
+    if 'start' in u:
+        x = int(u['start'], 16)
+        assert rows[first][0] < x < rows[first][1] and x % 4 == 0, 'start'
+        return x, rows[u['row']][1], x
     return rows[first][0], rows[u['row']][1], rows[first][2]
 
 

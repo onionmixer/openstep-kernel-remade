@@ -100,6 +100,14 @@ class Set(unittest.TestCase):
             self.assertEqual(x[2].count(' -c src/src/driverkit/sparc/%s.m -o stage/P1066p04__%s.o' % (u['name'], u['name'])), 1)
             self.assertNotIn('i386', x[2])
 
+    def test_start(self):
+        rows = {'a': (0x100, 0x200, 0x100), 'b': (0x200, 0x300, 0x200)}
+        self.assertEqual(T.row_range(rows, dict(row='b', row_from='a')), (0x100, 0x300, 0x100))
+        self.assertEqual(T.row_range(rows, dict(row='b', row_from='a', start='0x180')), (0x180, 0x300, 0x180))
+        for x in ('0x100', '0x200', '0x182'):
+            with self.assertRaises(AssertionError):
+                T.row_range(rows, dict(row='b', row_from='a', start=x))
+
     def test_deps(self):
         a = T.deps('m6x', 'src/src/driverkit/libDriver', 'A.o: Kernel/A.m \\\n /ndrv/openstep-kernel-remade/08_build/runs/m6x/src/src/b.h /usr/include/c.h')
         self.assertEqual(a, (['A.o:'], ['src/driverkit/libDriver/Kernel/A.m', 'src/b.h', '?/usr/include/c.h']))
