@@ -94,6 +94,12 @@ class Set(unittest.TestCase):
         with self.assertRaises(AssertionError):
             T.lines(s)
 
+    def test_like_directory(self):
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1066-p04.json')     # the x86 line names its source with a directory
+        for u, x in zip(s['units'], T.lines(s)):
+            self.assertEqual(x[2].count(' -c src/src/driverkit/sparc/%s.m -o stage/P1066p04__%s.o' % (u['name'], u['name'])), 1)
+            self.assertNotIn('i386', x[2])
+
     def test_deps(self):
         a = T.deps('m6x', 'src/src/driverkit/libDriver', 'A.o: Kernel/A.m \\\n /ndrv/openstep-kernel-remade/08_build/runs/m6x/src/src/b.h /usr/include/c.h')
         self.assertEqual(a, (['A.o:'], ['src/driverkit/libDriver/Kernel/A.m', 'src/b.h', '?/usr/include/c.h']))

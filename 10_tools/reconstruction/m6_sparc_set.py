@@ -100,8 +100,9 @@ def lines(s, table=None):
         r = table['x86-' + n]
         a = r['argv'].replace(' @ABS/', ' src/src/')                    # an absolute module path: the stage file (the spec's text gives the name)
         if src:
-            assert 'x86-' + u['name'] not in table and a.count(' -c %s.m -o ' % n) == a.count('stage/F__%s.o' % n) == 1, u['name']
-            a = a.replace(' -c %s.m -o ' % n, ' -c %s -o ' % src).replace('stage/F__%s.o' % n, 'stage/F__%s.o' % u['name'])
+            old = re.findall(r' -c (?:\S*/)?%s\.m -o ' % re.escape(n), a)        # with or without a directory
+            assert 'x86-' + u['name'] not in table and len(old) == a.count('stage/F__%s.o' % n) == 1, u['name']
+            a = a.replace(old[0], ' -c %s -o ' % src).replace('stage/F__%s.o' % n, 'stage/F__%s.o' % u['name'])
         m = re.match(r'(/bin/cc -arch i386 .*) -c (\S+) -o (@R/)?stage/F__%s\.o$' % re.escape(u['name']), a)
         assert m and a.count(' -arch i386 ') == 1 and 'i386' not in a.replace(' -arch i386 ', ' ').replace(m.group(2), ''), u['name']
         cc = u.get('source', m.group(2))                                # the SPARC file of the same name in another directory
