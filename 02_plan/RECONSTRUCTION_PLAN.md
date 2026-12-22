@@ -1668,3 +1668,68 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 - 검증: `scratch/p1074/verify1074.py`(프로젝트 도구 없이) 19/19. 앞 검증기 `verify1073.py` 88/95(일곱: 07·PROVENANCE 가 바뀐 것을 보는 다섯, 계획 절, git; 예측한 종류). 시험 출력 49 개 OK.
 - 진행 중 고친 것: `__bss` 기록의 이름 꼴이 달라 `kalloc` 을 못 찾은 것(단위 이름으로 맞춤); 검증기의 M6 `__bss` 단위 수 21 → 20.
+
+## 1075. SPARC-M6-DATA-1 — D404: 자료 파일 다섯(`libDriver` 의 `dma.c`·`SCSIGlobals.m`·`vers.c`, `objc-runtime` 의 `objc-globaldata.m`·`objc_vers.c`)의 SPARC 탐침(코딩 전 계획, 2026-12-22; 07 불변, 실기는 컴파일만)
+
+### 1075.1 사실(python; `scratch/p1075/facts.py`, 기록 `sparc-rest-1074-20261222.json`)
+- 자리(§1074 의 열린 구간):
+
+| 단위 | 절 | 구간 | 객체의 자리 | 바이트 |
+|---|---|---|---|---|
+| `libDriver_dma` | `__const` | [0xf00f978c, 0xf00f97c4) | 0xf00f978c(`_IODMAStatusStrings`) | 56 |
+| `libDriver_vers` | `__const` | [0xf00fa084, 0xf00fa128) | 0xf00fa088(기호 없음; 앞 4 B 는 0) | 160 |
+| `objc_vers` | `__const` | [0xf00fa38c, 0xf00fa43c) | 0xf00fa390(`_objc_VERS_STRING`), 0xf00fa430(`_objc_VERS_NUM`); 앞 4 B·뒤 2 B 는 0 | 170 |
+| `SCSIGlobals` | `__data` | [0xf012ed00, 0xf012eea8) | 0xf012ed00 | 424 |
+| `objc_globaldata` | `__data` | [0xf012f0e4, 0xf012f110) | 0xf012f0e4 | 44 |
+
+- 다섯 모두 x86 컴파일 줄이 표에 있음. 코드가 없는 객체이므로 `sparc-objects.tsv` 에 행이 없고, 지금의 판정 함수(글의 행을 봄)로는 판정할 수 없음.
+- `vers.c`·`objc_vers.c` 의 x86 글은 1999-01-22(`driverkit-94.16.2`)와 1997-03-27 의 문자열. SPARC 원본은 1997-04-22 22:28:16(`driverkit-94.16`)과 1997-04-22 05:25:32 이므로 SPARC 글이 따로 필요함. 나머지 셋은 07 의 글 그대로 탐침.
+
+### 1075.2 글과 도구
+- 새 글 둘 `scratch/p1075/texts/p01/`: x86 글과 같은 꼴에 문자열만 원본 SPARC 바이트에서 읽은 것(§1048 의 `conf/vers.c` 와 같은 방식). 이 둘이 맞는 것은 원본에서 읽었으므로 당연하고, 확인되는 것은 배열 크기·정렬·절·기호뿐임.
+- 옵션: x86 줄에서 `-arch sparc` 로만 바꾸고, `objc-runtime` 의 둘은 이미 반영한 이웃 단위들처럼 `-fno-omit-frame-pointer` 를 뺌. 자료뿐이라 바이트로는 `-O` 수준과 이 옵션을 가릴 수 없음.
+- `m6_sparc_set.py` 에 단위 종류 `data` 를 더함(명세 칸 `section`, `hole` [처음, 끝], `place_by` `symbol`/`content`). 판정(모두 맞아야 함):
+  1. 객체 머리·오류 출력·`-M` 의존은 앞 판정과 같게.
+  2. 크기가 있는 절은 `section` 하나와 문자열 절 `__cstring` 뿐.
+  3. 자리: `symbol` 이면 기호가 주는 한 자리. `content` 이면 밖으로 나가는 정의 이름과 재배치가 없고, 그 바이트가 원본의 같은 절에 꼭 한 번 나오는 자리.
+  4. 자리 = 구간의 처음을 절의 정렬로 올린 값이고, 그 사이와 객체 끝에서 구간 끝까지는 0 이며 각각 8 B 미만.
+  5. 그 범위의 원본 이름 = 객체가 정의하는 이름, 그 주소가 같음. 다른 외부 이름은 원본에 꼭 한 번.
+  6. `l1_sparc` 가 OBJECT_MATCH(바이트, 재배치, 문자열은 가리키는 내용으로).
+- 상태는 `OBJECT_MATCH`(`content` 이면 "place by content" 를 붙이고, COMMON 이 있으면 "COMMON allocation unverified" 를 붙임).
+
+### 1075.3 실행과 예측
+- 명세 `1075-p01.json`, 바탕 스테이지 `m3p1073-stage`(+ 파일 다섯 = 1169), 실행 `m6p1075-sparc-p01`(명령 10). 기록 `09_validation/reconstruction/m6-sparc-data-1075-20261222.json`(두 번, 바이트째 같음).
+- 예측: 다섯 모두 맞음. `SCSIGlobals`·`libDriver_dma` 가 원본에만 있던 C 문자열 51 을 다 가짐. 다섯을 396 객체에 더하면 어느 객체도 갖지 않은 이름 232 → 215(17 = 1+2+3+11), 부르는데 정의 없는 이름 99 → 86.
+- 회귀: `m6_sparc_set.py` 의 옛 종류 판정은 그대로여야 함(§1073 탐침을 다시 판정해 도구 해시만 다름).
+- 앞 검증기 `verify1074.py` 의 예측 BAD: 마지막 결정 행, git 줄(17/19).
+
+### 1075.4 하지 않는 것
+07·스테이지 반영, 앞 기록 변경, 링크, 푸시. 이름 없는 구간의 임자.
+
+### 1075.5 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 여섯 조건을 통과해도 재배치의 종류, 쓰이지 않는 문자열, 구간 밖의 정의 이름은 안 봄; 문자열은 내용으로만 견줌 | `l1_sparc.py` 의 `lit_check`·`compare`(문자열은 가리키는 내용만) | ✅ 채택: 재배치는 4 B 보통 것만, 비어 있지 않은 문자열은 모두 자료가 가리킴, 정의 이름은 모두 그 절 안이라는 조건을 더함. 같은 내용의 다른 주소는 가리지 못함(한계로 적음) |
+| `judge()` 안의 갈래만으로는 모자람: `load()` 의 종류, `row_range()`·`grade()` 를 거치지 않을 것; 반영 도구는 `row` 와 `__text` 자리를 읽음 | `m6_sparc_set.py` 의 `load`·`judge`, `m6_sparc_adopt.py:404-420` | ✅ 채택: `judge_data` 로 따로 판정. 반영 도구는 반영하는 계획에서 고침 |
+| `vers.c` 의 160 B 는 0xf00fa088 에 한 번; `objc_VERS_*` 의 자리와 앞뒤 0 | `facts.py` 출력, `verify1075.py` | ✅ 사실 |
+| 232 → 215, 99 → 86 | `verify1075.py` 가 객체 396 + 5 에서 다시 셈 | ✅ 사실 |
+| 표의 정수 값에 어긋남 없음 | 탐침 결과(바이트 차이 0) | ✅ 사실 |
+
+### 1075.6 결과(2026-12-22) — 다섯 모두 맞음
+- 실행 `m6p1075-sparc-p01`: 명령 10 상태 0, 경고 없음, 지문 앞 = 뒤 = §1018. 기록 `09_validation/reconstruction/m6-sparc-data-1075-20261222.json`(b801d77c; 두 번 바이트째 같음).
+
+| 단위 | 상태 | 비고 |
+|---|---|---|
+| `SCSIGlobals` | OBJECT_MATCH | 07 글 그대로, 424 B, 문자열 포인터 50 |
+| `libDriver_dma` | OBJECT_MATCH | 07 글 그대로, 56 B, 문자열 포인터 6; COMMON `_master_cpu` 의 할당은 확인 안 함 |
+| `objc_globaldata` | OBJECT_MATCH | 07 글 그대로, 44 B, 함수 포인터 11 |
+| `objc_vers` | OBJECT_MATCH | SPARC 글, 170 B |
+| `libDriver_vers` | OBJECT_MATCH(자리는 내용으로) | SPARC 글, 160 B, 기호 없음 |
+
+- 뒤 둘의 문자열은 원본에서 읽은 것이므로, 확인된 것은 배열 크기·정렬·절·이름뿐임. 자료뿐인 객체이므로 `-O` 수준과 `-fno-omit-frame-pointer` 는 바이트로 확인되지 않음.
+- 객체 396 에 다섯을 더하면: 어느 객체도 갖지 않은 원본 이름 232 → 215, 부르는데 정의 없는 이름 99 → 86, 원본에만 있는 C 문자열 52 → 1(`Does not recognize selector %s`). 두 번 정의되는 이름과 새 이름은 없음. 열린 구간 28 가운데 다섯이 메워짐.
+- 진행 중 고친 것: "쓰이지 않는 문자열" 검사가 SPARC 컴파일러의 8 B 정렬 채움을 빈 문자열로 세어 둘을 잘못 떨어뜨림 → 비어 있지 않은 문자열만 봄(시험 `test_data`; 바꾼 객체 다섯은 거절됨).
+- 회귀: §1072·§1073 탐침과 §1073 반영을 지금 도구로 다시 판정해 `m6_sparc_set.py` 의 해시만 다름. 시험 출력 49 개 OK.
+- 검증: `scratch/p1075/verify1075.py`(프로젝트 도구 없이) 12/12. 앞 검증기 `verify1074.py` 17/19(예측한 둘).
+- **반영할 때**: `libDriver_vers`·`objc_vers` 는 SPARC 오버레이 `v183.34/sparc/src/{driverkit/libDriver/vers.c,objc-runtime/objc_vers.c}` 로 넣고, 나머지 셋은 07 의 글을 스테이지에 더함. `m6_sparc_adopt.py` 가 `data` 종류(행과 `__text` 가 없음)를 받도록 고쳐야 함. §1074 의 고지로 바뀐 `KernDeviceDescription.m` 도 같은 반영에서 스테이지에 들어감.
+- **다음 제안(사용자 결정)**: `__IOCopyMemory`(84 B)와 `_objc_msgSend` 묶음(884 B)의 탐침을 먼저 하고, 맞은 것을 다섯과 함께 한 번에 반영(관문 한 벌이 약 1.2 GB 를 쓰므로 반영을 묶음).
