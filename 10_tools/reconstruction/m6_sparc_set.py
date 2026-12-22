@@ -19,7 +19,7 @@ import m6_sparc_g2p as G2
 import m6_sparc_g3p as G3
 
 ROOT, R, NDRV, sha, rb, TSV, ROWS = K.ROOT, K.R, A.NDRV, K.sha, K.rb, K.TSV, G3.ROWS
-KINDS = ('objc', 'objccat', 'objc0', 'plain')
+KINDS = ('objc', 'objccat', 'objc0', 'plain', 'data')                # data: plan 1075 (D404), an object without text
 ABSLINE = 'ABSROOT sparc'                                             # plan 1072 (D401)
 LIMITS = ('a probe stage only, nothing in 07 is changed or accepted; COMMON size, alignment and owner and the contents and owner of zero-fill sections are not verified; '
           'literal sections are checked through the references to them, not byte for byte; rule F does not tell two addresses with equal contents apart')
@@ -30,7 +30,7 @@ def load(path):
     assert set(s) == {'plan', 'decision', 'iteration', 'base', 'base_manifest_sha256', 'files', 'replace', 'units'}
     assert os.path.basename(path) == '%d-%s.json' % (s['plan'], s['iteration']) and re.match(r'p\d\d$', s['iteration'])
     n = [u['name'] for u in s['units']]
-    assert len(set(n)) == len(n) > 0 and len({out(s, u).lower() for u in s['units']}) == len(n) and all(u['kind'] in KINDS and (u['module'] is None) == (u['kind'] == 'plain') for u in s['units'])
+    assert len(set(n)) == len(n) > 0 and len({out(s, u).lower() for u in s['units']}) == len(n) and all(u['kind'] in KINDS and (u['module'] is None) == (u['kind'] in ('plain', 'data')) for u in s['units'])
     return s
 
 
@@ -435,6 +435,8 @@ def row_range(rows, u):
 
 def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     """unit u: object file name obj of run run_id, its -M and compile lines n and n + 1."""
+    if u['kind'] == 'data':
+        return judge_data(img, o, g, man, run_id, u, obj, n, line)
     import macho_obj
     import l1_sparc as L
     import objc_sparc_place as Q
@@ -522,6 +524,94 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
         if len(v['rule_f']) + len(v['rule_k']) == k and not lo and all(t['ok'] for t in v['rule_f']):
             v['reasons'] = []
             v['status'] = 'text+data supported (rule F), bss unverified' if v['zero_fill'] else 'L1_RESOLVED_MATCH' + (', COMMON allocation unverified' if v['commons'] else '')
+    return v
+
+
+def judge_data(img, o, g, man, run_id, u, obj, n, line):
+    """plan 1075 (D404): a unit without text: one section of data (u['section']), at most one of C strings.  u['hole'] = [first, end) of the original that no
+    other object covers; u['place_by']: 'symbol', or 'content' for an object that defines no external name and has no relocation: its bytes stand once in the
+    original section.  The place must be the start of the hole rounded up to the alignment of the section, with zeros before and after (under 8 bytes each)."""
+    import macho_obj
+    import l1_sparc as L
+    p = R + run_id + '/out/' + obj
+    b = rb(p)
+    ob = macho_obj.parse(b)
+    key = lambda s: '%s,%s' % (s['segname'], s['sectname'])
+    log = lambda k, e: rb(R + run_id + '/out/_log/%02d.%s' % (k, e))
+    v, bad = collections.OrderedDict(kind=u['kind'], object_sha256=sha(p)), []
+    if (ob['cputype'], ob['endian'], ob['filetype']) != (14, 'big', 1):
+        bad.append('header')
+    v['stderr'] = [log(k, 'err').decode('latin1').replace(NDRV + R + run_id + '/', '@R/') for k in (n, n + 1)]
+    if v['stderr'][0] or v['stderr'][1] != ''.join(x + '\n' for x in u.get('warnings', [])) or log(n + 1, 'out'):
+        bad.append('stderr')
+    tgt, dp = deps(run_id, line[0], log(n, 'out').decode('latin1'), u.get('abs'))
+    v['deps'] = dp
+    src = os.path.normpath(line[0][4:] + '/' + line[4])
+    if tgt != [os.path.basename(src)[:-2] + '.o:'] or not dp or dp[0] != src or not all(x in man for x in dp):
+        bad.append('deps')
+    ss = [s for s in ob['sections'] if s['size']]
+    v['sizes'] = {key(s): s['size'] for s in ss}
+    ds = [s for s in ss if key(s) == u['section']]
+    lo, hi = (int(x, 16) for x in u['hole'])
+    v.update(module=None, hole=u['hole'], place_by=u['place_by'], zero_fill=[], functions=[], placements={}, l1=None)
+    ys = [y for y in ob['symbols'] if not y['stab']]
+    ext = [y for y in ys if y['ext']]
+    v['undefined'] = sorted(y['name'] for y in ext if y['kind'] == 'UNDF')
+    v['commons'] = {y['name']: y['value'] for y in ext if y['kind'] == 'COMMON'}
+    v['defined'] = sorted(y['name'] for y in ext if y['kind'] == 'SECT')
+    v['static'] = sorted(y['name'] for y in ys if not y['ext'] and y['kind'] == 'SECT')
+    if len(ds) != 1 or set(v['sizes']) - {u['section'], '__TEXT,__cstring'}:
+        bad.append('sections')
+    else:
+        d = ds[0]
+        t = [q for q in o['sections'] if key(q) == u['section']][0]
+        at = lambda a, z: img.read(a, z) or b''
+        own = b[d['offset']:d['offset'] + d['size']]
+        if u['place_by'] == 'symbol':
+            by = L.placements_from_image(img, p)
+        else:
+            whole, q, by = at(t['addr'], t['size']), -1, []
+            while (q := whole.find(own, q + 1)) >= 0:
+                by.append(t['addr'] + q)
+            if v['defined'] or d['relocs'] or not any(own) or len(by) != 1:
+                bad.append('content: %d places' % len(by))
+            by = {u['section']: by[0]} if len(by) == 1 else {}
+        r = L.compare(img, p, by, by_symbol=set(by) if u['place_by'] == 'symbol' else ())
+        x = by.get(u['section'])
+        v['placements'] = {u['section']: '%#010x' % x if x is not None else None}
+        v['l1'] = dict(verdict=r['object_verdict'], reasons=r['object_reasons'], section={k: e for k, e in r['sections'][u['section']].items() if k != 'index'})
+        if r['object_verdict'] != 'OBJECT_MATCH':
+            bad.append('l1: ' + '; '.join(r['object_reasons']))
+        if x is None:
+            bad.append('no place')
+        else:
+            al, end = 1 << d['align'], x + d['size']
+            v['alignment'], v['before'], v['after'] = al, x - lo, hi - end
+            if x != (lo + al - 1) // al * al or not (0 <= x - lo < 8 and 0 <= hi - end < 8) or any(at(lo, x - lo) + at(end, hi - end)) or not (t['addr'] <= x and end <= t['addr'] + t['size']):
+                bad.append('not the hole')
+            inside = {n_: q[0]['value'] for n_, q in g.items() if q[0]['kind'] == 'SECT' and lo <= q[0]['value'] < hi}
+            if inside != {y['name']: x + y['value'] - d['addr'] for y in ext if y['kind'] == 'SECT'} or any(y['kind'] == 'SECT' and y['sect'] != d['index'] for y in ext):
+                bad.append('names of the hole')
+        if any(q['scattered'] or q['type'] != 0 or q['length'] != 2 for q in d['relocs']) or any(s['relocs'] for s in ss if s is not d):
+            bad.append('relocation kind')
+        c = [s for s in ss if key(s) == '__TEXT,__cstring']
+        if c:                                                        # every string of the object is pointed to by its data (l1_sparc checks the contents of those only)
+            c, w = c[0], set()
+            for q in d['relocs']:
+                if not q['extern'] and q['symbolnum'] == c['index']:
+                    w.add(int.from_bytes(own[q['address']:q['address'] + 4], 'big') - c['addr'])
+            tx = b[c['offset']:c['offset'] + c['size']]
+            if w != {i for i in range(len(tx)) if tx[i] and (i == 0 or tx[i - 1] == 0)} or tx[-1:] != b'\0':      # the compiler pads each string with zeros
+                bad.append('strings without a pointer')
+            v['strings'] = len(w)
+    for y in ext:
+        if len(g.get(y['name'], [])) != 1:
+            bad.append('name not once in the original: ' + y['name'])
+        elif y['kind'] not in ('SECT', 'COMMON', 'UNDF'):
+            bad.append('symbol kind: ' + y['name'])
+    v['checks'] = bad
+    v['status'] = 'not supported' if bad else 'OBJECT_MATCH' + (' (place by content)' if u['place_by'] == 'content' else '') + (', COMMON allocation unverified' if v['commons'] else '')
+    v['reasons'] = bad
     return v
 
 

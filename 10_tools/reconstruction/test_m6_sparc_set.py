@@ -109,6 +109,40 @@ class Set(unittest.TestCase):
         self.assertEqual(T.deps('x', None, text, True), (['k.o:'], ['src/driverkit/k.m', 'src/driverkit/k.h', 'driverkit/k.h', 'q.h', '?/usr/z.h']))
         self.assertEqual(T.deps('x', None, text)[1][0], '?' + a + 'driverkit/k.m')
 
+    def test_data(self):                                                         # plan 1075: objects without text; each case is a changed copy of an object, a unit or the log
+        import shutil
+        img, o, g, recs, rows = self.ctx
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1075-p01.json')
+        man, L_ = T.stage_check(s), T.lines(s)
+        U = {u['name']: (n, u) for n, u in enumerate(s['units'])}
+        J = lambda name, run=T.rid(s), **k: T.judge(img, o, g, recs, rows, man, run, dict(U[name][1], **k), T.out(s, U[name][1]), 2 * U[name][0], L_[U[name][0]])
+        self.assertEqual([J(n)['status'] for n in ('SCSIGlobals', 'libDriver_dma', 'libDriver_vers')],
+                         ['OBJECT_MATCH', 'OBJECT_MATCH, COMMON allocation unverified', 'OBJECT_MATCH (place by content)'])
+        self.assertEqual((J('SCSIGlobals')['strings'], J('objc_vers')['before'], J('objc_vers')['after']), (49, 4, 2))
+        for name, k, why in (('SCSIGlobals', dict(hole=['0xf012ecf8', '0xf012eea8']), 'not the hole'), ('SCSIGlobals', dict(hole=['0xf012ed00', '0xf012eeb0']), 'not the hole'),
+                             ('objc_vers', dict(hole=['0xf00fa390', '0xf00fa43c']), None), ('objc_vers', dict(place_by='content'), 'content: 1 places'),
+                             ('libDriver_vers', dict(place_by='symbol'), 'no place'), ('SCSIGlobals', dict(section='__TEXT,__const'), 'sections'), ('SCSIGlobals', dict(warnings=['x']), 'stderr')):
+            x = J(name, **k)
+            self.assertEqual((x['status'] == 'not supported', x['checks'] == [] if why is None else why in x['checks']), (why is not None, True), (name, k, x['checks']))
+        new = 'm6p1075-sparc-test-data'
+        self.assertFalse(os.path.exists(T.R + new))
+        import macho_obj
+        for name, sect, off, byte, why in (('SCSIGlobals', '__data', 3, 9, 'l1'), ('SCSIGlobals', '__cstring', 0, 88, 'l1'), ('SCSIGlobals', '__cstring', 24, 0, 'strings without a pointer'),
+                                           ('libDriver_vers', '__const', 5, 88, 'content: 0 places'), ('objc_vers', '__const', 169, 1, 'l1')):
+            os.makedirs(T.R + new + '/out')
+            try:
+                os.symlink(os.path.join(T.ROOT, T.R, T.rid(s), 'out/_log'), T.R + new + '/out/_log')
+                p = T.R + new + '/out/' + T.out(s, U[name][1])
+                shutil.copyfile(T.R + T.rid(s) + '/out/' + T.out(s, U[name][1]), p)
+                b = bytearray(open(p, 'rb').read())
+                q = [z for z in macho_obj.parse(bytes(b))['sections'] if z['sectname'] == sect][0]
+                b[q['offset'] + off] = byte
+                open(p, 'wb').write(b)
+                x = J(name, new)
+                self.assertTrue(x['status'] == 'not supported' and any(c.startswith(why) for c in x['checks']), (name, sect, off, x['checks']))
+            finally:
+                shutil.rmtree(T.R + new)
+
     def test_source(self):
         s = T.load('10_tools/reconstruction/m6_sparc_specs/1065-p02.json')
         L = T.lines(s)
