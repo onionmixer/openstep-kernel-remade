@@ -212,6 +212,65 @@ class Adopt(unittest.TestCase):
         w[i] = (us[i][0], dict(us[i][1], hole=['0xf00fa390', '0xf00fa43c']), *us[i][2:])
         self.assertFalse(T.rest_check(c, w, S, bd, bn)['ok'])
 
+    def test_lines_1079(self):                                   # plan 1079 (D409): one unit more on the stage of the base
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1079-adopt.json')
+        us = T.units(c)
+        r, e = T.lines_now(c, us)
+        self.assertEqual((len(us), len(r), len(e), len(T.known_bss(c)), c['stage'] == c['base']['stage'], c['new_gate']), (1, 806, 404, 60, True, None))
+        self.assertEqual([x.replace('V1079__', 'V1077__') for x in r[:804]], T.base_lines(c)[0])
+        self.assertTrue(r[-1].endswith(' -c src/src/bsd/dev/sparc/PCKeymap.c -o stage/V1079__M6__PCKeymap.o') and e[-1].split()[1] == 'V1079__M6__PCKeymap.o')
+        for s, k in (('OBJECT_MATCH', 'OBJECT_MATCH'), ('OBJECT_MATCH, COMMON allocation unverified', 'OBJECT_MATCH'), ('OBJECT_MATCH (copy, place by the open range)',) * 2, ('OBJECT_MATCH (copy', 'OBJECT_MATCH (copy')):
+            self.assertEqual(T.grade_key(s), k)
+        self.assertNotIn('OBJECT_MATCH (copy', T.GRADE)
+
+    def test_rest_through(self):                                 # plan 1079: the survey of the objects before the base run, through the record of that run
+        import json
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1079-adopt.json')
+        us, bd = T.units(c), T.R + 'm3p1077-cc/out/'
+        bn = [x.split()[1] for x in T.base_lines(c)[1]]
+        with open(c['base']['record'][0]) as f:
+            prev = json.load(f)
+        S = {'units': {'PCKeymap': dict(text=None, bytes=0, data=['__TEXT,__const', '0xf00f9218', 858])}}
+        v = T.rest_check(c, us, S, bd, bn, prev)
+        self.assertEqual((v['ok'], v['overlap'], v['units']['PCKeymap']['copy_of'], v['units']['PCKeymap']['hole']), (True, [], ['V1073__M6__EventSrcPCKeyboard.o'], ['0xf00f9214', '0xf00f9578']))
+        self.assertFalse(T.rest_check(c, us, S, bd, bn)['ok'])                                                      # the survey is not of these objects
+        self.assertFalse(T.rest_check(c, us, S, bd, bn[1:], prev)['ok'])
+        self.assertFalse(T.rest_check(dict(c, rest=[c['rest'][0], '0' * 64]), us, S, bd, bn, prev)['ok'])
+        for path, x in ((('summary', 'accepted'), False), (('summary', 'cohort_ok'), False), (('summary', 'rest_ok'), False), (('summary', 'rest', 'same_objects'), False), (('summary', 'rest', 'record'), 'x'), (('inputs', c['rest'][0]), 'x')):
+            p = copy.deepcopy(prev)
+            q = p
+            for k in path[:-1]:
+                q = q[k]
+            self.assertNotEqual(q[path[-1]], x)
+            q[path[-1]] = x
+            self.assertFalse(T.rest_check(c, us, S, bd, bn, p)['ok'], path)
+        p = copy.deepcopy(prev)                                  # a unit of the base run already there
+        p['summary']['rest']['units']['memcpy'].update(place='0xf00f9500', size=84)
+        v = T.rest_check(c, us, S, bd, bn, p)
+        self.assertEqual((v['ok'], len(v['overlap'])), (False, 1))
+        for a in (['0xf00f8e90', '0xf00f91ec'], ['0xf00f9218', '0xf00f9572']):                                      # not a section of a surveyed object
+            w = [(us[0][0], dict(us[0][1], copy_of=a), *us[0][2:])]
+            self.assertFalse(T.rest_check(c, w, S, bd, bn, prev)['ok'], a)
+
+    def test_same_stage(self):                                   # plan 1079: a stage, gates or a base run that are not those of the base record
+        import contextlib, io, json, tempfile
+        path = '10_tools/reconstruction/m6_sparc_specs/1079-adopt.json'
+        c = T.load(path)
+        self.assertTrue(os.path.isdir(T.R + c['run'] + '/out/_log'))
+        b = c['base']
+        with tempfile.TemporaryDirectory(dir='scratch') as d:
+            def go(n, k):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    ok = T.cmd_compare(k, path, '%s/%d.json' % (d, n))
+                with open('%s/%d.json' % (d, n)) as f:
+                    return ok, json.load(f)['summary']
+            ok, s = go(0, c)
+            self.assertEqual((ok, s['base_ok'], s['units']['PCKeymap']['grade']), (True, True, 'OBJECT_MATCH (copy, place by the open range)'))
+            for n, (k, w) in enumerate(((dict(c, new_gate='sparc1077'), 'base_ok'), (dict(c, base=dict(b, gates='08_build/artifacts/m3p1073/gates/gates.json')), 'gates_ok'),       # those gates are an input of the base record too: their plan tells
+                                        (dict(c, expect=dict(c['expect'], modules_before={'OBJECT_MATCH': 73})), 'base_ok'))):
+                ok, s = go(n + 1, k)
+                self.assertEqual((ok, [x for x in s if x.endswith('_ok') and not s[x]]), (False, [w]), n)
+
     def test_pre1077(self):
         import json, pre1077_tree as P7
         with open(P7.TABLE, encoding='utf-8') as f:

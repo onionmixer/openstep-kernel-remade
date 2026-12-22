@@ -8,6 +8,9 @@ Grades, counted apart: OBJECT_MATCH, L1_RESOLVED_MATCH (D189), CODE+BSS_INFERRED
 plan 1073 (D402): L1_RESOLVED+BSS_UNREFERENCED (rule F; no relocation names the __bss, its place is the gap between its neighbours);
 plan 1077 (D407): OBJECT_MATCH (place by content), a data unit whose place comes from its contents.  Units of kind data need rest [record, sha256], the survey of
 the open ranges of the original (plan 1074): each new unit stands in one of them, a data unit in exactly its hole.
+plan 1079 (D409): OBJECT_MATCH (copy, place by the open range), a section of an accepted object once more (place_by copy).  A configuration whose stage is the
+stage of its base (new_gate null, gates of the base) adopts units of files that are already staged: the stage, the gates and the base run must be those the
+base record names; rest may then be the survey that record used, its units counted as placed.
 SPARC only, compile only (no link, no boot).
   python3 10_tools/reconstruction/m6_sparc_adopt.py cmd CONFIG | compare CONFIG RECORD.json
 Configuration: plan, decision, run, prefix, stage, stage_counts, base {run, prefix, cmd_sha256, stage, record [path, sha256], gates}, probes [{spec, record, sha256, skip}],
@@ -30,8 +33,14 @@ import m6_sparc_set as T
 import zerofill_sparc as Z
 
 ROOT, R, NDRV, sha, rb = A.ROOT, A.R, A.NDRV, A.sha, A.rb
-GRADE = {'OBJECT_MATCH': ('OBJECT_MATCH', 'CODE+BSS_INFERRED'), 'OBJECT_MATCH (place by content)': ('OBJECT_MATCH (place by content)', None), 'L1_RESOLVED_MATCH': ('L1_RESOLVED_MATCH', None),
+GRADE = {'OBJECT_MATCH': ('OBJECT_MATCH', 'CODE+BSS_INFERRED'), 'OBJECT_MATCH (place by content)': ('OBJECT_MATCH (place by content)', None),
+         'OBJECT_MATCH (copy, place by the open range)': ('OBJECT_MATCH (copy, place by the open range)', None), 'L1_RESOLVED_MATCH': ('L1_RESOLVED_MATCH', None),
          'text+data supported': (None, 'CODE+BSS_INFERRED'), 'text+data supported (rule F)': (None, 'L1_RESOLVED+BSS_INFERRED')}
+
+
+def grade_key(status):
+    """the status without its remark on COMMON (plan 1079: one status has a comma of its own)"""
+    return status if status in GRADE else status.split(',')[0]
 
 
 def load(path):
@@ -78,13 +87,20 @@ def has_abs(runs):
     return any(w.startswith('@ABS/') for l in runs for w in l.split())
 
 
-def rest_check(c, us, S, base_dir, base_names):
+def rest_check(c, us, S, base_dir, base_names, prev=None):
     """plan 1077: the pinned survey is of the objects of the base run; the main section of each new unit stands in one open range of it (a data unit: its hole is
-    that range) and no two of the new units overlap."""
+    that range) and no two of the new units overlap.  prev (plan 1079): the accepted record of the base run, when the survey is of the objects before that run;
+    its cohort check carried them over and its new units stand at the places it records."""
     j = json.load(open(c['rest'][0]))
     v = collections.OrderedDict(record=c['rest'][0], pinned=sha(c['rest'][0]) == c['rest'][1],
                                 same_objects={k: x['sha256'] for k, x in j['objects'].items()} == {x: sha(base_dir + x) for x in base_names})
     at, v['units'] = [], collections.OrderedDict()
+    if prev is not None:
+        z = prev['summary']
+        v['through'] = c['base']['record'][0]
+        v['same_objects'] = (z['accepted'] is True and z['cohort_ok'] is True and z['rest_ok'] is True and z['rest']['ok'] is True and z['rest']['pinned'] is True and z['rest']['same_objects'] is True
+                             and z['rest']['record'] == c['rest'][0] and prev['inputs'][c['rest'][0]] == c['rest'][1] and len(j['objects']) + len(z['rest']['units']) == len(base_names))
+        at += [(int(x['place'], 16), int(x['place'], 16) + x['size'], u) for u, x in z['rest']['units'].items()]
     for _, u, _, _, _, _ in us:
         x = S['units'][u['name']]
         sec, a, n = x['data'] if u['kind'] == 'data' else ('__TEXT,__text', x['text'], x['bytes'])
@@ -92,6 +108,10 @@ def rest_check(c, us, S, base_dir, base_names):
         h = [q for q in j['holes'] if q['section'] == sec and int(q['start'], 16) <= a and a + n <= int(q['end'], 16)]
         v['units'][u['name']] = dict(section=sec, place='%#010x' % a, size=n, hole=[h[0]['start'], h[0]['end']] if len(h) == 1 else None,
                                      ok=n > 0 and len(h) == 1 and (u['kind'] != 'data' or [h[0]['start'], h[0]['end']] == u['hole']))
+        if u.get('place_by') == 'copy':                                      # plan 1079: the section it repeats is all of one section of one surveyed object
+            f = [k for k, o in j['objects'].items() for q, s in o['sections'].items() if q == sec and s.get('place') and [int(s['place'], 16), int(s['place'], 16) + s['size']] == [int(z, 16) for z in u['copy_of']]]
+            v['units'][u['name']]['copy_of'] = f
+            v['units'][u['name']]['ok'] = v['units'][u['name']]['ok'] and len(f) == 1
         at.append((a, a + n, u['name']))
     at.sort()
     v['overlap'] = [(p[2], q[2]) for p, q in zip(at, at[1:]) if p[1] > q[0]]
@@ -374,12 +394,19 @@ def cmd_compare(c, path, outp):
     chg = sorted(k for k in m0 if f.get(k) != m0[k])
     if c.get('stage_changed'):
         S['stage']['changed'] = chg
-    S['stage_ok'] = (m['plan'] == c['plan'] and m['test_stage'] == b['stage'] and m['test_stage_manifest_sha256'] == sha(b['stage'] + '.manifest.json')
+    reuse = c['stage'] == b['stage']                                         # plan 1079: no new file, the stage and the gates of the base record
+    if reuse:
+        pin = lambda p: prev['inputs'].get(p) == sha(p)
+        S['base_ok'] = (c['new_gate'] is None and not c.get('stage_changed') and prev['stage'] == c['stage'] and pin(c['stage'] + '.manifest.json') and pin(b['gates']) and m['plan'] == prev['plan']
+                        and pin(R + 'tools/' + b['run'] + '.cmd') and pin(R + b['run'] + '/run.cmd') and pin(R + b['run'] + '/output.manifest') and VA.output_manifest_ok(R + b['run'], [l.split()[1] for l in base_lines(c)[1]])
+                        and c['expect']['modules_before'] == prev['summary']['m6_objc_modules']['now'])
+    S['stage_ok'] = ([len(f), len(m['replaced']), len(m['added']), len(m['precheck'])] == c['stage_counts'] and all(x['ok'] for x in m['precheck']) and w == {k: e[2] for k, e in f.items()} == P.walk(c['same_stage'])
+                     ) if reuse else (m['plan'] == c['plan'] and m['test_stage'] == b['stage'] and m['test_stage_manifest_sha256'] == sha(b['stage'] + '.manifest.json')
                      and [len(f), len(m['replaced']), len(m['added']), len(m['precheck'])] == c['stage_counts'] and all(x['ok'] for x in m['precheck'])
                      and chg == c.get('stage_changed', []) and w == {k: e[2] for k, e in f.items()} == P.walk(c['same_stage']) and all(e[1].startswith(('07_kernel/', '08_build/')) or k in m0 for k, e in f.items()))
-    gp = os.path.dirname(c['fingerprints'][0]).replace('m6p', 'm3p') + '/gates/gates.json'
+    gp = b['gates'] if reuse else os.path.dirname(c['fingerprints'][0]).replace('m6p', 'm3p') + '/gates/gates.json'
     g, g0 = json.load(open(gp)), json.load(open(b['gates']))
-    S['gates_ok'] = g['plan'] == c['plan'] and set(g['gates']) == set(g0['gates']) | {c['new_gate']} and all(v['ok'] for v in g['gates'].values())
+    S['gates_ok'] = (g['plan'] == prev['plan'] if reuse else g['plan'] == c['plan'] and set(g['gates']) == set(g0['gates']) | {c['new_gate']}) and all(v['ok'] for v in g['gates'].values())
     runs, exps = lines_now(c, us)
     S['run'], names = A.integrity(rid, c['stage'])
     if has_abs(runs):                                     # plan 1073: the marker of the run and the ABSROOT line in both command files
@@ -424,7 +451,7 @@ def cmd_compare(c, path, outp):
             log_ok.add(k + 1)
             y = same_as(rid, ren(x), k, T.rid(s), T.out(s, s['units'][i]), 2 * i)
             y['probe_status'], y['probe_run'] = r['status'][un], T.rid(s)
-            y['ok'] = y['ok'] and r['run'] == T.rid(s) and r['units'][un]['object_sha256'] == y['object'][2] and r['status'][un].split(',')[0] in GRADE
+            y['ok'] = y['ok'] and r['run'] == T.rid(s) and r['units'][un]['object_sha256'] == y['object'][2] and grade_key(r['status'][un]) in GRADE
             S['cohort']['debug_records_only'][x] = y
     S['cohort_ok'] = S['run_ok'] and [x for x in dbg if not hd or x not in hdr] == sorted(c.get('debug_only', {}), key=bn.index) and (not hd or len(hdr) == hd['objects']) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) == len(bn) and not S['cohort']['differ'] and not set(S['cohort']['logs_differ']) - log_ok and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
     img, o, gs, recs, rows = T.context()
@@ -448,7 +475,7 @@ def cmd_compare(c, path, outp):
     for u, z in bss_judge(c, P.OrigImg('sparc'), found, known).items():
         S['units'][u]['bss'] = z
     for v in S['units'].values():
-        a, i = GRADE.get(v['status'].split(',')[0], (None, None))
+        a, i = GRADE.get(grade_key(v['status']), (None, None))
         v['grade'] = a if not v['zero_fill'] else i if v['zero_fill'] == ['__DATA,__bss'] and v['bss']['conclusion'] == 'reference-inferred' else None
         if v['zero_fill'] == ['__DATA,__bss'] and v['bss']['conclusion'] == 'gap-inferred' and i == 'L1_RESOLVED+BSS_INFERRED':   # plan 1073
             v['grade'] = 'L1_RESOLVED+BSS_UNREFERENCED'
@@ -458,7 +485,7 @@ def cmd_compare(c, path, outp):
     S['text_overlap'] = [(p[2], q[2]) for p, q in zip(t, t[1:]) if p[1] > q[0]]
     S['text_ok'] = not S['text_overlap']
     if c.get('rest') or any(x[1]['kind'] == 'data' for x in us):             # plan 1077
-        S['rest'] = rest_check(c, us, S, bd, bn)
+        S['rest'] = rest_check(c, us, S, bd, bn, prev if reuse else None)
         S['rest_ok'] = S['rest']['ok']
     old, new = [rd + x for x in names[:len(bn)]], [rd + x[4] for x in us]
     d1, u1, c1, _ = DA.cohort(old)
