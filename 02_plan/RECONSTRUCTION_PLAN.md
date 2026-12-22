@@ -1463,3 +1463,62 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 1. x86 의 D058 바로잡기(1078.7 의 제안 2): 먼저 탐침만(07 을 고치지 않고 `PCinit.c` 의 Darwin 글과 따로 컴파일한 `PCKeymap.c` 로 전체 링크가 원본과 같은지).
 2. 이름 없는 표 1,028 바이트(0xf00f9c5c).
 3. 남은 SPARC 자료(`__data` 51,136·2,680·1,294·95 바이트)와 멈춘 단위.
+
+## 1080. x86 — D410: 키맵 둘째 사본의 임자를 `PCKeymap.c` 로 두는 배치의 시험 링크(코딩 전 계획, 2026-12-22; 07 불변, 부팅 없음)
+
+### 1080.1 사실(스크립트 `scratch/p1080/facts.py` 와 그 자리의 python)
+- 원본 x86 `__const` 안의 키맵 882 바이트는 두 곳: 0x1d554a(`EventSrcPCKeyboard`), 0x1d58e4. 그 사이에는 `EventSrcPCPointer` 의 40 바이트(0x1d58bc)만 있고, 뒤는 `PCexception` 의 4 바이트임.
+- 지금 07 은 `PCinit.c:43` 의 `#import <bsd/dev/i386/PCKeymap.c>`(D058, §398)로 이것을 만듦. 그 한 줄 말고 `PCinit.c` 는 Darwin 0.1 원문(SHA-256 3cded095…)과 같음.
+- 링크 순서에서 `EventSrcPCPointer` 와 `PCinit` 사이의 객체 셋(`PCPointer`·`EventShmemLock`·`kbd_entries`)에는 `__const` 가 없음. 그러므로 사본을 `EventSrcPCPointer` 뒤, `PCexception` 앞 어디에 두든 링크 결과는 같을 것이고, **이 시험은 배치가 가능하다는 것만 보이며 임자를 가르지 못함.**
+- 임자를 가르는 근거는 SPARC 원본임: 같은 꼴의 사본이 있으나(§1078), `PCinit.c`·`PCexception.c` 등 `pc_support` 의 바깥 이름과 `kbd_entries.m` 의 바깥 이름 넷은 SPARC 원본 기호표에 하나도 없음. 두 커널에 다 있는 `PCPointer.m` 은 x86 에서 맞지 않음(§397: `__class_names` 115 → 81). `EventShmemLock.s` 는 어셈블리이고 참고 글에 그런 자료가 없음. `EventSrcPCPointer.m` 이 자기 `__const` 뒤에 붙였을 가능성은 SPARC 바이트로 배제됨: SPARC 의 표는 정렬 8 이므로 같은 절이면 0xf00f91ec 에서 시작할 수 없고(8 로 나눈 나머지 4), 표가 40 바이트 바로 뒤 0xf00f9214 에 와야 하나 실제로는 0xf00f9218 임. 한 임자로 둘을 설명하는 것은 `files.i386:67` 의 `PCKeymap.c` 뿐임(두 커널의 임자가 다를 가능성은 바이트로 배제하지 못함).
+- §397 은 `files.i386` 을 68–72 행만 인용해 이 선택지를 빠뜨림(제 잘못, §1078 에서 찾음).
+- 기준: x86 전체 재빌드 `s6ln`(2026-10-30, 402 객체)의 링크 `s6p559-ln1` 의 `mach_kernel` = 원본. 그 뒤 07 의 x86 글은 주석·고지와 공유 파일이 바뀌었으므로(§1020·§1062·§1073·§1074) **이 시험은 지금 07 전체의 재빌드 확인이 아님**. 그것은 07 을 고칠 때 함.
+
+### 1080.2 컴파일(실행 `m6p1080-x86-a`)
+- 스테이지 = `s6ln-g1a-stage` 의 사본에서 `src/machdep/i386/pc_support/PCinit.c` 하나를 Darwin 원문으로 바꿈. `src/bsd/dev/i386/PCKeymap.c`(07 의 글)는 이미 있음.
+- 명령 넷: `PCinit.c` 는 `s6ln-g1a.cmd` 의 그 두 줄 그대로(출력 이름만), `PCKeymap.c` 는 같은 폴더의 C 파일 `FBConsole.c` 의 두 줄에서 파일 이름만 바꿈.
+- 예측: `PCinit.o` 는 받아들인 객체와 `__const` 882 바이트가 없는 것 말고는 절·바이트·재배치·디버그 아닌 기호가 같음. `PCKeymap.o` 는 `__const` 882 바이트(정렬 1) 하나, 재배치와 바깥 이름 없음, 원본과 같음.
+
+### 1080.3 링크(실행 `m6p1080-x86-ln1`)
+명령은 `s6p559-ln1.cmd` 의 것 그대로. 객체는 `s6ln` 의 것이고 `PCinit.o` 만 새것. 한 실행에서 커널 셋을 만듦(`libDriver_kern.o`·`libkobjc.o` 는 함께 씀):
+1. **split**: `PCKeymap.o` 를 `EventSrcPCPointer` 바로 뒤(`files.i386:67`)에 넣은 403 객체 → `strip -x` → 원본과 `cmp`. 예측: 같음.
+2. **base**(대조): `s6ln` 의 402 객체 그대로 → 예측: `s6p559-ln1` 의 `mach_kernel.sys`·`mach_kernel` 과 같음(오늘의 실기와 링커가 그때와 같음).
+3. **none**(음성 대조): 새 `PCinit.o` 만 쓰고 `PCKeymap.o` 는 뺀 402 객체 → 예측: 원본과 다르고, `__const` 에 표가 한 번만 있음. `split` 과 `none` 의 명령은 `PCKeymap.o` 하나만 달라야 함.
+
+### 1080.4 도구와 검증
+- `10_tools/reconstruction/x86_keymap_split.py`(새것; `compile`·`link`·`compare RECORD`)와 시험. 기존 도구·기록은 고치지 않음.
+- `split` 과 `base` 의 `mach_kernel.sys`(strip 전)도 견줌: 메모리에 올라가는 절의 주소와 바이트, 바깥 이름과 값이 같아야 함. 디버그 아닌 지역 이름은 `PCKeymap.o` 가 가져오는 것만 더 있어야 하고, 기호 차례·문자열 표는 다를 수 있으므로 적기만 함(codex 검토 뒤 고침).
+- `verify1080.py`(도구 없이), `verify1079.py`(예측 BAD: 계획·결정 줄, git 줄), 시험 전부. 지문은 §1018 과 같아야 함.
+
+### 1080.5 하지 않는 것
+07 의 변경, 커널 교체·부팅, 푸시. 결과가 예측대로면 07 반영(`PCinit.c` 를 Darwin 원문으로, `PCKeymap` 을 x86 단위로, `l2_link.py` 의 `AFTER`·빌드 표·`objects_data.tsv`·출처 문서, 지금 07 로 x86 전체 재빌드와 링크 `cmp`)을 따로 물음.
+
+### 1080.6 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 4)와 제 확인
+| 주장 | 제가 연 곳 | 판정 |
+|---|---|---|
+| 링크는 자리만 확인하고 임자는 못 가림 | 0x1d58e4 앞뒤 객체의 `__const`(facts.py) | 채택(1080.1 에 이미 적음) |
+| 빠뜨린 후보: `EventSrcPCPointer.m` 이 자기 `__const` 뒤에 붙인 경우 | 객체의 정렬(`V1079__M6__EventSrcPCPointer.o` 4, `PCKeymap.o` 8), 주소 나머지(python) | **제가 빠뜨림**, 채택하되 SPARC 바이트로 배제됨: 1080.1 에 적음 |
+| `EventShmemLock.s` 는 어셈블리라도 `__const` 를 낼 수 있음 | 07 의 그 파일은 `__const` 없음(facts.py) | 부분 채택: 바이트로는 배제 못 함, 참고 글에 근거 없음 |
+| `kr_run.py` 가 이 명령들을 받음; 줄 길이는 앞 링크가 8,518 자 | `parse_cmdfile`·`ALLOWED_TOOLS`(41–49·100–160), 줄 길이(python) | 채택 |
+| `FBConsole.c` 의 줄을 쓰는 것은 시험으로 정당함(보통 C 파일은 같은 규칙) | `Makefile.template` 290–305 | 채택 |
+| 대조가 뜻을 가지려면 `base` 가 저장된 두 파일을 다시 내고, `split`·`none` 의 인자가 `PCKeymap.o` 만 다르고, `none` 에서 표가 없어진 것을 볼 것 | 1080.3 | 채택: 조건에 넣음 |
+| strip 전 비교에서 "디버그 기록뿐" 은 너무 셈(지역 이름, 기호 차례, 문자열 표) | `PCinit.o` 의 지역 이름 `_PCDefaultKeymap`(python) | **제 예측이 셌음**, 채택: 1080.4 고침 |
+
+### 1080.7 결과(2026-12-22) — `PCinit.c` 를 Darwin 원문 그대로 두고 `PCKeymap.c` 를 따로 두어도 커널이 원본과 바이트째 같음
+기록 `09_validation/reconstruction/x86-keymap-split-1080-20261222.json`(SHA-256 df30f863…, 두 번 같음), 도구 `x86_keymap_split.py`.
+- 컴파일 `m6p1080-x86-a`: 새 `PCinit.o` 는 받아들인 객체에서 `__const` 882 바이트를 뺀 것과 절·재배치·바깥 이름이 같음. `PCinit.c` 의 경고는 받아들인 객체의 것과 줄 번호만 다름(`#import` 한 줄이 빠짐). `PCKeymap.o` 는 `__const` 882 바이트(정렬 1) 하나뿐이고 원본의 두 곳과 같음.
+- 링크 `m6p1080-x86-ln1`(여덟 명령 모두 상태 0):
+| 커널 | 객체 | `__const` | 표의 수 | 결과 |
+|---|---|---|---|---|
+| `split` | 403(새 `PCinit.o`, `PCKeymap.o` 는 `EventSrcPCPointer` 뒤) | 22,772 | 2 | **원본과 `cmp` 같음**(33469393…) |
+| `base` | `s6ln` 402 | 22,772 | 2 | `s6p559-ln1` 의 두 파일과 같음, 원본과 같음 |
+| `none` | 402(새 `PCinit.o`, `PCKeymap.o` 없음) | 21,888 | 1 | 원본과 다름 |
+- strip 전: `split` 과 `base` 는 메모리에 올라가는 절, 바깥 이름, 디버그 아닌 지역 이름이 모두 같고 디버그 기록만 22 개 많음.
+- 검증: `verify1080.py`(도구 없이) 18/18, `verify1079.py` 16/18(예측한 둘: 계획·결정 줄, git 줄), 시험 출력 52 모두 통과, 지문은 §1018 과 같음.
+- **뜻**: 배치가 가능함이 확인됨. 임자는 이 바이트로 정해지지 않으며, `PCKeymap.c` 라는 판단은 1080.1 의 SPARC 근거와 `files.i386:67` 에 따른 추론임. D058 이 고른 `PCinit.c` 는 SPARC 에 없는 파일이고 Darwin 글에도 그 `#import` 가 없으므로, 근거는 `PCKeymap.c` 쪽이 강함.
+- 한계: 객체는 `s6ln`(2026-10-30)의 것임. 지금 07 전체의 x86 재빌드 확인은 하지 않음.
+
+**다음 제안(사용자 결정)**
+1. (권함) 07 반영: `PCinit.c` 를 Darwin 원문으로 되돌림, `PCKeymap.c` 를 x86 단위로 더함(글은 이미 07 의 로컬 파일), 빌드 표·`l2_link.py` 의 `AFTER`·`objects_data.tsv`·PROVENANCE·MODIFICATIONS 갱신, D058 의 키맵 부분 바꿈. 이때 **지금 07 로 x86 전체 재빌드와 링크 `cmp`** 를 하면 §1020 부터 열려 있던 확인도 닫힘.
+2. 이름 없는 SPARC 표 1,028 바이트(0xf00f9c5c).
+3. 남은 SPARC 자료와 멈춘 단위.
