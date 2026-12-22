@@ -2093,3 +2093,62 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 제 잘못: (1) 1055.1 의 락 셋 기호 설명(§1055.6 의 4). (2) 07 문서 해시를 보는 앞 시험 둘(`test_m5_sparc_dfsadopt`·`test_m6_sparc_lkadopt`)을 처음에 지금 트리에서 돌려 실패함(출력은 `_t_*-livetree-wrongmethod.log`); 까닭을 확인하고 `pre1055` 나무에서 통과함. (3) 검증기 첫 판은 앞 624 줄에 `-O3` 가 없다고 잘못 가정해 18/19 였음(§1052 때부터 driverkit C 파일 등 20 줄이 `-O3`); 앞 줄이 §1052 와 같은지로 고침.
 - 열린 것: COMMON 할당, 링크 때의 이름·절 차례, x86 전체 재빌드(`IONetwork.m` 이 바뀌어 §1020 때부터의 이 항목에 하나 더해짐).
 - 다음 제안(사용자 결정): 남은 R1 묶음 `SCSIDiskThread.m` 4,388 B·`IOTokenRing.m` 3,416 B(다른 것에 기대지 않음), 또는 `EventIO`+`IOEventSource`+`KeyMap` 5,996 B·`IODisplay`+`EventDriver` 11,560 B(`ev_private.h` 를 거침).
+
+## 1056. SPARC-M6-6 — D394: `IOTokenRing.m`·`SCSIDiskThread.m` 의 SPARC 탐침(코딩 전 계획, 2026-12-22; 07 불변, 실기는 컴파일만)
+
+### 1056.1 사실(python; `scratch/p1056/facts1056.py` → `_facts.out`)
+- 대상(§1053 기록): `sparc-426` `Kernel/IOTokenRing.m`([0xf00cc28c, 0xf00ccfe4) 3,416 B, 항목 30 모두 확인됨, 이름 없는 첫 함수 하나; 모듈 클래스 2·범주 1·메서드 29), `sparc-431` `Kernel/SCSIDiskThread.m`([0xf00cf178, 0xf00d029c) 4,388 B, 항목 9 가운데 8 확인됨; 모듈 클래스 0·범주 1·메서드 7). 07 글 SHA `3f6f7595`·`c46e6228`, 덮어쓰기 없음, 둘 다 x86 등급 A, x86 명령 줄은 락과 같은 꼴(`-O3`).
+- x86 실행 `s6l4-g2aa`·`s6l4-g5a` 의 `-M` 머리(145·146)를 `m3p1055-stage` 와 견주면 없는 것은 열다섯(`.m` 둘, 머리 13; 모두 07 파일과 x86 바이트가 같음), 바이트가 다른 것은 `machine/mach_param.h`·`machine/time_stamp.h`(SPARC 덮어쓰기)와 **`src/kernserv/queue.h`**(`SCSIDiskThread` 만).
+- `kernserv/queue.h`: x86 `SCSIDiskThread` 는 `--public-sdk kernserv/queue.h` 로 SDK 글 그대로(`07_kernel/nextdev/`)를 읽어야 맞았고(계획 293·318), SPARC 스테이지에는 커널용 가지를 넣은 `nextdev_private` 글이 있음(`KERNEL_PRIVATE` 면 `kern/queue.h` 를 읽음).
+- x86 객체에 `__bss` 는 없고 COMMON 은 16·13 이름(머리의 버퍼·tty·net 이름들).
+
+### 1056.2 도구(새 `10_tools/reconstruction/m6_sparc_g3p.py` + 시험)
+- `stage NN`: `m3p1055-stage`(매니페스트 afb19bfa 고정) 사본 + 열다섯 + `public_sdk/kernserv/queue.h`(= `07_kernel/nextdev/kernserv/queue.h`) → 984 파일. 스테이지의 `src/kernserv/queue.h` 는 그대로 둠.
+- `cmd NN`: 셋(각 `-M`·컴파일, x86 줄에서 `-arch sparc` 와 출력 이름만 바꿈, 수준 `-O3`): `IOTokenRing`, `SCSIDiskThread` 공개 글(`pub`: 맨 앞 `-I` 로 `-I@R/src/public_sdk` 하나를 더해 x86 의 g5a 묶음과 같은 머리를 읽게 함), `SCSIDiskThread` 커널용 글(`prv`: 더하지 않음, 진단). 명령 6·EXPECT 3. 실행 `m6p1056-sparc-pNN`.
+- `compare NN RECORD`: §1054 도구의 `judge`·`grade` 를 그 모듈의 따로 읽은 사본에 이 계획의 단위 표를 넣어 그대로 씀(앞 도구는 고치지 않음). `SCSIDiskThread` 는 범주만 있어 클래스 표지 검사는 하지 않음(종류 `objccat`). 모듈 이름·행 시작·원본 이름 한 번씩·재배치·COMMON 단서는 §1054 와 같음.
+
+### 1056.3 예측
+`IOTokenRing` 과 `SCSIDiskThread` `pub` 이 OBJECT_MATCH(COMMON 할당 확인 못 함). `prv` 는 `sdThreadDequeue` 쪽이 다를 것(x86 의 진단). 맞지 않으면 원본 명령어와 견줘 다음 반복의 근거로 씀; 글을 바꿀 때는 x86 객체가 그대로인지 함께 봄.
+
+### 1056.4 검증
+독립 검증 `scratch/p1056/verify1056.py` + 앞 검증기 `verify1055.py`(예측 BAD 둘: D393 마지막·git → 17/19).
+
+### 1056.5 하지 않는 것
+07 변경, SPARC 빌드 반영(다음 절; `queue.h` 를 빌드 스테이지에서 어떻게 줄지는 그때 정함), 다른 묶음, 링크·부팅, 푸시.
+
+### 1056.6 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 `-I@R/src/public_sdk` 를 맨 앞에 두면 g5a 와 같은 머리; `scsireg.h:28` 이 `<kernserv/queue.h>`, `SCSIDiskPrivate.h:19` 가 `<kern/queue.h>`; 따옴표 꼴 없음 | g5a 스테이지와 `07_kernel/nextdev/kernserv/queue.h` SHA 449d846d 같음; 두 줄을 grep 으로 봄; x86 `-M`(`_log/02.out`)에 `src/kernserv/queue.h`·`src/kern/queue.h` 둘뿐 | ✅ |
+| 2 SPARC 판이 빠진 머리는 보이지 않음; 배치가 `__BIG_ENDIAN__`·`__NATURAL_ALIGNMENT__` 에 달림; 정의 여부는 확인 안 함 | `scsireg.h:55·83·84`, `SCSIStructInlines.h:95-100`, `tokendefs.h:48` 을 grep 으로 봄 | ✅ — 정의 여부는 컴파일과 바이트가 가름(둘 다 없으면 구조체 칸이 없음) |
+| 3 따로 읽은 사본으로 `judge` 재사용 가능; 두 SCSI 줄은 `u` 는 같고 `n`·`out` 이 달라야 함; `added_headers_used` 는 `queue.h` 를 거르므로 `deps` 로 볼 것 | `m6_sparc_g2p.py` 의 `judge`(로그 2n·2n+1, `out(nn, u)`, `HDR` 거름)를 이 세션에서 씀 | ✅ 채택 |
+| 4 984·6·3, 두 행의 범위, `verify1055` 17/19 | 968+13+2+1=984(python 단언으로 다시 셈), §1053 기록의 두 행; `verify1055.py` 를 돌려 17/19(D393 마지막·git) | ✅ |
+
+### 1056.7 첫 실행 `m6p1056-sparc-p01` 과 판정 보완(도구를 고치기 전 계획)
+- 실행: 6 명령 상태 0, stderr 없음, 지문 앞 = 뒤 = §1018. 첫 판정(`scratch/p1056/c1.json`)은 셋 다 "not supported" 로, 1056.3 의 OBJECT_MATCH 예측이 틀림.
+- `IOTokenRing`·`SCSIDiskThread` `pub`: 바이트 차이 0, 참조 다름 0, 절 자리·모듈·이름 검사 통과. 남은 사유는 L1 의 "literal without a joined HI22/LO10" 뿐(1 곳·9 곳). `prv` 는 `_sdThreadDequeue` 가 달라 길이부터 틀림(예측대로; 공개 글이 필요함).
+- 그 열 곳(`scratch/p1056/flow1056.py` → `_flow.out`)은 모두 분기 지연 슬롯의 `sethi` 사본. 분기를 따라가면 그 레지스터를 읽는 LO10 이 있고, 재배치의 (절, 전체 값 V)가 HI22 와 같으며, 원본의 두 칸을 합친 주소의 내용이 객체 글자와 같음(열 곳 모두).
+- §826 의 규칙 B 는 열 가운데 여섯을 풂. 넷(0x704·0x540·0x538·0x274)은 같은 V 의 LO10 을 L1 `join_low` 가 상위 비트만 같은 더 가까운 다른 HI22 와 짝지어 "두 재배치 모두 같은 V" 인 증인이 없음.
+- **규칙 C(보완)**: 짝 없는 리터럴 HI22 x(절 T, 값 V, 원본 칸 h)는 다음이 모두 참이면 확인된 것으로 봄. (1) x 는 scattered 가 아님. (2) `__text` 에 같은 (T, V)의 LO10 이 하나 이상 있고 모두 scattered 가 아님. (3) 그 LO10 **모두**에 대해 `U = h<<10 | 원본 LO10 칸` 이 같은 한 주소. (4) `lit_check(T, V, U)` 가 `equal`. x 의 원본 칸 자체로 U 를 만들므로 h 가 틀리면 (4)가 걸림.
+- 도구: `m6_sparc_g3p.py` 에 `resolve` 를 더함(앞 도구 불변). `judge` 의 사유가 L1 `__text` 의 미확인 둘과 `MATCH_UNVERIFIED` 함수뿐이고, 그 함수들의 미확인이 모두 위 사유이며 함수의 다른 절 상태가 모두 `ok`·`literal` 이고, 짝 없는 것의 수가 L1 의 미확인 수와 같고 LO10 은 없고, 하나하나가 규칙 B 또는 C 로 풀릴 때만 상태를 **`L1_RESOLVED_MATCH`**(D189 대로 OBJECT_MATCH 와 따로 셈)로 함. `__bss` 가 있거나 다른 사유가 하나라도 있으면 풀지 않음. 처음 판정과 사유는 기록에 그대로 남김. 시험: 칸을 하나 바꾸면(h+1) 규칙 C 가 거부, V 가 다른 LO10 만 있으면 거부, scattered 거부, 다른 사유가 있으면 풀지 않음.
+- 독립 검증기는 규칙이 아니라 **분기를 따라간 흐름**으로 열 곳을 다시 봄.
+
+### 1056.8 codex 검토(1056.7)의 판정과 고친 규칙
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 규칙 C 는 일반으로는 건전하지 않음: 증인 LO10 이 x 의 결과를 실제로 읽는 명령이라는 조건이 없어, 다른 곳의 같은 V LO10 으로 통과할 수 있음 | 1056.7 의 (2)가 "`__text` 에 같은 (T, V)의 LO10" 이라고만 적음; `l1_sparc.py` `join_low` 는 상위 비트·레지스터·가장 가까운 앞만 봄(이 세션에서 읽음) | ✅ — **규칙 C 를 버림**. 1056.7 의 "h 가 틀리면 (4)가 걸림" 도 틀린 말(내 잘못) |
+| 열 곳은 모두 실제 소비자까지 맞음(U 일곱 값) | `flow1056.py` 의 출력과 같음 | ✅ |
+| 승격 조건은 거르기 전의 L1 사유 그대로, 모든 함수의 `data_sections`·`refs_unverified`, 빈 `__bss` 를 볼 것; `queue.h` 검사 뒤에 | `m6_sparc_g2p.py` 의 `grade` 는 L1 사유 일부를 거름; `l1_sparc.py` 의 `placement-only` 줄을 봄 | ✅ 채택 |
+
+- **규칙 F(흐름)**: 짝 없는 리터럴 HI22 x(절 T, 값 V, 레지스터 rd, 원본 칸 h; scattered 아님)는 분기(`Bicc`)의 지연 슬롯에 있어야 하고, 거기서 갈 수 있는 모든 갈래를 따라가 rd 가 다시 쓰일 때까지 **rd 를 읽는 모든 명령**이 (T, V)를 가진 scattered 아닌 LO10 이어야 함. 그런 소비자가 하나 이상 있고, 소비자마다 `h<<10 | 원본 LO10 칸` 이 같은 한 주소 U 이고 `lit_check` 가 `equal`. 해독하지 못한 명령, 소비자를 만나기 전의 `call`, 걸음 한도는 거부. 남는 한계: 같은 내용이 두 주소에 있으면 구별하지 못함(L1 의 모든 리터럴 검사와 같음).
+- 규칙 B 에도 같은 이론상 약점이 있으므로 여기서는 쓰지 않고 열 곳 모두 규칙 F 로 봄. §826 의 `audio_mix`(D189)도 규칙 F 로 한 번 더 봄(진단, 앞 기록 불변).
+
+### 1056.9 결과(2026-12-22; 07 불변, 실기는 컴파일만)
+- 실행 `m6p1056-sparc-p01`(스테이지 984 파일, 명령 6, 객체 3), 기록 `09_validation/reconstruction/m6-sparc-g3-1056-20261222.json`(dc6f7224; 두 번 바이트째 같음; 첫 판정과 사유, 규칙 F 의 소비자·U 를 함께 적음).
+- **`IOTokenRing`·`SCSIDiskThread`(공개 `kernserv/queue.h`) 둘 다 `L1_RESOLVED_MATCH`**(07 글 그대로, `-O3`; COMMON 할당 확인 못 함). 코드·데이터 바이트 차이 0, 참조 다름 0; L1 이 못 이은 열 곳은 규칙 F 로 확인(모두 소비자 하나씩).
+- `SCSIDiskThread` 커널용 `queue.h`: 지원되지 않음(`_sdThreadDequeue` 부터 다름). SPARC 원본도 x86 처럼 이 파일은 공개 SDK 글로 컴파일되었음을 뒷받침함.
+- 진단: §826 의 `audio_mix` 다섯 곳도 규칙 F 를 통과(D189 의 분류 그대로).
+- 제 잘못: (1) OBJECT_MATCH 예측(1056.3)이 L1 의 한계를 넣지 않아 틀림. (2) 규칙 C(1056.7)는 건전하지 않아 버림(codex 반례).
+- 규칙 F 의 한계: 같은 내용의 두 주소를 구별하지 못함; 소비자를 지난 뒤의 `call` 에서 갈래를 끝냄(그 뒤 레지스터의 쓰임은 보지 않음).
+- 검증: `scratch/p1056/verify1056.py`(프로젝트 도구 없이; 리터럴은 두 객체의 모든 HI22·LO10 을 (절, V)로 묶어 원본 칸이 한 주소로 모이고 내용이 같은지로 봄 — 1056.7 의 "흐름으로" 보다 넓은 검사; 흐름은 `flow1056.py`).
+- 다음 제안(사용자 결정) §1057: 둘을 SPARC 빌드에 반영(`public_sdk/kernserv/queue.h` 를 빌드 스테이지에 두고 `SCSIDiskThread` 줄에만 `-I` 를 더함; 07 글은 그대로), 장부에는 `L1_RESOLVED_MATCH` 로 따로 셈.
