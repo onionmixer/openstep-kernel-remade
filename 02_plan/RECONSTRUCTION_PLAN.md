@@ -2370,3 +2370,47 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 행 경계: 열네 파일이 0xf00ea1dc 부터 행 477 의 끝까지 이어지고 빈 곳은 `objc-msg.s`(행 475)뿐.
 - 경고: `except`·`objc-class` 는 x86 과 같음; `hashtable` 은 x86 의 한 줄(544)이 SPARC 에서 없음.
 - 검증: `scratch/p1061/verify1061.py` 50/50. 바뀐 도구(`out`·`drop`)로 §1058–§1060 을 다시 판정해 상태가 같음; 시험 13.
+
+## 1062. SPARC-M6-12 — D396: §1058–§1061 의 마흔넷을 SPARC 빌드에 반영(코딩 전 계획, 2026-12-22; 연속 10회의 5회; 실기는 컴파일만)
+
+### 1062.1 사실(python; `scratch/p1062/facts1062.py` → `_facts.out`)
+- 단위: §1058 다섯 + §1059 열다섯 + §1060 열 + §1061 열넷 = 44. 앞 탐침의 상태: OBJECT_MATCH 24, L1_RESOLVED_MATCH 13, `__bss` 미확인 7.
+- `m3p1057-cc` 의 객체 323 + 44: 두 번 정의 없음, 겹치는 정의 없음; 정의 없는 이름 221 → 172·376 → 327(풀린 것 70, 새로 생긴 것 21); COMMON 크기 충돌 없음, 새 이름 `__NXUncaughtExceptionHandler` 하나.
+- 스테이지: `m3p1057-stage` 984 + 새 파일 123 = 1107, 앞 파일은 그대로. 123 의 원천: 07 에 이미 있는 것 115, 시험 글 여덟(고친 `.m` 넷, SPARC 전용 머리 넷).
+- `__bss` 추론(`zerofill_sparc.analyse`): `volCheck` [0xf01330a0,0xf01330b4), `IODevice` [0xf0133030,0xf0133050), `IOEthernetDebugger` [0xf01330c8,0xf01330d8), `IOAudio` [0xf01330d8,0xf01330e0), `audio_kern_server` [0xf01330e0,0xf01330e4), `objc_runtime` [0xf0133ce8,0xf0133cf0) 여섯은 하나로 정해짐(검사 모두 참, 음성 대조 걸림). `IOEthernet`(4 B)은 도구가 `__text` 자리를 이름으로 얻지 못해 멈춤 → 탐침 판정의 자리(ObjC 기록에서 얻은 것)를 주어 같은 분석을 함. 예측: `generalFuncsPrivate` 의 끝 0xf01330c4 와 `IOEthernetDebugger` 의 앞 0xf01330c8 사이의 4 B.
+
+### 1062.2 x86 확인(07 을 고치기 전)
+고칠 `.m` 넷을 x86 줄(`s6ln-g2ba` 의 셋, `s6ln-g5a` 의 `IOAudio`)로 컴파일해, 받아들인 x86 객체와 절 머리·바이트·재배치·비디버그 기호가 같은지 봄(§1054 의 `IONetwork` 와 같은 견줌). 실행 `m6p1062-x86-a`·`-b`, 스테이지는 그 두 스테이지의 사본에서 글만 바꾼 것. 다르면 그 글을 `#if sparc` 로 감쌈.
+
+### 1062.3 07 의 변경
+1. `IODisk.m`·`Kernel/SCSIDiskPrivate.m`·`Kernel/IOEthernet.m`·`Kernel/IOAudio.m` = 탐침 글과 바이트째 같게. PROVENANCE 네 행(해시와 한 구절), MODIFICATIONS 네 행, `06_reconstruction/evidence/x86-*.md` 넷에 문단.
+2. SPARC 전용 머리 넷은 `07_kernel/nextdev_private/`(git 밖)의 새 경로: `bsd/dev/sparc/ev_private.h`, `bsd/dev/sparc/ConsoleSupport.h`, `bsd/dev/sparc/machine/ev_private.h`(x86 스테이지가 읽는 `bsd/dev/machine/ev_private.h` 는 고치지 않음), `driverkit/sparc/driverTypesPrivate.h`. PROVENANCE·MODIFICATIONS 행 넷씩. 앞 셋은 Darwin 0.1 의 i386 글과 거의 같음을 적음(D030).
+
+### 1062.4 도구
+1. `stage_sparc.py --plan 1062`: 더할 파일은 표 파일 `stage_sparc_add/1062.json`({스테이지 경로: [07 원천, SHA]} 123 행)로 읽음. 고정 매니페스트 `m3p1057-stage`(3c27e288), `precheck_1062`(앞 파일 그대로 + 123, 파일마다 넷 → 492 항목). 관문 `sparc1057`(되돌린 나무에서 `--plan 1057` 스테이지) → 103.
+2. `pre1062_tree.py` + `pre1062.json`: 07 의 여섯 글(`.m` 넷, 문서 둘)을 앞 바이트로 되돌리고 새 머리 넷을 뺌.
+3. 반영 도구 `m6_sparc_adopt.py`(설정 파일 `m6_sparc_specs/1062-adopt.json`; 다음 반영에도 씀): 실행 `m3p1062-cc` = `m3p1057-cc` 의 644 줄(접두만 바꿈) + 명세 넷의 88 줄(출력 `V1062__M6__<이름>.o`). 명령 732·EXPECT 367.
+   받아들임 조건: 고정 입력·기록·지문·무결성·명령 목록; 스테이지 = `m6p1061-p02-stage` 와 파일째 같음; 관문; 앞 323 객체가 `m3p1057-cc` 와 같음(폴더 이름이 든 ObjC 객체는 `canon`)과 로그; 44 는 탐침 객체와 `canon` 이 같고 이 실행에서 `m6_sparc_set.judge` 로 다시 판정해 앞 기록과 같음; bss 일곱은 `reference-inferred` 이고 알려진 자리와 서로 겹치지 않음 → CBI; 이름 셈 위와 같음; `__bss` 객체 40 → 47.
+   장부: M6 ObjC 모듈 9/73 + 이번 모듈(모듈 기록 있는 파일만), 등급 따로 셈.
+
+### 1062.5 회귀와 검증
+관문 103; 앞 반영 비교(§1057)를 되돌린 나무에서 다시 돌려 도구 해시 밖이 같음; 시험(앞 40 + 새 둘). 검증 `scratch/p1062/verify1062.py` + `verify1061.py`. 푸시·링크·부팅 없음.
+
+### 1062.6 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 07 의 글이 바뀌면 x86 관문과 `pre1055_tree` 의 문서 해시가 깨지고, 여섯 글을 되돌리고 새 머리 넷을 뺀 나무 안에서 돌리면 충분 | 관문 103 이 그 나무에서 모두 참; `verify1062.py` 가 나무의 여섯 글을 커밋 58f289be4 의 글과 견줌 | ✅ |
+| 2 `sparc1057` 블록은 1057 블록 앞, 나무로 들어간 뒤 | `cmd_gates` 의 1055·1057 블록을 읽음; 실행 결과 참 | ✅ |
+| 3 §1061 p02 와 p03 은 스테이지가 같아 선택지 차이를 스테이지로 못 잡음; 단위마다 실행·출력 이름·객체 해시를 견주고, 대소문자만 다른 출력 이름을 막고, bss 는 새 객체에서 음성 대조까지 다시, `IOEthernet` 의 자리는 ObjC 판정에서 | 명세·기록의 해시를 설정에 고정하고 `same_as`·`probe_ok`·`units` 의 소문자 검사·`infer` 로 넣음 | ✅ 채택 |
+
+### 1062.7 결과(2026-12-22)
+- **x86 확인에서 `IOEthernet.m` 의 탐침 글이 x86 바이트를 바꿈**(`__text` 크기는 같고 차례가 다름). 두 아키텍처를 함께 만족하는 한 글을 셋(`arg`·`argrev`·`inarg`) 시험했으나 없음 → `#if sparc` 로 나눔. 그 글로 SPARC 탐침을 다시 하고(`1062-p01`, 기록 `m6-sparc-g5b-1062-20261222.json` 75358958, 상태는 §1059 와 같음) x86 객체 넷이 모두 그대로임을 기록(`m6-sparc-x86-1062-20261222.json` 885735d9).
+- 07: `.m` 넷, PROVENANCE 여덟 행·MODIFICATIONS 여덟 행·근거 문서 넷의 문단; SPARC 머리 넷은 `nextdev_private/`(로컬).
+- 스테이지 `m3p1062-stage` 1107 파일·사전 검사 492/492·매니페스트 fe90aa7c; 관문 103 모두 참. 실행 `m3p1062-cc`: 732 명령 상태 0, 객체 367, 지문 앞 = 뒤 = §1018.
+- 기록 `09_validation/reconstruction/m6-sparc-g47-adopt-1062-20261222.json`(b5d8b21a; 두 번 바이트째 같음) **받아들임**: 앞 323 객체는 319 가 바이트째, 4 가 실행 폴더 이름 밖에서 같음; 마흔넷 = OBJECT_MATCH 24, L1_RESOLVED_MATCH 13, CODE+BSS_INFERRED 1(`IOEthernetDebugger`), L1_RESOLVED+BSS_INFERRED 6(`volCheck`·`IODevice`·`IOEthernet`·`IOAudio`·`audio_kern_server`·`objc-runtime`).
+- `IOEthernet` 의 `__bss` 는 예측대로 [0xf01330c4,0xf01330c8). `generalFuncsPrivate` 의 끝부터 `audio_kern_server` 까지 자리 넷이 텍스트 차례대로 빈틈없이 이어짐.
+- 장부: **M6 ObjC 모듈 73 가운데 47(OBJECT_MATCH 24, L1_RESOLVED_MATCH 15, CBI 2, L1_RESOLVED+BSS_INFERRED 6), 남음 26**; 모듈 기록 없는 파일 여섯 OBJECT_MATCH; M6 바이트 13,164 + 138,484 = 151,648. M4·M5 그대로.
+- 회귀: §1057 비교를 되돌린 나무에서 다시 돌려 `stage_sparc.py` 해시만 다름; 시험 출력 43 개 OK.
+- 검증: `scratch/p1062/verify1062.py`(도구 없이) 23/23.
+- 제 잘못: (1) 실행을 118 초 제한 안에서 기다리다 끊어, 남은 단계(기다림·수집·지문)를 `finish.sh` 로 이어 함(실기 실행은 영향 없음). (2) 첫 SPARC 꼴 시험은 입력 파일이 많아 실기 인수 한도에 걸림(`m6p1062-sparc-eth`, 쓰지 않음).
+- 열린 것: COMMON 할당, 링크 때의 이름·절 차례, x86 전체 재빌드(글 넷이 더해짐; 객체 넷만 확인).
