@@ -2,10 +2,11 @@
  * machdep/sparc/machdep.c -- SPARC shutdown, restart and mini-monitor
  * entry, profiling tick, callout dispatch.
  *
- * plan 963 (authored, D024/D237): written from the original OPENSTEP 4.2
+ * plan 963 (D024/D237): written from the original OPENSTEP 4.2
  * SPARC kernel text [0xf0099c0c, 0xf009a098), its data
  * [0xf01170a8, 0xf01171d7) and one __bss word at 0xf0131498, on the
- * skeleton of 07 machdep/i386/machdep.c (plan 241, authored); lines
+ * skeleton of 07 machdep/i386/machdep.c (plan 241), which follows Darwin
+ * 0.1 in large part (notices below; measured in plan 1108); lines
  * changed or added for the SPARC bytes are marked "plan 963".  addupc
  * follows NeXTMach next/machdep.c:1545-1568 (via the x86 file).  The
  * names callout_ready and prettyPrint are provisional (the original
@@ -15,10 +16,17 @@
  * addupc:
  * Copyright (c) 1987, 1988, 1989 NeXT, Inc.
  */
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)machdep.c	7.1 (Berkeley) 6/5/86
+ */
 
 /*
- * The line marked "plan 400 (Darwin)" is the same as Darwin 0.1
- * kernel/machdep/i386/machdep.c:110-111 (kernel-1), whose notice is:
+ * The notices of Darwin 0.1 kernel/machdep/i386/machdep.c (kernel-1; the
+ * line marked "plan 400 (Darwin)" is its lines 110-111):
  */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
@@ -42,6 +50,32 @@
  * under the License."
  * 
  * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1992 NeXT Computer, Inc.
+ *
+ * Machine dependent cruft.
+ */
+/*
+ * The notice of Darwin 0.1 kernel/machdep/ppc/machdep.c, whose
+ * md_do_shutdown and boot() call are nearer to the text here (same APSL header):
+ */
+/*
+ * Copyright (c) 1997 Apple Computer, Inc.  All rights reserved.
+ * Copyright (c) 1992 NeXT Computer, Inc.  All rights reserved.
+ *
+ * machdep/ppc/machdep.c
+ *
+ * Machine dependent cruft.
+ *
+ * 27-Apr-1997  A.Ramesh at Apple 
+ *   Added machine dependant table calls
+ *
+ * March, 1997	Created.	Umesh Vaishampayan [umeshv@NeXT.com]
+ *
  */
 
 #import <mach/mach_types.h>

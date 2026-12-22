@@ -39,6 +39,13 @@
  * NeXTMach next/trap.c:
  * Copyright (c) 1987, 1988 NeXT, Inc.
  */
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)trap.c	7.1 (Berkeley) 6/5/86
+ */
 
 /*
  * trap.c -- SPARC trap, system call and Mach trap handling, register and

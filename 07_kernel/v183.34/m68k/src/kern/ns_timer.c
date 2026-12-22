@@ -63,6 +63,23 @@
  *	Copyright (c) 1987, 1988, 1989 NeXT, Inc.	(next/machdep.c)
  */
 /*
+ * next/machdep.c and sys/callout.h also have these notices:
+ */
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)machdep.c	7.1 (Berkeley) 6/5/86
+ */
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)callout.h	7.1 (Berkeley) 6/4/86
+ */
+/*
  * The line marked "plan 468 (Darwin)" follows Darwin 0.1
  * kernel/kern/ns_timer.c:110 (kernel-1), whose notice is:
  */

@@ -14,11 +14,47 @@
  * Taken from NeXTMach mk-108.1 next/us_timer.c (https://github.com/johnsonjh/
  * NeXTMach.git f6bdb9c3268f0eadc545d41bcc0564453b17001e; notices above, its
  * lines 1 and 4): timer_set() (lines 110-119), delay() (lines 498-507) and the
- * name us_timer_int (line 226).  ns_div() is this project's m68k
- * kern/ns_timer.c ns_div (plan 468, D024).  The event counter code is the
- * m68k eventc.h inlines.  Forms fixed by the bytes: ns_div in _set_timer,
+ * name us_timer_int (line 226).  ns_div() is the m68k form
+ * (plan 468) of the ns_div of kern/ns_timer.c, which follows llp_div_l of
+ * Darwin 0.1 kernel/machdep/i386/longlong.h (notices below; plan 1100).  The
+ * event counter code is the m68k eventc.h inlines.  Forms fixed by the bytes: ns_div in _set_timer,
  * the word-wise copy into now and the early returns of clock_value (plans
  * 539-541).
+ */
+
+/*
+ * The notices of Darwin 0.1 kernel/machdep/i386/longlong.h (kernel-1):
+ */
+/*
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
+ *
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Routines to optimize some forms of long-long math.
+ *
+ * Copyright (c) 1992 NeXT, Inc.
  */
 #import <mach/mach_types.h>
 #import <kernserv/clock_timer.h>

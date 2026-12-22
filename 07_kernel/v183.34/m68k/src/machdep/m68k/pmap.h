@@ -12,7 +12,7 @@
 /*
  * The lines marked "(Darwin)" follow machdep/i386/pmap.h:119-120
  * (i386_ptob/i386_btop changed to m68k_ptob/m68k_btop); otherwise the same as
- * Darwin 0.1 (kernel-1), whose notice is:
+ * Darwin 0.1 (kernel-1), whose notices are:
  */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
@@ -36,6 +36,11 @@
  * under the License."
  * 
  * @APPLE_LICENSE_HEADER_END@
+ */
+/*
+ * Copyright (c) 1992 NeXT Computer, Inc.
+ *
+ * Intel386 Family:	Definitions for pmap.
  */
 #ifndef _MACHDEP_M68K_PMAP_H_
 #define _MACHDEP_M68K_PMAP_H_

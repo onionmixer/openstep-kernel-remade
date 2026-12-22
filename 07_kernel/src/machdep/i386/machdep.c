@@ -2,19 +2,27 @@
  * machdep/i386/machdep.c -- i386 shutdown, restart and mini-monitor
  * entry, profiling tick.
  *
- * plan 241 (authored, D024): written from the original OPENSTEP 4.2
- * x86 kernel object [0x18cc28, 0x18d208) and its data; addupc follows
- * NeXTMach next/machdep.c:1545-1568.  No other reference function text
- * was copied.
+ * plan 241 (D024): checked against the original OPENSTEP 4.2 x86 kernel
+ * object [0x18cc28, 0x18d208) and its data.  addupc follows NeXTMach
+ * next/machdep.c:1545-1568; most of the other functions follow Darwin 0.1
+ * kernel/machdep/i386/machdep.c in large part (notices below; measured in
+ * plan 1108).
  */
 /* 
  * addupc:
  * Copyright (c) 1987, 1988, 1989 NeXT, Inc.
  */
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)machdep.c	7.1 (Berkeley) 6/5/86
+ */
 
 /*
- * The line marked "plan 400 (Darwin)" is the same as Darwin 0.1
- * kernel/machdep/i386/machdep.c:110-111 (kernel-1), whose notice is:
+ * The notices of Darwin 0.1 kernel/machdep/i386/machdep.c (kernel-1; the
+ * line marked "plan 400 (Darwin)" is its lines 110-111):
  */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
@@ -38,6 +46,14 @@
  * under the License."
  * 
  * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1992 NeXT Computer, Inc.
+ *
+ * Machine dependent cruft.
  */
 
 #import <mach/mach_types.h>

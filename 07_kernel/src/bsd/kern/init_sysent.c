@@ -26,7 +26,7 @@
 /*
  * Lines marked "plan 397 (Darwin)" were written from the original bytes and
  * have the same text as Darwin 0.1 kernel/bsd/kern/init_sysent.c:457, :467
- * and :495 (kernel-1), whose notice is:
+ * and :495 (kernel-1), whose notices are:
  */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
@@ -51,6 +51,7 @@
  * 
  * @APPLE_LICENSE_HEADER_END@
  */
+/* Copyright (c) 1995-98 Apple Computer, Inc. All Rights Reserved */
 
 #import <cputypes.h>
 

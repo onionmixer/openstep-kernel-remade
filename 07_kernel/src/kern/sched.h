@@ -55,6 +55,26 @@
  *	Header file for scheduler.
  *
  */
+/*
+ * The #if NeXT part (plan 198) is from NeXTMach mk-108.1 kern/sched.h:141-200,
+ * whose notices are:
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1989 Carnegie-Mellon University
+ * Copyright (c) 1988 Carnegie-Mellon University
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+/*
+ *	File:	sched.h
+ *	Author:	Avadis Tevanian, Jr.
+ *	Copyright (C) 1985, Avadis Tevanian, Jr.
+ *
+ *	Header file for scheduler.
+ *
+ */
 
 #ifndef	_KERN_SCHED_H_
 #define _KERN_SCHED_H_

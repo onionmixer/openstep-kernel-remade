@@ -1,18 +1,16 @@
 /*
  * kern/kdp.c -- kernel debugging protocol requests (plan 257).
  *
- * Written for this project from the OPENSTEP 4.2 x86 kernel object
- * [0x161f4c, 0x1624a8) (D024).  Darwin 0.1 kern/kdp.c, a later form of
- * this file, was consulted for structure only, except the line marked
- * "plan 466 (Darwin)" (D082).  The request handling
- * is fixed by the bytes and may resemble Darwin's (D027).  Differences
+ * The text follows Darwin 0.1 kernel/kern/kdp.c, a later form of this
+ * file (notices below; measured in plan 1108), checked against the
+ * OPENSTEP 4.2 x86 kernel object [0x161f4c, 0x1624a8) (D024).  Differences
  * from Darwin 0.1: the packet copy buffer is on the stack, and the
  * diagnostics are printed with safe_prf.
  */
 
 /*
- * The line marked "plan 466 (Darwin)" is the same as Darwin 0.1
- * kernel/kern/kdp.c:439 (kernel-1), whose notice is:
+ * The notices of Darwin 0.1 kernel/kern/kdp.c (kernel-1; the line marked
+ * "plan 466 (Darwin)" (D082) is its line 439):
  */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
@@ -36,6 +34,14 @@
  * under the License."
  * 
  * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1993 NeXT Computer, Inc.  All rights reserved.
+ *
+ * kdp.c -- Kernel Debugging Protocol.
  */
 
 #import <mach/mach_types.h>

@@ -8,9 +8,10 @@
  * gets n digits.  A zero divisor ends in a division by zero (n = 10 / n), as
  * in the original.  The two-digit numerator is a variable of its own (plan
  * 638; its form, num, is a user decision).
- * The shape of these helpers looks like the GCC 1.x gnulib2.c family, but
- * that text was neither imported nor compared (D145); the license judgement
- * is the user's.
+ * The shape of these helpers looks like the GCC 1.x gnulib2.c family; that
+ * text was neither imported nor compared (D145).  Compared with GCC 2.7.2
+ * libgcc2.c (plan 1100) no function here follows it; it has no __bdiv.
+ * The license judgement is the user's.
  * C names carry one leading _ less than the symbols (the compiler adds it).
  */
 

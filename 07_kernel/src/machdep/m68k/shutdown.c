@@ -2,9 +2,16 @@
  * Copyright (c) 1987, 1988, 1989 NeXT, Inc.
  */
 /*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)machdep.c	7.1 (Berkeley) 6/5/86
+ */
+/*
  * m68k: the machine-dependent shutdown hooks of the 1997 m68k kernel
  * (plans 613-614, D024, D103, D139), called by kern_shutdown.c boot().
- * Notice above from NeXTMach mk-108.1 next/machdep.c:1-3.  The bodies are
+ * Notices above from NeXTMach mk-108.1 next/machdep.c:1-3, 92-98.  The bodies are
  * written from the original bytes [0x40990ba, 0x4099184) with the lines of
  * the NeXTMach next/machdep.c boot() tail (1272-1328): od_update/od_eject,
  * rtc_power_down, splhigh, the halt and reboot messages, mon_call, mon_boot.
@@ -12,7 +19,7 @@
  * calls run only for machine_type 0 or 2; both messages end in two newlines;
  * no empty RB_PANIC block.  Not taken from boot(): the sync/unmount/buffer
  * part (kern_shutdown.c), the NOC and NCPUS > 1 blocks.  The file name and
- * the void return type are user decisions (D139).  Only the notice and the
+ * the void return type are user decisions (D139).  Only the notices and the
  * lines of the boot() tail are NeXTMach text; the marks give each part's source.
  */
 #import <sys/param.h>

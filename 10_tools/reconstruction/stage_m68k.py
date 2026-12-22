@@ -6,7 +6,7 @@ reproduction of the plan 429/432 test results.
   python3 10_tools/reconstruction/stage_m68k.py cmd CC.cmd
   python3 10_tools/reconstruction/stage_m68k.py x86gate WORKDIR
   python3 10_tools/reconstruction/stage_m68k.py compare RUN_ID STAGE_DIR WORKDIR GATE.json RECORD.json
-  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786, 822, 824, 830, 832, 837, 848, 1106): the
+  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786, 822, 824, 830, 832, 837, 848, 1106, 1109): the
   record's plan number, the output prefix O<N>__ and the pre-registered exception list.
 
 stage    s6l4-g1a-stage (the x86 base; s6l5-g1a-stage from plan 466, D082; s6l6 from plan 467; s6l7 from plan 469; s6l8 from plan 471; s6l9 from plan 472; s6la from plan 473; s6lb from plan 474; s6lc from plan 475; s6ld from plan 476; s6le from plan 478; s6lf from plan 479; s6lg from plan 480; s6lh from plan 482; s6li from plan 483; s6lj from plan 485; s6lk from plan 488; s6ll from plan 494) + the real-machine SDK m68k headers (plan 413, local
@@ -138,6 +138,7 @@ M4FILES[779] = list(M4FILES[777])   # plan 779 (D178): no new machdep source; ev
 M4FILES[784] = list(M4FILES[779])   # plan 784 (D179): no new machdep source; the swapfs.c m68k overlay
 M4FILES[786] = list(M4FILES[784])   # plan 786 (D180): no new machdep source; the nfs_client.c m68k overlay
 M4FILES[1106] = [x[:-1] + 's' if x in ('ashldi3.c', 'lshldi3.c', 'lshrdi3.c') else x for x in M4FILES[784]]   # plan 1106 (D419): the three shift helpers as assembly from the original bytes
+M4FILES[1109] = list(M4FILES[1106])   # plan 1109 (D419): no new machdep source; notices in comments only
 M4HEADERS = {506: [('next/bmap.h', 'src/bsd/m68k/bmap.h')],   # plan 506 (D104): 07_kernel/nextmach/<path> -> stage path
              510: [('next/bmap.h', 'src/bsd/m68k/bmap.h'), ('next/mmu.h', 'src/bsd/m68k/mmu.h'),   # plan 510 (D107)
                    ('nextdev/snd_dspreg.h', 'src/bsd/dev/m68k/snd_dspreg.h')],
@@ -452,6 +453,10 @@ MARKERS = {'plan 435 (D070)': {'src/bsd/rpc/subr_kudp.c': 1, 'src/bsd/net/if_ven
            'plan 784 (m68k)': {'src/bsd/swapfs/swapfs.c': 12},   # plan 784 (D179): sd_flags/flags as char and the second mask, under #if !m68k / #else / #endif
            'plan 786 (m68k)': {'src/bsd/nfs/nfs_client.c': 8},   # plan 786 (D180): set_attrcache_time as static void, under #if !m68k / #else / #endif
            **{C18.mark(p): {r: C18.COMMON[r][1] for r in C18.M68K if C18.COMMON[r][2] == p} for p in C18.PLANS}}   # plan 822 (D186): the 183.34 common lines repeated in the m68k copies, removed when PLAN < their plan; plan 830 (D191): one entry per plan
+MARKERS_1109 = {'plan 455 (m68k)': {'src/bsd/kern/kern_clock.c': 115},
+                'plan 458 (m68k)': {'src/bsd/netinet/in_pcb.c': 71},
+                'plan 461 (m68k)': {'src/bsd/netinet/ip_icmp.c': 68},
+                'plan 468 (m68k)': {'src/kern/ns_timer.c': 269}}   # plan 1109 (D419): the notices put into these blocks (lines counted in them); used from plan 1109 on
 EXCEPTS[466] = dict(EXCEPTS[465], **{'x86-kdp': 'kdp_regions range from VM_MIN/MAX_KERNEL_ADDRESS in the 07 main file (plan 466, D082)'})
 EXCEPTS[467] = dict(EXCEPTS[466], **{'x86-nfs_subr': 'rlock_awaken before rlock_timeout in the 07 main file (plan 467, D084)',
                                     'x86-nfs_vfsops': 'unused hostpath under #if !MACH in the 07 main file (plan 467, D085)'})
@@ -563,6 +568,7 @@ EXCEPTS[832] = dict(EXCEPTS[830])   # plan 832 (D193): vm_pager.c, vnode_pager.c
 EXCEPTS[837] = dict(EXCEPTS[832])   # plan 837 (D195, D196): tcp_output.c in the 183.34 common overlay (no m68k copy)
 EXCEPTS[848] = dict(EXCEPTS[837])   # plan 848 (D201): spec_vnodeops.c in the 183.34 common overlay (no m68k copy)
 EXCEPTS[1106] = dict(EXCEPTS[848])   # plan 1106 (D419): notices in 07 files (comments only) and the three .s shift helpers; run stage_current.py refresh after the stage
+EXCEPTS[1109] = dict(EXCEPTS[1106])   # plan 1109 (D419): notices in 07 files (comments only); run stage_current.py refresh after the stage
 X86 = {433: 's6l4', 466: 's6l5', 467: 's6l6', 469: 's6l7', 471: 's6l8', 472: 's6l9', 473: 's6la', 474: 's6lb', 475: 's6lc', 476: 's6ld', 478: 's6le', 479: 's6lf', 480: 's6lg', 482: 's6lh', 483: 's6li', 485: 's6lj', 488: 's6lk', 494: 's6ll', 554: 's6lm', 559: 's6ln'}   # plans 466-494, 554: x86 rebuild prefix of the base and the x86 gate
 GROUPS = ['g1a', 'g2aa', 'g2ba', 'g3a', 'g4a', 'g5a', 'g6a']
 
@@ -855,6 +861,9 @@ def main():
     if a[:1] == ['--plan'] and len(a) >= 2 and a[1].isdigit() and int(a[1]) in EXCEPTS:   # plan 435
         PLAN = int(a[1])
         a = a[2:]
+        if PLAN >= 1109:
+            for m, files in MARKERS_1109.items():
+                MARKERS[m].update(files)
     if a[:1] == ['stage'] and len(a) == 2:
         cmd_stage(a[1])
     elif a[:1] == ['cmd'] and len(a) == 2:

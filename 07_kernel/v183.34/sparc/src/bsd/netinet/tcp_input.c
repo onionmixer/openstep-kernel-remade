@@ -36,14 +36,26 @@
 /*
  * Parts marked "plan 368 (NeXTMach)" follow NeXTMach mk-108.1
  * netinet/tcp_input.c (https://github.com/johnsonjh/NeXTMach.git
- * f6bdb9c3268f0eadc545d41bcc0564453b17001e), whose notices are the Berkeley
- * notice above (4.3BSD revision 7.15.1.2) and:
+ * f6bdb9c3268f0eadc545d41bcc0564453b17001e), whose notices are:
  */
 /* 
  * Mach Operating System
  * Copyright (c) 1987 Carnegie-Mellon University
  * All rights reserved.  The CMU software License Agreement specifies
  * the terms and conditions for use and redistribution.
+ */
+/*
+ * Copyright (c) 1982, 1986, 1988 Regents of the University of California.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms are permitted
+ * provided that this notice is preserved and that due credit is given
+ * to the University of California at Berkeley. The name of the University
+ * may not be used to endorse or promote products derived from this
+ * software without specific prior written permission. This software
+ * is provided ``as is'' without express or implied warranty.
+ *
+ *	@(#)tcp_input.c	7.15.1.2 (Berkeley) 3/16/88
  */
 
 /* plan 368 (NeXTMach): OPENSTEP 4.2 header names, as NeXTMach :22-46 */

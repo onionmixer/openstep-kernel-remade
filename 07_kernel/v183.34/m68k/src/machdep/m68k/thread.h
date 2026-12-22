@@ -17,7 +17,7 @@
 /*
  * The lines marked "(Darwin)" follow machdep/i386/thread.h:180-185
  * (USER_REGS with the m68k fields, named as in plan 622) and machdep/ppc/thread.h:97-98
- * of Darwin 0.1 (kernel-1), whose notice is:
+ * of Darwin 0.1 (kernel-1), whose notices are:
  */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
@@ -41,6 +41,28 @@
  * under the License."
  * 
  * @APPLE_LICENSE_HEADER_END@
+ */
+/*
+ * Copyright (c) 1992 NeXT Computer, Inc.
+ *
+ * Intel386 Family:	Machine dependent thread state.
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1989 Carnegie-Mellon University
+ * Copyright (c) 1988 Carnegie-Mellon University
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+/*
+ *	File:	vax/thread.h
+ *	Author:	Avadis Tevanian, Jr.
+ *
+ *	Copyright (C) 1987, Avadis Tevanian, Jr.
+ *
+ *	This file defines machine specific, thread related structures,
+ *	variables and macros.
  */
 #ifndef _MACHDEP_M68K_THREAD_H_
 #define _MACHDEP_M68K_THREAD_H_

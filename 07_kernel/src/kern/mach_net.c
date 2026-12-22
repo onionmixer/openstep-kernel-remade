@@ -1,14 +1,48 @@
 /*
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
+ *
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/* 
+ * Mach Operating System
+ * Copyright (c) 1989 Carnegie-Mellon University
+ * Copyright (c) 1988 Carnegie-Mellon University
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+
+/*
  * kern/mach_net.c -- IP datagrams carried as Mach messages (plan 261).
  *
- * Written for this project from the OPENSTEP 4.2 x86 kernel object
- * [0x15d6b8, 0x15de68) (D024).  Darwin 0.1 kern/mach_net.c, a later
- * form of this file, was consulted for structure only (the NeXTMach
- * text uses the old IPC); the control flow is fixed by the bytes and
- * may resemble Darwin's (D027).  Differences from Darwin 0.1: the
+ * The text follows Darwin 0.1 kernel/kern/mach_net.c, a later form of
+ * this file (the notices above are from it; measured in plan 1108),
+ * checked against the OPENSTEP 4.2 x86 kernel object
+ * [0x15d6b8, 0x15de68) (D024).  Differences from Darwin 0.1: the
  * super-user test reads u.u_uid, no unix_master/unix_release, port
- * references through ipc_object_reference/release, ip_output with
- * four arguments.
+ * references through ipc_object_reference/release, the result of
+ * ip_output not used.
  */
 
 #import <sys/param.h>

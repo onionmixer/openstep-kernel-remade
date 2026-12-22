@@ -96,7 +96,9 @@
  * that of NeXTMach nextdev/ev_cursor.c (SysHideCursor, SysShowCursor, CheckShield)
  * moved into this driver; the device cursor drawing functions are NeXTMach's
  * vid_*_DisplayCursor and vid_*_RemoveCursor rewritten for the msp structure of
- * <dev/m68k/video.h>.  The original has no symbols for its static functions and
+ * <dev/m68k/video.h>; the text of vid_C16_DisplayCursor and vid_C16_RemoveCursor
+ * is nearly the same as StdFBDisplayCursor16 and StdFBRemoveCursor16 of Darwin 0.1
+ * driverkit-1/libDriver/ppc/IOFramebuffer.m (plan 1108, D030).  The original has no symbols for its static functions and
  * static data: the NeXTMach statics keep their names; the new functions and
  * variables, the ioctls DKIOCGGAMMA, DKIOCSGAMMA and DKIOCRGAMMA and the local
  * names in the marked regions are given by this project (D171; the bytes do not

@@ -4,9 +4,11 @@
  * Written from the original bytes (D024, D145): the 1997 m68k kernel range
  * [0x409aa92, 0x409aaf6) (100 bytes; inventory row m68k-322 with __udivdi3).
  * The digits go to __bdiv (machdep/m68k/bdiv.c) as 16- and 8-byte arrays.
- * The shape of these helpers looks like the GCC 1.x gnulib2.c family, but
- * that text was neither imported nor compared (D145); the license judgement
- * is the user's.
+ * The shape of these helpers looks like the GCC 1.x gnulib2.c family; that
+ * text was neither imported nor compared (D145).  Compared with GCC 2.7.2
+ * libgcc2.c (plan 1100) no function here follows it; the member names
+ * ll, s.high and s.low of the union in dword.h are the same.
+ * The license judgement is the user's.
  * C names carry one leading _ less than the symbols (the compiler adds it).
  */
 

@@ -1,8 +1,9 @@
 /*
  * i386 kernel initialization and boot argument parsing (plan 248).
  *
- * Written for this project from the OPENSTEP 4.2 kernel bytes (D024).
- * Darwin 0.1 machdep/i386/i386_init.c was consulted for structure only.
+ * The text follows Darwin 0.1 kernel/machdep/i386/i386_init.c in large part
+ * (notices below; measured in plan 1108), checked against the OPENSTEP 4.2
+ * kernel bytes (D024).
  * getargs, isargsep, argstrcpy and getval are taken from NeXTMach
  * next/machargs.c (notice below) and edited to the form the original
  * kernel has (D013).
@@ -15,8 +16,8 @@
  */
 
 /*
- * Lines marked "plan 400 (Darwin)" are the same declarations as Darwin 0.1
- * kernel/machdep/i386/i386_init.c:78-88 (kernel-1), whose notice is:
+ * The notices of Darwin 0.1 kernel/machdep/i386/i386_init.c (kernel-1; the
+ * lines marked "plan 400 (Darwin)" are its declarations at 78-88):
  */
 /*
  * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
@@ -40,6 +41,14 @@
  * under the License."
  * 
  * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1992, 1993, 1994 NeXT Computer, Inc.
+ *
+ * Early machine initialization.
  */
 
 #import <mach/mach_types.h>
