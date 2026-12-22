@@ -2267,3 +2267,64 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증 `verify1095.py` 15/15, 시험 14 OK.
 - 내 잘못: 1095.4 에서 대조군 D·E 의 바탕을 B 로 적음(C 가 맞음). 도구 초안을 codex 회신 전에 씀(실행은 회신을 확인한 뒤에 함).
 - 다음 후보(§1096): 85 이름의 선언, `_DVMA`, 60 B, 두 정렬을 07 의 어디에 둘지 근거를 모아 표로 만들고, 사용자 결정 뒤 07 반영과 전체 재빌드·링크. 그 뒤 M8(QEMU 부팅).
+
+## 1096. SPARC M7 — 시험용 선언을 대신할 07 의 자리 조사와 탐침 (코딩 전 계획, 2026-12-23; 07 불변, 실기는 컴파일과 링크만)
+
+### 1096.1 목적과 범위
+- 사용자 승인 "신중하게 진행하세요. 연속 10회차 진행합니다."(D417): §1096 을 1 회로 하여 §1105 까지 이어서 진행. D413 과 같은 범위로 봄(회마다 계획 → codex → 작업 → 검증 → 로컬 커밋; 푸시·커널 교체·재부팅·라이선스 판단·큰 자료 지우기는 하지 않고 물음).
+- 이 절: §1095 의 시험용 객체 10 을 07 의 선언으로 바꿀 때의 자리를 정할 근거를 모으고, 07 파일의 사본에 선언을 넣어 컴파일·링크한 파일이 원본과 같은지 봄. 07 은 바꾸지 않음.
+
+### 1096.2 사실(python)
+- 지금 객체의 COMMON 크기는 모두 8 의 배수(487/487, 가장 작은 것 8): 이 컴파일러는 크기를 8 로 올려 냄. 간격 8 은 1–8 B 변수를 뜻하므로 `int`·포인터와 맞음.
+- `_cnt`, `_rate`, `_sum`, `_total` 과 `_flush_*` 는 모두 `cmu_syscalls` 에서 처음 나옴. 이 파일만 `<sys/vmmeter.h>` 를 읽고, 그 머리는 `struct vmmeter cnt, rate, sum;` 을 정의함. `midasm.s` 는 `_flush_cnt` 의 +0 … +20 여섯 칸을 하나씩 올림(24 B; `_flush_sum` 뒤의 간격 24 와 같음).
+- `_mem_region` 1792 = 28(`struct mem_region`) × 64. 07 의 `srmmu_init.c` 가 이미 64 를 한계로 씀. `_boot_file` 72: `NBOOTFILE + 1` = 65 를 올린 값(x86 `i386_init.c:98` 과 같은 꼴).
+- 언급이 모자라는 이름은 후보 가운데 바로 앞 이름의 객체에서 이름순이 이어짐: `kmDevice`(`_glLanguage`, `_prettyp`, `_type5kbd_owner`), `esp`(`_nesp`, `_nscsi_devices`, `_sd_root`), `autoconf`(`_dkn`, `_options_devinfo`), `zs_async`(`_nzs`, `_zsaline`).
+- 참조 없는 `__bss` 60 B: SPARC 객체의 형 가운데 크기가 57–63 인 것은 `TYPE5Keyboard.m` 의 `struct zsline`(60) 하나(후보 9 객체에서). 우연일 수 있어 근거로 쓰지 않음.
+- SPARC 의 트랩 표(`_scb`)는 4096 경계에 있어야 하는 하드웨어 제약이 있으므로 `__text` 정렬 2^12 는 `locore.s` 의 `.align 12` 로도 설명됨.
+
+### 1096.3 두 가지 배치
+| 이름 | A(권장안) | B(대안) |
+|---|---|---|
+| `_flush_cnt`·`_rate`·`_sum` | SPARC 덮어쓰기 `bsd/sys/vmmeter.h`(NeXTMach 글 = SDK 글) 끝의 `#ifdef sparc` | 같음 |
+| `_fptraprp` | `kdp_machdep.c` | `miniMonMachdep.c` |
+| `_fp_accrued_exceptions`, `*_spurious` 모두 | `fpu.c` | 같음 |
+| `_options_devinfo` | `autoconf.c` | `conf.c` |
+| `_consdev`·`_fbdev`·`_mousedev`·`_rconsdev` | `conf.c` | `cons.c`(SPARC 만) |
+| `_nscsi_devices`·`_sd_root` | `esp.c` | 같음 |
+| `_nzs` | `zs_async.c` | `scsi_transport.c` |
+| `_type5kbd_owner` | `kmDevice.m` | `EventSrcPCKeyboard.m` |
+| `_boot_file`·`_mem_region`·`_num_regions`·`_mem_size`·`_virtual_avail`·`_virtual_end`·`_etext`·`_vac_mode`·`_utimersp` | `sparc_init.c` | 같음 |
+| `_contexts`·`_econtig` / `_kernel_pmap` / `_keyclick` | `srmmu_init.c` / `pmap.c` / `consconf.c` | 같음 |
+| `_DVMA` | `locore.s` 의 절대 기호 | 같음 |
+| `__bss` 60 B | `BasicConsole.c` 의 정적 배열 | `FBConsole.c` 의 정적 배열 |
+| 정렬 2^12, 2^4 | `locore.s` 의 `.align 12`, `.align 4` | `ld` 의 `-sectalign` 두 개 |
+
+### 1096.4 하는 일과 예측
+1. 스테이지 `m3p1093-stage` 의 사본에서 위 파일들만 고치고(고친 줄은 선언과 정렬뿐), 고친 것만 `m3p1093-cc` 와 같은 명령으로 컴파일. 나머지는 `m3p1093-cc` 의 객체.
+2. 링크 순서는 §1094, 묶음은 §1095 와 같고 시험용 객체는 하나도 넣지 않음.
+3. 예측: 고친 객체는 COMMON·정의 안 된 이름·정렬·60 B 밖의 절 내용과 재배치가 그대로. A 와 B 의 링크가 둘 다 원본과 같음(바이트로 구별되지 않음).
+4. 결과를 표로 적고 어느 배치로 할지는 사용자에게 물음.
+
+### 1096.5 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 4)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| A·B 모두 552 이름이 원본 순서 | 두 링크 결과에서 552 이름이 모두 원본 주소 | ✅ 결과로 확인 |
+| `*_spurious` 는 59 개이고 28 은 `locore.o` 에서 처음 나옴 | 원본 이름 59 = 도구의 목록(시험). 28 이라는 수는 세지 않음 | ✅ / ⏭️ 28 |
+| 선언 형: `boot_file[NBOOTFILE + 1]`, `u_int *utimersp`, `u_int mem_size` 등 | 고친 파일의 `extern` 줄 형을 그대로 씀. 두 배치 모두 컴파일됨 | ✅ |
+| `utimersp` 의 형이 파일마다 다름(`caddr_t`, `u_int *`) | 07 의 `fillsysinfo.c`·`fpu.c`·`sparc_init.c` 를 열어 확인. 원래부터 있던 것이고 코드는 원본과 같으므로 고치지 않음 | ✅ 사실, 변경 없음 |
+| `cons.c` 는 x86 과 함께 쓰는 파일이라 SPARC 조건이 필요 | 컴파일 명령의 입력이 `machdep/i386/cons.c` 임을 확인. A 는 이 파일을 건드리지 않음 | ✅ |
+| `sparc_init.c`·`srmmu_init.c`·`pmap.c`·`consconf.c` 는 코드가 바뀔 수 있음 | 네 객체의 절 바이트와 이름별 재배치가 모두 그대로 | ❌ 바뀌지 않음 |
+| `locore.s` 의 자료 정렬을 올리면 객체 안의 자료 시작이 0x3248 → 0x3250 으로 옮겨질 수 있음 | 검증기가 29 워드의 +8 을 찾음. 처음에 "절 바이트가 같다" 고 적은 제 글이 틀렸음 | ✅ |
+| 안 쓰는 정적 배열이 꼭 60 B 를 내는지 볼 것 | 두 배치에서 `__bss` 60 B, 정렬 2^2 | ✅ |
+| `locore.s` 의 `.align` 두 개로 `-sectalign` 없이 충분할 것 | A 의 머리·절 정렬이 원본과 같음 | ✅ |
+
+### 1096.6 결과(2026-12-23) — 시험용 객체 없이도 원본 파일과 같음; 두 배치는 구별되지 않음
+- 기록 `09_validation/reconstruction/m7-sparc-p1096-decl-20261223.json`(532ac0e8…, 두 번 같음). A = 실행 `m7p1096-ln3`, B = `m7p1096-ln5`. 둘 다 명령 18 모두 상태 0, `strip -x` 한 파일이 원본과 같음(`287ababa…`).
+- 다시 컴파일한 14 객체: B 의 14 와 A 의 13 은 절의 바이트가 `m3p1093-cc` 와 같음. A 의 `locore` 는 `__data` 의 정렬이 2^4 가 되면서 객체 안의 자료 시작이 0x3248 → 0x3250 으로 옮겨져 29 워드(`__text` 28, `__data` 1)가 +8 이 됨(재배치되는 값이므로 링크 뒤에는 같음). 그 밖에 달라진 것은 이름의 종류(정의 안 됨 → COMMON)와 새 이름, 60 B 의 `__bss`, A 의 `locore` 정렬.
+- **원본 바이트가 정하는 것**: `_flush_*` 의 자리(`cmu_syscalls` 가 읽는 머리 또는 그 파일), `_fp_accrued_exceptions` 와 `*_spurious` 31 의 자리(`fpu` 또는 `in_cksum`), `_nscsi_devices`·`_sd_root` 의 자리(`esp`), 순서와 크기의 위 한계.
+- **정하지 않는 것**: 나머지 이름의 파일, 60 B 의 임자와 뜻, 정렬이 소스에서 왔는지 링크 옵션에서 왔는지, 변수의 정확한 형과 부호.
+- A 를 권하는 까닭: 바로 앞 이름의 객체에서 이름순이 이어지는 파일이고, x86 과 함께 쓰는 `cons.c` 를 건드리지 않으며, 트랩 표의 4096 경계 제약이 소스에 드러남.
+- 내 잘못: 처음에 다시 컴파일한 객체의 바이트가 모두 같다고 적음(위의 29 워드를 놓침; 검증기가 잡음). 스테이지에 소스 전부와 객체를 함께 넣어 실기의 명령줄 한도를 넘김(`m7p1096-ln1`, 컴파일 전에 멈춤). 그 뒤 컴파일하지 않는 `.c` 를 빼면서 `EventSrcPCKeyboard.m` 이 읽는 `PCKeymap.c` 도 뺌(`m7p1096-ln4`, B 의 컴파일 실패). 두 실행은 결과로 쓰지 않음. `ln2` 는 실행하지 않음. A 의 스테이지는 `PCKeymap.c` 가 빠진 채이나 A 의 14 파일은 그것을 읽지 않음.
+- 검증 `verify1096.py` 18/18, 시험 18 OK.
+- 사용자에게 물을 것: 07 에 A 와 B 가운데 어느 배치로 넣을지.
