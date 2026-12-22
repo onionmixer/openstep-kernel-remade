@@ -100,6 +100,15 @@ class Set(unittest.TestCase):
             self.assertEqual(x[2].count(' -c src/src/driverkit/sparc/%s.m -o stage/P1066p04__%s.o' % (u['name'], u['name'])), 1)
             self.assertNotIn('i386', x[2])
 
+    def test_open_rows(self):
+        rows = {'a': (0x100, 0x200, 0x100), 'b': (0x180, 0x300, 0x200), 'c': (0x300, 0x400, 0x300)}
+        u = dict(row='c', row_from='a', open_rows=['b'])
+        self.assertEqual(T.row_range(rows, u), (0x100, 0x400, 0x100))
+        bad = [(rows, dict(u, open_rows=[])), (rows, dict(u, open_rows=['c']))] + [(dict(rows, b=b), u) for b in ((0x180, 0x300, 0x204), (0x100, 0x300, 0x200), (0x204, 0x300, 0x200))]
+        for r, x in bad:
+            with self.assertRaises(AssertionError):
+                T.row_range(r, x)
+
     def test_start(self):
         rows = {'a': (0x100, 0x200, 0x100), 'b': (0x200, 0x300, 0x200)}
         self.assertEqual(T.row_range(rows, dict(row='b', row_from='a')), (0x100, 0x300, 0x100))

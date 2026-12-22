@@ -408,10 +408,11 @@ def rule_j(functions, l1, items, lo_unj, wrong):
 
 def row_range(rows, u):
     """(lower bound of the start, upper bound of the end, upper bound of the start); row_from: an earlier row the file begins in; the rows between must follow each other;
+    open_rows: inner rows whose start is only known as a range and that the file covers whole;
     start: the exact address (hex) inside that first row where the file begins."""
     first = u.get('row_from', u['row'])
     k = [r for r in rows if first <= r <= u['row']]
-    assert k[0] == first and k[-1] == u['row'] and all(rows[a][1] == rows[b][0] == rows[b][2] for a, b in zip(k, k[1:])), 'rows'
+    assert k[0] == first and k[-1] == u['row'] and all(rows[a][1] == rows[b][2] and (rows[b][0] == rows[b][2] or b in u.get('open_rows', []) and rows[a][0] < rows[b][0] < rows[b][2]) for a, b in zip(k, k[1:])), 'rows'
     if 'start' in u:
         x = int(u['start'], 16)
         assert rows[first][0] < x < rows[first][1] and x % 4 == 0, 'start'
