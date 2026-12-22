@@ -1733,3 +1733,56 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증: `scratch/p1075/verify1075.py`(프로젝트 도구 없이) 12/12. 앞 검증기 `verify1074.py` 17/19(예측한 둘).
 - **반영할 때**: `libDriver_vers`·`objc_vers` 는 SPARC 오버레이 `v183.34/sparc/src/{driverkit/libDriver/vers.c,objc-runtime/objc_vers.c}` 로 넣고, 나머지 셋은 07 의 글을 스테이지에 더함. `m6_sparc_adopt.py` 가 `data` 종류(행과 `__text` 가 없음)를 받도록 고쳐야 함. §1074 의 고지로 바뀐 `KernDeviceDescription.m` 도 같은 반영에서 스테이지에 들어감.
 - **다음 제안(사용자 결정)**: `__IOCopyMemory`(84 B)와 `_objc_msgSend` 묶음(884 B)의 탐침을 먼저 하고, 맞은 것을 다섯과 함께 한 번에 반영(관문 한 벌이 약 1.2 GB 를 쓰므로 반영을 묶음).
+
+## 1076. SPARC-M6-ASM-1 — D405: `__IOCopyMemory` 와 `_objc_msgSend` 묶음의 SPARC 탐침(코딩 전 계획, 2026-12-22; 07 불변, 실기는 컴파일만)
+
+### 1076.1 사실(python·capstone; `scratch/p1076/sdis.py`)
+- `__IOCopyMemory` [0xf00c625c, 0xf00c62b0) 84 B(행 sparc-407, 처음과 끝이 정해짐). 인자 넷 가운데 셋을 0 과 견주고 `src == dst` 를 본 뒤 바이트마다 복사. 네 번째 인자(`copyUnitSize`)는 읽지 않음. x86 글(`rep movs`)과 다르고, Darwin 0.1 `driverkit-1/libDriver/ppc/memcpy.c` 의 동작과 같음.
+- `_objc_msgSend`·`_objc_msgSendSuper`·`__objc_msgForward`·`_objc_msgSendv` [0xf00f1870, 0xf00f1be4) 884 B(행 sparc-475). Darwin 0.1 `objc/objc-msg-sparc.s` 의 명령 221 개(의사 명령을 풀어 셈)가 이름과 차례에서 모두 원본과 같음(피연산자는 컴파일해 봄).
+- 이 어셈블리는 글 말고 `__OBJC,__meth_var_names`("forward::"), `__OBJC,__message_refs`(4 B), `__TEXT,__cstring`("Does not recognize selector %s")을 가짐. 원본: 참조 자리 0xf01419f8 → 0xf014f7b8 "forward::", 문자열 0xf00fd250(원본에 한 번; §1075 뒤 남는 원본에만 있는 C 문자열 하나가 이것임).
+
+### 1076.2 글(D030·D047 의 꼴: 이 프로젝트 작성, 머리에 "nearly the same as Darwin 0.1 …")
+- `scratch/p1076/texts/p01/src/driverkit/memcpy.c`: 새로 씀. 스테이지의 같은 경로(지금은 x86 글)를 바꿈(`disk_label.c` 의 SPARC 오버레이와 같은 방식).
+- `scratch/p1076/texts/p01/src/objc-runtime/objc-msg-sparc.s`: Darwin 본문 그대로, 머리 주석만 바꿈(x86 `objc-msg-i386-lock.s` 와 같은 방식).
+- `src/objc-runtime/objc-msg.s`: 07 의 글 그대로(`#elif defined (sparc)` 가 위 파일을 넣음).
+- 옵션: x86 줄에서 `-arch sparc` 로만 바꾸고, `objc_msg` 는 이웃 단위들처럼 `-fno-omit-frame-pointer` 를 뺌(어셈블리라 바이트로는 가릴 수 없음).
+
+### 1076.3 도구
+- `m6_sparc_set.py` 에 단위 종류 `asm`(모듈 없음). `plain` 과 같은 길로 판정하되:
+  1. 크기가 있는 `__OBJC` 절은 `__message_refs`(리터럴 포인터)와 `__meth_var_names`(C 문자열)만 허용. 그 밖의 `__OBJC` 절과 크기가 있는 `__DATA` 절은 거절.
+  2. 세 리터럴 절의 비어 있지 않은 문자열과 포인터는 모두 다른 곳에서 가리켜져야 함(`l1_sparc` 는 가리키는 것의 내용만 봄).
+  3. 규칙 F·J·K 로 올리지 않음(등급은 `OBJECT_MATCH` 아니면 거절).
+- `memcpy` 는 `plain`.
+
+### 1076.4 실행과 예측
+- 명세 `1076-p01.json`, 바탕 `m3p1073-stage`(1164 + 새 파일 둘 = 1166, 하나 바꿈), 실행 `m6p1076-sparc-p01`(명령 4). 기록 `09_validation/reconstruction/m6-sparc-asm-1076-20261222.json`(두 번 같음).
+- 예측: `objc_msg` OBJECT_MATCH(재배치까지). `memcpy` 는 `-O3` 의 루프 모양이 맞으면 OBJECT_MATCH, 아니면 본문 꼴을 바꾼 다음 반복을 함(까닭을 적음). §1075 의 다섯과 이 둘을 396 객체에 더하면 정의 없는 이름 86 에서 5(`__IOCopyMemory`, `_objc_msgSend`, `_objc_msgSendSuper`, `__objc_msgForward`, `_objc_msgSendv` 가운데 부르는 것)가 줄고, 원본에만 있는 C 문자열은 0.
+- 회귀: §1075·§1073 탐침을 다시 판정해 도구 해시만 다름. 앞 검증기 `verify1075.py` 의 예측 BAD: 도구 해시(첫 줄), 마지막 결정 행, git 줄, 다시 판정 줄은 저장된 출력을 읽으므로 그대로(9/12 에서 11/12 사이가 아니라 정확히 9/12).
+
+### 1076.5 하지 않는 것
+07·스테이지 반영, 앞 기록 변경, 링크, 푸시.
+
+### 1076.6 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 객체가 행보다 일찍 끝나도, 리터럴 절이 아예 없어도 통과할 수 있음; 포인터 칸의 재배치 종류는 안 봄 | `m6_sparc_set.py` 의 `judge()` 는 `글의 끝 > 행의 끝` 만 거절; `l1_sparc.compare` 는 리터럴 절을 건너뜀 | ✅ 채택: 글이 행을 꼭 채움, 행 안의 원본 이름 = 객체의 정의 이름, 포인터 칸마다 보통 32 비트 재배치 하나라는 조건을 더함(`asm_checks`). 리터럴 절이 없으면 글의 재배치가 맞을 수 없으므로 따로 요구하지 않음 |
+| `load()` 의 종류와 등급을 고칠 것; 규칙 J 의 길은 따로 막을 것 | `load`·`judge` 의 `k is None` 갈래 | ✅ 채택: `asm` 은 규칙 F·J·K 에 들어가기 전에 돌려줌 |
+| `lines()` 는 `x86-objc_msg` 행(`objc-msg.s`)을 받음 | 만든 명령 파일 | ✅ 사실 |
+| 명령 221 개의 피연산자가 모두 같음 | 컴파일한 객체를 직접 링크해 884 B 비교(`verify1076.py`) | ✅ 사실 |
+| `memcpy.c` 는 `-O3` 에서 다른 루프가 될 수 있음 | 컴파일 결과 84 B 모두 같음 | ❌ 일어나지 않음 |
+| 1076.1–1076.4 의 수와 주소에 잘못 없음; 86 → 81 | python 으로 다시 셈(계획의 두 수 모두) | ✅ 사실 |
+
+### 1076.7 결과(2026-12-22) — 둘 다 첫 반복에서 맞음
+- 실행 `m6p1076-sparc-p01`: 명령 4 상태 0, 경고 없음, 지문 앞 = 뒤 = §1018. 기록 `09_validation/reconstruction/m6-sparc-asm-1076-20261222.json`(db79eeb9; 두 번 바이트째 같음).
+
+| 단위 | 상태 | 비고 |
+|---|---|---|
+| `memcpy` | OBJECT_MATCH | 84 B, 재배치 없음, 모든 바이트가 같음 |
+| `objc_msg` | OBJECT_MATCH | 884 B, 참조 20; 심볼과 리터럴의 원본 주소로 직접 링크하면 가림 없이 884 B 모두 같음 |
+
+- 리터럴은 원본에 하나씩: "forward::" 0xf014f7b8, 그 포인터 0xf01419f8, "Does not recognize selector %s" 0xf00fd250.
+- 어셈블리에는 최적화 옵션의 흔적이 없으므로 `objc_msg` 의 `-O` 와 `-fno-omit-frame-pointer` 유무는 바이트로 확인되지 않음. Darwin 의 SPARC 용 어셈블리가 이 원본과 같은 본문임이 확인됨.
+- 객체 396 에 §1075 의 다섯과 이 둘을 더하면: 어느 객체도 갖지 않은 원본 이름 215 → 210, 부르는데 정의 없는 이름 86 → 81, 원본에만 있는 C 문자열 1 → 0.
+- 회귀: §1072·§1073·§1075 탐침과 §1073 반영을 지금 도구로 다시 판정해 `m6_sparc_set.py` 의 해시만 다름. 시험 출력 49 개 OK(새 시험 `test_asm`: 바꾼 객체 여섯과 바꾼 명세 넷을 거절).
+- 검증: `scratch/p1076/verify1076.py`(프로젝트 도구 없이) 14/14. 앞 검증기 `verify1075.py` 9/12(예측한 셋).
+- **반영할 때(다음 제안, 사용자 결정)**: §1075 의 다섯과 함께 한 번에. SPARC 오버레이 넷 `v183.34/sparc/src/{driverkit/memcpy.c, driverkit/libDriver/vers.c, objc-runtime/objc_vers.c, objc-runtime/objc-msg-sparc.s}`, 07 의 글을 스테이지에 더하는 것 넷(`dma.c`, `SCSIGlobals.m`, `objc-globaldata.m`, `objc-msg.s`), §1074 의 `KernDeviceDescription.m`. `m6_sparc_adopt.py` 가 `data`·`asm` 종류를 받도록 고침. PROVENANCE·MODIFICATIONS 에 "nearly the same as Darwin 0.1 …"(D030·D047).
