@@ -19,7 +19,7 @@ import m6_sparc_g2p as G2
 import m6_sparc_g3p as G3
 
 ROOT, R, NDRV, sha, rb, TSV, ROWS = K.ROOT, K.R, A.NDRV, K.sha, K.rb, K.TSV, G3.ROWS
-KINDS = ('objc', 'objccat', 'objc0', 'plain', 'data', 'asm')         # data: plan 1075 (D404), an object without text; asm: plan 1076 (D405), an assembly file with literals
+KINDS = ('objc', 'objccat', 'objc0', 'plain', 'data', 'asm')         # data: plan 1075 (D404), an object without text; asm: plan 1076 (D405), an assembly file with literals (plan 1085: also data and bss)
 ABSLINE = 'ABSROOT sparc'                                             # plan 1072 (D401)
 LIMITS = ('a probe stage only, nothing in 07 is changed or accepted; COMMON size, alignment and owner and the contents and owner of zero-fill sections are not verified; '
           'literal sections are checked through the references to them, not byte for byte; rule F does not tell two addresses with equal contents apart')
@@ -488,7 +488,7 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
             if len(t) != 1 or not (t[0]['addr'] <= x and x + s['size'] <= t[0]['addr'] + t[0]['size']):
                 bad.append('outside the original section: ' + key(s))
     if u['kind'] == 'asm':
-        bad += asm_checks(img, ob, rb(p), g, pl, start, end, last)
+        bad += asm_checks(img, ob, rb(p), g, pl, start, end, last, u)
     ys = [y for y in ob['symbols'] if not y['stab'] and y['ext']]
     for y in ys:
         q = g.get(y['name'], [])
@@ -534,21 +534,37 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
 ASM_LIT = {'__OBJC,__message_refs': 5, '__OBJC,__meth_var_names': 2, '__TEXT,__cstring': 2}      # section type: literal pointers, C strings
 
 
-def asm_checks(img, ob, b, g, pl, start, end, last):
+def asm_checks(img, ob, b, g, pl, start, end, last, u={}):
     """plan 1076 (D405): the reasons against an assembly unit that l1_sparc does not see: __text fills its row exactly and has every external name of it; besides
-    __text only the literal sections of ASM_LIT; every pointer slot has one plain 32-bit relocation; every pointer and nonempty string is referred to."""
+    __text only the literal sections of ASM_LIT; every pointer slot has one plain 32-bit relocation; every pointer and nonempty string is referred to.
+    plan 1085 (D413): u['data'] and u['bss'] = [first, end) of the open range of the original that the section __DATA,__data or __DATA,__bss of the unit fills: it starts
+    at the first address of its alignment, under 8 bytes are left before and after it (zeros in __data; none after __bss), it has every external name of the range, and its relocations are
+    plain 32-bit ones."""
     import l1_sparc as L
     import sparc_reloc as RL
+    own = {k: u[n] for k, n in (('__DATA,__data', 'data'), ('__DATA,__bss', 'bss')) if n in u}
     bad, ss = [], {L.key(s): s for s in ob['sections'] if s['size']}
     t = ss.get('__TEXT,__text')
-    if t is None or set(ss) - {'__TEXT,__text'} - set(ASM_LIT) or any(ss[k]['flags'] & 0xff != n for k, n in ASM_LIT.items() if k in ss):
+    if t is None or set(ss) - {'__TEXT,__text'} - set(ASM_LIT) - set(own) or set(own) - set(ss) or any(ss[k]['flags'] & 0xff != n for k, n in ASM_LIT.items() if k in ss):
         return ['asm: sections']
     x = pl.get('__TEXT,__text')
     if x is None or start != last or (x, x + t['size']) != (start, end):
         bad.append('asm: text does not fill the row')
     names = {n: q[0]['value'] for n, q in g.items() if q[0]['kind'] == 'SECT' and start <= q[0]['value'] < end}
-    if x is None or names != {y['name']: x + y['value'] - t['addr'] for y in ob['symbols'] if not y['stab'] and y['ext'] and y['kind'] == 'SECT'}:
+    if x is None or names != {y['name']: x + y['value'] - t['addr'] for y in ob['symbols'] if not y['stab'] and y['ext'] and y['kind'] == 'SECT' and y['sect'] not in [ss[k]['index'] for k in own]}:
         bad.append('asm: names of the row')
+    for k, (lo, hi) in ((k, [int(z, 16) for z in h]) for k, h in own.items()):
+        s, a = ss[k], pl.get(k)
+        al, zero = 1 << s['align'], s['flags'] & 0xff == 1
+        if a is None or zero != (k == '__DATA,__bss') or a != (lo + al - 1) // al * al or not (0 <= a - lo < 8 and 0 <= hi - a - s['size'] < (1 if zero else 8)):
+            bad.append('asm: not the open range ' + k)
+            continue
+        if not zero and any((img.read(lo, a - lo) or b'') + (img.read(a + s['size'], hi - a - s['size']) or b'')):
+            bad.append('asm: not zero around ' + k)
+        if {n: q[0]['value'] for n, q in g.items() if q[0]['kind'] == 'SECT' and lo <= q[0]['value'] < hi} != {y['name']: a + y['value'] - s['addr'] for y in ob['symbols'] if not y['stab'] and y['ext'] and y['kind'] == 'SECT' and y['sect'] == s['index']}:
+            bad.append('asm: names of ' + k)
+        if any(z['scattered'] or z['pcrel'] or z['type'] != 0 or z['length'] != 2 for z in s['relocs']):
+            bad.append('asm: relocation kind of ' + k)
     used, delta = {k: set() for k in ss}, {s['index']: 0 for s in ob['sections']}
     for i, r, pr in RL.entries(t['relocs']):
         e = L.evaluate(img, ob, b, delta, t, i, r, pr)

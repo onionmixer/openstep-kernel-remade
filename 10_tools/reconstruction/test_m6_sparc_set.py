@@ -216,6 +216,49 @@ class Set(unittest.TestCase):
             finally:
                 shutil.rmtree(T.R + new)
 
+    def test_asm_data(self):                                                     # plan 1085: an assembly unit with data and bss; each case is a changed range or a changed copy of the object
+        import shutil
+        import macho_obj
+        img, o, g, recs, rows = self.ctx
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1085-p01.json')
+        man, L_ = T.stage_check(s), T.lines(s)
+        U = {u['name']: (n, u) for n, u in enumerate(s['units'])}
+        def J(name, run=T.rid(s), without=(), **k):
+            u = {x: y for x, y in dict(U[name][1], **k).items() if x not in without}
+            return T.judge(img, o, g, recs, rows, man, run, u, T.out(s, U[name][1]), 2 * U[name][0], L_[U[name][0]])
+        self.assertEqual([J(n)['status'] for n in ('sparc_locore', 'midasm')], ['text+data supported, bss unverified', 'OBJECT_MATCH'])
+        for name, k, why in (('midasm', dict(without=('data',)), 'asm: sections'), ('sparc_locore', dict(without=('bss',)), 'asm: sections'), ('midasm', dict(bss=['0xf012f1f8', '0xf012f1fc']), 'asm: sections'),
+                             ('midasm', dict(data=['0xf01128a0', '0xf0112910']), 'asm: not the open range __DATA,__data'), ('midasm', dict(data=['0xf01128b1', '0xf0112918']), 'asm: not the open range __DATA,__data'),
+                             ('sparc_locore', dict(bss=['0xf012f1f8', '0xf012f1fd']), 'asm: not the open range __DATA,__bss')):
+            x = J(name, **k)
+            self.assertTrue(x['status'] == 'not supported' and why in x['checks'], (name, k, x['checks']))
+        new = 'm6p1085-sparc-test-asm'
+        self.assertFalse(os.path.exists(T.R + new))
+        for name, sect, cases in (('midasm', '__data', ((16, 1, 'l1'), (3, 1, 'l1'), (28, 1, 'l1'), ('r', 0x80, 'asm: relocation kind'), ('n', None, 'asm: names of __DATA,__data'))),
+                                  ('sparc_locore', '__data', ((0xc2e8 + 3, 4, 'l1'), (0xc368, 1, 'l1'), (0, 1, 'l1'))), ('sparc_locore', '__bss', (('z', 3, 'asm: not the open range __DATA,__bss'),))):
+            good = open(T.R + T.rid(s) + '/out/' + T.out(s, U[name][1]), 'rb').read()
+            z = [q for q in macho_obj.parse(good)['sections'] if q['sectname'] == sect][0]
+            h = good.index(sect.encode().ljust(16, b'\0'))                         # the section header: size at 36, relocation offset at 48
+            for at, x, why in cases:
+                b = bytearray(good)
+                if at == 'r':
+                    b[int.from_bytes(good[h + 48:h + 52], 'big') + 7] ^= x                  # the pcrel bit
+                elif at == 'n':
+                    i = good.index(b'\0_fpu_version\0')
+                    b[i + 1:i + 13] = b'_fpu_simulat'[:12]
+                elif at == 'z':
+                    b[h + 36:h + 40] = x.to_bytes(4, 'big')
+                else:
+                    b[z['offset'] + at] ^= x
+                os.makedirs(T.R + new + '/out')
+                try:
+                    os.symlink(os.path.join(T.ROOT, T.R, T.rid(s), 'out/_log'), T.R + new + '/out/_log')
+                    open(T.R + new + '/out/' + T.out(s, U[name][1]), 'wb').write(b)
+                    r = J(name, new)
+                    self.assertTrue(r['status'] == 'not supported' and any(c.startswith(why) for c in r['checks'] + r['reasons']), (name, at, why, r['checks'], r['reasons']))
+                finally:
+                    shutil.rmtree(T.R + new)
+
     def test_source(self):
         s = T.load('10_tools/reconstruction/m6_sparc_specs/1065-p02.json')
         L = T.lines(s)
