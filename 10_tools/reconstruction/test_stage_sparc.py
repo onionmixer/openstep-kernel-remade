@@ -5890,6 +5890,34 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1093(self):                                # plan 1093 (D414): two new overlay files, nothing else changed
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1093][-2:], [1090, 1093])
+            some = ['src/bsd/dev/sparc/esp.c', 'src/bsd/dev/sparc/scsi_subr.c']
+            for x in some:
+                self.assertEqual([S.overlay_kind(x, False, p) for p in (1090, 1093)], ['skip', 'sparc_c'])
+            st = '08_build/runs/tools/m3p1093-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1093(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (8, True))
+            old = [x for x in sorted(good) if x not in some][0]
+            for change in [{x: (x, good[x][1], '0' * 64)} for x in some] + [{x: (x, '07_kernel/other', good[x][2])} for x in some] + [
+                    {old: (old, good[old][1], '0' * 64)}, {old: (old, '07_kernel/other', good[old][2])}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}]:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1093(st, dict(good, **change))
+            for x in [old] + some:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1093(st, {a: v for a, v in good.items() if a != x})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1090(self):                                # plan 1090 (D413): two files changed, now the overlay files
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
