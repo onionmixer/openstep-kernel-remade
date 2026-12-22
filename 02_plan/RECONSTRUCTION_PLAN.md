@@ -2451,3 +2451,31 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 도구 `m6_sparc_set.py`: `@ABS/`, `swap`(선택지 바꿈), `class`(파일 이름과 다른 클래스의 표지; `KernBusMemory` 의 첫 판정은 이 가정이 틀려 거부된 것). 시험 14. §1058–§1062 의 다섯 명세를 다시 판정해 상태가 같음.
 - 한계: 탐침 글은 모듈 이름을 끝줄로 맞춤. 반영은 SPARC 접두의 링크(사용자 작업)가 생긴 뒤이며 원장은 그대로 47/73.
 - 검증: `scratch/p1063/verify1063.py` 47/47. 앞 검증기 `verify1062.py` 20/23: 두 기록의 도구 해시(바뀐 `m6_sparc_set.py` 하나)와 커밋 뒤의 git 상태.
+
+## 1064. SPARC-M6-14 — D396: `driverServerServer`(SPARC MIG 판)와 `sparc/` 상대 경로 모듈 둘의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 7회; 07 불변, 실기는 컴파일만)
+
+### 1064.1 사실
+- 행 244 `driverServerServer`: §1063 의 경계로 [0xf0091118, 0xf0091f3c). 원본의 루틴 표 0xf0112304 는 39칸, 채워진 것은 2718–2727·2730–2738 로 `driverServer.defs` 의 `sparc` 갈래와 같음. SPARC MIG 산출물은 §812 의 실행 `m3p812-mig4` 에 이미 있음(`-arch sparc`, 선택지는 x86 산출물과 같음) → 실기에서 다시 만들지 않음. 이 글은 `IOSPARCMemoryRange` 형이 필요함.
+- 행 459 `sparc/IOSPARCDirectDevice.m`(56 B): 범주 둘. `SPARCPrivate` = `initSPARC`(`IOMalloc(4)`, 첫 낱말에 3)·`freeSPARC`(`IOFree(…, 4)`), 둘 다 self 를 돌려줌; `IOSPARCDirectDevice` 는 메서드 없음. 3 은 07 `IODirectDevicePrivate.h` 의 열거 `SPARC`.
+- 행 460 `sparc/IOSPARCDeviceDescription.m`(32 B): 클래스 `IOSPARCDeviceDescription : IODeviceDescription`, `getDeviceInfo`(+0x24 를 읽음)·`setDeviceInfo:`(+0x24 에 씀, self). 선언은 SDK `driverkit/sparc/IOSPARCDeviceDescription.h` 와 같음(+0x20 `_sparc_private`, +0x24 `_device_info`).
+- 참조: 같은 모양의 Darwin 0.1 `libDriver/ppc/IOPPCDirectDevice.m`. SPARC 판은 참조 나무에 없음.
+
+### 1064.2 방법
+- 글: MIG 산출물은 그대로. 두 `.m` 은 원본 바이트와 SDK 선언에서 새로 적음(D024/D030; 첫째는 Darwin 의 PPC 판과 거의 같다고 머리에 적음). `scratch/p1064/texts/p01/` 에만 둠. `driverTypesPrivate.h` 에 `IOSPARCMemoryRange` 를 더함.
+- 명령 줄: `driverServerServer` 는 x86 줄의 `-O3` 을 `-O2` 로(§1063). 두 모듈은 x86 행이 없으므로 같은 폴더 계열의 `IODirectDevice` 줄(`-O3`)에서 이름만 바꿈(도구에 `like` 칸).
+- 예측: 셋 다 첫 반복에 지지됨. 검증 `verify1064.py` + `verify1063.py`.
+
+### 1064.3 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| MIG 산출물의 `_X_IOGetDeviceConfig`·`_X_IOMapSparcDeviceMemory`·`driverServer_server` 는 원본과 구조 차이 없음 | p01 의 객체가 원본 바이트와 같음 | ✅ |
+| 형 셋(`IOSPARCMemoryRange`·`IOSPARCInterruptList`·`IOSPARCMemoryMap`)이 07 의 머리글에 없고, 계획은 하나만 더하므로 부족함 | 07 의 머리글에는 셋 다 없음(맞음). 배열형 둘은 §1063 의 탐침 글과 바탕 스테이지 `m6p1063-p05-stage` 에 이미 있음(`scratch/p1063/texts/p03/…/driverTypesPrivate.h`) → 더할 것은 하나 | ⚖️ |
+
+### 1064.4 결과(2026-12-22; 07 불변)
+- 예측대로 첫 반복 p01 에서 셋 다 OBJECT_MATCH: `driverServerServer`(글 3,620 B·자료 344 B, 0xf0091118), `IOSPARCDirectDevice`(56 B), `IOSPARCDeviceDescription`(32 B). 기록 `09_validation/reconstruction/m6-sparc-g9-1064-20261222.json`(d152a485).
+- 행 231–247 은 §1063 과 합해 0xf008c328 부터 0xf00936ac 까지 빈 곳 없이 이어짐.
+- 경고: `driverServerServer` 의 `convert_port_to_dev` 넷(x86 산출물과 같은 종류), `IOSPARCDeviceDescription` 의 "method definition … not found" 아홉과 "incomplete implementation"(SDK 머리글이 선언한 메서드를 원본도 구현하지 않음: 원본 메서드 목록은 둘뿐). 명세에 줄 그대로 적음.
+- 수준: `driverServerServer` 는 `-O2`, 두 모듈은 libDriver 와 같은 `-O3`. 두 모듈은 부를 곳이 없는 작은 함수라 수준을 가르는 증거는 아님.
+- 도구: `like`(x86 행이 없는 단위가 다른 단위의 줄을 빌림). 시험 15. §1058–§1063 의 여섯 명세를 다시 판정해 상태가 같음.
+- `driverServerServer` 와 §1063 의 `objc_support` 는 모듈 기록이 없어 링크 없이도 반영할 수 있음. 반영은 `SPARCFrameBufferDisplay` 와 함께 다음 반영 회에서.
+- 검증: `scratch/p1064/verify1064.py` 20/20(처음 18/20: 독립 검증기가 `표 - 2700×4` 꼴 참조의 자리를 32비트로 접지 않은 것과, 외부 참조가 없는 파일을 거부한 것; 검증기 쪽을 고침). 앞 검증기 `verify1063.py` 45/47: 바뀐 도구의 해시와 커밋 뒤의 git 상태.
