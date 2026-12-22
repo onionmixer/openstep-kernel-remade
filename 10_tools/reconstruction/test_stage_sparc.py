@@ -5890,6 +5890,32 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1069(self):                                # plan 1069 (D398): the five files of stage_sparc_add/1069.json (added)
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1069][-2:], [1062, 1069])
+            ks = set(S.ADD_1069)
+            self.assertEqual((len(ks), {v[1] for v in S.ADD_1069.values()}), (5, {1069}))
+            self.assertFalse(ks & (set(S.ADD_07) | set(S.ADD_1057) | set(S.ADD_1062) | set(S.MAIN_07) | set(S.SPARC_C)))
+            st = '08_build/runs/tools/m3p1069-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1069(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (20, True))
+            k, old = sorted(ks)[0], [x for x in sorted(good) if x not in ks][0]
+            for change in ({k: (k, good[k][1], '0' * 64)}, {k: (k, '07_kernel/other', good[k][2])}, {old: (old, good[old][1], '0' * 64)}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}):
+                with self.assertRaises(AssertionError):
+                    S.precheck_1069(st, dict(good, **change))
+            with self.assertRaises(AssertionError):
+                S.precheck_1069(st, {x: v for x, v in good.items() if x != k})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1062(self):                                # plan 1062 (D396): the files of stage_sparc_add/1062.json (added)
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))

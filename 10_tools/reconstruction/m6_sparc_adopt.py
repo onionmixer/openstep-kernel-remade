@@ -202,7 +202,7 @@ def cmd_compare(c, path, outp):
     S['names_ok'] = not tw and not n_['overlap'] and not n_['common_sizes_differ'] and n_['common_added'] == e['names']['common_added'] and all([n_[k]['before'], n_[k]['after'], len(n_[k]['gone']), len(n_[k]['new'])] == e['names'][k] for k in ('all', 'strict'))
     was, now = FA.bss_objects(R + b['run'], bn), FA.bss_objects(R + rid, names)
     S['bss_set'] = dict(before=len(was), now=len(now), known_places=len(known), new=sorted(set(now) - set(was)))
-    S['bss_set_ok'] = [len(was), len(now)] == e['bss_objects'] and set(was) < set(now) and len(known) == len(was) and len(now) - len(was) == len(found)
+    S['bss_set_ok'] = [len(was), len(now)] == e['bss_objects'] and set(was) <= set(now) and {KSA.norm(n) for _, _, n in known} == set(was) and len(known) == len(was) and len(now) - len(was) == len(found)
     S['accepted'] = all(S[k] for k in S if k.endswith('_ok'))
     cnt = lambda q: dict(sorted(collections.Counter(v['grade'] for v in S['units'].values() if q(v)).items()))
     if S['accepted']:

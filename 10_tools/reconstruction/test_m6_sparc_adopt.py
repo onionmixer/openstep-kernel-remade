@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests of m6_sparc_adopt.py and pre1062_tree.py (plan 1062)."""
+"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062) and pre1069_tree.py (plan 1069)."""
 import os, sys, copy, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +44,29 @@ class Adopt(unittest.TestCase):
         z = T.bss_judge(self.c, O, [('a', p, x)], T.known_bss(self.c))['a']
         self.assertEqual((z['candidate'], z['conclusion'], z['against']), (['0xf01330e0', '0xf01330e4'], 'reference-inferred', 40))
         self.assertEqual(T.bss_judge(self.c, O, [('a', p, x)], [(0xf01330e2, 0xf01330e8, 'other')])['a']['conclusion'], 'fail')
+
+    def test_lines_1069(self):
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1069-adopt.json')
+        us = T.units(c)
+        r, e = T.lines_now(c, us)
+        self.assertEqual((len(us), len(r), len(e)), (3, 738, 370))
+        self.assertEqual([x.replace('V1069__', 'V1062__') for x in r[:732]], T.base_lines(c)[0])
+        self.assertTrue(all(' -arch sparc ' in x and ' -O3 ' in x for x in r[732:]))
+        known = T.known_bss(c)                                                          # the places of plan 1062 included, by name those of the base run
+        base = [l.split()[1] for l in T.base_lines(c)[1]]
+        self.assertEqual((len(known), {T.KSA.norm(n) for _, _, n in known}), (47, set(T.FA.bss_objects(T.R + c['base']['run'], base))))
+        self.assertEqual(T.bss_judge(c, None, [], known), {})
+
+    def test_pre1069(self):
+        import json, pre1069_tree as P9
+        with open(P9.TABLE, encoding='utf-8') as f:
+            J = json.load(f)
+        self.assertEqual((J['plan'], len(J['files']), len(J['provenance_rows']), len(J['modifications_rows'])), (1069, 3, 3, 3))
+        for p, k in ((P9.PROV, 'provenance_rows'), (P9.MODS, 'modifications_rows')):
+            if J['files'][0] not in open(p, encoding='utf-8').read() and not os.path.exists(J['files'][0]):
+                self.skipTest('a restored tree')
+            with open(p, encoding='utf-8', newline='') as f:
+                self.assertEqual(P9.shab(P9.undo(f.read(), [(r + '\n', '') for r in J[k]]).encode('utf-8')), J['documents'][p])
 
     def test_undo(self):
         self.assertEqual(PT.undo('a new b', [('new', 'old')]), 'a old b')
