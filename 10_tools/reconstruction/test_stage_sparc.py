@@ -5890,6 +5890,37 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1071(self):                                # plan 1071 (D400): one file added, two changed
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1071][-2:], [1069, 1071])
+            self.assertEqual((len(S.ADD_1071), {v[1] for v in S.ADD_1071.values()}), (2, {1071}))
+            self.assertEqual([S.overlay_kind(S.DSS_1071[0], False, p) for p in (1069, 1071)], ['skip', 'sparc_c'])
+            hd = [k for k in S.ADD_1071 if k in S.ADD_1062]
+            self.assertEqual(len(hd), 1)
+            st = '08_build/runs/tools/m3p1071-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1071(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (12, True))
+            with open(S.STAGE_1069 + '.manifest.json') as f:
+                before = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            want = sorted(set(S.ADD_1071) | {S.DSS_1071[0]})
+            old = [x for x in sorted(good) if x not in want][0]
+            for change in [{k: (k, good[k][1], '0' * 64)} for k in want] + [{k: (k, '07_kernel/other', good[k][2])} for k in want] + [
+                    {k: before[k]} for k in want if k in before] + [{old: (old, good[old][1], '0' * 64)}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}]:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1071(st, dict(good, **change))
+            with self.assertRaises(AssertionError):
+                S.precheck_1071(st, {x: v for x, v in good.items() if x != old})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1069(self):                                # plan 1069 (D398): the five files of stage_sparc_add/1069.json (added)
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))

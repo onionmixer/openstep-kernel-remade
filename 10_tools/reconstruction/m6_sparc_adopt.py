@@ -33,7 +33,7 @@ GRADE = {'OBJECT_MATCH': ('OBJECT_MATCH', 'CODE+BSS_INFERRED'), 'L1_RESOLVED_MAT
 
 def load(path):
     c = json.load(open(os.path.join(ROOT, path)))
-    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'}
+    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'} | (set(c) & {'stage_changed', 'debug_only'})   # plan 1071: two optional keys
     assert os.path.basename(path) == '%d-adopt.json' % c['plan']
     return c
 
@@ -63,8 +63,8 @@ def lines_now(c, us=None):
     assert all(l.count(p) == l.count('stage/' + p) <= 1 and q not in l for l in br)
     runs, exps = [l.replace('stage/' + p, 'stage/' + q) for l in br], ['EXPECT ' + q + l.split()[1][len(p):] for l in be]
     for s, u, n, l, o, _ in us or units(c):
-        assert l[2].endswith(' -o @R/stage/' + T.out(s, u))
-        runs += [l[1], l[2].replace('@R/stage/' + T.out(s, u), '@R/stage/' + o)]
+        assert l[2].endswith((' -o @R/stage/' + T.out(s, u), ' -o stage/' + T.out(s, u))) and l[2].count('stage/' + T.out(s, u)) == 1   # plan 1071: a unit
+        runs += [l[1], l[2].replace('stage/' + T.out(s, u), 'stage/' + o)]                                            # compiled in the run directory has no @R/
         exps.append('EXPECT ' + o)
     assert len({e.lower() for e in exps}) == len(exps)
     return runs, exps
@@ -91,6 +91,27 @@ def same_as(rid, new, k, old_rid, old, pk):
     v['logs_equal'] = logs(rid, k) == logs(old_rid, pk)
     v['ok'] = v['equal'] and v['logs_equal']
     return v
+
+
+def no_debug(o):
+    """a canon object without its debug records (plan 1071): header, sections, the symbols that are no stabs (full records, in order) and the
+    relocations, an external one by the place of its symbol in that list; None when a relocation names a stab."""
+    ns = [y for y in o['symbols'] if not y['stab']]
+    at = {y['index']: i for i, y in enumerate(ns)}
+    secs = []
+    for s in o['sections']:
+        rel = [dict(r, symbolnum=at.get(r['symbolnum'])) if r.get('extern') else dict(r) for r in s['relocs']]
+        if any(r.get('extern') and r['symbolnum'] is None for r in rel):
+            return None
+        secs.append(dict(s, relocs=rel))
+    return dict(head=o['head'], sections=secs, symbols=[{k: v for k, v in y.items() if k != 'index'} for y in ns])
+
+
+def debug_only(rid, new, old_rid, old):
+    """the two objects differ, and in their debug records only (plan 1071)."""
+    a, b = A.canon(R + rid + '/out/' + new, rid)[0], A.canon(R + old_rid + '/out/' + old, old_rid)[0]
+    stabs = lambda o: [{k: v for k, v in y.items() if k != 'index'} for y in o['symbols'] if y['stab']]
+    return stabs(a) != stabs(b) and no_debug(a) is not None and no_debug(a) == no_debug(b)
 
 
 def known_bss(c):
@@ -146,9 +167,12 @@ def cmd_compare(c, path, outp):
     f = {e[0]: e for e in m['files']}
     w = P.walk(c['stage'])
     S['stage'] = dict(files=len(f), replaced=len(m['replaced']), added=len(m['added']), precheck=len(m['precheck']), manifest_sha256=sha(c['stage'] + '.manifest.json'))
+    chg = sorted(k for k in m0 if f.get(k) != m0[k])
+    if c.get('stage_changed'):
+        S['stage']['changed'] = chg
     S['stage_ok'] = (m['plan'] == c['plan'] and m['test_stage'] == b['stage'] and m['test_stage_manifest_sha256'] == sha(b['stage'] + '.manifest.json')
                      and [len(f), len(m['replaced']), len(m['added']), len(m['precheck'])] == c['stage_counts'] and all(x['ok'] for x in m['precheck'])
-                     and all(f.get(k) == m0[k] for k in m0) and w == {k: e[2] for k, e in f.items()} == P.walk(c['same_stage']) and all(e[1].startswith(('07_kernel/', '08_build/')) or k in m0 for k, e in f.items()))
+                     and chg == c.get('stage_changed', []) and w == {k: e[2] for k, e in f.items()} == P.walk(c['same_stage']) and all(e[1].startswith(('07_kernel/', '08_build/')) or k in m0 for k, e in f.items()))
     gp = os.path.dirname(c['fingerprints'][0]).replace('m6p', 'm3p') + '/gates/gates.json'
     g, g0 = json.load(open(gp)), json.load(open(b['gates']))
     S['gates_ok'] = g['plan'] == c['plan'] and set(g['gates']) == set(g0['gates']) | {c['new_gate']} and all(v['ok'] for v in g['gates'].values())
@@ -162,9 +186,20 @@ def cmd_compare(c, path, outp):
     ren = lambda x: c['prefix'] + x[len(b['prefix']):]
     byte = [x for x in bn if rb(bd + x) == rb(rd + ren(x))]
     can = [x for x in bn if x not in byte and A.canon(rd + ren(x), rid) == A.canon(bd + x, b['run'])]
+    dbg = [x for x in bn if x in c.get('debug_only', {}) and x not in byte and x not in can and debug_only(rid, ren(x), b['run'], x)]
     norm = lambda r, k: [x.replace((NDRV + R + r + '/').encode(), b'@R/') for x in VA.log(R + r + '/out/_log', k)]
-    S['cohort'] = dict(objects=len(bn), same_bytes=len(byte), same_but_the_run_directory=can, differ=[x for x in bn if x not in byte and x not in can], logs_differ=[k for k in range(nb) if norm(b['run'], k) != norm(rid, k)])
-    S['cohort_ok'] = S['run_ok'] and len(byte) + len(can) == len(bn) and not S['cohort']['differ'] and not S['cohort']['logs_differ'] and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
+    S['cohort'] = dict(objects=len(bn), same_bytes=len(byte), same_but_the_run_directory=can, differ=[x for x in bn if x not in byte and x not in can and x not in dbg], logs_differ=[k for k in range(nb) if norm(b['run'], k) != norm(rid, k)])
+    if c.get('debug_only'):                                                  # plan 1071: each is also the object of its probe, judged against the original there
+        S['cohort']['debug_records_only'] = collections.OrderedDict()
+        for x in dbg:
+            un = c['debug_only'][x]
+            s, i, r = [(s, i, recs_[q['record']]) for q in c['probes'] for s in [T.load(q['spec'])] for i, u in enumerate(s['units']) if u['name'] == un and un in q['skip']][0]
+            k = [i_ for i_, l in enumerate(runs) if l.endswith(' -o @R/stage/' + ren(x))][0] - 1
+            y = same_as(rid, ren(x), k, T.rid(s), T.out(s, s['units'][i]), 2 * i)
+            y['probe_status'], y['probe_run'] = r['status'][un], T.rid(s)
+            y['ok'] = y['ok'] and r['run'] == T.rid(s) and r['units'][un]['object_sha256'] == y['object'][2] and r['status'][un].split(',')[0] in GRADE
+            S['cohort']['debug_records_only'][x] = y
+    S['cohort_ok'] = S['run_ok'] and dbg == sorted(c.get('debug_only', {}), key=bn.index) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) == len(bn) and not S['cohort']['differ'] and not S['cohort']['logs_differ'] and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
     img, o, gs, recs, rows = T.context()
     man, S['units'], found = {k: e[2] for k, e in f.items()}, collections.OrderedDict(), []
     J = lambda x: json.loads(json.dumps({k: v for k, v in x.items() if k != 'object_sha256'}))
