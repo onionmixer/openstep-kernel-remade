@@ -2152,3 +2152,43 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 규칙 F 의 한계: 같은 내용의 두 주소를 구별하지 못함; 소비자를 지난 뒤의 `call` 에서 갈래를 끝냄(그 뒤 레지스터의 쓰임은 보지 않음).
 - 검증: `scratch/p1056/verify1056.py`(프로젝트 도구 없이; 리터럴은 두 객체의 모든 HI22·LO10 을 (절, V)로 묶어 원본 칸이 한 주소로 모이고 내용이 같은지로 봄 — 1056.7 의 "흐름으로" 보다 넓은 검사; 흐름은 `flow1056.py`).
 - 다음 제안(사용자 결정) §1057: 둘을 SPARC 빌드에 반영(`public_sdk/kernserv/queue.h` 를 빌드 스테이지에 두고 `SCSIDiskThread` 줄에만 `-I` 를 더함; 07 글은 그대로), 장부에는 `L1_RESOLVED_MATCH` 로 따로 셈.
+
+## 1057. SPARC-M6-7 — D395: §1056 의 `IOTokenRing.m`·`SCSIDiskThread.m` 을 `-O3` 로 SPARC 빌드에 반영(코딩 전 계획, 2026-12-22; 07 불변, 실기는 컴파일만)
+
+### 1057.1 사실(python; `scratch/p1057/facts1057.py` → `_facts.out`)
+- `m3p1055-cc`(명령 파일 9b687f11, 640 줄·객체 321)에 §1056 p01 의 두 객체를 더하면: 두 번 정의 없음; 둘이 정의하는 밖 이름 다섯(`.objc_class_name_IOTokenRing`·`.objc_class_name_DriverCmdtr`, 범주 표지 둘, `_sdIoThread`)은 앞과 겹치지 않음; 정의 없는 이름 215 → 221·370 → 376(풀린 것 없음, 새 여섯 `.objc_class_name_SCSIDisk`·`_IOSCSIOpcodeStrings`·`_IOSCSISenseStrings`·`_IOScStatusStrings`·`_volCheckEjecting`·`_volCheckRequest`); COMMON 16 이름은 크기가 모두 같고 새 이름 없음; `__bss` 객체 40 그대로.
+- 열여섯 파일(§1056 의 `ADDED`)은 `m3p1055-stage` 에 없는 경로이고 모두 07 에 있음. 07 은 §1055 뒤로 바뀌지 않았고 이 절에서도 바꾸지 않음.
+- `test_precheck_1055` 와 `m6_sparc_g2adopt.py` 의 `texts_ok` 는 `ADD_07` 이 열 개뿐임을 고정함.
+
+### 1057.2 도구
+1. `stage_sparc.py --plan 1057`: `ADD_07` 은 그대로 두고 새 표 `ADD_1057`(열여섯: `.m` 둘, 머리 13, `public_sdk/kernserv/queue.h` ← `07_kernel/nextdev/kernserv/queue.h`)를 더함. 스테이지의 `src/kernserv/queue.h`(커널용 글)는 그대로. `PS1057` 해시, `STAGE_1055` 고정(afb19bfa), `precheck_1057`(스테이지 = `m3p1055-stage` + 열여섯; 파일마다 넷 → 64 항목), 관문 `sparc1055`(07 이 같으므로 이 트리에서 `--plan 1055` 스테이지 = `m3p1055-stage`; `pre1055` 나무로 가기 전). 관문 102. 파일 984, replaced 76, added 102. 시험 `test_precheck_1057`.
+2. 반영 도구 `m6_sparc_g3adopt.py`(+시험): 실행 `m3p1057-cc` = `m3p1055-cc` 의 640 줄(접두 `V1055__` → `V1057__`) + `m6p1056-sparc-p01.cmd` 의 앞 네 줄(출력 `V1057__L2_224__IOTokenRing.o`·`V1057__L2_240__SCSIDiskThread.o`; 뒤 둘에 `-I@R/src/public_sdk`). 명령 644·EXPECT 323.
+   받아들임 조건: 고정 입력·지문·무결성·명령 목록; 스테이지 = §1056 p01 스테이지와 파일째 같음; 관문 102 모두 참; 앞 313 객체와 로그가 `m3p1055-cc` 와 바이트째 같고, ObjC 등 여덟은 실행 폴더 이름만 바꾸면 같음(`canon`, `-M` 포함); 둘은 §1056 `IOTokenRing`·`SCSIDiskThread_pub` 객체와 같고(`canon`, 기록의 해시) 이 실행에서 다시 판정해 `L1_RESOLVED_MATCH`(규칙 F 의 1·9 곳 모두 참, 첫 판정 보존), `-M` 의 `queue.h` 는 `SCSIDiskThread` 만 공개 글이고 나머지 줄 어디에도 `public_sdk` 가 없음; 이름 셈 위와 같음; `__bss` 객체 40 그대로.
+   장부: M4·M5 그대로. **M6 ObjC 모듈 73 가운데 7 → 9(OBJECT_MATCH 6 + CBI 1 + L1_RESOLVED_MATCH 2, 따로 셈), 남음 64**. M6 바이트 5,360 + 7,804 = 13,164(python 단언).
+3. 실행(§1056 스크립트 꼴), 기록 `09_validation/reconstruction/m6-sparc-g3-adopt-1057-20261222.json`(두 번 바이트째 같음).
+
+### 1057.3 회귀와 검증
+관문 102; §1055 반영 비교를 이 트리에서 다시 돌려 기록(aa74a7b9)과 `stage_sparc.py` 해시 밖이 같음; `scratch/p1055/tests.sh` 의 37 + 새 시험 셋(`test_precheck_1057`, `test_m6_sparc_g3adopt`, `test_m6_sparc_g3p`), 되돌린 나무는 새로 만듦. 독립 검증 `verify1057.py` + 앞 검증기 `verify1056.py`(예측 BAD 둘: D394 마지막·git → 14/16).
+
+### 1057.4 하지 않는 것
+07 변경, 다른 묶음, 링크·부팅, 푸시, 앞 기록·앞 도구의 변경(`stage_sparc.py`·`test_stage_sparc.py` 에 더하기는 함).
+
+### 1057.5 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 `ADD_1057` 을 따로 두고 복사 고리·고르기 두 줄·관문·PLAN 목록만 고치면 앞 시험·도구가 그대로 돎; `public_sdk/` 경로를 막는 곳 없음 | `cmd_stage` 의 `ADD_07` 고리와 `test_precheck_1055`(`{v[1]} == {1055}`)·`m6_sparc_g2adopt.py` `texts_ok` 를 이 세션에서 읽음; `src/` 단언은 `MAIN_07` 고리에만 있음 | ✅ |
+| 2 1055 스테이지는 `pre1055_tree.make` 와 `chdir` 앞에서, 작업 폴더는 절대 경로; 관문 101 + 1 = 102 | `cmd_gates` 의 1055·1052 블록을 읽음; 실제 수는 실행 뒤 도구가 단언 | ✅ |
+| 3 로그 번호는 `%02d` 라 640–643 도 읽힘; `man` 은 스테이지 경로로 된 사전; `queue.h` 는 `deps` 로 | `m6_sparc_g2p.py` `judge` 의 로그 줄·`deps` 를 읽음 | ✅ |
+| 4 수는 모두 맞음; 13,164 에는 모듈이 아닌 `devswAndVfssw.m` 1,548 이 들어 있음; 기호 이름은 `.objc_class_name_DriverCmdtr` | `_facts.out`; §1055.7 의 5,360 도 같은 셈법 | ✅ — 1057.1 의 이름을 고침 |
+| 5 §1055 비교는 `stage_sparc.py` 해시만 달라질 것 | 실행으로 확인할 것(회귀 항목) | ⏭️ 결과 절에 적음 |
+
+### 1057.6 결과(2026-12-22; 07 불변)
+- 스테이지 `m3p1057-stage`: 984 파일·replaced 76·added 102·사전 검사 64/64, 매니페스트 3c27e288. 관문 `08_build/artifacts/m3p1057/gates` 102 모두 참(gates.json 8b38f21b).
+- 실행 `m3p1057-cc`(명령 파일 1a037af8): 644 명령 상태 0, 객체 323, 지문 앞 = 뒤 = §1018.
+- 기록 `09_validation/reconstruction/m6-sparc-g3-adopt-1057-20261222.json`(bbd1920a; 두 번 바이트째 같음) **받아들임**: 앞 313 객체·로그 그대로, 여덟은 실행 폴더 이름만 다름; `IOTokenRing`·`SCSIDiskThread` 는 §1056 객체와 같고 이 실행에서 다시 판정해도 `L1_RESOLVED_MATCH`(규칙 F 1·9 곳); 정의 없는 이름 215 → 221·370 → 376; `__bss` 객체 40 그대로.
+- 장부: **M6 ObjC 모듈 73 가운데 9(OBJECT_MATCH 6 + CBI 1 + L1_RESOLVED_MATCH 2), 남음 64**; M6 바이트 13,164(모듈 기록 없는 `devswAndVfssw.m` 포함). M4 871·M5 그대로.
+- 회귀: §1055 비교를 다시 돌려 `stage_sparc.py` 해시만 다름; 시험 출력 40 개 모두 OK(`scratch/p1057/tests.sh`).
+- 검증: `scratch/p1057/verify1057.py`(도구 없이) 22/22, 앞 검증기 `verify1056.py` 14/16(커밋 전, 예측대로).
+- 제 잘못: 첫 실행에서 `ST=` 를 빠뜨려 시작 전에 멈춤(§1054 와 같은 실수; 실행 번호는 쓰이지 않음).
+- 열린 것: COMMON 할당, 링크 때의 이름·절 차례, x86 전체 재빌드(§1020·§1055 의 항목).
+- 다음 제안(사용자 결정) §1058: `EventIO`+`IOEventSource`+`KeyMap` 5,996 B 의 `-O3` 탐침(`ev_private.h` 를 거침), 그 뒤 `IODisplay`+`EventDriver` 11,560 B.
