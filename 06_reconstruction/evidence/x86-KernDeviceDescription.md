@@ -7,3 +7,7 @@ Original SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f148
 - Final OBJECT_MATCH (`09_validation/reconstruction/s5p301-it2-l1-KernDeviceDescription-F-20261002.json`). Grade **A**.
 
 Module "/BinarySourceCache_Mario1A/mk/mk-183.34.4/driverkit/KernDeviceDescription.m": __text [0x180a60, 0x181a60) 4096 B, 30 entries (26 methods + static C functions); __data 181 B (0x1e0fe8) L1d; next KernStringList 0x181a60 with no fill. Edit: -[KernDeviceDescription(Parsing) _isShared:] asks [self stringForKey:] (message ref 0x1f932c -> "stringForKey:"), frees nothing and returns YES/NO from one test (the original 0x181730, 84 B). Scratch triage s5p297-* NOT_MATCH with the Darwin body; diagnostic s5p300-g1 (ABSROOT, no #line) OBJECT_MATCH. Codex review of plan 306 (gpt-6-luna; the default model failed twice for capacity) verified. s5p301-it2 from 07 with kr_run ABSROOT: OBJECT_MATCH, relcheck 0.
+
+## Plan 1074 (D403), 2026-12-22
+
+Comments only: the BSD notice before `parsenum` and one sentence in the head (07 file SHA-256 `52fc0bb4876858f5ddba345c83634df938f28b22a26af7354027bac130d6b756`; the sections above and the `.diff` describe the earlier text). The i386 and SPARC objects of the new text are the accepted ones except for line numbers in debug records (`09_validation/reconstruction/notice-1074-20261222.json`).
