@@ -171,6 +171,22 @@ class Adopt(unittest.TestCase):
             self.assertEqual(T.bss_judge(dict(c, bss_unreferenced={'SCSIGenericKern': g}), O, F, known)['SCSIGenericKern']['conclusion'], 'fail')
         self.assertEqual(T.bss_judge(dict(c, bss_pointer={}, bss_unreferenced={'kmGraphics': ['0xf0132078', '0xf0132f3d', 'kmDevice', 'x']}), O, F, known)['kmGraphics']['conclusion'], 'fail')
 
+    def test_pre1074(self):
+        import json, pre1074_tree as P4
+        with open(P4.TABLE, encoding='utf-8') as f:
+            J = json.load(f)
+        self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1074, [0, 0, 1, 1, 1]))
+        h = J['changed'][0]
+        with open(h['file'], encoding='utf-8', newline='') as f:
+            t = f.read()
+        if P4.shab(t.encode('utf-8')) == h['before']:
+            self.skipTest('a restored tree')
+        self.assertEqual((P4.shab(t.encode('utf-8')), P4.shab(P4.undo_lines(t, h['lines']).encode('utf-8'))), (h['after'], h['before']))
+        U = {P4.PROV: [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P4.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
+        for p, ch in U.items():
+            with open(p, encoding='utf-8', newline='') as f:
+                self.assertEqual(P4.shab(P4.undo(f.read(), ch).encode('utf-8')), J['documents'][p])
+
     def test_pre1073(self):
         import json, pre1073_tree as P3
         with open(P3.TABLE, encoding='utf-8') as f:
@@ -178,6 +194,9 @@ class Adopt(unittest.TestCase):
         self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1073, [26, 26, 3, 29, 3]))
         if not os.path.exists(J['files'][0]):
             self.skipTest('a restored tree')
+        with open('10_tools/reconstruction/pre1074.json', encoding='utf-8') as f:
+            if J['documents'] and json.load(f)['modifications_rows'][0] in open(P3.MODS, encoding='utf-8').read():
+                self.skipTest('the tree after plan 1074: run it in the tree of pre1074_tree.py')
         U = {P3.PROV: [(r + '\n', '') for r in J['provenance_rows']] + [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P3.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
         for p, ch in U.items():
             with open(p, encoding='utf-8', newline='') as f:
