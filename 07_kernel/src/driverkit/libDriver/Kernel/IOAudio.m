@@ -16,6 +16,8 @@
 #import "kernserv/ppc/spl.h"
 #elif defined (i386)
 #import "kernserv/i386/spl.h"
+#elif defined (sparc)	/* plan 1060 */
+#import "kernserv/sparc/spl.h"
 #else
 #error architecture not supported
 #endif
@@ -1138,9 +1140,11 @@ static int audio_first =0;
 	  case NX_SoundDeviceInputGainLeft:
 	    [self _setInputGainLeft:(unsigned int)value];
 	    break;
-	  case NX_SoundDeviceInputGainRight:	/* plan 342: case present in the original bytes */
+#if !sparc	/* plan 1060: not in the SPARC original (table entry 0xf00d8c40 is the default) */
+	  case NX_SoundDeviceInputGainRight:	/* plan 342: case present in the x86 original bytes */
 	    [self _setInputGainRight:(unsigned int)value];
 	    break;
+#endif
 	  case NX_SoundDeviceAnalogInputSource:
 	    [self _setAnalogInputSource:(NXSoundParameterTag)value];
 	    break;

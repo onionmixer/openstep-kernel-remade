@@ -416,8 +416,12 @@ IONamedValue readyStateValues[] = {
 		[_nextLogicalDisk setLogicalDisk: diskId];
 	}
 #else GROK_APPLE //bknight - 12/16/97 - Radar #2004660
-	/* plan 313: the original also accepts nil (0x1a5b38) */
+	/* plan 313: the x86 original also accepts nil (0x1a5b38); the SPARC original does not (plan 1059, 0xf00c6744) */
+#if sparc
+	if(_nextLogicalDisk == nil) {
+#else
 	if((_nextLogicalDisk == nil) || (diskId == nil)) {
+#endif
 		_nextLogicalDisk = diskId;
 	}
 #endif GROK_APPLE //bknight - 12/16/97 - Radar #2004660

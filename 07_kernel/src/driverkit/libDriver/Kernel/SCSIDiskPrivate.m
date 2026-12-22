@@ -63,7 +63,11 @@ static int moveString(char *inp, char *outp, int inlength, int outlength);
 	 * if target does implement command queueing.
 	 */
 	_numThreads = 0;
+#if sparc	/* plan 1059: one thread in the SPARC original (0xf00ce3bc) */
+	for(threadNum=0; threadNum < NUM_SD_THREADS_MIN; threadNum++)
+#else
 	for(threadNum=0; threadNum < NUM_SD_THREADS_MAX; threadNum++)	/* plan 312 */
+#endif
 	{
 		_thread[threadNum] = IOForkThread((IOThreadFunc)sdIoThread, 
 				self);

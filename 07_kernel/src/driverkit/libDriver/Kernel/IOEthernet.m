@@ -302,9 +302,14 @@ static const char IOEthernetPromiscOff[] = "promiscuous-off";
 
     if ((header->ether_dhost[EA_GROUP_BYTE] & EA_GROUP_BIT) &&
 	![self isUnwantedMulticastPacket:header]) {
+#if !sparc
 	length += sizeof(ether_header_t);
+#endif
 	nb = [self allocateNetbuf];
 	if (nb) {
+#if sparc	/* plan 1062: the SPARC original adds it only when there is a buffer (0xf00cb94c) */
+	    length += sizeof(ether_header_t);
+#endif
 	    nb_write(nb, 0, length, nb_map(pkt));
 	    [_netif handleInputPacket:nb extra:0];
 	}

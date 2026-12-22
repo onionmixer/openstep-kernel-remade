@@ -7,3 +7,7 @@ Original SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f148
 - Final OBJECT_MATCH (`09_validation/reconstruction/s5p313-it1-l1-IODisk-F-20261002.json`). Grade **A**.
 
 Module "IODisk.m" (objc.json 0x20906c, 1 class): __text [0x1a5714, 0x1a5e3d) 1833 B, 38 methods; 00 x 3 before, next IOLogicalDisk 0x1a5e40 after 00 x 3; __data 48 B (0x1e50c4, diskIoReturnValues) verified. Diagnostics s5p313-a1 (property methods removed: setLogicalDisk:, registerDevice sizes differ), b1 (37 MATCH, __data holds an extra readyStateValues table), c1 (-UKERNEL_BUILD does not build), e1/f1 (with D034) OBJECT_MATCH. Codex review of plan 313 and D034 (gpt-6-luna) verified; D034 wording narrowed. s5p313-it1 from 07 with kr_run RUNIN (no extra defines): OBJECT_MATCH, relcheck 0.
+
+## Plan 1062 (D396), 2026-12-22
+
+A SPARC branch was added (07 file SHA-256 `19149debfee553fe169da9f7626f1ca1c6452b47eea415bdb10db22c0b77355b`; the sections above and the `.diff` describe the earlier text): `setLogicalDisk:` tests only `_nextLogicalDisk == nil` for SPARC (`#if sparc`), as the SPARC original 0xf00c6744; the x86 original also accepts nil. The x86 object of the new text has the same sections, relocations and non-debug symbols as the accepted one (`09_validation/reconstruction/m6-sparc-x86-1062-20261222.json`).

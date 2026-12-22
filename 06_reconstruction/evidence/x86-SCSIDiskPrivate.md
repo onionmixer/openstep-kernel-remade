@@ -11,3 +11,7 @@ Module "Kernel/SCSIDiskPrivate.m" (objc.json 0x20919c, category SCSIDisk(Private
 ## Re-verification after the SCSIDisk.h edit (plan 314, 2026-10-05)
 
 - plan 314 removed `_allowLoans:1` from 07_kernel/nextdev_private/driverkit/SCSIDisk.h (not in the original SCSIDisk ivar list). Rebuilt from 07 as `s5p314-rs1`: OBJECT_MATCH again; compared with `s5p312-it1`, every section's bytes and every relocation (by symbol name) are the same; only the -g stab text of the SCSIDisk struct type differs (`_allowLoans` field).
+
+## Plan 1062 (D396), 2026-12-22
+
+A SPARC branch was added (07 file SHA-256 `4a56eb96a920f3407f699db759a1d73cdc793a840cf4e31373a1f0baf2036d4e`; the sections above and the `.diff` describe the earlier text): the thread loop runs to NUM_SD_THREADS_MIN for SPARC (`#if sparc`), as the SPARC original 0xf00ce3bc. The x86 object of the new text has the same sections, relocations and non-debug symbols as the accepted one (`09_validation/reconstruction/m6-sparc-x86-1062-20261222.json`).

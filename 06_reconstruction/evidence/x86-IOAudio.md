@@ -36,3 +36,6 @@ read these files, recorded in 07_kernel/PROVENANCE.tsv with this document as evi
   objc/objc-runtime.h, kernserv/kern_server_reply.h, kernserv/kern_server_reply_types.h,
   kernserv/kern_server_types.h.
 
+## Plan 1062 (D396), 2026-12-22
+
+A SPARC branch was added (07 file SHA-256 `8f0c592cfb4fae5a736a1a922ee31550a62d492bb28e2e84eabef19d408548d8`; the sections above and the `.diff` describe the earlier text): `kernserv/sparc/spl.h` for SPARC, and no `NX_SoundDeviceInputGainRight` case in the input switch for SPARC (`#if !sparc`): its table entry 0xf00d8c40 in the SPARC original is the default. The x86 object of the new text has the same sections, relocations and non-debug symbols as the accepted one (`09_validation/reconstruction/m6-sparc-x86-1062-20261222.json`).
