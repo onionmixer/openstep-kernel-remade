@@ -2548,3 +2548,31 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 도구: `like` 가 폴더 이름이 있는 줄도 받음. 시험 17. 앞의 여덟 명세를 다시 판정해 상태가 같음.
 - 반영은 SPARC 접두의 링크 뒤.
 - 검증: `scratch/p1066/verify1066.py` 20/20. 앞 검증기 `verify1065.py` 18/20: 바뀐 도구의 해시와 커밋 뒤의 git 상태.
+
+## 1067. SPARC-M6-17 — D396: `swapgeneric`·`kmGraphics` 의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 10회; 07 불변, 실기는 컴파일만)
+
+### 1067.1 사실
+- `swapgeneric`: 행 333 은 `_setconf`(0xf00a6f40)부터지만 파일은 앞 행의 `_getDefaultRoot`(0xf00a6e5c)부터임: 그 문자열 `getDefaultRoot: invalid boot struct`(0xf011b130)가 이 파일의 `__data` 안(표 `genericconf` 0xf011b108 의 바로 뒤, `setconf` 의 문자열 앞)에 있음. 0xf00a6e5c–0xf00a7620, 1,988 B.
+- i386 글(07, Darwin 의 글과 고지)과 다른 점: 부팅 구조의 검사와 SCSI 디스크 찾기가 `getDefaultRoot()` 에 있음; 표는 `sd`·`en` 둘; `name[3]` 이 `*` 이면 `name[4]` 를 씀; 찾지 못했을 때의 문구; 마지막 `printf` 없음; `initrootnet` 이 `gc` 가 네트워크가 아니면 표를 훑어 `path_findnodebyname` 을 부르고 그 값을 쓰지 않음.
+- `kmGraphics`: 0xf00bd880–0xf00bdce4, 1,124 B. i386 글과 다른 점: `kmLocalizeString` 없음; 패널 자리 410·328(1120×832 화면의 가운데는 404·328).
+- **§1066 의 내 잘못**: `getDefaultRoot` 는 0xa4 를 `KERNBOOTMAGIC` 과 견주고 0xaf(0xac 의 아래 바이트)를 씀 → `magicCookie` 는 0xa4, `rootdev` 는 0xac(i386 과 같음)이고, `kernBootStruct.h` 의 0xa4·0xa8 필드 이름이 바뀌어 있음. 바이트에는 영향 없음. 초기값은 0xa4 가 3, 0xa8 이 `KERNBOOTMAGIC`.
+
+### 1067.2 방법
+- 글은 `scratch/p1067/texts/pNN/`, 수준 `-O2`, 끝줄 방식. 고친 머리글로 `autoconf_sparc` 도 다시 컴파일해 상태가 그대로인지 봄.
+- 회차 뒤의 정리: 끝난 계획 §1043–§1067 의 보관, HANDOFF·메모리 갱신.
+- 검증 `verify1067.py` + `verify1066.py`.
+
+### 1067.3 codex 교차검토(컴파일 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 두 메서드의 값을 8 비트로 줄여 견주고, 바깥 조건도 줄인 값을 씀; 첫 찾기가 실패하면 `%l2` 를 초기화 없이 읽음 | 0xf00a6e5c 의 `and …, 0xff` 와 되돌이 조건; 글이 `unsigned char` 변수이고 초기화가 없음 | ✅(글과 같음) |
+| 표를 훑은 뒤 `cp` 는 끝 항목이고 그 빈 이름의 첫 바이트를 읽음 | 0xf00a7470 의 고리 뒤 `ldub [%o0]`; 글이 같은 동작 | ✅(원본의 결함을 그대로 둠) |
+
+### 1067.4 결과(2026-12-22; 07 불변)
+- p01: 다른 것은 `setconf` 의 `root on` 문구 자리(물어본 이름에도 찍음)와 `kmGraphics` 의 곱셈 순서뿐. p02: 둘 다 지지.
+- 기록 `09_validation/reconstruction/m6-sparc-g12-1067-20261222.json`(ad123104): `swapgeneric` 1,988 B(bss 4 B 미확인), `kmGraphics` 1,124 B 와 `__const` 16,020 B(패널 그림과 글꼴은 i386 머리글 그대로; bss 3,781 B 미확인), `autoconf_sparc` 는 고친 머리글로도 L1_RESOLVED_MATCH.
+- `swapgeneric` 의 글은 i386 글에서 고친 것이라 그 고지(APSL·NeXT)를 그대로 둠. `kmGraphics` 의 가로 자리 410 은 1120 화면의 가운데에 6 을 더한 것으로 적음(잠정).
+- 원본의 결함 셋을 그대로 옮김: `getDefaultRoot` 가 지역 배열의 주소를 돌려줌(경고 한 줄), 초기화하지 않은 값을 문구에 찍음, `initrootnet` 이 찾은 결과를 쓰지 않음.
+- 도구: `start`(첫 행의 안에서 파일이 시작하는 정확한 자리). 시험 18. 앞의 아홉 명세를 다시 판정해 상태가 같음.
+- **M6 의 남은 모듈 26 가운데 21 은 탐침이 지지됨(반영은 링크 뒤; 상대 경로 둘은 링크 없이 가능), 5 는 탐침 전**: `km`·`kmDevice`·`TYPE5Keyboard`·`SUNMouse`·`SPARCFrameBufferDisplay`.
+- 검증: `scratch/p1067/verify1067.py` 22/22(첫 실행 21/22 는 검증 도우미가 행 안에서 시작하는 파일을 몰랐던 것). 앞 검증기 `verify1066.py` 18/20: 바뀐 도구의 해시와 커밋 뒤의 git 상태.
