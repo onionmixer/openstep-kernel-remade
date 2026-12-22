@@ -1323,3 +1323,50 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 | D181 은 m68k 에 대한 결정 | `DECISIONS.md` D181 열람 | ✅ 정정 |
 | SS-20 `/mach_kernel` 해시 | 내 python(`ik.UFS`) | ✅ |
 | §783·§785 교훈을 좁힐 것 | 해당 절 내용(§783.1, §785.8) | ✅ 정정 |
+
+## 1077. SPARC-M6-23 — D407: 탐침이 맞은 일곱 단위(자료 파일 다섯, `memcpy`, `objc_msg`)를 07 과 SPARC 빌드에 반영(코딩 전 계획, 2026-12-22; 실기는 컴파일만)
+
+### 1077.1 사실(python; `scratch/p1077/sim.py`)
+- 탐침 §1075(기록 `m6-sparc-data-1075-20261222.json`)와 §1076(`m6-sparc-asm-1076-20261222.json`)의 일곱 단위를 `m3p1073-cc` 의 객체 396 에 더하면: 두 번 정의되는 이름 0, 겹침 0, 새 COMMON 이름 0(`_master_cpu` 는 이미 있고 크기 8 로 같음), 정의 없는 이름 99 → 81(해소 18, 새로 0), COMMON 을 빼면 264 → 246(해소 18, 새로 0).
+- `m3p1073-stage` 에서 달라지는 파일 9: 더하는 것 7(`libDriver/dma.c`, `libDriver/Kernel/SCSIGlobals.m`, `libDriver/vers.c`, `objc-runtime/{objc-globaldata.m, objc_vers.c, objc-msg.s, objc-msg-sparc.s}`), 바뀌는 것 2(`driverkit/memcpy.c`: x86 글 → SPARC 글; `driverkit/KernDeviceDescription.m`: §1074 의 고지 주석).
+- `KernDeviceDescription` 객체는 디버그 줄 번호만 달라지고(§1074), 컴파일 경고 셋의 줄 번호도 같이 밀림(머리 +2, 고지 +33).
+- 기준 명령 파일 `m3p1073-cc.cmd` 의 첫 줄은 `ABSROOT sparc` 이고 이번 새 단위에는 절대 경로가 없음. 지금 도구는 새 단위만 보고 이 줄을 넣으므로 그대로 쓰면 빠짐.
+
+### 1077.2 07 의 변경
+1. SPARC 오버레이 새 파일 넷 `07_kernel/v183.34/sparc/src/{driverkit/memcpy.c, driverkit/libDriver/vers.c, objc-runtime/objc_vers.c, objc-runtime/objc-msg-sparc.s}`: 탐침 글 바이트 그대로. 07 의 다른 파일은 그대로이므로 x86·m68k 입력은 달라지지 않음(관문이 확인).
+2. PROVENANCE 새 행 4, MODIFICATIONS 새 행 4. `memcpy.c`·`objc-msg-sparc.s` 는 "nearly the same as Darwin 0.1 …"(D030·D047, 라이선스 판단 D017), `vers.c`·`objc_vers.c` 는 생성기 출력 꼴(D024).
+
+### 1077.3 탐침·도구·실행
+1. 07 의 글로 탐침을 다시 함(`1077-p01`, 바탕 `m3p1073-stage`, 단위 7 + `KernDeviceDescription`): 상태가 §1075·§1076 과 같고 객체도 실행 폴더 이름 밖에서 같아야 함. `KernDeviceDescription` 은 새 글의 탐침(앞 등급과 같아야 함).
+2. `stage_sparc.py --plan 1077`: 표 `stage_sparc_add/1077.json`(07 의 글 다섯; `KernDeviceDescription.m` 은 §1073 표의 것을 바꿈), 오버레이 넷 등록, `precheck_1077`, 관문 `sparc1073`(되돌린 나무 `pre1077_tree.py` 안의 `pre1074_tree.py` 에서 §1073 스테이지를 다시 만들어 같음을 봄).
+3. `m6_sparc_adopt.py`(앞 설정의 결과는 그대로여야 함):
+   (가) 종류 `data`·`asm`: 행·글이 없는 판정도 받음. 등급은 `OBJECT_MATCH`; 자리를 내용으로 정한 `libDriver_vers` 는 `OBJECT_MATCH (place by content)` 로 따로 셈.
+   (나) `data` 단위: 설정 `rest`(§1074 의 조사 기록)로, 구간이 그 기록의 열린 구간이고 기록의 객체가 기준 실행의 객체와 같으며 새 자료 자리끼리 겹치지 않음을 봄.
+   (다) `ABSROOT` 줄과 표지 검사: 새 단위뿐 아니라 기준 줄에 `@ABS/` 가 있어도 넣음.
+   (라) 앞 객체의 로그가 달라도 되는 곳은 `debug_only` 객체의 줄뿐이고, 그 로그는 탐침의 것과 같아야 함(이미 보는 조건).
+4. 실행 `m3p1077-cc` = `m3p1073-cc` 의 790 줄 + 새 14 줄, 객체 403.
+
+### 1077.4 받아들임 조건과 예측
+§1073 과 같음. 스테이지 1171 파일, 사전 검사 36, 관문 107. 앞 객체 396: 395 는 실행 폴더 이름 밖에서 같고 `KernDeviceDescription` 은 디버그 기록만 다름. 새 일곱은 탐침 객체와 같음. 이름 셈은 1077.1 과 같음. `__bss` 객체 60 그대로. 앞 반영 비교(§1073)를 되돌린 나무에서 다시 돌려 도구 해시 밖이 같음. 검증 `verify1077.py`(도구 없이)와 `verify1076.py`(예측 BAD: 도구 해시는 `m6_sparc_set.py` 를 고치지 않으므로 그대로, 07 과 계획 절, git 의 2 줄 → 12/14).
+
+### 1077.5 하지 않는 것
+링크, 푸시, 이름 없는 구간, 앞 기록 변경.
+
+### 1077.6 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+| 주장 | 제가 연 곳 | 판정 |
+|---|---|---|
+| `data` 단위는 비교의 `row` 등에서 KeyError, `__TEXT,__text` 자리도 없고, 겹침 검사가 그 자리를 수로 읽으며, `(place by content)` 는 등급표에 없음; `asm` 은 그대로 됨 | `m6_sparc_adopt.py` 의 `v.update(…)`·`v['text']`·`t = sorted(…)`·`GRADE`; `m6_sparc_set.py` `judge_data`(그 열쇠들이 없음)·`judge`(`asm` 은 `row`·`rule_*` 를 넣고 돌아감) | 채택(1077.3 (가)) |
+| `ABSROOT` 는 명령 만들기와 `run_ok` 앞의 두 곳만 고치면 됨 | 같은 파일 `cmd_cmd`·`cmd_compare`; `kr_run.py` 97–99·158–162(표지는 명령 수에 안 들어감); 기준 파일에 `@ABS/` 줄 46(python) | 채택(1077.3 (다)) |
+| 로그 조건 `not logs_differ` 가 거부함; 컴파일 줄의 번호 하나만, 탐침 확인 뒤에 허용할 것 | `S['cohort_ok']`; `logs_differ` 는 명령 번호의 목록 | 채택: `-M` 줄의 로그는 계속 같아야 함 |
+| 그보다 앞에서 막힘: 찾기가 `-o @R/stage/` 만 보는데 이 단위는 `-o stage/` | `debug_only` 갈래의 `endswith`; 기준 명령 757 이 `-o stage/V1073__M6__KernDeviceDescription.o`, 756 이 그 `-M` 줄 | **제 계획에 빠져 있던 것**, 채택: 두 꼴, 줄은 하나, 바로 앞이 그 `-M` 줄 |
+| 스테이지: `memcpy.c`·`objc-msg-sparc.s`·`KernDeviceDescription.m` 을 막는 단언은 없고 허용 목록과 §1073 사전 검사만 새로 필요; 되돌림 순서 맞음 | `stage_sparc.py` `overlay_kind`·`cmd_stage`(뒤 표가 이김)·`precheck_1073`·`cmd_gates`; 바탕 `m3p809-stage` 에 `memcpy.c` 가 있음(바뀐 것으로 셈) | 채택 |
+| `rest` 를 자료 단위에 필수로 하고 결론에 넣을 것; 탐침의 새 판정을 고정된 기록의 전체와 견줄 것 | `load()`(선택 열쇠), `probe_ok`(해시와 상태만 봄) | 채택: 기록 전체 비교는 `probe_ok` 안에 넣음(기록의 꼴은 그대로) |
+
+### 1077.7 결과(2026-12-22) — 일곱 모두 반영
+- 탐침 `m6p1077-sparc-p01`(기록 `09_validation/reconstruction/m6-sparc-g17-1077-20261222.json`, SHA-256 88ea3d72…): 일곱의 판정이 §1075·§1076 과 글자까지 같음; `KernDeviceDescription` 은 경고 줄 번호만 다름(+2, +2, +35).
+- 스테이지 `m3p1077-stage` 1171 파일(사전 검사 36/36, 탐침 스테이지와 같음), 관문 107 모두 참(새 `sparc1073`).
+- 실기 `m3p1077-cc`: 명령 804 모두 상태 0, 앞뒤 도구 지문 같음. 앞 객체 396 가운데 383 은 같은 바이트, 12 은 실행 폴더 이름만, 하나(`KernDeviceDescription`)는 디버그 줄 번호만 다름. 로그는 그 컴파일 줄 하나만 다르고 탐침의 것과 같음.
+- 반영 기록 `09_validation/reconstruction/m6-sparc-g17-adopt-1077-20261222.json`(SHA-256 81c2d8ec…, 두 번 같음): OBJECT_MATCH 6, OBJECT_MATCH (place by content) 1(`libDriver_vers`); 텍스트 968 바이트, 자료 854 바이트. 정의 없는 이름 99 → 81, COMMON 을 빼면 264 → 246, 원본에만 있는 이름 232 → 210, 새로 생긴 것 0. ObjC 모듈은 그대로 73/73.
+- 제 잘못: 새 조건 "탐침의 새 판정 = 고정된 기록 전체"를 처음에 모든 계획에 걸어 §1062 반영을 거부하게 만들었음(§1058 의 기록은 옛 꼴: 함수 항목과 `rule_k`). §1077 부터만 걸도록 고친 뒤 §1062·§1069·§1071·§1073 을 다시 비교해 도구 해시 밖이 모두 같음을 확인함.
+- 시험 출력 51 모두 통과. 검증 `verify1077.py`(도구 없이) 18/18, `verify1076.py` 12/14(예측한 2: 계획·07 줄과 git 줄).
+- 남은 것: 이름 없는 구간(0xf00f9214 의 868 바이트, 0xf00f9c5c 의 1,028 바이트 등), SPARC 자료 51,136·95·2,680 바이트, `_clk_intr`, 멈춘 단위(`kern_prot`, `ip_output`, `scsi_control` 묶음). 링크·부팅은 하지 않음.
