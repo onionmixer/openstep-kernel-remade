@@ -19,9 +19,10 @@ records.
 | `site.conf` | no | This host's media paths |
 | `qemu-NeXT/` | no | git clone of `blanham/qemu-NeXT` (`metachicken` `a697703`) with an uncommitted working-tree diff |
 | `previous/` | no | git clone of `probonopd/previous` (NeXT emulator, reference) |
-| `build/qemu-NeXT-lab/` | no | The build all three VMs use |
+| `build/qemu-NeXT-lab/` | no | The build that `vm-i386.sh` and `vm-m68k.sh` use (`vm-sparc.sh` with `--lab`) |
+| `build/qemu-sparcstep/` | no | The build that `vm-sparc20.sh` and `vm-sparc.sh` use |
 | `qemu-6.2-ubuntu/` | no | Ubuntu's `qemu-system-sparc` 6.2 (`1:6.2+dfsg-2ubuntu6.31`), used by `vm-sparc.sh --qemu62` for the SPARC install |
-| `firmware/` | no | `next-rom-v66-Rev_2.5.bin` (m68k). Sun PROMs `sun-ss20-obp-2.22-…ROM`, `sun-ss5-ss5.bin` are kept but not used: this QEMU runs SPARC with OpenBIOS |
+| `firmware/` | no | `next-rom-v66-Rev_2.5.bin` (m68k). Sun PROM `sun-ss20-obp-2.22-…ROM` is used by `vm-sparc20.sh`; `sun-ss5-ss5.bin` is kept but not used (`vm-sparc.sh` runs with OpenBIOS) |
 | `records/` | no | qemu-NeXT PR notes and bodies, a backup of the working-tree diff, verification records |
 
 ## qemu-NeXT working tree
