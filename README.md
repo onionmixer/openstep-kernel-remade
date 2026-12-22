@@ -4,7 +4,7 @@ This project remakes the OPENSTEP 4.2 kernel from its original binaries. The ori
 evidence base: every reconstructed object is compiled with the historical toolchain and compared byte by
 byte with the original image.
 
-## Current status (2026-11-09)
+## Current status (2026-12-23)
 
 **x86: the kernel rebuilt from `07_kernel/` is byte-identical to the original.** All 403 objects are
 compiled from the reconstructed sources on an OPENSTEP 4.2 i386 machine with the original compiler
@@ -40,8 +40,20 @@ the boot checks the procedure; the evidence about the sources is the rebuild.
 | QEMU m68k boot | single user, then login window and Workspace; no real-machine boot |
 | Limits | the link options and per-object compile lines match the bytes but are not the original build commands; some names are provisional; byte equality does not prove the original source text |
 
-The SPARC kernel has been analysed statically (provenance, Mach-O layout, symbols, cross-references); its
-reconstruction has not started.
+**SPARC: the rebuilt kernel is byte-identical to the original.** All 408 objects are compiled in one run on the
+same OPENSTEP 4.2 machine (`cc-744.13 -arch sparc`), then linked with `ld -arch sparc` and `strip -x`. The result
+has the same SHA-256 as the original `mach_kernel` (`287ababa…`, 1,441,656 bytes). The inputs are `07_kernel/` and
+32 SPARC headers of the machine's own SDK (local copies, not in this repository). In QEMU (SPARCstation 20 with
+Sun PROM 2.22) it boots OPENSTEP 4.2 to a single-user shell, where `hostinfo` reports the original version string,
+and to the login window. The file equals the kernel already installed on that disk, so the boot checks the
+procedure; the evidence about the sources is the rebuild.
+
+| SPARC item | Result |
+|---|---|
+| Link inputs | 408 objects; 59 of them are first joined into `libDriver_kern.o` and 16 into `libkobjc.o` with `ld -r` |
+| Whole-kernel link | identical to the original (`cmp`, SHA-256) |
+| QEMU SPARC boot | single user, then login window (a wait for a network address was skipped with Ctrl+C); no real-machine boot |
+| Limits | the link options and per-object compile lines match the bytes but are not the original build commands; the place of some common declarations and one unreferenced 60-byte array were chosen, not proved; byte equality does not prove the original source text |
 
 How to build and use the kernel: [HOWTOCOMPILE.md](HOWTOCOMPILE.md), [HOWTOUSE.md](HOWTOUSE.md).
 The plan and the evidence for every step are in [02_plan/RECONSTRUCTION_PLAN.md](02_plan/RECONSTRUCTION_PLAN.md)

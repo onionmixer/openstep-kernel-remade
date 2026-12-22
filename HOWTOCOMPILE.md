@@ -1,11 +1,11 @@
-# HOWTOCOMPILE — OPENSTEP 4.2 실기에서 커널 빌드하기(x86, m68k)
+# HOWTOCOMPILE — OPENSTEP 4.2 실기에서 커널 빌드하기(x86, m68k, SPARC)
 
 이 문서는 `07_kernel/` 의 복원 소스를 OPENSTEP 4.2 i386 실기에서 컴파일하고 링크해
 `mach_kernel` 을 만드는 방법을 적습니다. 2026-10-08 에 이 절차로 만든 커널은 원본
 `03_original/x86/binaries/mach_kernel` 과 바이트 단위로 같았고, 2026-12-22 의 전체 재빌드도 같았습니다(run `s6p404-ln1`, `s6p1081-ln1`,
 SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f14890`,
 1,117,920 B). 근거와 경위는 `02_plan/RECONSTRUCTION_PLAN.md` 393–405·1081 절에 있습니다.
-m68k 커널은 10 절을 봅니다.
+m68k 커널은 10 절, SPARC 커널은 11 절을 봅니다.
 
 ## 1. 준비물
 
@@ -213,3 +213,29 @@ cmp 08_build/runs/$B/out/mach_kernel 03_original/m68k/binaries/mach_kernel
 
 - 링크 꼴: `/bin/ld -arch m68k -static -seg1addr 0x4000000 -e _start -segalign 4 -noseglinkedit -force_cpusubtype_ALL`, 그 뒤 `/bin/strip -x`. 입력 순서는 명령 파일에 있습니다. 바이트와 맞는 후보이며 원래 빌드 명령의 증거가 아닙니다.
 - 모든 명령의 종료 상태와 `collect` 결과를 확인합니다. strip 하지 않은 `mach_kernel.sys` 는 원본과 같지 않습니다(기호표·STABS 가 남음).
+
+## 11. SPARC 커널 빌드(408 객체)
+
+2026-12-23 에 이 절차로 만든 커널은 원본 `03_original/sparc/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `m3p1097-cc`, SHA-256 `287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1`, 1,441,656 B). 근거는 `02_plan/RECONSTRUCTION_PLAN.md` 1097·1099 절입니다.
+
+- 입력(저장소에 없는 로컬 전용): 바탕 스테이지 `08_build/runs/tools/m3p809-stage` 와 그 `.manifest.json`, 비교용 목록 `08_build/runs/tools/m3p1093-stage.manifest.json`, `07_kernel/nextdev/`·`07_kernel/nextdev_private/`. 바탕 스테이지에는 실기 `/NextDeveloper/Headers` 의 SPARC 머리가 들어 있습니다(사본 `08_build/artifacts/m0p792/sdk-sparc`). 컴파일에 필요한 07 밖의 파일은 이 가운데 32 개뿐입니다(1099 절).
+- 컴파일러: 같은 i386 실기의 `/bin/cc -arch sparc`(`/lib/sparc/*`). `kr_run` 은 `/lib/sparc/*` 를 해시하지 않으므로, 기준 지문(`08_build/artifacts/m6p1093/full-tools-pre.txt`)과 같은지 실기의 `krsha256-default` 로 따로 확인합니다.
+- 소스: `07_kernel/src/`, 덮어쓰기 `07_kernel/v183.34/common/` 과 `07_kernel/v183.34/sparc/`.
+- 명령 파일: `06_reconstruction/sparc-l2.cmd`(명령 818: `cc -M` 406, 컴파일 408, 링크와 `strip` 4). 컴파일과 링크를 한 실행에서 합니다. 객체 이름의 앞붙이 `V1097__` 은 이 저장소의 관리용 이름입니다.
+- `ABSROOT` 줄이 있으므로 실기의 심볼릭 링크 `/private/Net/seaport/release/.sources/Sources6/mk_proj/mk-183.34` 가 `08_build/runs/ABSROOT` 를 가리켜야 합니다(1 절의 x86 링크와 같은 방식).
+
+```sh
+python3 10_tools/reconstruction/stage_sparc.py --plan 1097 stage 08_build/runs/tools/sparc-stage   # 새 디렉터리여야 합니다
+
+A=<RID>
+python3 10_tools/reconstruction/kr_run.py prepare $A 08_build/runs/tools/sparc-stage 06_reconstruction/sparc-l2.cmd
+python3 10_tools/reconstruction/kr_run.py launch $A
+python3 10_tools/reconstruction/kr_run.py wait $A
+python3 10_tools/reconstruction/kr_run.py collect $A
+
+cmp 08_build/runs/$A/out/k.kernel 03_original/sparc/binaries/mach_kernel
+```
+
+- 링크 꼴: `ld -r` 로 `libDriver_kern.o`(59 객체)와 `libkobjc.o`(16 객체)를 묶고, `/bin/ld -arch sparc -static -e _start -segaddr __TEXT 0xf0000000 -sectalign __TEXT __text 1000 -sectalign __DATA __data 10`, 그 뒤 `/bin/strip -x`. 바이트와 맞는 후보이며 원래 빌드 명령의 증거가 아닙니다.
+- 입력 파일을 한꺼번에 해시하므로 스테이지가 너무 크면 실기에서 `arg list too long` 으로 시작하지 못합니다(1570 파일은 실패, 1175 파일은 됨).
+- strip 하지 않은 결과는 `k.sys` 입니다.

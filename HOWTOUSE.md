@@ -1,6 +1,6 @@
-# HOWTOUSE — 복원한 커널 쓰기(x86, m68k)
+# HOWTOUSE — 복원한 커널 쓰기(x86, m68k, SPARC)
 
-m68k 커널은 6 절을 봅니다. 아래 1–5 절은 x86 입니다.
+m68k 커널은 6 절, SPARC 커널은 7 절을 봅니다. 아래 1–5 절은 x86 입니다.
 
 `HOWTOCOMPILE.md` 의 절차로 만든 커널을 확인하고, QEMU 에서 부팅해 보는 방법을 적습니다.
 2026-10-08 에 이 절차로 07 에서 만든 커널이 원본과 바이트 단위로 같았고, 그 커널에 QEMU 용 12 B PIC 수정을
@@ -139,3 +139,32 @@ bash 11_emulation/scripts/vm-m68k.sh boot --disk "$PWD/09_validation/images/m68k
 - 다중 사용자에서 hostname 대기는 `c` 또는 Ctrl+C, NetInfo 대기는 `c` 로 넘어갑니다(`11_emulation/QEMU_VM_CONFIGURATIONS.md` 1 절).
 - `hostinfo` 의 판 문자열: `NeXT Mach 4.2: Sun Apr 27 13:42:14 PDT 1997; root(rcbuilder):Objects/mk-183.34.obj~4/RELEASE_M68K`.
 - 끄기: QEMU 모니터에서 `quit`. `commit` 은 쓰지 않습니다.
+
+## 7. SPARC 커널
+
+빌드는 `HOWTOCOMPILE.md` 11 절을 봅니다. 결과 `k.kernel` 은 원본 `03_original/sparc/binaries/mach_kernel`(SHA-256 `287ababa…`, 1,441,656 B)과 같으며, VM 디스크에 설치된 `/mach_kernel` 과도 같은 바이트입니다.
+
+시험 디스크(저장소 디스크는 쓰지 않습니다; QEMU 는 꺼 둡니다. 저장소 최상위에서):
+
+```sh
+D=09_validation/images/sparc; S=$D/openstep42-sparc-ss20.raw; T=$D/openstep42-sparc-ss20.l2test.raw
+NU=11_emulation/nextufs/nextufs
+[ ! -e "$T" ] && [ ! -L "$T" ] && cp "$S" "$T"   # 이미 있으면 멈춥니다. T 가 S 와 같은 파일이 아니어야 합니다
+$NU fsck -n "$T"
+$NU mkfile --from-file "$T" /mach_kernel.l2 <빌드한 k.kernel>
+$NU mkfile --chmod "$T" /mach_kernel.l2 0444
+$NU fsck -n "$T"
+```
+
+`fsck -n` 의 판정은 6 절과 같습니다.
+
+부팅(항상 `--snapshot`):
+
+```sh
+bash 11_emulation/scripts/vm-sparc20.sh boot --disk "$PWD/09_validation/images/sparc/openstep42-sparc-ss20.l2test.raw" --snapshot
+```
+
+- 약 10 초 뒤 `boot:` 가 나오면 10 초 안에 `mach_kernel.l2 -v -s`(단일 사용자) 또는 `mach_kernel.l2 -v`(다중 사용자)를 입력합니다. 파일 이름이 틀리면 `Can't find …` 뒤 `boot:` 로 돌아옵니다.
+- 다중 사용자 부팅이 `Setting tape block size …` 뒤 빈 줄만 내며 기다리면 네트워크 주소를 자동으로 찾는 중입니다. Ctrl+C 로 넘어갑니다.
+- `hostinfo` 의 판 문자열: `NeXT Mach 4.2: Sun Apr 27 14:33:09 PDT 1997; root(rcbuilder):Objects/mk-183.34.obj~4/RELEASE_SPARC`.
+- 끄기: QEMU 모니터에서 `quit`. `commit` 은 쓰지 않습니다. OPENSTEP 에서 전원을 꺼도 QEMU 는 끝나지 않습니다.

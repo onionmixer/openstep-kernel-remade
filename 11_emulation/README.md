@@ -70,10 +70,10 @@ bash 11_emulation/scripts/vm-m68k.sh  install|boot [--cd ISO|KEY] [--disk RAW --
 Copy `scripts/site.conf.example` to `11_emulation/site.conf` and set the media
 paths first. `--cd` (boot mode only) puts another CD in the machine's CD
 position; it takes a path or a `site.conf` key such as `OS42_DEV_ISO`.
-`--disk RAW` (i386 `boot`/`boot-nocd` and m68k `boot`, only together with
+`--disk RAW` (i386 `boot`/`boot-nocd`, m68k `boot` and `vm-sparc20.sh boot`, only together with
 `--snapshot`) boots a raw test disk image instead of the VM's
 `09_validation/images/<arch>/openstep42-<arch>-hdd.raw`; the image is never
-written (plans 405, 788).
+written (plans 405, 788, 1098).
 
 `vm-sparc20.sh` runs a SPARCstation 20 with a real Sun PROM (`SS20_PROM`), cg14
 1152x900, the installed raw disk `SS20_DISK` at SCSI 3, the NVRAM file
@@ -84,3 +84,4 @@ at every start, even when paused. Use `--snapshot` for reconstructed kernels.
 An unset or empty `SS20_PROM`/`SS20_DISK`/`SS20_NVRAM` takes the repository
 default that boots to the Workspace: `firmware/sun-ss20-obp-2.22-…ROM`,
 `09_validation/images/sparc/openstep42-sparc-ss20.raw` and `nvram-ss20.bin`.
+The rebuilt SPARC kernel boots here to the login window (plan 1098; `HOWTOUSE.md` section 7).
