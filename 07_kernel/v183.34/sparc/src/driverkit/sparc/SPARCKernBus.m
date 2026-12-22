@@ -2,9 +2,12 @@
  * SPARCKernBus.m (plan 1066).
  *
  * Written for this project from the OPENSTEP 4.2 SPARC kernel bytes (D024,
- * 0xf00c3c88-0xf00c4388).  The structure follows Darwin 0.1
- * kernel/driverkit/ppc/PPCKernBus.m and KernBusInterruptDispatch() of
- * kernel/driverkit/KernBusInterrupt.m.
+ * 0xf00c3c88-0xf00c4388).  Large parts are nearly the
+ * same as Darwin 0.1 kernel/driverkit/ppc/PPCKernBus.m.
+ * SPARCKernBusInterruptDispatch() is adapted from KernBusInterruptDispatch()
+ * of kernel/driverkit/KernBusInterrupt.m: the locking and the loop are the
+ * same, but it stops at the first handler that takes the interrupt and
+ * returns that result (measured in plan 1110; D030).
  */
 
 #import <mach/mach_types.h>

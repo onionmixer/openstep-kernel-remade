@@ -39,8 +39,73 @@
  * (zone_free_space_*) instead of the Mach4 zone page table, and keeps
  * each zone free list sorted by address.  Every line marked "plan 350"
  * was changed or authored from the original kernel bytes (D024); the
- * structure of the authored parts follows Darwin 0.1 kernel/kern/zalloc.c.
+ * text of the free-space pool parts follows Darwin 0.1 kernel/kern/zalloc.c.
  */
+
+/*
+ * The text of these functions follows Darwin 0.1 kernel/kern/zalloc.c or
+ * parts of it, or is nearer to it than to the reference named elsewhere in
+ * this file (measured in plan 1110): zone_free_space_hash,
+ * zone_free_space_hint, zone_free_space_hint_insert,
+ * zone_free_space_hint_delete, zone_free_space_hint_prepend,
+ * zone_free_space_hint_append, zone_free_space_lookup, zinit, zcram,
+ * zone_free_space_add, zone_collect, zone_free_space_reclaim, zget_space,
+ * zone_free_space_alloc, zone_free_space_select, zone_bootstrap, zone_init,
+ * zalloc_canblock, zalloc, zalloc_noblock, zchange, host_zone_info,
+ * host_zone_free_space_info.  The notices of that file:
+ */
+/*
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
+ *
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1993,1991,1990,1989,1988,1987 Carnegie Mellon University
+ * All Rights Reserved.
+ * 
+ * Permission to use, copy, modify and distribute this software and its
+ * documentation is hereby granted, provided that both the copyright
+ * notice and this permission notice appear in all copies of the
+ * software, derivative works or modified versions, and any portions
+ * thereof, and that both notices appear in supporting documentation.
+ * 
+ * CARNEGIE MELLON ALLOWS FREE USE OF THIS SOFTWARE IN ITS "AS IS"
+ * CONDITION.  CARNEGIE MELLON DISCLAIMS ANY LIABILITY OF ANY KIND FOR
+ * ANY DAMAGES WHATSOEVER RESULTING FROM THE USE OF THIS SOFTWARE.
+ * 
+ * Carnegie Mellon requests users of this software to return to
+ * 
+ *  Software Distribution Coordinator  or  Software.Distribution@CS.CMU.EDU
+ *  School of Computer Science
+ *  Carnegie Mellon University
+ *  Pittsburgh PA 15213-3890
+ * 
+ * any improvements or extensions that they make and grant Carnegie Mellon
+ * the rights to redistribute these changes.
+ */
+/*
+ * Copyright (c) 1995, 1997 Apple Computer, Inc.
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
 
 #include <kern/macro_help.h>
 #include <kern/sched.h>

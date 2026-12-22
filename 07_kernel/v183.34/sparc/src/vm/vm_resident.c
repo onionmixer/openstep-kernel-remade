@@ -56,6 +56,28 @@
  *	Resident memory management module.
  */
 
+/*
+ * The text of these functions follows NeXTMach mk-108.1 vm/vm_resident.c or
+ * parts of it, or is nearer to it than to the reference named elsewhere in
+ * this file (measured in plan 1110): vm_page_deactivate.  The notices of that
+ * file:
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+/*
+ *	File:	vm/vm_page.c
+ *	Author:	Avadis Tevanian, Jr., Michael Wayne Young
+ *
+ *	Copyright (C) 1985, Avadis Tevanian, Jr., Michael Wayne Young
+ *
+ *	Resident memory management module.
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
 #import <mach/features.h>
 
 #include <mach/vm_prot.h>

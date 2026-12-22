@@ -34,6 +34,21 @@
  * @APPLE_LICENSE_HEADER_END@
  */
 
+/*
+ * The text of these functions follows NeXTMach mk-108.1 next/machdep.c or
+ * parts of it, or is nearer to it than to the reference named elsewhere in
+ * this file (measured in plan 1110): boot, unmount_all.  The notices of that
+ * file that are not elsewhere in this file:
+ */
+/*
+ * Copyright (c) 1982, 1986 Regents of the University of California.
+ * All rights reserved.  The Berkeley software License Agreement
+ * specifies the terms and conditions for redistribution.
+ *
+ *	@(#)machdep.c	7.1 (Berkeley) 6/5/86
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
 #import <sys/param.h>
 #import <sys/systm.h>
 #import <sys/dir.h>
