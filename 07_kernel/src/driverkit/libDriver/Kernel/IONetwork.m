@@ -135,9 +135,9 @@ IONetworkInit(netif_t netif)
 {
 	id device = (id)if_private(netif);
 
-	if (device)
-		return [device finishInitialization];
-	return -1;
+	if (!device)
+		return -1;
+	return [device finishInitialization];
 }
 
 static int
@@ -145,9 +145,9 @@ IONetworkOutput(netif_t netif, netbuf_t pkt, void *addr)
 {
 	id device = (id)if_private(netif);
 
-	if (device)
-		return [device outputPacket:pkt address:addr];
-	return -1;
+	if (!device)
+		return -1;
+	return [device outputPacket:pkt address:addr];
 }
 
 static netbuf_t
@@ -155,9 +155,9 @@ IONetworkGetbuf(netif_t netif)
 {
 	id device = (id)if_private(netif);
 
-	if (device)
-		return [device allocateNetbuf];
-	return NULL;
+	if (!device)
+		return NULL;
+	return [device allocateNetbuf];
 }
 
 static int
@@ -165,7 +165,7 @@ IONetworkControl(netif_t netif, const char *command, void *data)
 {
 	id device = (id)if_private(netif);
 
-	if (device)
-		return [device performCommand:command data:data];
-	return -1;
+	if (!device)
+		return -1;
+	return [device performCommand:command data:data];
 }

@@ -7,3 +7,7 @@ Original SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f148
 - Final OBJECT_MATCH (`09_validation/reconstruction/s5p319-it1-l1-IONetwork-F-20261002.json`). Grade **A**.
 
 Module "Kernel/IONetwork.m" (objc.json 0x20911c, 1 class): __text [0x1a95c8, 0x1a9965) 925 B, 22 functions (4 static callbacks + 18 methods); previous IOBufDevice shutdownUnit: (00 x 1), next IONetbufQueue init 0x1a9968 after 00 x 3. Original ivars = SDK header (_netif, reserved[4]); Darwin 0.1 IONetwork.m uses struct ifnet and does not build here. Diagnostics s5p320-a1 (callbacks defined first: same bytes, placed after the methods), b1 (-O2: order right, code differs), c1 (callbacks defined after @end) OBJECT_MATCH. Codex review of plan 319 (gpt-6-luna) verified. s5p319-it1 from 07 with kr_run RUNIN: OBJECT_MATCH, relcheck 0.
+
+## Plan 1055 (D393), 2026-12-22
+
+The four static callbacks now test `!device` first (07 file SHA-256 `88cbf154665c072c7d3ba3696f6482b7bddc4414e74829518bd1c0e83f26c636`; the first section, its SHA-256 and `x86-IONetwork.diff` describe the plan 319 text). The SPARC original 0xf00ca680-0xf00ca768 needs this branch order at -O3 (plan 1054, `09_validation/reconstruction/m6-sparc-g2-1054-20261222.json`); the x86 object of the new text has the same sections, relocations and non-debug symbols as the accepted one (`09_validation/reconstruction/m6-sparc-g2-x86-1054-20261222.json`). The bytes do not decide between this form and one with an explicit else.
