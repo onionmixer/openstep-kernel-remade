@@ -83,6 +83,12 @@ typedef struct pmap {	/* (Darwin) */
 
 #define PMAP_NULL	((pmap_t) 0)	/* (Darwin) */
 
+typedef enum {	/* plan 1063: the values the SPARC original passes to pmap_enter_cache_spec (0xf0090958-0xf0090964); names as i386 (Darwin) */
+    cache_default,
+    cache_writethrough,
+    cache_disable
+} cache_spec_t;
+
 #define PMAP_ACTIVATE(pmap, thread, cpu)	pmap_activate((pmap), (thread), (cpu))
 #define PMAP_DEACTIVATE(pmap, thread, cpu)	pmap_deactivate((pmap), (thread), (cpu))
 

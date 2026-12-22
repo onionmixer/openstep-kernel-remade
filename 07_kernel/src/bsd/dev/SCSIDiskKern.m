@@ -66,7 +66,7 @@ typedef struct _SCSIDisk_DataTag {
     struct buf 	physbuf;	/* plan 328: no per-unit maxTransfer in 4.2 */
 } SCSIDisk_Data_t;
 
-static SCSIDisk_Data_t *SCSIDisk_dev[NUM_SD_DEV] = { 0 };	/* plan 328: in __data */
+static SCSIDisk_dev_t SCSIDisk_dev[NUM_SD_DEV] = { { 0 } };	/* plan 328: in __data */
 
 /*
  * Indices of our entries in devsw's.
@@ -109,7 +109,7 @@ static IONamedValue sdIoctlValues[] = {
 void sd_init_idmap()
 {
 	IODevAndIdInfo *idMap = SCSIDiskIdMap;
-	SCSIDisk_Data_t **sdDev = SCSIDisk_dev;	/* plan 328 */
+	SCSIDisk_dev_t *sdDev = SCSIDisk_dev;	/* plan 328 */
 	int unit;
 	struct bdevsw *bd;
 	struct cdevsw *cd;
@@ -135,8 +135,8 @@ void sd_init_idmap()
 		idMap->rawDev = makedev(sd_raw_major, (unit << 3));
 		idMap->blockDev = makedev(sd_block_major, (unit << 3));
 		idMap++;
-		*sdDev = IOMalloc(sizeof(SCSIDisk_Data_t));
-		(*sdDev)->physbuf.b_flags = 0;
+		sdDev->physbuf = IOMalloc(sizeof(struct buf));
+		sdDev->physbuf->b_flags = 0;
 		sdDev++;
 	}
 }
@@ -319,7 +319,7 @@ int sdread(dev_t dev, struct uio *uiop, int ioflag)
 #endif /* GROK_APPLE */
 
 	rtn = physio(sdstrategy, 
-		(struct buf *) SCSIDisk_dev[unit], 
+		SCSIDisk_dev[unit].physbuf, 
 		dev, 
 		B_READ, 
 		sdminphys, 
@@ -421,7 +421,7 @@ int sdwrite(dev_t dev, struct uio *uiop, int ioflag)
 #endif /* GROK_APPLE */
 
 	rtn = physio(sdstrategy, 
-		(struct buf *) SCSIDisk_dev[unit], 
+		SCSIDisk_dev[unit].physbuf, 
 		dev, 
 		B_WRITE, 
 		sdminphys, 

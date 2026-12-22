@@ -236,7 +236,7 @@ IOReturn kern_IOSetCharValues(
  * in 4.2.
  */
 
-#ifdef i386
+#if defined(i386) || defined(sparc)
 
 IOReturn
 kern_IOGetEISADeviceConfig(

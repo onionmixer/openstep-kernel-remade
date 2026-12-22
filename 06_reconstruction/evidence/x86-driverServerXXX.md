@@ -7,3 +7,7 @@ Original SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f148
 - Final OBJECT_MATCH (`09_validation/reconstruction/s5p333-it1-l1-driverServerXXX-F-20261002.json`). Grade **A**.
 
 Module "/BinarySourceCache_Mario1A/mk/mk-183.34.4/driverkit/driverServerXXX.m" (objc.json 0x208f9c, no class): __text [0x181c98, 0x1827ed) 2901 B, 21 functions; no fill before (0x181c97 ret), 00 x 3 after, then the MIG server stubs (_driverServer_server 0x182a0c); __data 0x1e109d 126 B verified; no __bss section (10 unreferenced COMMON declarations from sys/buf.h are not verified by this comparison). Diagnostics s5p334-a1 .. d1. Codex review of plan 333 (gpt-6.1-sol) verified. s5p333-it1 from 07 via ABSROOT: OBJECT_MATCH (21 MATCH), relcheck 0.
+
+## Plan 1073 (D402), 2026-12-22
+
+One `#if` line also takes `sparc` for the SPARC original (07 file SHA-256 `68651b3f3134fdf31e73d7b88530c83ea7e168f7ace275160472ce744add6f0c`; the sections above and the `.diff` describe the earlier text). The x86 object of the new text (run `m6p1073-x86-a`) is the accepted one (run `s6ln-g3a`) byte for byte (`09_validation/reconstruction/m6-sparc-x86-1073-20261222.json`).
