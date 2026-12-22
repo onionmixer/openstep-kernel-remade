@@ -2046,3 +2046,50 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 ### 1054.9 다음 제안(§1055)
 다섯을 SPARC 빌드에 `-O3` 로 반영. `IONetwork.m` 의 콜백 넷은 07 본문을 `neg` 꼴로 바꿈(x86 객체는 같음; m68k 원본 커널에는 `IONetwork` 기호도 `driverkit` 문자열도 없고 링크 `m7p787-ln1` 의 입력에도 없어 대상 아님). 락 셋도 `-O3` 로 맞출지 함께 결정.
+
+## 1055. SPARC-M6-5 — D393: §1054 의 다섯을 `-O3` 로 SPARC 빌드에 반영, `IONetwork.m` 콜백 고침, 락 셋도 `-O3`(코딩 전 계획, 2026-12-22; 실기는 컴파일만)
+
+### 1055.1 사실(python; `scratch/p1055/facts1055.py`·`bss1055.py` → `_facts.out`·`_bss.out`)
+- 실행 `m3p1052-cc`(명령 파일 5e32a2c4…): RUN 624 + RUNIN 6, EXPECT 316. 그 객체 316 + §1054 p05 객체 다섯: 두 번 정의 없음, 다섯이 정의하는 밖 이름 31 은 앞과 겹치지 않음. 정의 없는 이름 206 → 215·361 → 370(각각 `_IOGetKernPort` 하나가 풀리고 `.objc_class_name_IODirectDevice` 와 `__io_*` 아홉이 새로 생김). 다섯의 COMMON 13 이름은 앞 객체와 크기가 모두 같고 `_IOTask`·`_IOTask_kern` 둘만 새 이름.
+- `generalFuncsPrivate` 의 `__bss` 16 B: `zerofill_sparc.analyse` 로 참조 17(LO10 9·HI22 8)이 자리를 `[0xf01330b4, 0xf01330c4)` 하나로 정함. 검사 일곱 모두 참, 앞 39 자리와 겹침 없음, 음성 대조 걸림 → `reference-inferred`(CBI, §1035 꼴).
+- 락 셋의 `-O3` 객체(§1051 p01)는 `-O2` 와 절(바이트·재배치)과 비디버그 기호의 모임이 같음. 비디버그 기호의 차례와 디버그 기호의 내용은 다름(처음 글 "디버그 기호의 차례만" 은 틀렸음, §1055.6).
+- `IONetwork.m` 의 `neg` 글은 x86 에서 받아들인 객체와 절·재배치·비디버그 기호가 같음(기록 427a57eb). m68k 커널에는 이 파일이 없음(§1054.9).
+- 07 문서가 바뀌므로 앞 계획의 나무 도구(`pre1049_tree.py`, 문서 해시 고정)는 §1055 앞 상태로 되돌린 나무에서 돌려야 함.
+
+### 1055.2 07 의 변경
+1. `07_kernel/src/driverkit/libDriver/Kernel/IONetwork.m`: 콜백 넷의 `if (device) return A; return B;` → `if (!device) return B; return A;`(§1054 p05 글과 바이트째 같음). 머리 글은 그대로(파일 자체가 authored). 덮어쓰기가 아니라 본 파일을 고침: x86 객체가 같아 한 글로 두 아키텍처를 만족하므로.
+2. `PROVENANCE.tsv` 그 행의 파일 SHA 와 한 구절, `MODIFICATIONS.md` 새 행 하나, `06_reconstruction/evidence/x86-IONetwork.md` 끝에 §1055 문단(새 SHA; `.diff` 는 계획 319 의 글 그대로임을 적음). 다른 넷과 머리 다섯은 07 에 이미 있는 그대로.
+
+### 1055.3 도구
+1. `stage_sparc.py --plan 1055`: 새 표 `ADD_07 = {스테이지 경로: (07 원천, 첫 계획)}` 에 열 개(다섯 `.m`, SDK 머리 넷 `07_kernel/nextdev/driverkit/`, `IOBufDevice.h` 는 `nextdev_private/`). `MAIN_07` 은 고치지 않음(§1052 도구·시험이 그 값을 고정). `PS1055` 해시 고정, `STAGE_1052` 고정, `precheck_1055`(스테이지 = `m3p1052-stage` + 열; 파일마다 더해짐·고정 해시·출처와 바이트·덮어쓰기 없음 → 40 항목), 관문 `sparc1052`(되돌린 나무에서 `--plan 1052` 스테이지 = `m3p1052-stage`), 앞 관문들은 그 나무 안에서. 관문 101. 파일 968, replaced 76, added 86. 시험 `test_precheck_1055`.
+2. `pre1055_tree.py`(+`pre1055.json`): `pre1049_tree.py` 꼴로 07·도구 사본을 만들고 `IONetwork.m`·`PROVENANCE.tsv`·`MODIFICATIONS.md` 를 §1055 앞 바이트로 되돌림(고정 해시로 확인).
+3. 반영 도구 `m6_sparc_g2adopt.py`(+시험): 실행 `m3p1055-cc` = `m3p1052-cc` 의 줄(접두 `V1052__` → `V1055__`; 락 셋의 여섯 줄은 `m6p1051-sparc-p01.cmd` 의 `-O3` 줄로, 번호 624–629 그대로) + `m6p1054-sparc-p05.cmd` 의 열 줄(출력 `V1055__L2_<359·217·241·215·310>__<이름>.o`). 명령 640·EXPECT 321.
+   받아들임 조건: 고정 입력(원본, 세 명령 파일, 기록 §1051·§1052·§1054 둘); 지문; 스테이지 = §1054 p05 시험 스테이지와 파일째 같음; 관문 101 모두 참; 무결성(상태 차례 포함)·명령 목록; 앞 313 객체와 로그가 `m3p1052-cc` 와 파일째 같음; 락 셋 = §1051 `-O3` 객체(`canon`)이고 절이 `m3p1052-cc` 와 같음; 다섯 = §1054 p05 객체(`canon`, 기록의 해시)이고 `-M` 도 실행 폴더를 바꾸면 같음; ObjC 여섯은 다시 `objc_sparc_place.compare` OBJECT_MATCH; `generalFuncsPrivate` 는 `__bss` 추론이 위와 같음(CBI); 이름 셈 위와 같음; COMMON 크기 충돌 없음; `__bss` 객체 39 → 40; 07 `IONetwork.m` = p05 글 = x86 대조 실행이 컴파일한 글; 문서 행.
+   장부: M4·M5 그대로. M6 ObjC 모듈 73 가운데 3 → 7(OBJECT_MATCH 6 + CBI 1), 모듈 기록 없는 파일 `devswAndVfssw.m` 하나 OBJECT_MATCH. M6 바이트 988 + 4,372 = 5,360 B.
+4. 실행 `m3p1055-cc`(스크립트 §1054 꼴), 기록 `09_validation/reconstruction/m6-sparc-g2-adopt-1055-20261222.json`(두 번, 바이트째 같음).
+
+### 1055.4 회귀와 검증
+- 관문 101; `pre1055` 나무 안에서 §1052 반영 비교를 다시 돌려 기록(2e6c81e3)과 `stage_sparc.py` 해시 밖이 같음; 시험: `scratch/p1052/tests.sh` 꼴(되돌린 나무는 `pre1055` 나무에서 차례로 만듦) + 새 시험 둘. 독립 검증 `verify1055.py` + 앞 검증기 `verify1054.py`(예측 BAD 넷: `IONetwork` 글 대조(07 이 이미 바뀜), 스테이지의 07 대조(`IONetwork.m` 예외가 없어짐), 계획 검사(D392 마지막), git → 12/16; `git diff 07_kernel` 검사도 커밋 전에는 BAD → 11/16).
+### 1055.5 하지 않는 것
+다른 묶음, 링크·부팅, 푸시, 앞 기록·앞 도구의 변경, x86 전체 재빌드(열린 항목으로 남음; `IONetwork` 객체만 확인).
+
+### 1055.6 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 `ADD_07` 을 따로 두면 `MAIN_07` 단언이 지켜짐; 복사는 덮어쓰기 뒤·디스크 대조 앞, 고르기 줄은 1055 를 앞에; 968/76/86/40; p05 의 `IONetwork.m` 출처 칸은 `net_text('neg')` 라 바이트로 견줄 것 | `cmd_stage` 의 MAIN_07 블록·`precheck_1052`·`test_precheck_1052`(`MAIN_07` 값 {1052})·`m6_sparc_lkadopt.py` `texts_ok` 를 이 세션에서 읽음; `m6_sparc_g2p.manifest` 의 FORM 줄 | ✅ 채택 |
+| 2 작업 폴더를 절대 경로로, 되돌린 나무의 스크립트를 상대 경로로 부름; 100 + 1 = 101 | `cmd_gates` 1049 블록의 꼴; `m3p1052/gates/gates.json` 100 개(python) | ✅ 채택 |
+| 3 옛 SHA 를 고정한 곳: PROVENANCE 795·evidence md 3·x86 묶음 매니페스트; §1054 도구의 `added_sha`·`net_text` 와 그 시험은 고친 07 에서 실패; x86 관문은 옛 매니페스트와 같아야 함 | `stage_m68k.py:761-785`(07 로 다시 만들어 `m == n` 단언), `stage_sparc.py` 1020 블록 뒤 x86gate 는 되돌린 나무 안에서 돎; `l2_rebuild.py:264-278`; `m6_sparc_g2p.py` 의 `assert all(sha(ADDED[k]) == h …)` | ✅ — §1054 시험은 `pre1055` 나무에서 돌림. x86 의 옛 묶음 기록은 옛 글의 기록으로 둠(새 글의 x86 증거는 427a57eb) |
+| 4 줄 번호 624–629, §1051 `-O3` 줄 2·3·6·7·10·11, 640·321; 락 셋은 비디버그 기호 차례·디버그 기호 내용도 다름 | python 으로 같은 번호를 얻음; `canon` 비교: 비디버그 차례 False·모임 True, 디버그 모임 False | ✅ — 1055.1 의 글을 고침 |
+| 5 CBI 는 앞 규칙과 맞음; 장부 7/73·5,360 B; `verify1054` 11/16(커밋 전)·12/16(커밋 뒤) | `m4_sparc_pradopt.bss_judge`; `_bss.out` 결론 `reference-inferred`; `verify1054.py` 88·92·109·110·113 행 | ✅ |
+
+### 1055.7 결과(2026-12-22)
+- 07: `IONetwork.m`(88cbf154, §1054 p05 글과 바이트째 같음), PROVENANCE 한 행·MODIFICATIONS 새 행·`x86-IONetwork.md` 문단.
+- 스테이지 `m3p1055-stage`: 968 파일·replaced 76·added 86·사전 검사 40/40, 매니페스트 afb19bfa. 관문 `08_build/artifacts/m3p1055/gates` 101 모두 참(gates.json 1cb62ec1; 2 분 14 초).
+- 실행 `m3p1055-cc`(명령 파일 9b687f11): 640 명령 상태 0, 객체 321, 지문 앞 = 뒤 = §1018.
+- 기록 `09_validation/reconstruction/m6-sparc-g2-adopt-1055-20261222.json`(aa74a7b9; 두 번 바이트째 같음) **받아들임**: 앞 313 객체·로그 그대로; 락 셋 `-O3` OBJECT_MATCH, 절은 `-O2` 때와 같음; `IOBufDevice`·`IONetwork`·`IONetbufQueue`·`devswAndVfssw` OBJECT_MATCH; `generalFuncsPrivate` CODE+BSS_INFERRED(`__bss` [0xf01330b4, 0xf01330c4), 아래 이웃은 `generalFuncs.o`); 정의 없는 이름 206 → 215·361 → 370; `__bss` 객체 39 → 40.
+- 장부: **M6 ObjC 모듈 73 가운데 7(OBJECT_MATCH 6 + CBI 1), 남음 66**; 모듈 기록 없는 `devswAndVfssw.m` OBJECT_MATCH; M6 바이트 5,360. M4 871·M5 그대로.
+- 회귀: §1052 비교를 `pre1055` 나무에서 다시 돌려 `stage_sparc.py` 해시만 다름; 시험 출력 37 개 모두 OK(`scratch/p1055/tests.sh`).
+- 검증: `scratch/p1055/verify1055.py`(도구 없이) 19/19; 앞 검증기 `verify1054.py` 11/16(커밋 전, 예측대로).
+- 제 잘못: (1) 1055.1 의 락 셋 기호 설명(§1055.6 의 4). (2) 07 문서 해시를 보는 앞 시험 둘(`test_m5_sparc_dfsadopt`·`test_m6_sparc_lkadopt`)을 처음에 지금 트리에서 돌려 실패함(출력은 `_t_*-livetree-wrongmethod.log`); 까닭을 확인하고 `pre1055` 나무에서 통과함. (3) 검증기 첫 판은 앞 624 줄에 `-O3` 가 없다고 잘못 가정해 18/19 였음(§1052 때부터 driverkit C 파일 등 20 줄이 `-O3`); 앞 줄이 §1052 와 같은지로 고침.
+- 열린 것: COMMON 할당, 링크 때의 이름·절 차례, x86 전체 재빌드(`IONetwork.m` 이 바뀌어 §1020 때부터의 이 항목에 하나 더해짐).
+- 다음 제안(사용자 결정): 남은 R1 묶음 `SCSIDiskThread.m` 4,388 B·`IOTokenRing.m` 3,416 B(다른 것에 기대지 않음), 또는 `EventIO`+`IOEventSource`+`KeyMap` 5,996 B·`IODisplay`+`EventDriver` 11,560 B(`ev_private.h` 를 거침).
