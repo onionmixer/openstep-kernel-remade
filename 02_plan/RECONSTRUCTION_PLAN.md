@@ -2514,3 +2514,37 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 도구: `source`(같은 이름의 SPARC 파일). 시험 16. §1058–§1064 의 일곱 명세를 다시 판정해 상태가 같음.
 - 반영은 SPARC 접두의 링크 뒤.
 - 검증: `scratch/p1065/verify1065.py` 20/20. 앞 검증기 `verify1064.py` 18/20: 바뀐 도구의 해시와 커밋 뒤의 git 상태.
+
+## 1066. SPARC-M6-16 — D396: `driverkit/sparc/` 의 세 모듈의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 9회; 07 불변, 실기는 컴파일만)
+
+### 1066.1 사실
+- 대상: 0xf00c2f04–0xf00c4620 의 연속 5,916 B. `autoconf_sparc`(행 397–398, 3,460 B), `SPARCKernBus`(행 399–402, 1,792 B), `SPARCKernDeviceDescription`(행 403, 664 B). 바로 앞 0xf00c2eec–0xf00c2f04 는 이미 반영한 `ledma.c` 의 `_debugger_le_init`.
+- 대응 글: `autoconf_i386.m`(07, D030), Darwin 의 `autoconf_ppc.m`(`Dynamic` 키·`autoConfigTables`·내장 버스), `PPCKernBus.m`. `SPARCKernDeviceDescription` 에 대응하는 글은 없음.
+- `autoconf_sparc` 가 i386 과 다른 점(바이트): 수를 읽는 함수(`KernDeviceDescription.m` 의 `parsenum` 과 같은 모양), 언제나 1 을 돌려주는 판 검사, 버스 이름은 `Bus Type` + `KernBus`, `Dynamic`·`Prom Name`·`Instance` 키, `findDeviceinfoForDevice(이름, 번호)` 와 `addDeviceInfo:`·`setDeviceInfo:`, `my_audio_config`.
+- `__data` 0xf0121450–0xf012e578 의 53,544 B 는 `_static_KERNBOOTSTRUCT`: Darwin 의 `machdep/ppc/kernBootStruct.h` 와 필드 자리가 거의 같고(0xa4 에 낱말 하나가 더 있음), 0x1128 에 기본 설정표 11 개(2,228 B). 어느 파일의 것인지는 바이트로 정할 수 없음; Darwin 의 `autoconf_ppc.m` 이 내장 설정표를 같은 파일에 두므로 `autoconf_sparc.m` 에 둠.
+
+### 1066.2 방법
+- 글과 머리글은 `scratch/p1066/texts/pNN/`, 수준은 §1063·§1065 와 같은 `-O2`, 모듈 이름은 끝줄 방식. `SPARCKernBus`·`SPARCKernDeviceDescription` 은 x86 행이 없으므로 `KernBus` 의 줄을 `like` 로 씀.
+- 예측: `SPARCKernDeviceDescription` 이 먼저 맞고, `autoconf_sparc` 는 몇 번 고쳐야 함.
+- 검증 `verify1066.py` + `verify1065.py`.
+
+### 1066.3 codex 교차검토(컴파일 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| `checkSharedIrqLevels` 의 증가는 바이트 단위 | 0xf00c3f98 의 `ldub`·`stb`; 글의 형이 `unsigned char *` | ✅(글과 같음) |
+| `_deviceHandler` 는 첫 잠금 호출의 지연 슬롯에서 읽고, 목록 포인터는 개수가 0 이어도 읽음 | 0xf00c4310 의 명령 차례; 글이 그렇게 적힘 | ✅(글과 같음) |
+| `isIRQ` 는 이른 반환 뒤에 다시 불림 | 0xf00c43ac 의 두 번째 `call local` | ✅(글과 같음) |
+
+세 해석이 틀렸다는 지적은 없었고, 두 모듈은 첫 반복에 원본과 같음.
+
+### 1066.4 결과(2026-12-22; 07 불변)
+- p01: `SPARCKernBus`·`SPARCKernDeviceDescription` 지지, `autoconf_sparc` 는 `_configureDriver` 만 다름. p02: 선언 차례. p03: 내 오독을 고침(`Prom Name` 이 없으면 pseudo 로 봄; 분기의 목적지가 `mov 1`). 남은 차이는 레지스터 둘의 맞바꿈.
+- 진단 실행 `m6p1066-sparc-d01`·`d02`(`-dl`): 두 변수의 우선순위가 1904 대 1898. 조건문을 `if … else if …` 로 나눈 두 형식(w1·w2)이 모두 같은 바이트; w1 을 고름. 어느 형식이 원래 글인지는 정할 수 없음.
+- p04: 셋 다 지지. 기록 `09_validation/reconstruction/m6-sparc-g11-1066-20261222.json`(4b1a65a5): `autoconf_sparc` L1_RESOLVED_MATCH(3,460 B, `__data` 54,565 B), `SPARCKernBus` 는 bss 4 B 미확인(1,792 B), `SPARCKernDeviceDescription` OBJECT_MATCH(664 B).
+- 새 머리글: `driverkit/sparc/SPARCKernBus.h`·`SPARCKernDeviceDescription.h`·`machdep/sparc/kernBootStruct.h`(필드 이름 일부는 잠정). 이미 반영한 `sparc_init.c` 는 같은 자료를 `struct kernboot` 로 봄(그대로 둠).
+- `static_KERNBOOTSTRUCT` 의 53,544 B 는 원본 바이트와 같으나, 이 파일이 그것을 정의한다는 것은 확인되지 않음(1066.1).
+- `parsenum` 은 `KernDeviceDescription.m` 의 글 그대로이고 BSD 의 `strtoul` 에서 온 것; 반영할 때 고지를 판단해야 함(D017, 사용자).
+- 수준은 `-O2`(다른 수준은 해 보지 않음). 경고는 `autoconf_sparc` 의 두 줄(`parsenum` 의 `const`).
+- 도구: `like` 가 폴더 이름이 있는 줄도 받음. 시험 17. 앞의 여덟 명세를 다시 판정해 상태가 같음.
+- 반영은 SPARC 접두의 링크 뒤.
+- 검증: `scratch/p1066/verify1066.py` 20/20. 앞 검증기 `verify1065.py` 18/20: 바뀐 도구의 해시와 커밋 뒤의 git 상태.
