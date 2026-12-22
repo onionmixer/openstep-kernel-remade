@@ -5890,6 +5890,32 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1062(self):                                # plan 1062 (D396): the files of stage_sparc_add/1062.json (added)
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1062][-2:], [1057, 1062])
+            ks = set(S.ADD_1062)
+            self.assertEqual((len(ks), {v[1] for v in S.ADD_1062.values()}), (123, {1062}))
+            self.assertFalse(ks & (set(S.ADD_07) | set(S.ADD_1057) | set(S.MAIN_07) | set(S.SPARC_C)))
+            st = '08_build/runs/tools/m3p1062-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1062(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (492, True))
+            k, old = sorted(ks)[0], [x for x in sorted(good) if x not in ks][0]
+            for change in ({k: (k, good[k][1], '0' * 64)}, {k: (k, '07_kernel/other', good[k][2])}, {old: (old, good[old][1], '0' * 64)}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}):
+                with self.assertRaises(AssertionError):
+                    S.precheck_1062(st, dict(good, **change))
+            with self.assertRaises(AssertionError):
+                S.precheck_1062(st, {x: v for x, v in good.items() if x != k})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1057(self):                                # plan 1057 (D395): the sixteen ADD_1057 files (added)
         import json, hashlib, tempfile, shutil, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))

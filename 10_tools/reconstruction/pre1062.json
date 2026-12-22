@@ -1,0 +1,92 @@
+{
+ "plan": 1062,
+ "note": "what plan 1062 changed in 07_kernel, for pre1062_tree.py; documents = SHA-256 before plan 1062; texts = [new, old] replacements",
+ "documents": {
+  "07_kernel/PROVENANCE.tsv": "a3396c79f74d071a7d4da9d85c4527193917b23cd220817aa43c7e734ee2631f",
+  "07_kernel/MODIFICATIONS.md": "67140644831cc11fe66cb353c82aa781108c2c8622e58eb8e05c0cd472b03044",
+  "07_kernel/src/driverkit/libDriver/IODisk.m": "bb79501474d8409a499740675b7c628d2a1afe36ade643f541c69f847f1c3b5e",
+  "07_kernel/src/driverkit/libDriver/Kernel/SCSIDiskPrivate.m": "0190a99b2160be1d5fee7fcedf8ede81a6f4dcbd76fe5cd74fc2dce2d4ecb4f5",
+  "07_kernel/src/driverkit/libDriver/Kernel/IOEthernet.m": "44324ccb73e9df8ec2a44031a062efe5fc417ac326208c06693513f525bcdc98",
+  "07_kernel/src/driverkit/libDriver/Kernel/IOAudio.m": "169014eb14fcba7f4a5613560277aee988056d90f7ae76bae55779b83af7011b"
+ },
+ "texts": {
+  "07_kernel/src/driverkit/libDriver/IODisk.m": [
+   [
+    "\t}\n#else GROK_APPLE //bknight - 12/16/97 - Radar #2004660\n\t/* plan 313: the x86 original also accepts nil (0x1a5b38); the SPARC original does not (plan 1059, 0xf00c6744) */\n#if sparc\n\tif(_nextLogicalDisk == nil) {\n#else\n\tif((_nextLogicalDisk == nil) || (diskId == nil)) {\n#endif\n\t\t_nextLogicalDisk = diskId;\n\t}\n",
+    "\t}\n#else GROK_APPLE //bknight - 12/16/97 - Radar #2004660\n\t/* plan 313: the original also accepts nil (0x1a5b38) */\n\tif((_nextLogicalDisk == nil) || (diskId == nil)) {\n\t\t_nextLogicalDisk = diskId;\n\t}\n"
+   ]
+  ],
+  "07_kernel/src/driverkit/libDriver/Kernel/SCSIDiskPrivate.m": [
+   [
+    "\t */\n\t_numThreads = 0;\n#if sparc\t/* plan 1059: one thread in the SPARC original (0xf00ce3bc) */\n\tfor(threadNum=0; threadNum < NUM_SD_THREADS_MIN; threadNum++)\n#else\n\tfor(threadNum=0; threadNum < NUM_SD_THREADS_MAX; threadNum++)\t/* plan 312 */\n#endif\n\t{\n\t\t_thread[threadNum] = IOForkThread((IOThreadFunc)sdIoThread, \n",
+    "\t */\n\t_numThreads = 0;\n\tfor(threadNum=0; threadNum < NUM_SD_THREADS_MAX; threadNum++)\t/* plan 312 */\n\t{\n\t\t_thread[threadNum] = IOForkThread((IOThreadFunc)sdIoThread, \n"
+   ]
+  ],
+  "07_kernel/src/driverkit/libDriver/Kernel/IOEthernet.m": [
+   [
+    "    if ((header->ether_dhost[EA_GROUP_BYTE] & EA_GROUP_BIT) &&\n\t![self isUnwantedMulticastPacket:header]) {\n#if !sparc\n\tlength += sizeof(ether_header_t);\n#endif\n\tnb = [self allocateNetbuf];\n\tif (nb) {\n#if sparc\t/* plan 1062: the SPARC original adds it only when there is a buffer (0xf00cb94c) */\n\t    length += sizeof(ether_header_t);\n#endif\n\t    nb_write(nb, 0, length, nb_map(pkt));\n\t    [_netif handleInputPacket:nb extra:0];\n",
+    "    if ((header->ether_dhost[EA_GROUP_BYTE] & EA_GROUP_BIT) &&\n\t![self isUnwantedMulticastPacket:header]) {\n\tlength += sizeof(ether_header_t);\n\tnb = [self allocateNetbuf];\n\tif (nb) {\n\t    nb_write(nb, 0, length, nb_map(pkt));\n\t    [_netif handleInputPacket:nb extra:0];\n"
+   ]
+  ],
+  "07_kernel/src/driverkit/libDriver/Kernel/IOAudio.m": [
+   [
+    "#elif defined (i386)\n#import \"kernserv/i386/spl.h\"\n#elif defined (sparc)\t/* plan 1060 */\n#import \"kernserv/sparc/spl.h\"\n#else\n#error architecture not supported\n",
+    "#elif defined (i386)\n#import \"kernserv/i386/spl.h\"\n#else\n#error architecture not supported\n"
+   ],
+   [
+    "\t    [self _setInputGainLeft:(unsigned int)value];\n\t    break;\n#if !sparc\t/* plan 1060: not in the SPARC original (table entry 0xf00d8c40 is the default) */\n\t  case NX_SoundDeviceInputGainRight:\t/* plan 342: case present in the x86 original bytes */\n\t    [self _setInputGainRight:(unsigned int)value];\n\t    break;\n#endif\n\t  case NX_SoundDeviceAnalogInputSource:\n\t    [self _setAnalogInputSource:(NXSoundParameterTag)value];\n",
+    "\t    [self _setInputGainLeft:(unsigned int)value];\n\t    break;\n\t  case NX_SoundDeviceInputGainRight:\t/* plan 342: case present in the original bytes */\n\t    [self _setInputGainRight:(unsigned int)value];\n\t    break;\n\t  case NX_SoundDeviceAnalogInputSource:\n\t    [self _setAnalogInputSource:(NXSoundParameterTag)value];\n"
+   ]
+  ]
+ },
+ "provenance_rows": [
+  [
+   "07_kernel/src/driverkit/libDriver/IODisk.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project (D024, D027, D030); the text is nearly the same as Darwin 0.1 driverkit-1/libDriver/IODisk.m except the lines marked plan 313 (the object matches the original bytes); Darwin notices not included (license judgement: D017)\tauthored 2026-10-05 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-IODisk.diff); SPARC branch added 2026-12-22 (plan 1062 (D396), x86 object unchanged); file SHA-256 19149debfee553fe169da9f7626f1ca1c6452b47eea415bdb10db22c0b77355b\t06_reconstruction/evidence/x86-IODisk.md",
+   "07_kernel/src/driverkit/libDriver/IODisk.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project (D024, D027, D030); the text is nearly the same as Darwin 0.1 driverkit-1/libDriver/IODisk.m except the lines marked plan 313 (the object matches the original bytes); Darwin notices not included (license judgement: D017)\tauthored 2026-10-05 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-IODisk.diff); file SHA-256 bb79501474d8409a499740675b7c628d2a1afe36ade643f541c69f847f1c3b5e\t06_reconstruction/evidence/x86-IODisk.md"
+  ],
+  [
+   "07_kernel/src/driverkit/libDriver/Kernel/SCSIDiskPrivate.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project (D024, D027, D030); the text is nearly the same as Darwin 0.1 driverkit-1/libDriver/Kernel/SCSIDiskPrivate.m except the lines marked plan 312 (the object matches the original bytes); Darwin notices not included (license judgement: D017)\tauthored 2026-10-05 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-SCSIDiskPrivate.diff); SPARC branch added 2026-12-22 (plan 1062 (D396), x86 object unchanged); file SHA-256 4a56eb96a920f3407f699db759a1d73cdc793a840cf4e31373a1f0baf2036d4e\t06_reconstruction/evidence/x86-SCSIDiskPrivate.md",
+   "07_kernel/src/driverkit/libDriver/Kernel/SCSIDiskPrivate.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project (D024, D027, D030); the text is nearly the same as Darwin 0.1 driverkit-1/libDriver/Kernel/SCSIDiskPrivate.m except the lines marked plan 312 (the object matches the original bytes); Darwin notices not included (license judgement: D017)\tauthored 2026-10-05 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-SCSIDiskPrivate.diff); file SHA-256 0190a99b2160be1d5fee7fcedf8ede81a6f4dcbd76fe5cd74fc2dce2d4ecb4f5\t06_reconstruction/evidence/x86-SCSIDiskPrivate.md"
+  ],
+  [
+   "07_kernel/src/driverkit/libDriver/Kernel/IOEthernet.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project from the original bytes (D024, D027, D030); the parts common to both versions are nearly the same as Darwin 0.1 driverkit-1/libDriver/Kernel/IOEthernet.m (Darwin's struct ifnet/mbuf code not used); Darwin notices not included (license judgement: D017)\tauthored 2026-10-05 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-IOEthernet.diff); SPARC branch added 2026-12-22 (plan 1062 (D396), x86 object unchanged); file SHA-256 84a75da9a24c98015911f46c7c5afb2aa47d338db1f39b0857226e8a29157861\t06_reconstruction/evidence/x86-IOEthernet.md",
+   "07_kernel/src/driverkit/libDriver/Kernel/IOEthernet.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project from the original bytes (D024, D027, D030); the parts common to both versions are nearly the same as Darwin 0.1 driverkit-1/libDriver/Kernel/IOEthernet.m (Darwin's struct ifnet/mbuf code not used); Darwin notices not included (license judgement: D017)\tauthored 2026-10-05 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-IOEthernet.diff); file SHA-256 44324ccb73e9df8ec2a44031a062efe5fc417ac326208c06693513f525bcdc98\t06_reconstruction/evidence/x86-IOEthernet.md"
+  ],
+  [
+   "07_kernel/src/driverkit/libDriver/Kernel/IOAudio.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project (D024, D027, D030); the text is nearly the same as Darwin 0.1 driverkit-1/libDriver/Kernel/IOAudio.m except the lines marked plan 342 (the object matches the original bytes except the reference-inferred __bss); Darwin notices not included (license judgement: D017)\tauthored 2026-10-06 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-IOAudio.diff); SPARC branch added 2026-12-22 (plan 1062 (D396), x86 object unchanged); file SHA-256 8f0c592cfb4fae5a736a1a922ee31550a62d492bb28e2e84eabef19d408548d8\t06_reconstruction/evidence/x86-IOAudio.md",
+   "07_kernel/src/driverkit/libDriver/Kernel/IOAudio.m\tauthored\tD024 (written from the original bytes; no reference text)\t(none; written from the original bytes)\tauthored for this project (D024, D027, D030); the text is nearly the same as Darwin 0.1 driverkit-1/libDriver/Kernel/IOAudio.m except the lines marked plan 342 (the object matches the original bytes except the reference-inferred __bss); Darwin notices not included (license judgement: D017)\tauthored 2026-10-06 (07_kernel/MODIFICATIONS.md; diff 06_reconstruction/evidence/x86-IOAudio.diff); file SHA-256 169014eb14fcba7f4a5613560277aee988056d90f7ae76bae55779b83af7011b\t06_reconstruction/evidence/x86-IOAudio.md"
+  ],
+  [
+   "07_kernel/nextdev_private/bsd/dev/sparc/ev_private.h\tauthored\t0c19349be454d7162f497b55a7735b443f5506694215e2f3f5f026b597a54a01\tdarwin01/kernel/bsd/dev/i386/ev_private.h\tauthored for this project (D030, D032); the text is that of nextdev_private/bsd/dev/i386/ev_private.h, which is nearly the same as Darwin 0.1 kernel/bsd/dev/i386/ev_private.h, changed for SPARC only in the head comment and the guard name; Darwin notices not included (license judgement: D017)\tauthored 2026-12-22 (plan 1058, adopted by plan 1062); staged as src/bsd/dev/sparc/ev_private.h; file SHA-256 0a79daf1e03357ecd4412493490df5d46bf1b546317724ff48e4b483fb2fa736\t09_validation/reconstruction/m6-sparc-g4-1058-20261222.json\n",
+   ""
+  ],
+  [
+   "07_kernel/nextdev_private/bsd/dev/sparc/ConsoleSupport.h\tauthored\t0c19349be454d7162f497b55a7735b443f5506694215e2f3f5f026b597a54a01\tdarwin01/kernel/bsd/dev/i386/ConsoleSupport.h\tauthored for this project (D030, D032); the text is that of nextdev_private/bsd/dev/i386/ConsoleSupport.h, which is nearly the same as Darwin 0.1 kernel/bsd/dev/i386/ConsoleSupport.h, changed for SPARC only in the head comment; Darwin notices not included (license judgement: D017)\tauthored 2026-12-22 (plan 1058, adopted by plan 1062); staged as src/bsd/dev/sparc/ConsoleSupport.h; file SHA-256 e77f6a9c94e3369ae34b2934de609709eeee237b37c00c9aef8980caa436d6e8\t09_validation/reconstruction/m6-sparc-g4-1058-20261222.json\n",
+   ""
+  ],
+  [
+   "07_kernel/nextdev_private/bsd/dev/sparc/machine/ev_private.h\tauthored\t0c19349be454d7162f497b55a7735b443f5506694215e2f3f5f026b597a54a01\tdarwin01/kernel/bsd/dev/machine/ev_private.h\tauthored for this project (D030, D032); the text is that of nextdev_private/bsd/dev/machine/ev_private.h, which is nearly the same as Darwin 0.1 kernel/bsd/dev/machine/ev_private.h, changed for SPARC only in the head comment and by a SPARC branch; Darwin notices not included (license judgement: D017)\tauthored 2026-12-22 (plan 1058, adopted by plan 1062); staged as src/bsd/dev/machine/ev_private.h; file SHA-256 4e925009d74f7f8a5a0be7a01fcade65c32444096b212d3e86673bfa09d74fe3\t09_validation/reconstruction/m6-sparc-g4-1058-20261222.json\n",
+   ""
+  ],
+  [
+   "07_kernel/nextdev_private/driverkit/sparc/driverTypesPrivate.h\tauthored\tD024 (no reference text)\t(none)\tauthored for this project (D024, D027): the header the machine header includes for SPARC; it declares nothing of its own, the SPARC original private types are not known\tauthored 2026-12-22 (plan 1058, adopted by plan 1062); staged as components/driverkit-1/driverkit/sparc/driverTypesPrivate.h; file SHA-256 78da1cadd9bcebb1a7cff58261db1c2390ed67d3bfcfb2d5f32de2a4c2517a17\t09_validation/reconstruction/m6-sparc-g4-1058-20261222.json\n",
+   ""
+  ]
+ ],
+ "modifications_rows": [
+  "| 2026-12-22 | `src/driverkit/libDriver/IODisk.m` | authored (as before) | plan 1062 (D396), found in plan 1059: `setLogicalDisk:` tests only `_nextLogicalDisk == nil` for SPARC (`#if sparc`), as the SPARC original 0xf00c6744; the x86 original also accepts nil; the x86 object keeps its sections, relocations and non-debug symbols | `09_validation/reconstruction/m6-sparc-g5-1059-20261222.json`, `09_validation/reconstruction/m6-sparc-x86-1062-20261222.json`, `09_validation/reconstruction/m6-sparc-g47-adopt-1062-20261222.json` |",
+  "| 2026-12-22 | `src/driverkit/libDriver/Kernel/SCSIDiskPrivate.m` | authored (as before) | plan 1062 (D396), found in plan 1059: the thread loop runs to NUM_SD_THREADS_MIN for SPARC (`#if sparc`), as the SPARC original 0xf00ce3bc; the x86 object keeps its sections, relocations and non-debug symbols | `09_validation/reconstruction/m6-sparc-g5-1059-20261222.json`, `09_validation/reconstruction/m6-sparc-x86-1062-20261222.json`, `09_validation/reconstruction/m6-sparc-g47-adopt-1062-20261222.json` |",
+  "| 2026-12-22 | `src/driverkit/libDriver/Kernel/IOEthernet.m` | authored (as before) | plan 1062 (D396), found in plan 1062: `performLoopback:` adds the header size after the test for the buffer for SPARC (`#if sparc`), as the SPARC original 0xf00cb94c; one text for both was not found (three forms tried); the x86 object keeps its sections, relocations and non-debug symbols | `09_validation/reconstruction/m6-sparc-g5b-1062-20261222.json`, `09_validation/reconstruction/m6-sparc-x86-1062-20261222.json`, `09_validation/reconstruction/m6-sparc-g47-adopt-1062-20261222.json` |",
+  "| 2026-12-22 | `src/driverkit/libDriver/Kernel/IOAudio.m` | authored (as before) | plan 1062 (D396), found in plan 1060: `kernserv/sparc/spl.h` for SPARC, and no `NX_SoundDeviceInputGainRight` case in the input switch for SPARC (`#if !sparc`): its table entry 0xf00d8c40 in the SPARC original is the default; the x86 object keeps its sections, relocations and non-debug symbols | `09_validation/reconstruction/m6-sparc-g6-1060-20261222.json`, `09_validation/reconstruction/m6-sparc-x86-1062-20261222.json`, `09_validation/reconstruction/m6-sparc-g47-adopt-1062-20261222.json` |",
+  "| 2026-12-22 | `nextdev_private/bsd/dev/sparc/ev_private.h` | authored (local only, not in the public repository) | plan 1062 (D396): SPARC header nearly the same as Darwin 0.1 kernel/bsd/dev/i386/ev_private.h (through nextdev_private/bsd/dev/i386/ev_private.h); used by the plan 1058 files | `09_validation/reconstruction/m6-sparc-g4-1058-20261222.json` |",
+  "| 2026-12-22 | `nextdev_private/bsd/dev/sparc/ConsoleSupport.h` | authored (local only, not in the public repository) | plan 1062 (D396): SPARC header nearly the same as Darwin 0.1 kernel/bsd/dev/i386/ConsoleSupport.h (through nextdev_private/bsd/dev/i386/ConsoleSupport.h); used by the plan 1058 files | `09_validation/reconstruction/m6-sparc-g4-1058-20261222.json` |",
+  "| 2026-12-22 | `nextdev_private/bsd/dev/sparc/machine/ev_private.h` | authored (local only, not in the public repository) | plan 1062 (D396): SPARC header nearly the same as Darwin 0.1 kernel/bsd/dev/machine/ev_private.h (through nextdev_private/bsd/dev/machine/ev_private.h); used by the plan 1058 files | `09_validation/reconstruction/m6-sparc-g4-1058-20261222.json` |",
+  "| 2026-12-22 | `nextdev_private/driverkit/sparc/driverTypesPrivate.h` | authored (local only, not in the public repository) | plan 1062 (D396): SPARC header declares nothing of its own; used by the plan 1058 files | `09_validation/reconstruction/m6-sparc-g4-1058-20261222.json` |"
+ ],
+ "headers": [
+  "07_kernel/nextdev_private/bsd/dev/sparc/ev_private.h",
+  "07_kernel/nextdev_private/bsd/dev/sparc/ConsoleSupport.h",
+  "07_kernel/nextdev_private/bsd/dev/sparc/machine/ev_private.h",
+  "07_kernel/nextdev_private/driverkit/sparc/driverTypesPrivate.h"
+ ]
+}
