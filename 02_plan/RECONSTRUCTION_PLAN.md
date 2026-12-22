@@ -2425,3 +2425,41 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 기록 `09_validation/reconstruction/m8-sparc-p1098-boot-20261223.json`(01afe794…), 화면은 무시 대상 `09_validation/images/sparc/logs/l3-boot-20261223/`. 검증 `verify1098.py` 10/10.
 - 한계: QEMU 만이고 실기는 없음. 커널이 설치본과 같은 바이트이므로 소스에 대한 새 증거가 아님. R2 의 대기를 설치본 `/mach_kernel` 로 다시 재지는 않음(같은 바이트이고, 멈춤이 아니라 네트워크 대기였음). 2026-10-25 의 부팅은 입력 없이 Workspace 까지 갔는데, 이번에는 왜 대기했는지는 확인하지 않음(그 뒤 디스크에 개발자 CD 를 설치했음).
 - 틀린 예측: 고친 판정에서 기대한 `Loading <이름>` 은 나오지 않음(부트 프로그램은 `Loading OPENSTEP` 만 찍음). 이름의 근거는 화면에 남은 입력 줄과 R0 임. 드라이버에 `&` 키가 빠져 R1 의 명령 하나가 중간에서 끊겼고, `cmp` 까지만 실행함.
+
+## 1099. SPARC M7·M8 결과의 문서 반영과 빌드 입력의 출처 확인(D417 의 4 회차; 07 불변, push 없음)
+
+### 1099.1 사실(확인함)
+- `README.md:43` 은 SPARC 재구성이 시작되지 않았다고 적혀 있음. `HOWTOCOMPILE.md`·`HOWTOUSE.md` 에는 SPARC 절이 없음. 전체 빌드의 명령 파일은 무시 대상 `08_build/runs/tools/m3p1097-cc.cmd` 에만 있음(m68k 는 `06_reconstruction/m68k-l2-*.cmd` 로 추적함, §789).
+- 스테이지 `m3p1097-stage` 1175 파일 가운데 57 은 출처가 07 이 아님: 실기 SDK 의 `/NextDeveloper/Headers/**/sparc/` 44(로컬 사본 `08_build/artifacts/m0p792/sdk-sparc`), `darwin01` 13.
+- 실행 `m3p1097-cc` 의 `cc -M` 406 줄이 적은 스테이지 파일은 936. 그 가운데 07 이 아닌 것은 SDK 의 SPARC 머리 32 이고, `darwin01` 13 은 하나도 읽지 않음.
+- `kern/kalloc.c`·`kern/ns_timer.c` 두 컴파일에는 `cc -M` 줄이 없어 이 확인에서 빠짐.
+- **내 잘못**: 1097.7 과 STATUS 에 "07 에서 만든" 이라고만 적었음. 정확히는 "07(로컬 전용 `nextdev`·`nextdev_private` 포함)과 실기 SDK 의 SPARC 머리 사본에서" 임. m68k(§787)도 같은 방식이었음(`sdk-m68k`).
+
+### 1099.2 할 일
+1. 실기에서 전체를 다시 빌드함(`m7p1099-min`): `m3p1097-stage` 에서 07 밖의 출처이면서 `cc -M` 목록에 없는 25 파일(`darwin01` 13, SDK 12)을 **뺀** 1150 파일의 스테이지와, 접두어까지 같은 명령 818. 없는 파일은 읽을 수 없으므로, 결과가 원본과 같으면 25 파일은 필요 없는 것임.
+2. 새 도구 `10_tools/reconstruction/m7_sparc_inputs.py`(`stage`, `compare`): 뺀 스테이지를 만들고, 실행 결과를 비교해 기록 `m7-sparc-p1099-inputs-20261223.json` 을 냄. 받아들임 = 명령 818 의 상태가 모두 0, 커널이 원본과 같음, 07 밖의 입력은 SDK 의 SPARC 머리 32 뿐이고 그 SHA-256 이 `sdk-sparc` 사본과 같음, 32 는 모두 목록에 있음(하나라도 읽는 컴파일이 있음).
+3. `06_reconstruction/sparc-l2.cmd` = `m3p1097-cc.cmd` 의 사본(바이트 그대로; 주소·계정·홈 경로가 없는지 먼저 봄).
+4. 문서: `README.md`(현재 상태에 SPARC 절, 날짜), `HOWTOCOMPILE.md` 11 절, `HOWTOUSE.md` 7 절, `06_reconstruction/README.md`, `11_emulation/README.md`(부팅 확인 한 줄), STATUS(정확한 표현과 SPARC 절의 "까지 했고" 줄 뒤의 지금 상태).
+5. 문서에 적은 절차는 실제로 확인함: 새 디렉터리에 `stage_sparc.py --plan 1097 stage` 를 돌려 목록이 `m3p1097-stage` 와 같은지, `kr_run.py` 가 명령 파일을 읽는지, 문서의 경로·해시·수가 맞는지 python 으로 대조.
+
+### 1099.3 하지 않는 것
+- 07 과 앞 기록은 고치지 않음. SDK 머리를 07 로 옮기지 않음(D017·D018: 로컬 전용, 자리만 다름). 공개 화면 그림은 새로 넣지 않음. push 없음.
+
+### 1099.4 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 4)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| `-c` 408, `cc -M` 406, 빠진 것은 `kalloc.c`·`ns_timer.c`; 짝의 옵션은 모두 같음 | python 으로 같은 수, 옵션 차이 0 | ✅ |
+| `cc -M` 은 `-imacros` 의 머리를 빠뜨리므로 충분하지 않음 | 같은 때 따로 확인: 목록에 있는 `meta_features.h` 가 259 컴파일뿐이고, 그것이 부르는 `cpus.h` 등이 목록에 없음 | ✅ 채택: 처음 계획(두 파일의 `cc -M` 만 더 돌림)을 버리고 25 파일을 뺀 전체 빌드로 바꿈 |
+| 스테이징이 필요로 하는 무시 대상: `m3p809-stage` 와 목록, `m3p1093-stage` 의 목록, `nextdev`·`nextdev_private`; `m3p809-stage` 를 다시 만들려면 `m0p792/sdk-sparc` | 새 디렉터리에 스테이지를 만들어 목록이 같음을 확인. 코드 줄은 하나하나 열지 않음 | ⚖️ 문서에는 앞의 넷과 `sdk-sparc` 를 적음 |
+| 낡은 문장: `README.md:43`, `HOWTOCOMPILE.md` 제목·머리, `HOWTOUSE.md` 머리, `06_reconstruction/README.md`, STATUS 의 "M5 진행 중" | `README.md:43`·`STATUS.md:34` 를 열어 확인, 나머지는 grep 으로 SPARC 언급이 없음을 확인 | ✅ 채택 |
+
+### 1099.5 결과(2026-12-23)
+- 실행 `m7p1099-min`(스테이지 `m7p1099-stage` 1150 파일, 명령 파일은 `m3p1097-cc` 와 같음): 명령 818 모두 상태 0, 커널이 원본과 같음(SHA-256 `287ababa…`). 뺀 25 파일(`darwin01` 13, SDK 12)은 필요 없음.
+- 그래서 SPARC 커널의 입력은 07 의 1118 파일(로컬 전용 `nextdev`·`nextdev_private` 포함)과 실기 SDK 의 SPARC 머리 32 뿐임. 32 는 `sdk-sparc` 사본과 같음.
+- 기록 `09_validation/reconstruction/m7-sparc-p1099-inputs-20261223.json`(0bdacb87…, 두 번 같음): 받아들임. 시험 4 개 OK.
+- 추적하는 명령 파일 `06_reconstruction/sparc-l2.cmd`(명령 818)와 문서 여섯(README, HOWTOCOMPILE 11 절, HOWTOUSE 7 절, `06_reconstruction/README.md`, `11_emulation/README.md`, STATUS)을 고침. HOWTOCOMPILE 의 스테이징은 새 디렉터리에서 돌려 목록이 같음을 확인함.
+- 스테이지의 07 파일 1118 가운데 1115 는 지금의 07 과 같음. 나머지 셋(`machdep/i386/unix_startup.c`, `unix_signal.c`, `pc_support/PCinit.c`)은 얼린 바탕 스테이지에 남은 옛 글임. x86 전용이라 어느 명령에도, 어느 의존 목록에도 없으므로 결과와 무관함. §1097 의 검증은 `v183.34` 아래만 보아 이것을 말하지 않았음.
+- 검증 `verify1099.py` 14/14(처음 12/14: 위의 셋과, 실행 중에만 있는 `ABSROOT` 링크를 문서 경로로 검사한 것). `verify1098.py` 는 예측한 git 줄만 BAD.
+- 내 잘못: 1097.7 의 "07 에서 만든" 은 SDK 머리 32 를 빠뜨린 표현이었음(STATUS 에서 고침; 1097.7 은 기록이라 그대로 둠). 처음 계획의 `cc -M` 만으로는 증명이 되지 않았음. 도구의 첫 판은 입력 목록에서 `run.cmd`·`run.sh` 를 거르지 않아 맞는 결과를 거부했음(고침).
+- 한계: 공개 저장소만으로는 빌드를 재현할 수 없음. 바탕 스테이지와 SDK 머리 사본은 라이선스를 정하지 않아 로컬에만 있음(D017, x86·m68k 와 같음).
