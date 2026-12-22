@@ -1948,3 +1948,37 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 ### 1115.6 다음
 - §1116: x86 `functions.tsv` 의 틀린 출처 행. 측정을 이름이 아니라 자리로 이어 다시 맞댄 목록에서 고침(07 불변).
+
+## 1116. x86 함수 표의 틀린 출처 행 (D419 의 11 회차, 코딩 전 계획, 2026-12-23; 07 불변, 실기 실행·관문 없음)
+
+### 1116.1 사실
+- §1110 은 측정을 이름으로 이었고 `(static x)` 꼴의 이름을 찾지 못했음. 이번에는 x86 링크 `s6p1113-ln1` 의 함수 기록(주소 → 줄)으로 이어 4,762 행을 모두 다시 맞댐(`scratch/p1116/cand.py`; 문턱·`.02` 비김·같은 줄 1/3 은 §1110 과 같음).
+- D030 이 아닌 파일에서 적힌 출처와 가장 가까운 참조가 다른 행 56. 그 가운데 적힌 출처의 점수가 `.05` 넘게 낮거나 `authored` 인 것 38, `.05` 안의 것 18.
+- D030 의 문장이 있는 파일의 함수 967 행은 "authored from the original …" 이라고만 적혀 있고 Darwin 과 거의 같다는 말이 행에 없음(파일의 머리글과 PROVENANCE 에는 있음).
+
+### 1116.2 고칠 것(`06_reconstruction/functions.tsv` 의 `source_id`·`source_revision`·`source_path` 만)
+1. 위의 38 행: 두 글을 열어 읽고, 맞으면 §1110 의 꼴로 가까운 참조를 앞에 적고 옛 출처를 뒤에 남김. 우연한 짝(`-[IONetwork free]` 따위)은 고치지 않고 까닭을 적음.
+2. `.05` 안의 18 행: 두 참조가 거의 같으므로 그대로 두고 노트에 적음.
+3. D030 의 967 행: `source_id` 는 `authored` 그대로(D030). `source_path` 끝에 `; text near <참조 경로:줄> (D030, plan 1116)` 을 더함.
+
+### 1116.3 검사
+- 바뀐 행 밖은 한 바이트도 같고, 바뀐 행도 세 열만 다름. 적은 참조의 줄에 그 함수가 있음. 같은 줄의 몫을 따로 짠 코드로 다시 셈.
+
+### 1116.4 codex 교차검토(고치기 전)와 판정
+| codex 주장 | 확인한 것 | 판정 |
+|---|---|---|
+| 출처를 통째로 바꾸면 적힌 기여가 사라짐 | §1110 의 꼴은 옛 출처를 뒤에 남김 | 이미 그렇게 함. 새 참조 + 옛 출처로 적음 |
+| `_uthread_free`·`_pgsignal`·`-[IONetwork free]` 는 `authored` 그대로 | 세 글을 엶: `zfree` 한 줄, 다른 순회, 다른 클래스 | 채택 |
+| `_kmread`·`_kmwrite`·`_reboot_mach`·`kern_serv_interrupt_server`·`_uzone_init`·`_tcp_attach`·`_sbrelease` 는 그대로 | 차이를 줄로 봄: 앞의 둘은 Darwin 의 `ioflag`, 뒤의 것은 바이트가 정한 한두 줄이고 `MODIFICATIONS.md` 에 적혀 있음 | 채택(`_pfctlinput` 도 같은 까닭으로) |
+| `_sendsig`·`_unix_syscall`·`_in_netof`·`zone_*` 따위도 그대로 | 줄의 .6–1.0 이 Darwin 과 같고 적힌 출처와의 차이가 `.05` 를 넘음 | 기각: 둘을 함께 적음 |
+| D030 의 짝 가운데 다른 클래스·다른 선택자를 가리키는 것이 있음 | 찾은 것 모두 확인. 점수가 아니라 파일·클래스·선택자로 다시 짝지으니 68 행의 짝이 바뀜 | 채택 |
+| 이 열을 읽는 도구가 없음 | `10_tools` 에서 `functions.tsv` 를 쓰는 곳을 봄; 열의 수가 그대로임을 검사 | 채택 |
+
+### 1116.5 결과
+- `functions.tsv` 985 행: 출처를 고친 것 27(예: `zone_free_space_*` 는 `mach4` → `darwin01+authored`), D030 의 문장을 더한 것 958. 읽고 그대로 둔 것 11, `.05` 안이라 둔 것 18, 짝이 서지 않은 D030 함수 9. 07 불변.
+- 처음에 `-[IOLogicalDisk readAsyncAt:…client:]` 도 "거의 같음"으로 적었으나 검사에서 걸려 뺌: Darwin 의 본문에 갈래가 하나 더 있음.
+- **빠진 고지 두 파일을 더 찾음**(함수 행의 출처가 파일 행에 없는 것을 모두 찾음): `bsd/netinet/in_pcb.c`(Net/2, 1991 의 UC 고지), `machdep/i386/trap.c`(NeXTMach 의 NeXT·UC 고지). §1114 의 넷과 합쳐 여섯. 출처 칸만 모자란 파일 8: `ipc_hash.c`·`ipc_marequest.c`·`ipc_object.c`·`kalloc.c`·`sched_prim.c`·`thread.c`·`vm_map.c`·`vm_pager.c`.
+- 기록 `09_validation/reconstruction/m9-functions-x86-1116-20261223.json`, 노트 `06_reconstruction/evidence/functions-x86-1116.md`, 검사 `scratch/p1116/verify1116.py`.
+
+### 1116.6 다음
+- §1117: 위의 여섯 파일의 고지, 출처 칸 8, `SPARCKernDeviceDescription.m` 의 문장을 **초안으로만** 만듦(07 불변). 07 에 넣는 것은 관문 사본(약 1.5 GB)이 필요하므로 사용자의 승인을 받은 뒤에 함.
