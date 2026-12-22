@@ -1615,3 +1615,37 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 객체: 코드·자료·재배치·기호가 다른 것은 없음. 디버그 기록만 다른 것 가운데 글이 그대로인 29(x86 15, SPARC 14)는 실행 폴더 이름만 다름.
 - 관문 112 모두 참(새 관문 `sparc1097`), 시험 출력 67 모두 OK. 기록 `09_validation/reconstruction/m9-notices-1106-20261223.json`, 검증 `scratch/p1106/verify1106.py`.
 - 한계: 공개된 git 이력에는 고지 없는 옛 글이 남아 있음. 새 커널로 부팅하지 않음(파일이 원본과 같음).
+
+## 1107. 함수별 출처 표와 m68k 나눗셈 파일의 출처 문장 (D419 의 2 회차, 코딩 전 계획, 2026-12-23; 07 불변, 실기 실행 없음)
+
+### 1107.1 사실
+- `06_reconstruction/functions.tsv`(x86 4,762 행)에서 §1020·§1106 이 "참조를 따른다" 고 고친 파일의 함수 행은 아직 `authored`·`D024` 임. AGENTS.md 는 함수마다의 출처도 적게 함.
+- §1019·§1100 이 함수마다 잰 결과로 이름이 맞는 행은 91(python). 나머지 32 는 원본에 이름이 없는 정적·인라인 함수라 행이 없음.
+- `udivdi3.c`·`umoddi3.c`·`bdiv.c`·`dword.h`(m68k)는 §1100 에서 GCC 2.7.2 글과도 견주었고, 문턱을 넘은 함수가 없음. 다만 공용체의 멤버 이름은 같음. 파일은 아직 "견주지 않았다" 고 함.
+
+### 1107.2 할 일
+1. 91 행만 고침: `source_id` = `참조+authored`, `source_revision` = 참조의 판, `source_path` = 참조 파일:줄(참조 이름)과 잰 계획 번호, 그 뒤 앞의 글. `evidence` 에 근거 노트를 더함. `status`·`confidence`·`validation`(바이트 판정)은 그대로.
+2. `06_reconstruction/README.md` 에 읽는 법 한 줄: 행이 없는 인라인 함수와 D030 파일의 함수는 파일 행(PROVENANCE)을 볼 것.
+3. m68k 넷의 문장은 07 의 주석이므로 여기서 고치지 않고, 07 을 고치는 회차에 모음.
+
+### 1107.3 판정
+- 91 행 밖은 바이트째 그대로, 행 수와 칸 수가 같음. 고친 행마다 참조 파일의 그 줄 근처에 그 함수의 정의가 있음(python 으로 모두 엶).
+
+### 1107.4 codex 교차검토(고치기 전, gpt-6.2-sol·medium, 읽기 전용, 물음 2)와 제 확인
+내가 틀렸던 것(먼저): ① 짝을 "가장 닮은 함수" 로만 골라 다섯이 다른 함수를 가리켰음. ② 우연히 닮은 것도 넣었음. ③ 같은 목록을 §1106 의 PROVENANCE 행(`ns_timer.c`·`callout.c` 둘·`ufs_byte_order.c` 등)에 이미 적었음 → 07 을 고치는 회차에서 바로잡음.
+
+| codex 주장 | 제가 연 곳(두 글을 뽑아 낱말로 다시 잼) | 판정 |
+|---|---|---|
+| `calloutDispatch` 는 `thread_call_func`(473) | 글은 537 과 더 닮음(0.53 : 0.39), 하는 일은 473 | 채택(하는 일로 짝지음) |
+| `calloutEntryDispatchWithArgument` 는 `thread_call_enter_spec`(718) | 0.71 : 0.73 으로 비슷, 인자를 받는 것은 718 | 채택 |
+| `callout_activate_thread` 는 `_call_activate_thread`(1012) | 이름을 바꾸면 1.0 | 채택 |
+| `byte_swap_shorts` 는 72 줄 | 0.99 : 0.96 | 채택 |
+| `byte_swap_disktab`·`byte_swap_inode_in` 은 짝이 아님 | Libc `hash.c` 의 `swap_header`; 0.19 | 채택: `authored` 로 둠 |
+| `get_calendar_time_value` 는 시계도 읽음 | 두 글: 나눗셈 세 줄만 같음 | 채택: `authored` 로 둠 |
+| 이 표를 읽는 추적 도구가 없음 | `grep`: 나오는 것은 `m68k-`·`sparc-` 표뿐 | 채택 |
+
+- 이어서 제가 표와 파일 머리글을 모두 대조해, 머리글이 "바이트에서 썼다" 고 하고 §1100 의 판정도 그러한 여섯(`system_timer_dispatch`·`clock_timer_init`·`clock_value`·`byte_swap_inode_out`·`byte_swap_dir_block_{in,out}`)을 더 뺌.
+
+### 1107.5 결과(2026-12-23)
+- `functions.tsv` 82 행의 출처를 고침(91 가운데 9 는 `authored` 그대로). 나머지 행과 모든 판정 칸은 그대로. `06_reconstruction/README.md` 에 읽는 법을 더함. 검증 `scratch/p1107/verify1107.py`.
+- m68k 나눗셈 넷의 주석과 PROVENANCE 의 잘못된 함수 목록은 07 을 고치는 회차로 넘김.
