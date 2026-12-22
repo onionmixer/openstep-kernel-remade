@@ -1978,3 +1978,71 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증: 독립 검증 `scratch/p1053/verify1053.py`(프로젝트 도구 없이 §931 항목·x86 표·07 글·스테이지를 스스로 읽어 122 행의 등급을 제 규칙으로 다시 셈) 문서 전 6/8(계획 절과 git, 예측대로) → 문서 뒤 8/8 예측. 앞 검증기 `verify1052.py` 12/15(예측한 셋: HEAD 대조·D390 마지막·git).
 - **내 잘못**: (1) 1053.1 에 다섯 행의 항목이 "모두 confirmed" 라고 썼으나 `sparc-417` 에 unconfirmed 하나가 있습니다(codex 지적, 고침). (2) 첫 셈 스크립트가 `bytes` 에 `gap`(틈 번호)을 더해 241,210 으로 두 번 셌습니다(계획 전에 알아채 고침). (3) 조사 스크립트의 까닭 이름 정리가 숫자를 모두 바꿔 "x86" 이 "xN" 으로 나왔습니다. 기록을 쓰기 전에 고쳤습니다(고치기 전 스크립트 `survey1053.py.v1`).
 - **다음 제안(사용자 결정)**: §1054 = 락 셋 바로 뒤 다섯 행(4,372 B)을 07 글 그대로 `-O2` 로 SPARC 컴파일하는 탐침입니다. 탐침 스테이지에 07 SDK 머리 넷(`driverkit/kernelDriver.h`·`IONetwork.h`·`IONetbufQueue.h` 는 `07_kernel/nextdev/`, `IOBufDevice.h` 는 `nextdev_private/`)을 x86 L2 스테이지처럼 `components/driverkit-1/driverkit/` 에 더하고, 전이 머리는 `-M` 으로 확인합니다. 판정은 ObjC 셋 `objc_sparc_place`, 둘은 `l1_sparc` 기호 배치 + 모듈 기록 확인(새 탐침 도구 안).
+
+## 1054. SPARC-M6-4 — D392: 락 셋 바로 뒤 다섯 행의 SPARC 탐침(코딩 전 계획, 2026-12-22; 07 불변, 실기는 컴파일만)
+
+### 1054.1 사실(python; `scratch/p1054/facts1054.py` → `_facts.out`)
+- 대상(§1053 기록 4de7a03d): `sparc-417` `Kernel/generalFuncsPrivate.m`(0xf00ca080, 1,032 B)·`418` `IOBufDevice.m`(0xf00ca488, 504 B)·`419` `IONetwork.m`(0xf00ca680, 920 B)·`420` `IONetbufQueue.m`(0xf00caa18, 368 B)·`421` `devswAndVfssw.m`(0xf00cab88, 1,548 B). 07 글(07 본 트리, 덮어쓰기 없음)의 SHA: `d5516f77`·`8c666f49`·`ab43fab3`·`43bac88b`·`eb248702`.
+- x86 실행 `s6l4-g2ba` 가 다섯을 컴파일했고(입력 목록의 다섯 `.m` 이 07 과 SHA 같음), 그 `-M` 출력(`out/_log` 62·10·40·06·60)의 머리를 `m3p1052-stage` 와 견주면 **없는 것은 열 개**뿐입니다: 다섯 `.m` 과 머리 다섯 `components/driverkit-1/driverkit/kernelDriver.h`(`generalFuncsPrivate`)·`IOBufDevice.h`·`IODirectDevice.h`(둘 다 `IOBufDevice`)·`IONetwork.h`·`IONetbufQueue.h`. 열 개 모두 x86 스테이지 파일과 07 파일(`07_kernel/nextdev/driverkit/`, `IOBufDevice.h` 는 `nextdev_private/driverkit/`, `.m` 은 `07_kernel/src/…`)의 바이트가 같습니다. 둘 다 git 밖이고 출처는 `07_kernel/PROVENANCE.tsv` 에 있습니다(SDK 사본·D030 authored).
+- 스테이지에 있는 머리 가운데 x86 과 바이트가 다른 것은 SPARC 의 `machine/` 머리 등입니다(`generalFuncsPrivate` 7, `IOBufDevice` 6, 셋 0). x86 의 머리 닫힘은 i386 꼴이므로 SPARC 의 실제 닫힘은 탐침의 `-M` 이 정합니다.
+- x86 표 줄(`l2_build_forms-s6p398.tsv`): 다섯 모두 `/bin/cc -arch i386 ` 으로 시작하고 ` -c Kernel/<이름>.m -o @R/stage/F__<이름>.o` 로 끝나며 `-O3` 하나, `-fwritable-strings` 없음. 등급 A 넷, `generalFuncsPrivate` P(계획 398 때).
+- x86 객체: `IONetwork`·`IONetbufQueue` 는 `__text` 와 ObjC 절만, `IOBufDevice` 는 그 밖에 `__cstring` 25 B 와 COMMON `_master_cpu`(§1054.6 의 codex 지적; 처음 글은 `__cstring` 을 빠뜨렸음); `devswAndVfssw` 는 `__text` 1,093·`__data` 68 B 와 버퍼 COMMON 열; `generalFuncsPrivate` 는 `__text` 844·`__cstring` 25·`__bss` 16 B 와 COMMON 열셋(`_IOTask`·`_IOTask_kern` 과 버퍼 이름들), ObjC 절은 모듈·기호·문자열·참조뿐(클래스 없음).
+- 판정 도구(§1053.7): `objc_sparc_place.compare` 는 메서드 0 의 모듈에 NOT_MATCH 를 냅니다. 앞 도구는 고치지 않습니다.
+
+### 1054.2 도구(새 파일 `10_tools/reconstruction/m6_sparc_g2p.py` + 시험; 이름 비어 있음 확인)
+- `stage NN`: `m3p1052-stage`(매니페스트 112116c6 고정) 사본 + 위 열 개(07 파일을 바이트째; 머리는 논리 경로 `components/driverkit-1/driverkit/<이름>`; 각 파일의 SHA 를 x86 `s6l4-g2ba` 입력 목록의 같은 경로 값과 견줘 고정). 968 파일. 스테이지 `08_build/runs/tools/m6p1054-pNN-stage`.
+- `cmd NN`: 단위마다 `-M` 한 줄 + 컴파일 한 줄(`RUNIN src/src/driverkit/libDriver`; x86 표 줄에서 `-arch i386` → `-arch sparc`, `-O3` → `-O2`(D390), 출력 이름만 바꿈). 명령 10·EXPECT 5. 실행 `m6p1054-sparc-pNN`.
+- `compare NN RECORD`: 단위마다
+  - 무결성(`RUNIN` 도 셈; 상태 줄 차례), 오류 출력 빈 것, `-M` 의 머리가 모두 스테이지 안, 더한 머리 다섯 가운데 실제로 쓰인 것과 쓰이지 않은 것.
+  - ObjC 셋: `objc_sparc_place.compare` → OBJECT_MATCH, 모듈 이름이 원본과 같음.
+  - `generalFuncsPrivate`(원본 모듈 0xf01512f4, 클래스·범주·메서드 0): `objc_sparc_place.compare` 를 그대로 쓰고(기록 자리·기호 자리·충돌 검사·`by_symbol` 이 그 안에 있음), 그 이유 가운데 `methods: not placed` 한 줄만, 원본 모듈의 메서드가 0 이고 객체에 메서드 기호가 없을 때에 한해 빼고 봄. 기록 오류·자리 충돌·다른 이유는 그대로 실패. 모듈 이름은 `Kernel/generalFuncsPrivate.m` 이어야 함.
+  - `devswAndVfssw`(원본 모듈 기록 없음): `l1_sparc.placements_from_image` + `l1_sparc.compare`(기호 배치, `by_symbol`). 비지 않은 `__OBJC` 절이 하나라도 있으면 OBJECT_MATCH 가 될 수 없음(빈 절은 진단으로만 적음).
+  - 모든 단위: UNDF·COMMON 이름은 원본에 한 번씩 있어야 함(§1046 `m5_sparc_dfp` 꼴). COMMON 의 크기·정렬·주인과, 기호로만 놓인 `__bss`(`l1_sparc` 의 `placement-only`)는 확인하지 못한 것으로 따로 적음. 그래서 COMMON 이 있는 단위의 판정은 "OBJECT_MATCH(COMMON 할당은 확인 못 함)" 이고, `__bss` 가 있는 `generalFuncsPrivate` 는 "text+data supported, bss unverified" 꼴.
+  - `__text` 자리가 위 행의 시작과 같음(다섯이 원본 차례대로 이어짐).
+  - 판정: OBJECT_MATCH, 또는 "text+data supported, bss unverified"(§1002 꼴), 그 밖은 not supported 와 까닭.
+- 실행 스크립트 `scratch/p1054/run1054.sh`(§1052 꼴, `ST=`), 지문 `08_build/artifacts/m6p1054/pNN-tools-{pre,post}.txt` = §1018 기준.
+- 기록 `09_validation/reconstruction/m6-sparc-g2-1054-20261222.json`(`compare` 두 번, 바이트째 같음).
+
+### 1054.3 예측
+- 다섯 모두 컴파일되고(머리 다섯을 더하면 SPARC 닫힘도 스테이지 안), ObjC 셋 OBJECT_MATCH, `devswAndVfssw` OBJECT_MATCH, `generalFuncsPrivate` 는 text(+ObjC 기록) 맞고 `__bss` 확인 불가. 맞지 않으면 그 까닭을 다음 반복(p02…)의 근거로 씀.
+
+### 1054.4 검증
+- 독립 검증 `scratch/p1054/verify1054.py`(프로젝트 도구 없이 스테이지·명령·객체·재배치를 스스로 읽음) + 앞 검증기 `verify1053.py`(예측한 BAD: 계획 검사(D391 마지막 아님)·git → 6/8).
+
+### 1054.6 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 머리 다섯의 x86 출처가 계획과 같고(`IOBufDevice.h` 만 `nextdev_private`), x86 스테이지는 `mach_set=sdk`·`prefer_07`, `public_sdk` 없음 | `08_build/runs/tools/s6l4-g2ba-stage.manifest.json` 을 python 으로 읽음: 다섯 줄의 출처 `07_kernel/nextdev/driverkit/…`(넷)·`07_kernel/nextdev_private/driverkit/IOBufDevice.h`, `mach_set sdk`·`prefer_07 True`·`public_sdk None`; `l2_rebuild.py:42`(STAGE_OPTS)·`:73-75`(public_sdk → G5); 바이트는 `_facts.out`(x86 입력 목록 SHA 와 07 같음 True ×5) | ✅ |
+| 2 `IODirectDevice.h`→`IODevice.h`→`driverTypes.h`→`machine/driverTypes.h` 가 `ARCH_INCLUDE` 로 `sparc/driverTypes.h` 에 감; 전체 SPARC 닫힘은 확인 안 함 | `07_kernel/nextdev/driverkit/IODirectDevice.h:10`, 스테이지 `IODevice.h:10-17`, `machine/driverTypes.h:6-8` 을 열었고 `ls` 로 `sparc/driverTypes.h`·`directDevice.h` 있음, 머리 다섯에 `machine/`·`i386` 이 없음(grep 0 줄) | ✅ — 닫힘은 탐침의 `-M` 이 정함(계획 그대로) |
+| 3 메서드 0 모듈의 예외는 타당; `pairs()` 는 클래스 전에 모듈·symtab 을 짝지움; 기록 오류·충돌은 실패로 둘 것 | `objc_sparc_place.py:157-169`(module·symtab pair, `ncls+ncat` 0 이면 빈 차례)·`:245-266`(충돌·`by_symbol`·`methods: not placed`); 원본 모듈 기록을 `image_records` 로 읽음: `Kernel/generalFuncsPrivate.m` 0xf01512f4, 0/0/0 | ✅ 채택 — 판정을 `objc_sparc_place.compare` 그대로 + 한 이유만 빼는 꼴로 고침 |
+| 4 x86 `devswAndVfssw.o` 는 `__text` 1,093·`__data` 68 B 뿐; 원본에 그 모듈 기록 없음; 비지 않은 ObjC 절은 막음 | python `macho_obj.parse`: `{'__text': 1093, '__data': 68}`; `image_records`: 모듈 73 가운데 `devsw` 든 이름 0 | ✅ 채택 |
+| 5 §1046 은 UNDF·COMMON 이름이 원본에 한 번씩인지만 보았고 크기·정렬·주인은 확인 안 함; `l1_sparc` 는 기호로 놓인 zero-fill 을 통과로 침 | `m5_sparc_dfp.py:123-127`·`:159`(limits 글), `l1_sparc.py:240-242`(`placement-only`)·`:333`(통과 상태) | ✅ 채택 — 이름 검사와 "COMMON 할당은 확인 못 함" 단서를 더함 |
+| 6 다섯 행의 시작·크기, 958+10=968, 명령 10·EXPECT 5 는 맞음; x86 `IOBufDevice` 에 `__cstring` 25 B 가 빠짐 | `06_reconstruction/sparc-objects.tsv:420-424` 를 열어 시작·끝·크기 1032/504/920/368/1548 확인, python 으로 `m3p1052-stage.manifest.json` 파일 958; `macho_obj.parse`: `IOBufDevice` `__cstring` 25, `generalFuncsPrivate` `__cstring` 25·`__bss` 16 | ✅ — 제 1054.1 글을 고침 |
+
+### 1054.7 p01(`-O2`) 결과와 p02 의 근거
+- p01: 다섯 모두 컴파일(상태 0, 무결성 전부 참). `IONetbufQueue` OBJECT_MATCH, `IOBufDevice` OBJECT_MATCH(COMMON 할당 확인 못 함), 나머지 셋 not supported. 1054.3 의 예측은 셋에서 틀렸습니다.
+- 원본 바이트의 `call` 대상(python): `_IOConvertPort` 는 `IOGetKernPort`·`IOTaskGetPort` 가 아니라 `__io_get_kern_port`(0xf00ca2d0)·`__io_task_get_port`(0xf00ca330)를 바로 부름. `_IOAddToBdevsw`(232 B)·`_IOAddToCdevsw`(256 B)는 `At` 함수를 부르지 않고 그 몸통의 `memcmp` 둘을 가짐(`-O2` 객체의 `_IOAddToBdevsw` 는 52 B). 자동 펼치기, 곧 `-O3` 의 꼴이며 x86 libDriver 의 수준과 같습니다.
+- `IONetwork` 는 크기 920 B 가 같으나 `static` 함수 넷이 원본에서는 메서드 앞(0xf00ca680), 객체에서는 뒤.
+- p02: 같은 글·같은 머리, 수준만 `-O3`. D390 이 락 셋에 고른 `-O2` 는 바이트로 정해지지 않은 값이었으므로(§1051: 두 수준의 절 바이트 같음) p02 가 맞으면 그 선택을 다시 물어야 합니다.
+
+### 1054.5 하지 않는 것
+07 변경·SPARC 빌드 반영(§1052 꼴은 다음 절)·다른 묶음·링크·부팅·커밋. 앞 도구(`objc_sparc_place` 등)는 고치지 않습니다.
+
+### 1054.8 결과(2026-12-22)
+- 기록 `09_validation/reconstruction/m6-sparc-g2-1054-20261222.json`(e0316502; `compare` 두 번 바이트째 같음, 실행 `m6p1054-sparc-p05`)와 x86 대조 `m6-sparc-g2-x86-1054-20261222.json`(427a57eb, 실행 `m6p1054-x86-net03`). 지문은 모든 실행에서 앞뒤가 같음.
+
+| 반복 | 수준·글 | generalFuncsPrivate | IOBufDevice | IONetwork | IONetbufQueue | devswAndVfssw |
+|---|---|---|---|---|---|---|
+| p01 | `-O2`, 07 글 | 다름 | 맞음 | 다름 | 맞음 | 다름 |
+| p02 | `-O3`, 07 글 | 맞음(bss 확인 못 함) | 맞음 | 콜백 넷 다름 | 맞음 | 맞음 |
+| p03·p04 | `-O3`, 콜백 `if/else`·`?:` | 맞음(bss 확인 못 함) | 맞음 | 콜백 넷 다름 | 맞음 | 맞음 |
+| p05 | `-O3`, 콜백 `if (!device) return -1;` 먼저 | text+data supported, bss unverified | OBJECT_MATCH(COMMON 할당 확인 못 함) | OBJECT_MATCH | OBJECT_MATCH | OBJECT_MATCH(COMMON 할당 확인 못 함) |
+
+- **수준**: `generalFuncsPrivate`·`devswAndVfssw`·`IONetwork` 는 `-O2` 로는 맞지 않고 `-O3` 로 맞습니다. `IOBufDevice`·`IONetbufQueue` 와 §1051 의 락 셋은 두 수준에서 절 바이트가 같아 정해지지 않습니다. 그래서 D390 의 락 셋 `-O2` 는 바이트와 어긋나지는 않지만, 같은 libDriver 의 근거로는 `-O3` 가 자연스럽습니다(반영 절에서 사용자 결정).
+- **`IONetwork.m` 콜백**: 원본 SPARC 는 `be` 로 갈라져 메시지 보내기를 먼저 둡니다. 진단 실행 `m6p1054-{sparc,x86}-net02` 의 다섯 꼴 가운데 부정 조건을 먼저 쓴 둘(`neg`, `else` 를 붙인 `negelse`)만 SPARC OBJECT_MATCH 이고 x86 객체도 그대로입니다. 둘은 바이트로 가를 수 없어 바꿀 것이 적은 `neg` 를 골랐습니다. x86 바이트만으로는 07 의 지금 글과 `neg` 도 갈리지 않습니다. 07 은 이 절에서 바꾸지 않았습니다.
+- 확인하지 못한 것: `generalFuncsPrivate` 의 `__bss`, COMMON 의 크기·정렬·주인.
+- 검증: `scratch/p1054/verify1054.py` 16/16(도구 없이 재배치까지 다시 읽음; `-O2` 와 07 꼴·`if/else`·`?:` 는 맞지 않는 음성 대조), 앞 검증기 `verify1053.py` 6/8(예측대로 D391 마지막·git). 단위 시험 6 개 OK.
+- 제 잘못: (1) 1054.3 의 예측이 셋에서 틀림(수준을 `-O2` 로 둔 탓). (2) 사실 스크립트의 경로 변환을 처음에 잘못 써서 고침. (3) 스테이지 이름을 주지 않아 첫 실행이 시작 전에 멈춤(실행 ID 는 쓰이지 않음).
+
+### 1054.9 다음 제안(§1055)
+다섯을 SPARC 빌드에 `-O3` 로 반영. `IONetwork.m` 의 콜백 넷은 07 본문을 `neg` 꼴로 바꿈(x86 객체는 같음; m68k 원본 커널에는 `IONetwork` 기호도 `driverkit` 문자열도 없고 링크 `m7p787-ln1` 의 입력에도 없어 대상 아님). 락 셋도 `-O3` 로 맞출지 함께 결정.
