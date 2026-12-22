@@ -1475,3 +1475,46 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 회귀: §1069 비교를 되돌린 나무에서 다시 돌려 도구 셋(`stage_sparc.py`·`m6_sparc_set.py`·`m6_sparc_adopt.py`)의 해시만 다름; 시험 출력 46 개 OK.
 - 검증: `scratch/p1071/verify1071.py`(도구 없이) 35/35. 앞 검증기 `verify1070.py` 18/21(예측한 셋: 07 변경 없음, 마지막 결정 행, git 줄).
 - 열린 것: `__bss` 의 임자, COMMON 할당, 링크 때의 이름·절 차례.
+
+## 1072. SPARC-M6-22 — D401: 절대 경로 ObjC 모듈 23 을 실기의 접두 링크로 컴파일하는 탐침(코딩 전 계획, 2026-12-22; 07 불변, 컴파일만)
+
+### 1072.1 사실(python; `scratch/p1072/facts.py`)
+- 남은 23 모듈은 모두 §1063–§1068 에서 지지됨. 그때는 링크가 없어 글 **맨 끝**에 `# N "/private/Net/…/mk-183.34/<경로>"` 줄 하나를 붙여 모듈 이름을 냈음. 이 줄은 07 에 넣을 것이 아님(D033: 실기의 링크로 재현, `#line` 은 쓰지 않음).
+- 그 줄을 빼면 07 에 있는 11 가운데 9 는 07 의 글과 같고, `driverServerXXX.m`(2 줄)과 `SCSIDiskKern.m`(12 줄)은 SPARC 갈래가 있음. 나머지 12 는 07 에 없음.
+- 23 모듈의 글은 마지막 탐침 스테이지 `m6p1068-p17-stage` 의 글과 모두 같음. 그 스테이지는 `m3p1071-stage` 와 52 파일이 다름(새 51, 바뀐 것 `src/machdep/sparc/pmap.h`).
+- 실기의 링크: 2026-12-22 `gcds` 로 만듦(D401). 대상은 x86 접두와 같은 `08_build/runs/ABSROOT`(실행마다 LOCK 안에서 만들고 지움).
+- `kr_run.py` 의 `@ABS/` 는 x86 접두 하나로 고정.
+
+### 1072.2 도구
+1. `kr_run.py`: 명령 파일의 `ABSROOT` 줄에 이름을 받음(`ABSROOT sparc`; 이름 없는 `ABSROOT` 는 앞과 같이 x86). 접두 표는 도구 안에 고정하고 표에 없는 이름은 거부. `@ABS/` 는 그 접두로 바뀌고 표지 `.krabs` 도 그 접두로 읽어 확인. `ABSROOT` 줄이 없거나 이름이 없는 명령 파일의 `run.sh` 는 바이트째 앞과 같아야 함.
+2. `m6_sparc_set.py`: 단위의 선택 칸 `abs`(참): 소스를 `@ABS/<경로>` 로 주고 명령 파일에 `ABSROOT sparc` 줄을 둠. 단위의 `module` 이 접두 + 그 경로와 같아야 함. `-M` 출력의 그 접두는 스테이지의 `src/` 로 읽음(그 칸이 있는 단위만). 실행의 입력 점검은 표지 `src/src/.krabs`(내용 = 실행 이름)를 빼고 스테이지와 같아야 함.
+3. 칸이 없는 앞 명세의 명령 줄과 판정은 그대로여야 함(앞 명세 전부의 줄, 표본의 재판정으로 확인).
+
+### 1072.3 탐침 `1072-p01`
+- 바탕 `m3p1071-stage`. 파일 52: 07 과 같은 것은 07 에서, 나머지는 `scratch/p1072/texts/p01/`(앞 탐침 글에서 끝의 지시 줄 하나만 뺀 것)와 앞 탐침의 머리글에서.
+- 단위 23(선택지·행·종류는 앞 명세 그대로, 경고는 같은 줄에서 경로만 `src/src/` → 접두).
+- 예측: 모듈 이름이 원본과 같고, 상태는 앞 탐침과 같음(OBJECT_MATCH 5, L1_RESOLVED_MATCH 6, 나머지 12 는 text+data 지지·`__bss` 미확인). 앞 탐침의 객체와 디버그 기록 밖에서 같음.
+- 하나라도 어긋나면 그 단위는 원인을 적고 상태를 낮춤(글을 이번 절에서 고치지 않음).
+
+### 1072.4 회귀와 검증
+`test_kr_run_absroot.py`·`_runin`·`_tools`, `test_m6_sparc_set.py`(새 시험 더함). 앞 명세 전부의 명령 줄이 HEAD 의 도구와 같음. 앞 실행들의 `run.cmd` 로 만든 `run.sh` 를 HEAD 의 `kr_run.py` 와 견줌(임시 폴더, 실기 없음). `scratch/p1072/verify1072.py` + 앞 검증기 `verify1071.py`. 반영은 다음 절.
+
+### 1072.5 codex 교차검토(코딩 전)와 내 판정
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| `ABS_PATH` 는 `.krabs` 읽기와 `RUN`·`RUNIN` 두 곳의 `@ABS/` 바꿈에 쓰임; 이름 없는 꼴은 그대로여야 함 | `kr_run.py` `prepare` 를 엶(`absroot` 갈래, `ab`) | ✅ 접두를 변수로 |
+| `collect` 는 고칠 것 없음 | `collect`·`wait` 를 엶(`ABSROOT` 를 읽는 곳 없음; 상태 수는 표지를 뺀 명령 수) | ✅ |
+| `derived_commands`·`commands` 는 `RUN` 줄만 견주어 `ABSROOT` 줄을 놓침 | `run_lines`(`RUN `·`RUNIN ` 만) 를 엶 | ✅ 두 명령 파일의 `ABSROOT` 줄을 따로 확인 |
+| `inputs_are_stage` 는 `src/src/.krabs` 때문에 실패 | `integrity` 를 엶 | ✅ 내용과 해시를 확인하고 그 하나만 뺌 |
+| 같은 머리글이 두 이름으로 읽힐 수 있고, `deps` 는 그것을 드러내지 않음 | `deps`·`judge` 를 엶(구성원 여부와 첫 항목만 봄) | ✅ 겹친 항목을 기록에 적음(`deps_twice`) |
+| 앞 탐침 객체와의 비교를 명시할 것(디버그 밖) | 1072.3 의 예측에는 있으나 점검 항목이 아니었음 | ✅ `m6_sparc_adopt.no_debug` 로 검증기에서 견줌 |
+| 시험: 이름 있는 `RUN`·`RUNIN`, 섞인 중복, 모르는 이름, 표지 불일치 | `test_kr_run_absroot.py` 를 엶(이름 없는 꼴뿐) | ✅ 더함 |
+
+### 1072.6 결과(2026-12-22)
+- 실행 `m6p1072-sparc-p01`(실기, 컴파일만): 46 명령 상태 0, 지문 앞 = 뒤 = §1018. 실행 뒤 `ABSROOT` 는 지워짐. 스테이지 `m6p1072-p01-stage` 1164 파일(바탕 1113 + 새 51, 바뀐 것 `pmap.h`).
+- 기록 `09_validation/reconstruction/m6-sparc-g14-1072-20261222.json`(267ae98e; 두 번 바이트째 같음): **23 모듈 모두 지지**, 모듈 이름은 링크만으로 원본과 같음. 예측대로 OBJECT_MATCH 5, L1_RESOLVED_MATCH 6, text+data 지지·`__bss` 미확인 12(그 가운데 규칙 F 4). 글 58,980 B.
+- 23 객체는 앞 탐침(§1063–§1068, 끝의 지시 줄을 쓴 것)의 객체와 디버그 기록 밖에서 같음. 두 이름으로 읽힌 머리글 없음.
+- 도구: `kr_run.py` `ABSROOT sparc`(시험 7 더함, 모두 19), `m6_sparc_set.py` `abs`(시험 21). 앞 명세 50 의 명령 줄이 그대로, 앞 명세 8 의 재판정이 기록과 같음, 앞 명령 파일 164(이름 없는 `ABSROOT` 28)의 `run.sh` 가 HEAD 의 도구와 바이트째 같음.
+- 검증: `scratch/p1072/verify1072.py`(도구 없이) 86/86. 앞 검증기 `verify1071.py` 31/35(예측한 종류 넷: 고친 도구의 해시 둘, 마지막 결정 행, git 줄).
+- 반영 전에 할 것(다음 절): `m6_sparc_adopt.py`·`stage_sparc.py` 에 이 꼴을 더함; `driverServerXXX.m`·`SCSIDiskKern.m` 의 SPARC 갈래가 x86·m68k 객체를 바꾸지 않는지 확인; `pmap.h` 를 읽는 앞 객체의 변화 확인; `kmDevice.m` 머리말의 모듈 이름과 주소(i386 것)를 고침; `autoconf_sparc.m` 의 `parsenum` 고지(D017).
+- 열린 것: `__bss` 12 의 자리와 임자, COMMON 할당. 07 은 바뀌지 않음.
