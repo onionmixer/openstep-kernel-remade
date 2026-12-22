@@ -2313,3 +2313,35 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 도구: `m6_sparc_set.py` 에 행 범위, 경고 줄의 실행 폴더 이름(`@R`), 규칙 J·K; 시험 11. 바뀐 도구로 §1058 을 다시 판정해 다섯 상태가 같음.
 - 검증: `scratch/p1059/verify1059.py` 52/52, `verify1058.py` 19/21(커밋 전; 도구 해시와 git, 도구를 고친 까닭).
 - 제 잘못: §1058 의 판정 도구가 행 시작을 하한으로만 보았고, 규칙 J·K 의 초안이 각각 불건전했음(codex 가 찾음).
+
+## 1060. SPARC-M6-10 — D396: 오디오 파일 아홉의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 3회; 07 불변, 실기는 컴파일만)
+
+### 1060.1 사실
+- 대상: `IOAudio`(440)·`AudioChannel`(441)·`AudioStream`(442)·`InputStream`(443)·`OutputStream`(444)·`AudioCommand`(445)·`audio_kern_server`(446)·`audio_server`(447)·`snd_server`(448). 명령 줄은 x86 표대로(`-DMACH_USER_API`), 의존 파일은 `scratch/closure.py` 로 좇음(풀리지 않는 이름 0), 바탕은 `m6p1059-p02-stage`.
+- SPARC 에서 갈라지는 곳: `IOAudio.m:14-21` 은 ppc·i386 밖이면 `#error` → 시험 글에 `#elif defined (sparc)` / `#import "kernserv/sparc/spl.h"`(SDK 머리, 스테이지에 있음) 갈래만 더함. `AudioStream.m` 이 직접 읽는 `kernserv/i386/us_timer.h` 는 `sparc/` 판과 바이트째 같음(`diff`). `AudioChannel.m` 은 `sparc` 갈래(밖 변수 여섯 `AudioIn_*`·`AudioOut_*`, `vac_flush`)를 이미 가짐. `AudioStream.m:414` 의 짝수 맞춤은 `sparc || hppa`.
+
+### 1060.2 방법과 예측
+도구·규칙은 §1059 와 같음(명세 `1060-pNN.json`). 첫 반복에 `InputStream`·`OutputStream`·`AudioCommand`·`audio_kern_server`·`audio_server`·`snd_server` 는 맞을 것으로, `AudioChannel`·`AudioStream`·`IOAudio` 는 갈래 때문에 다를 수 있다고 봄. 다른 곳은 원본 명령어로만 고침.
+
+### 1060.3 검증과 하지 않는 것
+`scratch/p1060/verify1060.py` + `verify1059.py`. 07 변경·반영·푸시 없음.
+
+### 1060.4 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| `AudioChannel` 의 DMA 변수·`vac_flush`, `AudioStream` 의 짝수 맞춤이 원본과 맞음 | p04 의 바이트 비교: 두 파일 텍스트 차이 0 | ✅ |
+| **`AudioStream` 의 `clearForMix:` 조건이 원본과 반대** | 07 글 그대로 컴파일한 객체가 4,604 B 모두 원본과 같음 | ❌ 틀림 |
+| `IOAudio` 의 `getHandler:` 는 SPARC 갈래와 맞음, 앞쪽 `#error` 말고는 다른 곳을 말하지 않음 | `getHandler:` 는 맞음. 그러나 `_setParameter:toInt:forObject:` 에 다른 곳이 있었음(1060.5) | ⚖️ |
+
+### 1060.5 결과(2026-12-22; 07 불변)
+- 반복 넷(p01–p04), 실행마다 명령 상태 0, 지문 앞 = 뒤 = §1018. 기록 `09_validation/reconstruction/m6-sparc-g6-1060-20261222.json`(046b5cdf; p04, 단위 10).
+- 앞 회에서 남겨 둔 `IOEthernetDebugger.m`(행 423–425; 424 는 `_en_reset`)을 p04 에 더함: 07 글의 `sparc` 갈래 그대로 맞음.
+- OBJECT_MATCH 넷: `InputStream`·`AudioCommand`·`audio_server`·`snd_server`. L1_RESOLVED_MATCH 셋: `AudioChannel`·`AudioStream`·`OutputStream`. 텍스트·자료 지지, `__bss` 미확인 셋: `IOAudio`·`audio_kern_server`·`IOEthernetDebugger`.
+- 다른 곳과 고침:
+  1. `IOAudio`·`AudioChannel`·`AudioStream`·`InputStream`·`OutputStream` 은 큐 매크로가 공개 SDK 의 `kernserv/queue.h` 꼴(§1056 의 `SCSIDiskThread` 와 같음) → 맨 앞 `-I@R/src/public_sdk`.
+  2. `IOAudio.m`: `kernserv/sparc/spl.h` 갈래, 그리고 `_setParameter:toInt:forObject:` 의 입력 쪽 `case NX_SoundDeviceInputGainRight` 이 SPARC 원본에는 없음(점프 표의 그 칸 0xf00d8c40 이 기본 갈래 0xf00d9048) → `#if !sparc`. 시험 글 `scratch/p1060/texts/p04/`.
+  3. `IOAudio` 의 첫 정적 함수(112 B)가 주인 없던 행 `sparc-439` 이므로 시작은 0xf00d6a84(`KeyMap` 의 끝).
+- `IOAudio` 의 경고 넷: 앞 둘은 x86 과 같고(줄 번호만 다름) 뒤 둘은 `sparc` 갈래의 `getHandler:` 대입.
+- 도구: `row_from`(이어진 앞 행부터 시작하는 파일). 바뀐 도구로 §1058·§1059 를 다시 판정해 상태가 같음.
+- 검증: `scratch/p1060/verify1060.py` 37/37, 앞 `verify1059.py` 는 1059 의 커밋 전 상태를 보므로 도구 해시와 git 두 줄만 BAD.
+- 제 잘못: p03 의 주석에 점프 표 주소를 눈대중으로 잘못 적음(python 으로 다시 구해 고침).
