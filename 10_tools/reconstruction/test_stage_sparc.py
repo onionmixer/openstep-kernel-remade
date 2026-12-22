@@ -5890,6 +5890,42 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1077(self):                                # plan 1077 (D407): seven files added, two changed
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1077][-2:], [1073, 1077])
+            want, ov = S.want_1077()
+            self.assertEqual((len(want), len(ov), len(S.ADD_1077), {v[1] for v in S.ADD_1077.values()}), (9, 4, 5, {1077}))
+            m, k = 'src/driverkit/memcpy.c', 'src/driverkit/KernDeviceDescription.m'
+            for x in (m, 'src/objc-runtime/objc-msg-sparc.s'):
+                self.assertEqual([S.overlay_kind(x, False, p) for p in (1073, 1077)], ['skip', 'sparc_c'])
+            for bad in ('src/objc-runtime/other.s', 'src/driverkit/other.c'):
+                with self.assertRaises(AssertionError):
+                    S.overlay_kind(bad, False, 1077)
+            st = '08_build/runs/tools/m3p1077-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1077(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (36, True))
+            with open(S.STAGE_1073 + '.manifest.json') as f:
+                before = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            some = [m, k, 'src/objc-runtime/objc-msg.s', 'src/objc-runtime/objc_vers.c']
+            old = [x for x in sorted(good) if x not in want][0]
+            for change in [{x: (x, good[x][1], '0' * 64)} for x in some] + [{x: (x, '07_kernel/other', good[x][2])} for x in some] + [
+                    {m: before[m]}, {k: before[k]}, {old: (old, good[old][1], '0' * 64)}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}]:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1077(st, dict(good, **change))
+            for x in (old, m):
+                with self.assertRaises(AssertionError):
+                    S.precheck_1077(st, {a: v for a, v in good.items() if a != x})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1073(self):                                # plan 1073 (D402): 51 files added, one changed
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))

@@ -5,7 +5,9 @@ stage_sparc.py --plan <plan>.  compare accepts only if every *_ok entry holds: p
 each unit equal to its probe object (m6_sparc_lkadopt.canon) and judged again in this run (m6_sparc_set.judge) as the probe object is; the __bss place
 of each unit that has one inferred (zerofill_sparc.analyse, unique, negative check detected, no overlap); the name counts as configured.
 Grades, counted apart: OBJECT_MATCH, L1_RESOLVED_MATCH (D189), CODE+BSS_INFERRED, L1_RESOLVED+BSS_INFERRED (rule F and an inferred __bss place);
-plan 1073 (D402): L1_RESOLVED+BSS_UNREFERENCED (rule F; no relocation names the __bss, its place is the gap between its neighbours).
+plan 1073 (D402): L1_RESOLVED+BSS_UNREFERENCED (rule F; no relocation names the __bss, its place is the gap between its neighbours);
+plan 1077 (D407): OBJECT_MATCH (place by content), a data unit whose place comes from its contents.  Units of kind data need rest [record, sha256], the survey of
+the open ranges of the original (plan 1074): each new unit stands in one of them, a data unit in exactly its hole.
 SPARC only, compile only (no link, no boot).
   python3 10_tools/reconstruction/m6_sparc_adopt.py cmd CONFIG | compare CONFIG RECORD.json
 Configuration: plan, decision, run, prefix, stage, stage_counts, base {run, prefix, cmd_sha256, stage, record [path, sha256], gates}, probes [{spec, record, sha256, skip}],
@@ -28,13 +30,13 @@ import m6_sparc_set as T
 import zerofill_sparc as Z
 
 ROOT, R, NDRV, sha, rb = A.ROOT, A.R, A.NDRV, A.sha, A.rb
-GRADE = {'OBJECT_MATCH': ('OBJECT_MATCH', 'CODE+BSS_INFERRED'), 'L1_RESOLVED_MATCH': ('L1_RESOLVED_MATCH', None),
+GRADE = {'OBJECT_MATCH': ('OBJECT_MATCH', 'CODE+BSS_INFERRED'), 'OBJECT_MATCH (place by content)': ('OBJECT_MATCH (place by content)', None), 'L1_RESOLVED_MATCH': ('L1_RESOLVED_MATCH', None),
          'text+data supported': (None, 'CODE+BSS_INFERRED'), 'text+data supported (rule F)': (None, 'L1_RESOLVED+BSS_INFERRED')}
 
 
 def load(path):
     c = json.load(open(os.path.join(ROOT, path)))
-    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'} | (set(c) & {'stage_changed', 'debug_only', 'debug_only_header', 'bss_pointer', 'bss_unreferenced'})   # plans 1071 and 1073: optional keys
+    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'} | (set(c) & {'stage_changed', 'debug_only', 'debug_only_header', 'bss_pointer', 'bss_unreferenced', 'rest'})   # plans 1071, 1073 and 1077: optional keys
     assert os.path.basename(path) == '%d-adopt.json' % c['plan']
     return c
 
@@ -71,11 +73,37 @@ def lines_now(c, us=None):
     return runs, exps
 
 
+def has_abs(runs):
+    """a command has a path under @ABS/ (plan 1077: of the base run or of a new unit): the run needs the ABSROOT line."""
+    return any(w.startswith('@ABS/') for l in runs for w in l.split())
+
+
+def rest_check(c, us, S, base_dir, base_names):
+    """plan 1077: the pinned survey is of the objects of the base run; the main section of each new unit stands in one open range of it (a data unit: its hole is
+    that range) and no two of the new units overlap."""
+    j = json.load(open(c['rest'][0]))
+    v = collections.OrderedDict(record=c['rest'][0], pinned=sha(c['rest'][0]) == c['rest'][1],
+                                same_objects={k: x['sha256'] for k, x in j['objects'].items()} == {x: sha(base_dir + x) for x in base_names})
+    at, v['units'] = [], collections.OrderedDict()
+    for _, u, _, _, _, _ in us:
+        x = S['units'][u['name']]
+        sec, a, n = x['data'] if u['kind'] == 'data' else ('__TEXT,__text', x['text'], x['bytes'])
+        a = int(a, 16)
+        h = [q for q in j['holes'] if q['section'] == sec and int(q['start'], 16) <= a and a + n <= int(q['end'], 16)]
+        v['units'][u['name']] = dict(section=sec, place='%#010x' % a, size=n, hole=[h[0]['start'], h[0]['end']] if len(h) == 1 else None,
+                                     ok=n > 0 and len(h) == 1 and (u['kind'] != 'data' or [h[0]['start'], h[0]['end']] == u['hole']))
+        at.append((a, a + n, u['name']))
+    at.sort()
+    v['overlap'] = [(p[2], q[2]) for p, q in zip(at, at[1:]) if p[1] > q[0]]
+    v['ok'] = v['pinned'] and v['same_objects'] and all(x['ok'] for x in v['units'].values()) and not v['overlap']
+    return v
+
+
 def cmd_cmd(c):
     import kr_run
     os.chdir(ROOT)
     runs, exps = lines_now(c)
-    absolute = [T.ABSLINE] if any(x[1].get('abs') for x in units(c)) else []            # plan 1073
+    absolute = [T.ABSLINE] if has_abs(runs) else []                          # plan 1073; plan 1077: the base lines too
     FA.write_cmd(c['run'], 'plan %d (%s): the %s lines (prefix renamed) and the units of %s, from %s'
                  % (c['plan'], c['decision'], c['base']['run'], ', '.join(os.path.basename(q['spec']) for q in c['probes']), c['stage']), absolute + runs, exps)
     r, e = kr_run.parse_cmdfile(R + 'tools/' + c['run'] + '.cmd')
@@ -354,7 +382,7 @@ def cmd_compare(c, path, outp):
     S['gates_ok'] = g['plan'] == c['plan'] and set(g['gates']) == set(g0['gates']) | {c['new_gate']} and all(v['ok'] for v in g['gates'].values())
     runs, exps = lines_now(c, us)
     S['run'], names = A.integrity(rid, c['stage'])
-    if any(x[1].get('abs') for x in us):                                     # plan 1073: the marker of the run and the ABSROOT line in both command files
+    if has_abs(runs):                                     # plan 1073: the marker of the run and the ABSROOT line in both command files
         T.abs_integrity(None, S['run'], rid, c['stage'])
     S['run_ok'] = all(S['run'].values())
     S['commands_ok'] = A.run_lines(rid) == runs and ['EXPECT ' + x for x in names] == exps
@@ -384,17 +412,21 @@ def cmd_compare(c, path, outp):
         S['cohort_header'] = dict(header=hd['header'], added=hd['added'], objects=hdr, no_dependency_line=[x for x in hdr if x in hd['no_dependency_line']], failed=sorted(x for x in want if not want[x]))
     norm = lambda r, k: [x.replace((NDRV + R + r + '/').encode(), b'@R/') for x in VA.log(R + r + '/out/_log', k)]
     S['cohort'] = dict(objects=len(bn), same_bytes=len(byte), same_but_the_run_directory=can, differ=[x for x in bn if x not in byte and x not in can and x not in dbg], logs_differ=[k for k in range(nb) if norm(b['run'], k) != norm(rid, k)])
+    log_ok = set()                                                           # plan 1077: compile logs that may differ (line numbers of warnings): those of debug_only, equal to the probe's
     if c.get('debug_only'):                                                  # plan 1071: each is also the object of its probe, judged against the original there
         S['cohort']['debug_records_only'] = collections.OrderedDict()
         for x in [x for x in dbg if x in c['debug_only']]:
             un = c['debug_only'][x]
             s, i, r = [(s, i, recs_[q['record']]) for q in c['probes'] for s in [T.load(q['spec'])] for i, u in enumerate(s['units']) if u['name'] == un and un in q['skip']][0]
-            k = [i_ for i_, l in enumerate(runs) if l.endswith(' -o @R/stage/' + ren(x))][0] - 1
+            k = [i_ for i_, l in enumerate(runs) if l.endswith((' -o @R/stage/' + ren(x), ' -o stage/' + ren(x)))]   # plan 1077: both forms, its -M line before it
+            assert len(k) == 1 and k[0] > 0 and runs[k[0] - 1] == runs[k[0]].split(' -o ')[0].replace(' -c ', ' -M '), x
+            k = k[0] - 1
+            log_ok.add(k + 1)
             y = same_as(rid, ren(x), k, T.rid(s), T.out(s, s['units'][i]), 2 * i)
             y['probe_status'], y['probe_run'] = r['status'][un], T.rid(s)
             y['ok'] = y['ok'] and r['run'] == T.rid(s) and r['units'][un]['object_sha256'] == y['object'][2] and r['status'][un].split(',')[0] in GRADE
             S['cohort']['debug_records_only'][x] = y
-    S['cohort_ok'] = S['run_ok'] and [x for x in dbg if not hd or x not in hdr] == sorted(c.get('debug_only', {}), key=bn.index) and (not hd or len(hdr) == hd['objects']) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) == len(bn) and not S['cohort']['differ'] and not S['cohort']['logs_differ'] and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
+    S['cohort_ok'] = S['run_ok'] and [x for x in dbg if not hd or x not in hdr] == sorted(c.get('debug_only', {}), key=bn.index) and (not hd or len(hdr) == hd['objects']) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) == len(bn) and not S['cohort']['differ'] and not set(S['cohort']['logs_differ']) - log_ok and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
     img, o, gs, recs, rows = T.context()
     man, S['units'], found = {k: e[2] for k, e in f.items()}, collections.OrderedDict(), []
     J = lambda x: json.loads(json.dumps({k: v for k, v in x.items() if k != 'object_sha256'}))
@@ -402,10 +434,13 @@ def cmd_compare(c, path, outp):
         k, r = nb + 2 * j, recs_[rp]
         v = same_as(rid, on, k, T.rid(s), T.out(s, u), 2 * n)
         x, y = T.judge(img, o, gs, recs, rows, man, rid, u, on, k, l), T.judge(img, o, gs, recs, rows, man, T.rid(s), u, T.out(s, u), 2 * n, l)
-        v['probe_ok'] = r['run'] == T.rid(s) and r['units'][u['name']]['object_sha256'] == v['object'][2] and r['status'][u['name']] == y['status']
+        v['probe_ok'] = r['run'] == T.rid(s) and r['units'][u['name']]['object_sha256'] == v['object'][2] and r['status'][u['name']] == y['status'] and (c['plan'] < 1077 or J(y) == J(r['units'][u['name']]))   # plan 1077: all of the pinned judgement (the plan 1058 records have an older form)
         v['judgement_equal_probe'] = J(x) == J(y)
-        v.update((t, x[t]) for t in ('row', 'module', 'status', 'first_status', 'rule_f', 'rule_j', 'rule_k', 'commons', 'zero_fill'))
-        v['text'], v['bytes'], v['probe_run'], v['bss'], v['grade'] = x['placements']['__TEXT,__text'], x['sizes'].get('__TEXT,__text', 0), T.rid(s), None, None
+        v.update((t, x[t]) for t in (('row', 'module', 'status', 'first_status', 'rule_f', 'rule_j', 'rule_k', 'commons', 'zero_fill') if u['kind'] != 'data' else ('module', 'status', 'commons', 'zero_fill')))
+        if u['kind'] == 'data':                                              # plan 1077: no text
+            assert '__TEXT,__text' not in x['sizes']
+            v['data'] = [u['section'], x['placements'][u['section']], x['sizes'][u['section']]]
+        v['text'], v['bytes'], v['probe_run'], v['bss'], v['grade'] = x['placements']['__TEXT,__text'] if u['kind'] != 'data' else None, x['sizes'].get('__TEXT,__text', 0), T.rid(s), None, None
         S['units'][u['name']] = v
         if x['zero_fill']:
             found.append((u['name'], rd + on, x))
@@ -419,9 +454,12 @@ def cmd_compare(c, path, outp):
             v['grade'] = 'L1_RESOLVED+BSS_UNREFERENCED'
         v['ok'] = v['ok'] and v['probe_ok'] and v['judgement_equal_probe'] and v['grade'] is not None
     S['units_ok'] = len(S['units']) == len(us) and all(v['ok'] for v in S['units'].values())
-    t = sorted((int(v['text'], 16), int(v['text'], 16) + v['bytes'], u) for u, v in S['units'].items())
+    t = sorted((int(v['text'], 16), int(v['text'], 16) + v['bytes'], u) for u, v in S['units'].items() if v['text'])
     S['text_overlap'] = [(p[2], q[2]) for p, q in zip(t, t[1:]) if p[1] > q[0]]
     S['text_ok'] = not S['text_overlap']
+    if c.get('rest') or any(x[1]['kind'] == 'data' for x in us):             # plan 1077
+        S['rest'] = rest_check(c, us, S, bd, bn)
+        S['rest_ok'] = S['rest']['ok']
     old, new = [rd + x for x in names[:len(bn)]], [rd + x[4] for x in us]
     d1, u1, c1, _ = DA.cohort(old)
     d2, u2, c2, tw = DA.cohort(old + new)
@@ -443,9 +481,11 @@ def cmd_compare(c, path, outp):
         S['m6_objc_modules'] = dict(modules=73, added=k, now=dict(sorted(tot.items())), remaining=73 - sum(tot.values()))
         S['m6_other_files'] = dict(added=cnt(lambda v: not v['module']))
         S['m6_bytes_added'] = sum(v['bytes'] for v in S['units'].values())
+        if any('data' in v for v in S['units'].values()):
+            S['m6_data_bytes_added'] = sum(v['data'][2] for v in S['units'].values() if 'data' in v)
         S['m4_ledger'] = dict(accepted=DA.LEDGER_M4[0], by_grade=DA.LEDGER_M4[1], changed=False)
     files = ([path, P.IMG['sparc'], T.TSV[0], T.ROWS[0], gp, b['gates'], b['record'][0], DA.FP_BASE] + list(c['fingerprints']) + [x + '.manifest.json' for x in (c['stage'], b['stage'], c['same_stage'])]
-             + [y for q in c['probes'] for y in (q['spec'], q['record'])] + [R + 'tools/' + b['run'] + '.cmd', R + 'tools/' + rid + '.cmd', R + rid + '/run.cmd', R + rid + '/output.manifest'] + [p for p, _ in c['bss_known']])
+             + [y for q in c['probes'] for y in (q['spec'], q['record'])] + [R + 'tools/' + b['run'] + '.cmd', R + 'tools/' + rid + '.cmd', R + rid + '/run.cmd', R + rid + '/output.manifest'] + [p for p, _ in c['bss_known']] + c.get('rest', [])[:1])
     out = dict(plan=c['plan'], decisions=['D189', c['decision']], run=rid, stage=c['stage'], inputs={x: sha(x) for x in files},
                tools={x: sha(os.path.join(HERE, x)) for x in ('m6_sparc_adopt.py', 'm6_sparc_set.py', 'm6_sparc_g3p.py', 'm6_sparc_g2p.py', 'm6_sparc_g2adopt.py', 'm6_sparc_lkadopt.py', 'm6_sparc_lkp.py', 'm5_sparc_l1resolve.py',
                                                              'objc_sparc_place.py', 'objc_meta_sparc.py', 'stage_sparc.py', 'zerofill_sparc.py', 'm5_sparc_dfadopt.py', 'm5_sparc_dfp.py', 'm5_sparc_probe.py', 'm5_sparc_minimon.py',

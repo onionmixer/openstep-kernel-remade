@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062), pre1069_tree.py (plan 1069), pre1071_tree.py (plan 1071) and pre1073_tree.py (plan 1073)."""
+"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062), pre1069_tree.py (plan 1069), pre1071_tree.py (plan 1071), pre1073_tree.py (plan 1073), pre1074_tree.py (plan 1074) and pre1077_tree.py (plan 1077)."""
 import os, sys, copy, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -171,6 +171,59 @@ class Adopt(unittest.TestCase):
             self.assertEqual(T.bss_judge(dict(c, bss_unreferenced={'SCSIGenericKern': g}), O, F, known)['SCSIGenericKern']['conclusion'], 'fail')
         self.assertEqual(T.bss_judge(dict(c, bss_pointer={}, bss_unreferenced={'kmGraphics': ['0xf0132078', '0xf0132f3d', 'kmDevice', 'x']}), O, F, known)['kmGraphics']['conclusion'], 'fail')
 
+    def test_lines_1077(self):                                   # plan 1077 (D407): the base lines have @ABS/, no new unit has
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1077-adopt.json')
+        us = T.units(c)
+        r, e = T.lines_now(c, us)
+        self.assertEqual((len(us), len(r), len(e), len(T.known_bss(c))), (7, 804, 403, 60))
+        self.assertEqual([x.replace('V1077__', 'V1073__') for x in r[:790]], T.base_lines(c)[0])
+        self.assertEqual((T.has_abs(r), T.has_abs(r[790:]), T.has_abs(['RUN cc -c a@ABS/b.c'])), (True, False, False))
+        with open(T.R + 'tools/m3p1077-cc.cmd') as f:
+            t = f.read().split('\n')
+        self.assertEqual((t[1], sum(x.startswith('ABSROOT') for x in t)), ('ABSROOT sparc', 1))
+
+    def test_rest(self):
+        import copy, json
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1077-adopt.json')
+        us, bd = T.units(c), T.R + 'm3p1073-cc/out/'
+        bn = [x.split()[1] for x in T.base_lines(c)[1]]
+        with open(c['probes'][0]['record']) as f:
+            U = json.load(f)['units']
+        S = {'units': {}}
+        for _, u, _, _, _, _ in us:
+            x = U[u['name']]
+            d = u['kind'] == 'data'
+            S['units'][u['name']] = dict(text=None if d else x['placements']['__TEXT,__text'], bytes=x['sizes'].get('__TEXT,__text', 0), **({'data': [u['section'], x['placements'][u['section']], x['sizes'][u['section']]]} if d else {}))
+        v = T.rest_check(c, us, S, bd, bn)
+        self.assertEqual((v['ok'], len(v['units']), v['overlap']), (True, 7, []))
+        self.assertFalse(T.rest_check(dict(c, rest=[c['rest'][0], '0' * 64]), us, S, bd, bn)['ok'])                # another record
+        self.assertFalse(T.rest_check(c, us, S, bd, bn[1:])['ok'])                                                  # another set of objects
+        self.assertFalse(T.rest_check(c, us, S, T.R + 'm3p1073-cc/out/', bn[:-1] + [bn[0]])['ok'])
+        for n, k, x in (('memcpy', 'text', '0xf00c6258'), ('memcpy', 'bytes', 88), ('memcpy', 'bytes', 0), ('objc_vers', 'data', ['__DATA,__data', '0xf00fa390', 170]), ('objc_vers', 'data', ['__TEXT,__const', '0xf00fa390', 173])):
+            B_ = copy.deepcopy(S)
+            B_['units'][n][k] = x
+            self.assertFalse(T.rest_check(c, us, B_, bd, bn)['ok'], (n, k, x))
+        B_ = copy.deepcopy(S)                                    # two units at one place
+        B_['units']['objc_vers']['data'] = list(S['units']['libDriver_vers']['data'])
+        v = T.rest_check(c, us, B_, bd, bn)
+        self.assertEqual((v['ok'], len(v['overlap'])), (False, 1))
+        i = [x[1]['name'] for x in us].index('objc_vers')        # a hole that is not the open range
+        w = list(us)
+        w[i] = (us[i][0], dict(us[i][1], hole=['0xf00fa390', '0xf00fa43c']), *us[i][2:])
+        self.assertFalse(T.rest_check(c, w, S, bd, bn)['ok'])
+
+    def test_pre1077(self):
+        import json, pre1077_tree as P7
+        with open(P7.TABLE, encoding='utf-8') as f:
+            J = json.load(f)
+        self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1077, [4, 4, 0, 4, 0]))
+        if not os.path.exists(J['files'][0]):
+            self.skipTest('a restored tree')
+        U = {P7.PROV: [(r + '\n', '') for r in J['provenance_rows']], P7.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
+        for p, ch in U.items():
+            with open(p, encoding='utf-8', newline='') as f:
+                self.assertEqual(P7.shab(P7.undo(f.read(), ch).encode('utf-8')), J['documents'][p])
+
     def test_pre1074(self):
         import json, pre1074_tree as P4
         with open(P4.TABLE, encoding='utf-8') as f:
@@ -181,6 +234,9 @@ class Adopt(unittest.TestCase):
             t = f.read()
         if P4.shab(t.encode('utf-8')) == h['before']:
             self.skipTest('a restored tree')
+        with open('10_tools/reconstruction/pre1077.json', encoding='utf-8') as f:
+            if os.path.exists(json.load(f)['files'][0]):
+                self.skipTest('the tree after plan 1077: run it in the tree of pre1077_tree.py')
         self.assertEqual((P4.shab(t.encode('utf-8')), P4.shab(P4.undo_lines(t, h['lines']).encode('utf-8'))), (h['after'], h['before']))
         U = {P4.PROV: [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P4.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
         for p, ch in U.items():
