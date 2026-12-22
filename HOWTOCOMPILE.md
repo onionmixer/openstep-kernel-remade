@@ -2,9 +2,9 @@
 
 이 문서는 `07_kernel/` 의 복원 소스를 OPENSTEP 4.2 i386 실기에서 컴파일하고 링크해
 `mach_kernel` 을 만드는 방법을 적습니다. 2026-10-08 에 이 절차로 만든 커널은 원본
-`03_original/x86/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `s6p404-ln1`,
+`03_original/x86/binaries/mach_kernel` 과 바이트 단위로 같았고, 2026-12-22 의 전체 재빌드도 같았습니다(run `s6p404-ln1`, `s6p1081-ln1`,
 SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f14890`,
-1,117,920 B). 근거와 경위는 `02_plan/RECONSTRUCTION_PLAN.md` 393–405 절에 있습니다.
+1,117,920 B). 근거와 경위는 `02_plan/RECONSTRUCTION_PLAN.md` 393–405·1081 절에 있습니다.
 m68k 커널은 10 절을 봅니다.
 
 ## 1. 준비물
@@ -34,9 +34,9 @@ GCDS_CONF=etc/gcds.cnf ./bin/gcds next 'cc -v; ls -l /bin/ld /bin/strip /lib/lib
 - 복원 소스: `07_kernel/src/`(Darwin `kernel/` 경로 꼴), 생성 머리 `07_kernel/generated/`
   (`10_tools/reconstruction/gen_config_headers.py` 가 `06_reconstruction/config_options.tsv` 로 만듦;
   `--check` 로 확인), SDK 머리 사본 `07_kernel/nextdev/`, 작성 머리 `07_kernel/nextdev_private/`.
-- 객체마다 컴파일 명령은 `06_reconstruction/l2_build_forms-s6p398.tsv` 의 `argv`·`runin_dir`·
-  `stage_options` 열에 있습니다(402 행: 기록된 객체 385 + 데이터만 있는 객체 17). 이 표는
-  `python3 10_tools/reconstruction/l2_forms_s6p398.py OUT.tsv OUT_EXPECT.json` 으로 다시 만들 수 있습니다.
+- 객체마다 컴파일 명령은 `06_reconstruction/l2_build_forms-p1081.tsv` 의 `argv`·`runin_dir`·
+  `stage_options` 열에 있습니다(403 행: 기록된 객체 385 + 데이터만 있는 객체 18). 이 표는
+  `python3 10_tools/reconstruction/l2_forms_p1081.py OUT.tsv OUT_EXPECT.json`(앞 표 `l2_build_forms-s6p398.tsv` 에 행 하나를 더함) 으로 다시 만들 수 있습니다.
 - 커널 C 파일의 기본 꼴(예):
 
   ```
@@ -96,14 +96,14 @@ python3 10_tools/reconstruction/kr_run.py collect RID                     # 검�
 - `wait` 는 실행이 끝나고 실기의 LOCK 이 풀릴 때까지 최대 1,800 초 기다립니다(명령행으로 바꾸는 옵션 없음).
   더 오래 걸리면 `wait` 를 다시 부릅니다.
 
-## 5. 전체 커널 빌드(402 객체)
+## 5. 전체 커널 빌드(403 객체)
 
 객체는 스테이징 방식이 같은 묶음 G1·G2a·G2b·G3·G4·G5·G6 으로 나눠 빌드합니다
 (`l2_rebuild.py groups` 로 확인). 묶음마다:
 
 ```sh
-export L2_FORMS=06_reconstruction/l2_build_forms-s6p398.tsv
-export L2_EXPECT=06_reconstruction/l2_expect-s6p398.json
+export L2_FORMS=06_reconstruction/l2_build_forms-p1081.tsv
+export L2_EXPECT=06_reconstruction/l2_expect-p1081.json
 G=G1; RID=<새 RID, 예: s6l5-g1a>
 python3 10_tools/reconstruction/l2_rebuild.py prepare $G $RID
 python3 10_tools/reconstruction/kr_run.py prepare $RID 08_build/runs/tools/$RID-stage 08_build/runs/tools/$RID.cmd
@@ -119,7 +119,7 @@ python3 10_tools/reconstruction/l2_rebuild.py check $G $RID 09_validation/recons
 - `check` 는 통과/실패로 끝나지 않습니다(문제가 있어도 정상 종료). 결과 json 에서 `problem`, `same_as_baseline`/
   `expected_ok`, `deps_group_vs_singleton_differ`, `deps_not_from_07` 를 모두 확인해야 합니다. `l2_link.py` 는
   `problem`·기준선/기대 불일치만 거부합니다.
-- G1(312 객체)은 실기에서 수십 분 걸립니다.
+- 실기 시간(2026-12-22, `s6lo`): G1(313 객체) 약 3 분, 일곱 묶음 모두 약 5 분이었습니다.
 - 같은 접두어(예: `s6l5`)로 일곱 묶음을 모두 빌드하면 링크 입력이 갖춰집니다.
 
 ## 6. 링크와 strip
@@ -145,7 +145,7 @@ python3 10_tools/reconstruction/kr_run.py collect $RID
 /bin/ld -r -o stage/libkobjc.o <ObjC 런타임 객체 17 개, 마지막 objc_vers.o>    # objc/Makefile.postamble:155
 /bin/ld -static -e _start -segaddr __TEXT 0x100000 -segaddr __LINKEDIT 0x780000 \
     -segalign 0x1000 -force_cpusubtype_ALL -u __muldi3 -o stage/mach_kernel.sys \
-    <libc·OBJS·ioconf 303 개> stage/libDriver_kern.o stage/libkobjc.o <mach 스텁 14 개> <vers.o> -lcc
+    <libc·OBJS·ioconf 304 개> stage/libDriver_kern.o stage/libkobjc.o <mach 스텁 14 개> <vers.o> -lcc
 /bin/strip -x -o stage/mach_kernel stage/mach_kernel.sys                    # conf/Makefile.template:272
 ```
 

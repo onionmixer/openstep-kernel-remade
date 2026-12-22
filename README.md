@@ -6,7 +6,7 @@ byte with the original image.
 
 ## Current status (2026-11-09)
 
-**x86: the kernel rebuilt from `07_kernel/` is byte-identical to the original.** All 402 objects are
+**x86: the kernel rebuilt from `07_kernel/` is byte-identical to the original.** All 403 objects are
 compiled from the reconstructed sources on an OPENSTEP 4.2 i386 machine with the original compiler
 (`cc-744.13`, GCC 2.7.2.1), linked with the Darwin 0.1 kernel link rules and `strip -x`. The result has the
 same SHA-256 as the original `mach_kernel` (`33469393…`, 1,117,920 bytes). The QEMU build of that kernel
@@ -18,7 +18,7 @@ Workspace, and `hostinfo` reports the original version string.
 | Item | Result |
 |---|---|
 | Recorded objects (with `__text`) | 385: grade A 315 (one A\*), grade P 70 (not an object match: every file-backed section except the listed unverified ones matches in bytes and references; the unverified ones are unreferenced sections or zero-fill placed only through references — `06_reconstruction/README.md`). In the linked kernel all 70 have their unverified sections proved in place (link-placement proof, column `l2_placement`; the grade stays P, decision D063) |
-| Data-only objects | 17 (`objects_data.tsv`: syscall table, device switches, protocol tables, `param.c`, version strings, …) |
+| Data-only objects | 18 (`objects_data.tsv`: syscall table, device switches, protocol tables, `param.c`, version strings, …) |
 | Toolchain library members | 2 (`__muldi3`, `__udivdi3` from `/lib/libcc.a`, linked with `-lcc`) |
 | `__text` coverage by grade | A 73.13 %, P 26.76 %, L 0.04 %; the remaining 598 bytes are alignment padding |
 | Whole-kernel link | identical to the original (`cmp`, SHA-256, symbols 3,751, commons 417) |

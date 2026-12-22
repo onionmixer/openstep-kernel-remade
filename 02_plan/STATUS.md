@@ -2,12 +2,12 @@
 
 ## x86(Intel) — 재구성 완료(L2 바이트 동일, QEMU L3)
 
-- **07 로 다시 만든 커널이 원본과 바이트 단위로 같습니다.** 402 객체를 OPENSTEP 4.2 실기의 `cc-744.13`(GCC 2.7.2.1)로 컴파일하고 링크한 뒤
+- **07 로 다시 만든 커널이 원본과 바이트 단위로 같습니다.** 403 객체를 OPENSTEP 4.2 실기의 `cc-744.13`(GCC 2.7.2.1)로 컴파일하고 링크한 뒤
   `strip -x` 한 결과가 원본 `03_original/x86/binaries/mach_kernel`(SHA-256 `33469393…`, 1,117,920 B)과 같습니다
-  (링크 run `s6p402-ln1`, 고지 주석 뒤 `s6p404-ln1`; `RECONSTRUCTION_PLAN.md` §402·404). 실기 디스크의 `/mach_kernel` 도 같은 SHA 입니다(§403).
+  (링크 run `s6p402-ln1`, 고지 주석 뒤 `s6p404-ln1`, 지금 07 전체 재빌드 `s6p1081-ln1`(2026-12-22); `RECONSTRUCTION_PLAN.md` §402·404·1081). 실기 디스크의 `/mach_kernel` 도 같은 SHA 입니다(§403).
 - **QEMU i386 부팅(L3)**: 위 커널에 이 QEMU 의 PIC 결함 대응 12 B 수정을 더한 판이 Workspace 까지 부팅했고, `hostinfo` 가 원본 판 문자열을 보였습니다(§406).
   부팅한 것은 PIC 수정판이며, 수정 없는 판의 대조 부팅과 다시 만든 파일로의 실기 부팅은 하지 않았습니다.
-- 객체 표(python 집계): `objects_confirmed.tsv` 315(A 314, A\* 1), `objects_partial.tsv` 70(P), `objects_data.tsv` 17(A), `objects_toolchain.tsv` 2(L) — 합 404.
+- 객체 표(python 집계): `objects_confirmed.tsv` 315(A 314, A\* 1), `objects_partial.tsv` 70(P), `objects_data.tsv` 18(A), `objects_toolchain.tsv` 2(L) — 합 405.
   `__text` 851,436 B 중 A 622,696 B(73.13 %), P 227,802 B(26.76 %), L 340 B(0.04 %), 남은 598 B 는 정렬 채움(§398 기록 값, 이번에 python 으로 합·비율 재확인).
 - **등급 P 70 객체의 링크 배치 증명(§408, D063)**: 객체 단독 L1 로 위치를 정하지 못한 절(`__bss`·`__const`)을 strip 전 링크 결과의 절 끝·기호·STAB 으로 확인했고,
   70 개 모두 통과했습니다(`09_validation/reconstruction/s6-l2-place-20261008.json`, 표의 `l2_placement` 열). 등급은 P 로 둡니다. 증명은 저장된 재빌드 링크에서의 배치이며,
@@ -15,7 +15,7 @@
 - 출처 기록: `07_kernel/PROVENANCE.tsv`(레코드 1,047), `07_kernel/MODIFICATIONS.md`, 라이선스 `LICENSE`(BSD-2-Clause + 제3자 코드는 원 라이선스, D062).
 - 이 결과는 원본 바이트를 재현한다는 뜻이며, 역사적 원 소스 텍스트와 같다는 주장이나 실행 동작 전체의 증명이 아닙니다.
 
-- 키맵 둘째 사본(`__const` 0x1d58e4, 882 B)의 배치(§1080, D410): `PCinit.c` 를 Darwin 원문으로 두고 `PCKeymap.c` 를 따로 컴파일한 시험 링크도 원본과 바이트째 같음. SPARC 근거(§1078)로는 이쪽이 맞아 보이나 07 은 아직 D058 그대로임(반영은 사용자 결정).
+- 키맵 둘째 사본(`__const` 0x1d58e4, 882 B)은 따로 컴파일한 `PCKeymap.c` 의 것으로 바꿨습니다(§1081, D411; D058 의 그 부분을 바꿈). `PCinit.c` 는 다시 Darwin 원문입니다. 임자는 SPARC 근거와 `files.i386:67` 에 따른 추론입니다(두 배치 모두 원본과 바이트째 같음; §1080).
 
 남은 x86 항목: PIC 없는 대조 부팅, 실기 부팅(사용자 작업), L4 회귀 시험, PROVENANCE 의 "license TBD"(D017) 판단.
 

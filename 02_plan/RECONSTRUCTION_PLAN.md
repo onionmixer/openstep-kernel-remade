@@ -1522,3 +1522,60 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 1. (권함) 07 반영: `PCinit.c` 를 Darwin 원문으로 되돌림, `PCKeymap.c` 를 x86 단위로 더함(글은 이미 07 의 로컬 파일), 빌드 표·`l2_link.py` 의 `AFTER`·`objects_data.tsv`·PROVENANCE·MODIFICATIONS 갱신, D058 의 키맵 부분 바꿈. 이때 **지금 07 로 x86 전체 재빌드와 링크 `cmp`** 를 하면 §1020 부터 열려 있던 확인도 닫힘.
 2. 이름 없는 SPARC 표 1,028 바이트(0xf00f9c5c).
 3. 남은 SPARC 자료와 멈춘 단위.
+
+## 1081. x86 — D411: `PCinit.c` 를 Darwin 원문으로, `PCKeymap.c` 를 따로 컴파일하는 x86 단위로; 지금 07 로 x86 전체 재빌드(코딩 전 계획, 2026-12-22; 부팅·푸시 없음)
+
+### 1081.1 사실
+- 근거와 시험 링크는 §1080. `PCinit.c` 는 §398 의 `#import` 한 줄 말고 Darwin 0.1 과 같음. `PCKeymap.c` 의 글은 이미 `07_kernel/nextdev_private/bsd/dev/i386/`(git 밖, D032)에 있고, `stage_headers.py` 는 그것을 주 원천으로도 받음(시험: 59 파일, 못 찾은 것 0).
+- 빌드 표 `06_reconstruction/l2_build_forms-s6p398.tsv` 의 해시는 SPARC 도구가 씀(`m6_sparc_lkp.py:19`, `stage_sparc.py`) → 그대로 두고 새 표를 만듦.
+- `l2_rebuild.py` 의 행 53(`PCinit`)의 기준선(§394)은 원문 그대로일 때의 것임. 지금의 기대(`l2_expect-s6p398.json` 의 53)는 §398 의 변화였으므로 새 기대에서는 뺌.
+- `l2_link.py` 는 원천이 `07_kernel/src/` 아래라고 보고, 텍스트 없는 객체가 `AFTER` 17 과 정확히 같다고 요구함 → 고쳐야 함.
+- 마지막 전체 재빌드 `s6ln`(2026-10-30) 뒤로 x86 이 쓰는 07 파일이 바뀜: §1020 의 고지, §1054·§1062·§1073·§1074 의 공유 `.m`. 객체의 코드가 같음은 파일마다 확인했으나 전체 링크는 아직 안 함.
+- `src/machdep/i386/pc_support/PCinit.c` 는 SPARC·m68k 스테이지에도 복사되어 있음(컴파일은 안 됨). 다음 SPARC 스테이지에서 바뀐 파일로 나타남.
+
+### 1081.2 07
+1. `src/machdep/i386/pc_support/PCinit.c` = Darwin 0.1 원문(SHA-256 3cded095…).
+2. PROVENANCE 두 행을 고침(`PCinit.c`: 원문 그대로; `PCKeymap.c`: 따로 컴파일도 됨), MODIFICATIONS 에 두 행을 더함(앞 행은 지우지 않음).
+
+### 1081.3 도구와 표
+1. `l2_forms_p1081.py`(새것) → `l2_build_forms-p1081.tsv`(앞 402 행 그대로 + 행 403 `x86-PCKeymap`, 꼴은 `x86-FBConsole`)와 `l2_expect-p1081.json`(53 을 빼고 403 을 더함: OBJECT_MATCH, `__const` 0x1d58e4).
+2. `l2_link.py`: 원천이 `07_kernel/nextdev_private/` 아래여도 됨; `PCKeymap.c` 가 있으면 `AFTER` 에 `EventSrcPCPointer.m` 뒤로 더함. 앞 결과는 그대로여야 함: `s6ln` 으로 다시 만든 명령과 목록이 `s6p559-ln1` 의 것과 RID 말고 같아야 함.
+3. `pre1081_tree.py`·`pre1081.json`: 이번 07 변경을 되돌린 나무(앞 계획의 시험·관문용). `test_m6_sparc_adopt.py` 의 `test_pre1077` 은 그 나무에서만 돌게 함.
+4. `objects_data.tsv` 에 `x86-PCKeymap`(18 행), 증거 `x86-PCKeymap.md`, `README.md`·`HOWTOCOMPILE.md`·`STATUS.md` 의 수(402 → 403, 17 → 18)와 표 이름.
+
+### 1081.4 재빌드와 링크(실기)
+- 접두 `s6lo`(일곱 묶음), 새 표와 기대. 예측: 403 객체 모두 기준선 또는 기대와 같고, `cc -M` 의존은 모두 07 에서 옴.
+- `l2_prefix_diff.py` 는 행 수가 다르면 못 쓸 수 있으므로, 행 1–402 를 `s6ln` 의 객체와 견줌(검증기 안): 디버그 기록 밖에서 다른 것은 `PCinit` 하나(그 `__const` 가 없어짐).
+- 링크 `s6p1081-ln1` → `strip -x` → 원본과 `cmp`. 예측: 같음. 다르면 07 을 되돌리고 멈춤.
+
+### 1081.5 검증
+`verify1081.py`(도구 없이), `verify1080.py`(예측 BAD: 07 이 바뀐 것에 걸리는 두 줄(컴파일 입력, 07 불변), 계획·결정 줄, git 줄), 시험 전부(앞 시험은 `pre1081` 나무에서).
+
+### 1081.6 하지 않는 것
+커널 교체·부팅·푸시, SPARC·m68k 스테이지 갱신, D058 의 다른 조각.
+
+### 1081.7 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 4)와 제 확인
+| 주장 | 제가 연 곳 | 판정 |
+|---|---|---|
+| 행 403 은 됨: `-c` 는 `src/src/bsd/dev/i386/PCKeymap.c` 로 써야 하고, 출처 열만 로컬 경로; 기대와 자리 지정이 꼭 있어야 함 | `l2_rebuild.py` `logical_source`·`cmd_check`, 만든 행(출력) | 채택(그렇게 만듦) |
+| 53 을 빼면 원문 때의 기준선과 견줌 | 기준선 `053-…`: OBJECT_MATCH, `__text` 1365 만(python) | 채택 |
+| `l2_link.py` 는 경로 앞부분, 자료 객체 목록, 기록하는 목록의 세 곳을 고쳐야 하고, 옛 목록은 그대로여야 함 | 그 세 줄; `s6ln` 으로 다시 만든 명령·목록 = `s6p559-ln1`(python) | 채택, 확인함 |
+| 문서의 수: README 402·17, HOWTOCOMPILE 표 이름·402·G1 312·`LDOBJS` 303, STATUS 404 → 405 | 그 줄들(출력) | 채택 |
+| `check` 는 07 밖 의존을 적기만 하고 `load` 는 보지 않음; 402 행 묶음도 통과함; L1 은 있는 절만 봄(절이 없어도 맞다고 할 수 있음) | `l2_rebuild.py` 끝, `l2_link.py` `load`, `l1_compare.py` 의 판정 고리 | 채택: `verify1081.py` 가 행 403 개·의존 목록 빔·행 403 의 절과 바이트·새 실행의 해시를 따로 봄 |
+| `libcc.a` 는 실행 때 해시를 안 봄 | `kr_run.py` 의 도구 목록 | 채택(한계로 적음; 결과가 원본과 같으면 충분함) |
+| 앞 계획의 관문은 `pre1081` 나무 안에서 시작해야 함(시험만 감싸면 모자람) | `stage_sparc.py` `cmd_gates` 의 `pre1077`·`pre1074` 사슬 | 채택: 다음 스테이지 계획이 `cmd_gates` 앞에 더할 일로 적음. 이번에는 관문을 돌리지 않음(스테이지를 만들지 않음) |
+
+### 1081.8 결과(2026-12-22) — 지금 07 전체로 다시 만든 x86 커널이 원본과 바이트째 같음
+- **링크 `s6p1081-ln1` 의 `mach_kernel` = 원본**(`cmp`, SHA-256 33469393…, 1,117,920 B; 바깥 기호 3,751, 공통 기호 417). 비교 기록 `09_validation/reconstruction/s6-l2-link-s6p1081-ln1.json`(SHA-256 52de6310…).
+- 재빌드 `s6lo` 일곱 묶음: 명령 806 개 모두 상태 0, 403 객체 가운데 378 은 기준선과, 25 는 기대와 같음. `cc -M` 의존은 모두 07 에서 옴. 실기 도구 지문은 앞뒤 같음.
+- `s6ln`(2026-10-30)과 견줌(행 1–402): 370 은 바이트째 같고, 32 가 다름. 그 가운데 31 은 디버그 기록만 다르고, 실제로 다른 것은 `PCinit`(`__const` 882 바이트가 없어짐) 하나임(예측대로). **§1020 부터 열려 있던 "지금 07 로 x86 전체 재빌드" 확인을 닫음.**
+- 07: `PCinit.c` 는 다시 Darwin 0.1 원문. `PCKeymap.c` 는 글 그대로 두고 따로 컴파일도 함. 객체 표 합 405(`objects_data.tsv` 18).
+- 옛 링크 목록(`s6p559-ln1`)은 고친 `l2_link.py` 로도 똑같이 나옴.
+- 검증: 시험 54 모두 OK; `verify1080.py` 14/18(1081.5 에 예측한 네 줄).
+- 한계: 임자가 `PCKeymap.c` 라는 것은 추론임(두 배치 모두 원본과 같음). `libcc.a` 는 실행 때 해시를 보지 않음. 새 커널로 부팅하지 않음(파일이 원본과 같음).
+- 다음 SPARC 스테이지 계획에서 할 일: `stage_sparc.py` `cmd_gates` 의 앞에 `pre1081` 나무를 넣음; 스테이지의 `PCinit.c` 가 바뀐 파일로 나타남(SPARC 는 컴파일하지 않음).
+
+**다음 제안(사용자 결정)**
+1. (권함) 이름 없는 SPARC 표 1,028 바이트(0xf00f9c5c)의 임자 찾기(읽기만).
+2. 남은 SPARC 자료(`__data`)와 멈춘 단위(`kern_prot`, `ip_output`, `scsi_control` 묶음).
+3. 푸시.
