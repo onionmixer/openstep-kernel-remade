@@ -6,7 +6,7 @@ the output name changed (and, only when the spec says so, more -I first), a -M l
 A probe only: nothing in 07 is changed or accepted.  SPARC only, compile only.
   python3 10_tools/reconstruction/m6_sparc_set.py stage SPEC | cmd SPEC | compare SPEC RECORD.json
 Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, out (object name, default name), row, row_from, kind, module,
-  first_I, drop (options of the x86 line left out), swap {option of the x86 line: option used}, like [unit whose x86 line is used, source as given to cc] (for a unit without an x86 row), class (the class of the marker check when it is not the name), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
+  first_I, drop (options of the x86 line left out), swap {option of the x86 line: option used}, like [unit whose x86 line is used, source as given to cc] (for a unit without an x86 row), source (the SPARC file of the same name as given to cc), class (the class of the marker check when it is not the name), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
 """
 import sys, os, json, collections, shutil, csv, re
 
@@ -104,6 +104,8 @@ def lines(s, table=None):
             a = a.replace(' -c %s.m -o ' % n, ' -c %s -o ' % src).replace('stage/F__%s.o' % n, 'stage/F__%s.o' % u['name'])
         m = re.match(r'(/bin/cc -arch i386 .*) -c (\S+) -o (@R/)?stage/F__%s\.o$' % re.escape(u['name']), a)
         assert m and a.count(' -arch i386 ') == 1 and 'i386' not in a.replace(' -arch i386 ', ' ').replace(m.group(2), ''), u['name']
+        cc = u.get('source', m.group(2))                                # the SPARC file of the same name in another directory
+        assert os.path.basename(cc) == os.path.basename(m.group(2)), u['name']
         c = m.group(1).replace(' -arch i386 ', ' -arch sparc ')
         for x in u.get('drop', []):
             assert c.count(' ' + x) == 1, x
@@ -116,7 +118,7 @@ def lines(s, table=None):
             c = c[:j] + ' -I@R/src/' + i + c[j:]
         d = r['runin_dir'] or None
         h = 'RUNIN %s ' % d if d else 'RUN '
-        res.append((d, h + c + ' -M ' + m.group(2), h + c + ' -c %s -o %sstage/%s' % (m.group(2), m.group(3) or '', out(s, u)), 'EXPECT ' + out(s, u), m.group(2)))
+        res.append((d, h + c + ' -M ' + cc, h + c + ' -c %s -o %sstage/%s' % (cc, m.group(3) or '', out(s, u)), 'EXPECT ' + out(s, u), cc))
     return res
 
 

@@ -86,6 +86,14 @@ class Set(unittest.TestCase):
         with self.assertRaises(AssertionError):
             T.lines(s)
 
+    def test_source(self):
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1065-p02.json')
+        L = T.lines(s)
+        self.assertTrue(all(' -c src/src/bsd/dev/sparc/%s.m -o ' % u['name'] in x[2] and x[4] in x[1] and 'i386' not in x[2] for u, x in zip(s['units'], L)))
+        s['units'][0]['source'] = 'src/src/bsd/dev/sparc/PCPointer.m'     # another file name is not the same unit
+        with self.assertRaises(AssertionError):
+            T.lines(s)
+
     def test_deps(self):
         a = T.deps('m6x', 'src/src/driverkit/libDriver', 'A.o: Kernel/A.m \\\n /ndrv/openstep-kernel-remade/08_build/runs/m6x/src/src/b.h /usr/include/c.h')
         self.assertEqual(a, (['A.o:'], ['src/driverkit/libDriver/Kernel/A.m', 'src/b.h', '?/usr/include/c.h']))
