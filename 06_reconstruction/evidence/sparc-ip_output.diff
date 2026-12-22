@@ -1,0 +1,49 @@
+--- 07_kernel/src/bsd/netinet/ip_output.c
++++ 07_kernel/v183.34/sparc/src/bsd/netinet/ip_output.c
+@@ -82,6 +82,10 @@
+ 	netbuf_t nb;
+ 	char *map;
+ 	int mhlen;
++#if	sparc	/* plan 1090 (SPARC) begin */
++	char *cp;
++	int sumoff;
++#endif	/* plan 1090 (SPARC) end */
+ #endif	NeXT
+ 
+ 	if (opt) {
+@@ -309,8 +313,15 @@
+ 	iph.ip_sum = 0;
+ 	bcopy((caddr_t)&iph, map, sizeof (struct ip));
+ 	iph.ip_sum = in_cksum(nb, hlen);
++#if	sparc	/* plan 1090 (SPARC) begin: the offset of ip_sum is in a variable set once, before the loop; from the original _ip_output (0xf0033480; mov 0xa,%i5 at 0xf0033a14), plan 1089 */
++	sumoff = 10;
++	cp = map + sumoff;
++	cp[0] = ((char *)&iph.ip_sum)[0];
++	cp[1] = ((char *)&iph.ip_sum)[1];
++#else	/* plan 1090 (SPARC) */
+ 	map[10] = ((char *)&iph.ip_sum)[0];
+ 	map[11] = ((char *)&iph.ip_sum)[1];
++#endif	/* plan 1090 (SPARC) end */
+ 	error = (*ifp->if_output)(ifp, nb, (struct sockaddr *)dst);
+ 	if (error) {
+ 		goto bad;
+@@ -349,6 +360,11 @@
+ 		iph.ip_sum = 0;
+ 		bcopy((caddr_t)&iph, (caddr_t)mhip, sizeof (struct ip));
+ 		iph.ip_sum = in_cksum(nb, mhlen);
++#if	sparc	/* plan 1090 (SPARC) begin */
++		cp = map + sumoff;
++		cp[0] = ((char *)&iph.ip_sum)[0];
++		cp[1] = ((char *)&iph.ip_sum)[1];
++#else	/* plan 1090 (SPARC) */
+ 		{
+ 			/*
+ 			 * plan 383 (authored, D024; original [0x12781a, 0x12782b)):
+@@ -365,6 +381,7 @@
+ 			cp[0] = map[0];
+ 			cp[1] = map[1];
+ 		}
++#endif	/* plan 1090 (SPARC) end */
+ 		error = (*ifp->if_output)(ifp, nb, (struct sockaddr *)dst);
+ 		if (error) {
+ 			goto bad;

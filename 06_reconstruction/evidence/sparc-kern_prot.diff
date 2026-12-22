@@ -1,0 +1,98 @@
+--- 07_kernel/src/bsd/kern/kern_prot.c
++++ 07_kernel/v183.34/sparc/src/bsd/kern/kern_prot.c
+@@ -259,6 +259,87 @@
+ 
+ #if	POSIX_KERN
+ /* plan 212 (authored, D024; original __setuid 0x107e60) */
++#if	sparc	/* plan 1090 (SPARC) begin: the id tested and stored is one int, set again from the argument in each arm, and u_procp is read before the two stores of _setuid; from the original _setuid (0xf000f330) and _setgid (0xf000f44c), plans 1087 and 1088 */
++_setuid()
++{
++	struct a {
++		int	uid;
++	} *uap = (struct a *)u.u_ap;
++	register int uid;
++	register uid_t svuid, ruid;
++	register int nuid;
++	struct posix_proc *px;
++	register struct proc *p;
++
++	ruid = u.u_ruid;
++	nuid = uap->uid;
++	px = get_posix_proc(u.u_procp->p_pid);
++	uid = (uid_t)nuid;
++	if (uid < 0) {
++		u.u_error = EINVAL;
++		return;
++	}
++	svuid = px->p_svuid;
++	if (suser()) {
++		svuid = nuid;
++		uid = nuid;
++		ruid = svuid;
++	} else if (uid == ruid || uid == svuid)
++		uid = nuid;
++	else {
++		u.u_error = EPERM;
++		return;
++	}
++	u.u_error = 0;
++	u_cred_lock();
++	u.u_cred = crcopy(u.u_cred);
++	u.u_ruid = px->p_ruid = ruid;	/* plan 212.1: variant s1 (s5p186-v1) */
++	p = u.u_procp;
++	u.u_uid = uid;
++	p->p_uid = uid;
++	u_cred_unlock();
++	px->p_svuid = svuid;
++}
++
++/* plan 212 (authored, D024; original __setgid 0x107f48) */
++_setgid()
++{
++	struct a {
++		int	gid;
++	} *uap = (struct a *)u.u_ap;
++	register int gid;
++	register gid_t rgid, svgid;
++	register int ngid;
++	struct posix_proc *px;
++
++	rgid = u.u_rgid;
++	ngid = uap->gid;
++	px = get_posix_proc(u.u_procp->p_pid);
++	gid = (gid_t)ngid;
++	if (gid < 0) {
++		u.u_error = EINVAL;
++		return;
++	}
++	svgid = px->p_svgid;
++	if (suser()) {
++		svgid = ngid;
++		gid = ngid;
++		rgid = svgid;
++	} else if (gid == rgid || gid == svgid)
++		gid = ngid;
++	else {
++		u.u_error = EPERM;
++		return;
++	}
++	u.u_error = 0;
++	u_cred_lock();
++	u.u_cred = crcopy(u.u_cred);
++	u.u_rgid = rgid;
++	u.u_gid = gid;
++	u_cred_unlock();
++	px->p_svgid = svgid;
++}
++#else	/* plan 1090 (SPARC) */
+ _setuid()
+ {
+ 	struct a {
+@@ -323,6 +404,7 @@
+ 	u_cred_unlock();
+ 	px->p_svgid = svgid;
+ }
++#endif	/* plan 1090 (SPARC) end */
+ #endif	POSIX_KERN
+ 
+ setregid()

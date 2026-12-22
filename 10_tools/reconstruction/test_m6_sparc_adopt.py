@@ -299,6 +299,78 @@ class Adopt(unittest.TestCase):
         for q in (('x', K, 0xf00f9218, 16), ('x', D, 0xf00fe000 - 4, 8), ('x', D, 0xf011d2a0, 4), ('x', K, 0xf00f9c60, 1024), ('x', B, 0xf012f1f8, 0)):       # in PCKeymap.c, over an edge, in ioconf, twice, empty
             self.assertFalse(go(p=sp + [q])['ok'], q)
 
+    def test_lines_1090(self):                                   # plan 1090 (D413): no unit more, two base lines whose held objects are replaced
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1090-adopt.json')
+        r, e = T.lines_now(c, T.units(c))
+        k = T.known_bss(c)
+        self.assertEqual((T.units(c), len(r), len(e), len(k), [x for x in k if 'locore' in x[2]]), ([], 810, 406, 61, [(0xf012f1f8, 0xf012f1fc, 'V1086__S4_003__locore.o')]))
+        self.assertEqual([x.replace('V1090__', 'V1086__') for x in r], T.base_lines(c)[0])
+
+    def test_rest_1090(self):                                    # plan 1090: the record of plan 1086 in the chain (its grown objects are no new ones), the places of the replaced objects
+        import json
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1090-adopt.json')
+        bd = T.R + 'm3p1086-cc/out/'
+        bn = [x.split()[1] for x in T.base_lines(c)[1]]
+        X = '__TEXT,__text'
+        sp = [('k', X, 0xf000ed4c, 3944), ('i', X, 0xf0033480, 5072), ('i', '__DATA,__data', 0xf010c870, 13)]
+        go = lambda k=c, n=bn, p=sp: T.rest_check(k, [], {'units': {}}, bd, n, None, p)
+        v = go()
+        self.assertEqual((v['ok'], v['same_objects'], len(v['units']), v['overlap'], len(v['through'])), (True, True, 3, [], 3))
+        r = c['rest_through']
+        for z in (r[:2], r[1:], [r[0], r[2], r[1]], r[:2] + [[r[2][0], '0' * 64]]):
+            self.assertFalse(go(k=dict(c, rest_through=z))['ok'], z)
+        self.assertFalse(go(n=bn[1:])['ok'])
+        for q in (('x', X, 0xf000ed4c, 4), ('x', X, 0xf000fcb0, 8), ('x', '__DATA,__data', 0xf010c86c, 13), ('x', '__DATA,__data', 0xf00fe000, 8)):       # twice, over the edge, the data alone in a wrong place, in locore.s
+            self.assertFalse(go(p=sp + [q])['ok'], q)
+        with open(r[2][0]) as f:
+            z = json.load(f)['summary']
+        self.assertEqual(len(T.span_names(z)), 4)
+        for path, x in ((('grown', 'V1079__S4_004__midasm.o', 'placements', '__DATA,__data'), '0xf01128bc'), (('grown', 'V1079__S4_004__midasm.o', 'growth', 'added', '__DATA,__data'), 80)):
+            p = copy.deepcopy(z)
+            q = p
+            for k in path[:-1]:
+                q = q[k]
+            q[path[-1]] = x
+            with self.assertRaises(AssertionError):
+                T.span_names(p)
+
+    def test_replaced(self):                                     # plan 1090: the conditions on a replaced object, and what must fail them
+        import json, tempfile
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1090-adopt.json')
+        recs = {q['record']: json.load(open(q['record'])) for q in c['probes']}
+        runs = T.lines_now(c)[0]
+        with open(c['stage'] + '.manifest.json') as f:
+            man = {e[0]: e[2] for e in json.load(f)['files']}
+        ctx = T.T.context()
+        go = lambda k: T.replaced_judge(k, *ctx, man, runs, recs)
+        res, spans, logs = go(c)
+        self.assertEqual(([v['ok'] for v in res.values()], [(q, a, n) for _, q, a, n in sorted(spans, key=lambda x: x[2])], len(logs)),
+                         ([True, True], [('__TEXT,__text', 0xf000ed4c, 3944), ('__TEXT,__text', 0xf0033480, 5072), ('__DATA,__data', 0xf010c870, 13)], 2))
+        kp, ip = list(c['replaced'])
+        for bad in ({kp: 'ip_output', ip: 'kern_prot'}, {'V1086__L2_334__kern_proc.o': 'kern_prot'}):              # the wrong unit; an object that was placed before
+            self.assertFalse(any(v['ok'] for v in go(dict(c, replaced=bad))[0].values()), bad)
+        for bad in ({kp: 'kern_prot', ip: 'kern_prot'}, {kp: 'none'}, {'V1086__none.o': 'kern_prot'}):              # a unit twice, no such unit, no such object
+            with self.assertRaises(AssertionError):
+                go(dict(c, replaced=bad))
+        with self.assertRaises(AssertionError):
+            go(dict(c, grown={kp: 'kern_prot'}))
+        r = copy.deepcopy(recs)
+        for v in r.values():
+            v['units']['kern_prot']['object_sha256'] = '0' * 64
+        self.assertEqual([v['ok'] for v in T.replaced_judge(c, *ctx, man, runs, r)[0].values()], [False, True])
+        with open(c['rest'][0]) as f:
+            survey = json.load(f)
+        self.assertEqual([T.held_in(survey, x)[1] for x in (kp, ip, 'V1086__L2_334__kern_proc.o', 'V1086__none.o')], [True, True, False, False])
+        w = lambda n, s=b'x': (b"src/a.c: In function `f':\nsrc/a.c:%d: warning: %s\n" % (n, s), b'')
+        self.assertEqual([T.warnings_only(w(1), y) for y in (w(1), w(22), w(1, b'y'), (w(1)[0], b'z'), (w(1)[0] * 2, b''))], [True, True, False, False, False])
+        p = T.R + 'm3p1090-cc/out/V1090__L2_153__kern_prot.o'
+        z, o = T.rb(p), T.macho_obj.parse(T.rb(p))
+        self.assertIn(b'_setgroups\0', z)
+        with tempfile.TemporaryDirectory(dir='scratch') as d:                                                       # one name changed, the number of names the same
+            with open(d + '/a.o', 'wb') as f:
+                f.write(z.replace(b'_setgroups\0', b'_setgroupz\0'))
+            self.assertNotEqual(T.names_of(d + '/a.o'), T.names_of(p))
+
     def test_growth(self):                                       # plan 1086: what a grown object may change
         import tempfile
         b, p = T.R + 'm3p1079-cc/out/V1079__', T.R + 'm6p1086-sparc-p01/out/P1086p01__'
@@ -325,10 +397,24 @@ class Adopt(unittest.TestCase):
                     f.write(w)
                 self.assertEqual(T.growth('%s/%d.o' % (d, n), old)['problems'], bad, (k, at))
 
+    def test_pre1090(self):
+        import json, pre1090_tree as PA
+        with open(PA.TABLE, encoding='utf-8') as f:
+            J = json.load(f)
+        self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1090, [2, 2, 0, 2, 0]))
+        if not os.path.exists(J['files'][0]):
+            self.skipTest('a restored tree')
+        for p, ch in {PA.PROV: [(r + '\n', '') for r in J['provenance_rows']], PA.MODS: [(r + '\n', '') for r in J['modifications_rows']]}.items():
+            with open(p, encoding='utf-8', newline='') as f:
+                self.assertEqual(PA.shab(PA.undo(f.read(), ch).encode('utf-8')), J['documents'][p])
+
     def test_pre1086(self):
         import json, pre1086_tree as P9
         with open(P9.TABLE, encoding='utf-8') as f:
             J = json.load(f)
+        with open('10_tools/reconstruction/pre1090.json', encoding='utf-8') as f:
+            if json.load(f)['modifications_rows'][0] in open(P9.MODS, encoding='utf-8').read():
+                self.skipTest('the tree after plan 1090: run it in the tree of pre1090_tree.py')
         self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1086, [2, 2, 3, 5, 3]))
         if not os.path.exists(J['files'][0]):
             self.skipTest('a restored tree')
