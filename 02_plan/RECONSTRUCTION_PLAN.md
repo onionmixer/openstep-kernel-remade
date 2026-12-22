@@ -1982,3 +1982,28 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 ### 1116.6 다음
 - §1117: 위의 여섯 파일의 고지, 출처 칸 8, `SPARCKernDeviceDescription.m` 의 문장을 **초안으로만** 만듦(07 불변). 07 에 넣는 것은 관문 사본(약 1.5 GB)이 필요하므로 사용자의 승인을 받은 뒤에 함.
+
+## 1117. 빠진 고지 일곱 파일과 출처 칸의 초안 — 07 에 넣지 않음 (D419 의 12 회차, 2026-12-23; 07 불변, 실기 실행·관문 없음)
+
+### 1117.1 한 일
+- §1114·§1116 에서 찾은 파일의 고지를 초안으로 만듦(`scratch/p1117/draft.py`, 차이 `06_reconstruction/evidence/notices-draft-1117.diff`). 주석만 더하고 코드 토큰은 같음. 참조의 저작권 줄은 모두 줄 그대로 옮김.
+- 파일 9, 고지 덩이 11: `vm_object.c`·`thread.c`·`task.c`·`thread.h`·i386 `trap.c`(NeXTMach), `in_pcb.c` 와 그 m68k 사본(Net/2), `ipc_marequest.c`(Mach4 의 유타대·CSL 고지), 그리고 문장만 더하는 SPARC `SPARCKernDeviceDescription.m`.
+- 출처 칸을 고칠 PROVENANCE 행 14(기록 `09_validation/reconstruction/m9-notices-draft-1117-20261223.json` 의 `rows`). 넣을 때는 판·경로·고지 칸도 함께 고침.
+
+### 1117.2 codex 교차검토와 판정
+내가 틀렸던 것(먼저): `ipc_marequest.c` 를 "출처 칸만 모자란 파일"로 적었음(§1116.5). 그 파일의 한 줄은 Mach4 의 것이고, Mach4 파일의 고지에는 07 에 없는 유타대·CSL 이 있음. 빠진 고지는 여섯이 아니라 일곱 파일임. 또 `thread.c` 의 초안에 NeXTMach 의 둘째 저작권 줄(1986)이 빠져 있던 것을 내 검사에서 찾음.
+
+| codex 주장 | 확인한 것 | 판정 |
+|---|---|---|
+| `ipc_marequest.c` 에 Mach4 고지가 없음 | 07 461 줄 = Mach4 437 줄; Mach4 의 고지 5–7 줄 | 채택: 초안에 더함 |
+| `trap.c` 는 `check_for_ast` 와 트랩 처리의 u 영역 줄도 NeXTMach 를 따름 | 07 113·171·178·206·252–267 줄의 표시, MODIFICATIONS 의 그 행 | 채택 |
+| `thread.c` 의 `sleep_time` 은 NeXTMach 에도 있음 | NeXTMach 1822–1825 줄 | 채택 |
+| `task.c` 의 존 이름은 `u_task_zone` 으로 다름 | 07 154 줄, NeXTMach 204 줄 | 채택 |
+| `in_pcbnotify` 는 "따름"이 아니라 일부가 같음 | 두 글을 엶: 오류를 넘기는 법과 `PRC_ROUTEDEAD` 가 다름 | 채택 |
+| SPARC 파일은 두 메서드의 이름을 적을 것 | 두 글을 엶 | 채택 |
+| `vm_object.c` 의 "Shift" 주석이 식과 안 맞음 | 07 935–937 줄 | 사실. 참조의 주석이고 고지와 관계없어 그대로 둠 |
+| 새 출처 값 14 는 맞음 | §1116 의 목록과 같음 | 사실 |
+
+### 1117.3 다음
+- 07 에 넣는 회차는 세 커널의 재빌드와 관문 사본(약 1.6 GB)이 필요함. 남은 디스크가 4.2 GB 이므로 **사용자의 승인 뒤에** 함. 옛 관문 사본 여섯(m3p1090·1093·1097·1109·1111·1113)은 합쳐 9,006 MB.
+- §1118: 끝난 §1100–§1117 의 보관, 현재 상태 글과 HANDOFF 고침.
