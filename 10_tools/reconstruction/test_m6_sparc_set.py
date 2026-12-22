@@ -55,6 +55,13 @@ class Set(unittest.TestCase):
         t = dict(s, units=[dict(s['units'][0], first_I=['a', 'b'])])
         self.assertIn(' -I@R/src/a -I@R/src/b -I@R/src/generated ', T.lines(t)[0][1])
 
+    def test_row_range(self):
+        rows = {'sparc-1': (0, 8, 0), 'sparc-2': (8, 16, 8), 'sparc-3': (16, 24, 16), 'sparc-4': (20, 28, 24)}
+        self.assertEqual(T.row_range(rows, dict(row='sparc-3')), (16, 24, 16))
+        self.assertEqual(T.row_range(rows, dict(row='sparc-3', row_from='sparc-1')), (0, 24, 0))
+        with self.assertRaises(AssertionError):
+            T.row_range(rows, dict(row='sparc-4', row_from='sparc-3'))
+
     def test_deps(self):
         a = T.deps('m6x', 'src/src/driverkit/libDriver', 'A.o: Kernel/A.m \\\n /ndrv/openstep-kernel-remade/08_build/runs/m6x/src/src/b.h /usr/include/c.h')
         self.assertEqual(a, (['A.o:'], ['src/driverkit/libDriver/Kernel/A.m', 'src/b.h', '?/usr/include/c.h']))

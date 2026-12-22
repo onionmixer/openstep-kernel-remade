@@ -5,7 +5,7 @@ the output name changed (and, only when the spec says so, more -I first), a -M l
 (plan 1054) with the source directory and the module name given by the spec, its grade(), and rule F of m6_sparc_g3p (plan 1056.8) as amended (F2, plan 1058.8-1058.9).
 A probe only: nothing in 07 is changed or accepted.  SPARC only, compile only.
   python3 10_tools/reconstruction/m6_sparc_set.py stage SPEC | cmd SPEC | compare SPEC RECORD.json
-Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, row, kind, module,
+Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, row, row_from, kind, module,
   first_I, deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
 """
 import sys, os, json, collections, shutil, csv, re
@@ -393,6 +393,14 @@ def rule_j(functions, l1, items, lo_unj, wrong):
             ['__TEXT,__text: unverified' if t == a else '__TEXT,__text: 0 refs differ, %d unverified' % k if t == b else t for t in l1])
 
 
+def row_range(rows, u):
+    """(lower bound of the start, upper bound of the end, upper bound of the start); row_from: an earlier row the file begins in; the rows between must follow each other."""
+    first = u.get('row_from', u['row'])
+    k = [r for r in rows if first <= r <= u['row']]
+    assert k[0] == first and k[-1] == u['row'] and all(rows[a][1] == rows[b][0] == rows[b][2] for a, b in zip(k, k[1:])), 'rows'
+    return rows[first][0], rows[u['row']][1], rows[first][2]
+
+
 def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     """unit u: object file name obj of run run_id, its -M and compile lines n and n + 1."""
     import macho_obj
@@ -433,8 +441,8 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     names = {s['index']: key(s) for s in ob['sections']}
     v['functions'] = [dict({k: f[k] for k in ('names', 'verdict', 'image_range', 'byte_differences', 'diff_offsets', 'refs_differ', 'ref_diff_offsets', 'refs_unverified')},
                            data_sections={names.get(k, str(k)): x for k, x in f['data_sections'].items()}) for f in r['functions']]
-    start, end, last = rows[u['row']]                          # the row table's lower bound of the start, upper bound of the end, upper bound of the start
-    v['row'] = [u['row'], '%#010x' % start, '%#010x' % end]
+    start, end, last = row_range(rows, u)                          # the row table's lower bound of the start, upper bound of the end, upper bound of the start
+    v['row'] = [u.get('row_from', u['row']) + '..' + u['row'] if 'row_from' in u else u['row'], '%#010x' % start, '%#010x' % end]
     if not start <= (pl.get('__TEXT,__text') or 0) <= last or pl['__TEXT,__text'] + v['sizes'].get('__TEXT,__text', 0) > end:
         bad.append('text not at the row')
     for s in ob['sections']:
