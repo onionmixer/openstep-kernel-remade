@@ -5890,6 +5890,39 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1086(self):                                # plan 1086 (D413): two overlay files added, three files changed
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1086][-2:], [1077, 1086])
+            want, ov = S.want_1086()
+            self.assertEqual((len(want), len(ov), len(S.ADD_1086), {v[1] for v in S.ADD_1086.values()}), (5, 4, 1, {1086}))
+            m, k = 'src/machdep/sparc/ioconf.c', 'src/machdep/sparc/locore.s'
+            for x in (m, 'src/bsd/dev/sparc/keytables.c'):
+                self.assertEqual([S.overlay_kind(x, False, p) for p in (1077, 1086)], ['skip', 'sparc_c'])
+            st = '08_build/runs/tools/m3p1086-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1086(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (20, True))
+            with open(S.STAGE_1077 + '.manifest.json') as f:
+                before = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            some = sorted(want)
+            old = [x for x in sorted(good) if x not in want][0]
+            for change in [{x: (x, good[x][1], '0' * 64)} for x in some] + [{x: (x, '07_kernel/other', good[x][2])} for x in some] + [
+                    {x: before[x]} for x in some if x in before] + [{old: (old, good[old][1], '0' * 64)}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}]:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1086(st, dict(good, **change))
+            for x in (old, m, k):
+                with self.assertRaises(AssertionError):
+                    S.precheck_1086(st, {a: v for a, v in good.items() if a != x})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1077(self):                                # plan 1077 (D407): seven files added, two changed
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))

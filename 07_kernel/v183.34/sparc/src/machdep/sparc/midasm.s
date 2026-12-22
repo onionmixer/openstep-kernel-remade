@@ -3477,3 +3477,58 @@ Lf00976d8:
 	nop	! f00976d8 01000000
 	jmpl %l1+%g0,%g0	! f00976dc 81c44000
 	rett %l2+%g0	! f00976e0 81cc8000
+
+! data (plan 1085): __data [0xf01128b8, 0xf011290c) of the original, written from its bytes (D024).  The first 16 bytes are zero and nothing
+! refers to them; that they belong here is inferred from the ends of the two neighbours.
+	.data
+	.align 3
+	.space 16
+	.globl _fpu_exists
+_fpu_exists:
+	.long 1
+	.long 0
+	.globl _fpu_version
+_fpu_version:
+	.long -1
+	.globl _v_get_sysctl
+_v_get_sysctl:
+	.long _sun4m_get_sysctl
+	.globl _v_set_sysctl
+_v_set_sysctl:
+	.long _sun4m_set_sysctl
+	.globl _v_set_diagled
+_v_set_diagled:
+	.long _sun4m_set_diagled
+	.globl _v_get_diagmesg
+_v_get_diagmesg:
+	.long _sun4m_get_diagmesg
+	.globl _v_set_diagmesg
+_v_set_diagmesg:
+	.long _sun4m_set_diagmesg
+	.globl _v_enable_dvma
+_v_enable_dvma:
+	.long _sun4m_enable_dvma
+	.globl _v_disable_dvma
+_v_disable_dvma:
+	.long _sun4m_disable_dvma
+	.globl _v_l15_async_fault
+_v_l15_async_fault:
+	.long _sun4m_l15_async_fault
+	.globl _v_memerr_init
+_v_memerr_init:
+	.long _sun4m_memerr_init
+	.globl _v_memerr_disable
+_v_memerr_disable:
+	.long _sun4m_memerr_disable
+	.globl _v_ebe_handler
+_v_ebe_handler:
+	.long _sun4m_ebe_handler
+	.globl _v_flush_writebuffers
+_v_flush_writebuffers:
+	.long _sun4m_flush_writebuffers
+	.globl _v_flush_poke_writebuffers
+_v_flush_poke_writebuffers:
+	.long _sun4m_flush_poke_writebuffers
+	.globl _v_init_all_fsr
+_v_init_all_fsr:
+	.long _sun4m_init_all_fsr

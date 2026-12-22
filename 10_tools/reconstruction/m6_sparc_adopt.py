@@ -11,6 +11,10 @@ the open ranges of the original (plan 1074): each new unit stands in one of them
 plan 1079 (D409): OBJECT_MATCH (copy, place by the open range), a section of an accepted object once more (place_by copy).  A configuration whose stage is the
 stage of its base (new_gate null, gates of the base) adopts units of files that are already staged: the stage, the gates and the base run must be those the
 base record names; rest may then be the survey that record used, its units counted as placed.
+plan 1086 (D413): grown {base object: probe unit}: base objects that a changed source gives more sections or more bytes in a section (the data of locore.s, midasm.s
+and sparcfb.c); their command lines stay, each equals its probe object, is judged again here, and keeps the old object (function growth).  rest_through [[record,
+sha256] ...]: the adoption records between the survey and the base run, the last being the base record; the ranges of their units count as placed.  Data units
+whose holes follow each other may fill one open range together.
 SPARC only, compile only (no link, no boot).
   python3 10_tools/reconstruction/m6_sparc_adopt.py cmd CONFIG | compare CONFIG RECORD.json
 Configuration: plan, decision, run, prefix, stage, stage_counts, base {run, prefix, cmd_sha256, stage, record [path, sha256], gates}, probes [{spec, record, sha256, skip}],
@@ -45,7 +49,7 @@ def grade_key(status):
 
 def load(path):
     c = json.load(open(os.path.join(ROOT, path)))
-    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'} | (set(c) & {'stage_changed', 'debug_only', 'debug_only_header', 'bss_pointer', 'bss_unreferenced', 'rest'})   # plans 1071, 1073 and 1077: optional keys
+    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'} | (set(c) & {'stage_changed', 'debug_only', 'debug_only_header', 'bss_pointer', 'bss_unreferenced', 'rest', 'grown', 'rest_through'})   # plans 1071, 1073 and 1077: optional keys
     assert os.path.basename(path) == '%d-adopt.json' % c['plan']
     return c
 
@@ -87,10 +91,10 @@ def has_abs(runs):
     return any(w.startswith('@ABS/') for l in runs for w in l.split())
 
 
-def rest_check(c, us, S, base_dir, base_names, prev=None):
+def rest_check(c, us, S, base_dir, base_names, prev=None, spans=()):
     """plan 1077: the pinned survey is of the objects of the base run; the main section of each new unit stands in one open range of it (a data unit: its hole is
     that range) and no two of the new units overlap.  prev (plan 1079): the accepted record of the base run, when the survey is of the objects before that run;
-    its cohort check carried them over and its new units stand at the places it records."""
+    its cohort check carried them over and its new units stand at the places it records.  spans (plan 1086): [(name, section, place, size)] of the new parts of grown objects."""
     j = json.load(open(c['rest'][0]))
     v = collections.OrderedDict(record=c['rest'][0], pinned=sha(c['rest'][0]) == c['rest'][1],
                                 same_objects={k: x['sha256'] for k, x in j['objects'].items()} == {x: sha(base_dir + x) for x in base_names})
@@ -101,18 +105,41 @@ def rest_check(c, us, S, base_dir, base_names, prev=None):
         v['same_objects'] = (z['accepted'] is True and z['cohort_ok'] is True and z['rest_ok'] is True and z['rest']['ok'] is True and z['rest']['pinned'] is True and z['rest']['same_objects'] is True
                              and z['rest']['record'] == c['rest'][0] and prev['inputs'][c['rest'][0]] == c['rest'][1] and len(j['objects']) + len(z['rest']['units']) == len(base_names))
         at += [(int(x['place'], 16), int(x['place'], 16) + x['size'], u) for u, x in z['rest']['units'].items()]
+    if c.get('rest_through'):                                                # plan 1086: the records in order; each names the one before it (the first one the survey) in its inputs
+        assert prev is None
+        v['through'], v['same_objects'], n, last = [], True, len(j['objects']), c['rest']
+        for p, h in c['rest_through']:
+            q = json.load(open(p))
+            z = q['summary']
+            v['same_objects'] = bool(v['same_objects'] and sha(p) == h and q['inputs'].get(last[0]) == last[1] and q['inputs'].get(c['rest'][0]) == c['rest'][1] and z['accepted'] is True and z['cohort_ok'] is True and z['rest_ok'] is True
+                                     and z['rest']['record'] == c['rest'][0] and z['rest']['pinned'] is True and z['rest']['same_objects'] is True and set(z['rest']['units']) == set(z['units']))
+            at += [(int(x['place'], 16), int(x['place'], 16) + x['size'], u) for u, x in z['rest']['units'].items()]
+            n, last = n + len(z['rest']['units']), [p, h]
+            v['through'].append(p)
+        v['same_objects'] = v['same_objects'] and last == list(c['base']['record']) and n == len(base_names)
+    tiles = {}                                                               # plan 1086: open range -> the holes of the data units in it
+    for _, u, _, _, _, _ in us:
+        if u['kind'] == 'data':
+            for q in j['holes']:
+                if q['section'] == u['section'] and int(q['start'], 16) <= int(u['hole'][0], 16) and int(u['hole'][1], 16) <= int(q['end'], 16):
+                    tiles.setdefault((q['start'], q['end']), []).append([int(z, 16) for z in u['hole']])
+    filled = {k for k, z in tiles.items() for z in [sorted(z)] if z[0][0] == int(k[0], 16) and z[-1][1] == int(k[1], 16) and all(a[1] == b[0] for a, b in zip(z, z[1:]))}
     for _, u, _, _, _, _ in us:
         x = S['units'][u['name']]
         sec, a, n = x['data'] if u['kind'] == 'data' else ('__TEXT,__text', x['text'], x['bytes'])
         a = int(a, 16)
         h = [q for q in j['holes'] if q['section'] == sec and int(q['start'], 16) <= a and a + n <= int(q['end'], 16)]
         v['units'][u['name']] = dict(section=sec, place='%#010x' % a, size=n, hole=[h[0]['start'], h[0]['end']] if len(h) == 1 else None,
-                                     ok=n > 0 and len(h) == 1 and (u['kind'] != 'data' or [h[0]['start'], h[0]['end']] == u['hole']))
+                                     ok=n > 0 and len(h) == 1 and (u['kind'] != 'data' or [h[0]['start'], h[0]['end']] == u['hole'] or (h[0]['start'], h[0]['end']) in filled))
         if u.get('place_by') == 'copy':                                      # plan 1079: the section it repeats is all of one section of one surveyed object
             f = [k for k, o in j['objects'].items() for q, s in o['sections'].items() if q == sec and s.get('place') and [int(s['place'], 16), int(s['place'], 16) + s['size']] == [int(z, 16) for z in u['copy_of']]]
             v['units'][u['name']]['copy_of'] = f
             v['units'][u['name']]['ok'] = v['units'][u['name']]['ok'] and len(f) == 1
         at.append((a, a + n, u['name']))
+    for u, sec, a, n in spans:
+        h = [q for q in j['holes'] if q['section'] == sec and int(q['start'], 16) <= a and a + n <= int(q['end'], 16)]
+        v['units'][u + ' ' + sec] = dict(section=sec, place='%#010x' % a, size=n, hole=[h[0]['start'], h[0]['end']] if len(h) == 1 else None, ok=n > 0 and len(h) == 1)
+        at.append((a, a + n, u))
     at.sort()
     v['overlap'] = [(p[2], q[2]) for p, q in zip(at, at[1:]) if p[1] > q[0]]
     v['ok'] = v['pinned'] and v['same_objects'] and all(x['ok'] for x in v['units'].values()) and not v['overlap']
@@ -162,6 +189,94 @@ def debug_only(rid, new, old_rid, old):
     a, b = A.canon(R + rid + '/out/' + new, rid)[0], A.canon(R + old_rid + '/out/' + old, old_rid)[0]
     stabs = lambda o: [{k: v for k, v in y.items() if k != 'index'} for y in o['symbols'] if y['stab']]
     return stabs(a) != stabs(b) and no_debug(a) is not None and no_debug(a) == no_debug(b)
+
+
+def growth(new, old):
+    """plan 1086: what object file new has more than old: {grown: section -> [old size, new size], added: section -> size, problems}.  Every section of old is in new; one of
+    the same size has the same relocation places and kinds and the same bytes outside them; a larger one has no relocation in old and ends with the old bytes; an
+    external name old defines stays at the same place of the old part; the COMMONs are the same; every name new does not define is one that old does not define."""
+    import sparc_reloc as RL
+    (a, x), (b, y) = [(macho_obj.parse(z), z) for z in (rb(new), rb(old))]
+    key = lambda s: '%s,%s' % (s['segname'], s['sectname'])
+    na, nb = {key(s): s for s in a['sections'] if s['size']}, {key(s): s for s in b['sections'] if s['size']}
+    v, bad, shift = dict(grown={}, added={k: na[k]['size'] for k in na if k not in nb}), [], {}
+    kinds = lambda s: sorted((r['address'], r['type'], r['length'], bool(r['pcrel'])) for r in s['relocs'] if RL.type_name(r) != 'PAIR')
+    zero = lambda s: s['flags'] & 0xff == 1
+
+    def plain(z, s):
+        w = bytearray(z[s['offset']:s['offset'] + s['size']])
+        for r in s['relocs']:
+            n = RL.type_name(r)
+            if n != 'PAIR':
+                m = RL.MASK.get(n, 0xffffffff)
+                assert n in RL.MASK or (n == 'VANILLA' and r['length'] == 2), n
+                q = int.from_bytes(w[r['address']:r['address'] + 4], 'big') & ~m & 0xffffffff
+                w[r['address']:r['address'] + 4] = q.to_bytes(4, 'big')
+        return bytes(w)
+    for k, s in nb.items():
+        n = na.get(k)
+        if n is None or n['flags'] != s['flags'] or n['align'] < s['align'] or n['size'] < s['size']:
+            bad.append('section ' + k)
+            continue
+        shift[k] = n['size'] - s['size']
+        if shift[k] == 0:
+            if kinds(n) != kinds(s) or (not zero(s) and plain(x, n) != plain(y, s)):
+                bad.append('bytes of ' + k)
+        else:
+            v['grown'][k] = [s['size'], n['size']]
+            if zero(s) or s['relocs'] or x[n['offset'] + shift[k]:n['offset'] + n['size']] != y[s['offset']:s['offset'] + s['size']]:
+                bad.append('old part of ' + k)
+    ext = lambda o, kind: {q['name']: q for q in o['symbols'] if not q['stab'] and q['ext'] and q['kind'] == kind}
+    place = lambda o, q: (key(o['sections'][q['sect'] - 1]), q['value'] - o['sections'][q['sect'] - 1]['addr'])
+    da, db = ext(a, 'SECT'), ext(b, 'SECT')
+    bad += ['name ' + n for n, q in db.items() if n not in da or (place(b, q)[0], place(b, q)[1] + shift.get(place(b, q)[0], 0)) != place(a, da[n])]
+    if {n: q['value'] for n, q in ext(a, 'COMMON').items()} != {n: q['value'] for n, q in ext(b, 'COMMON').items()}:
+        bad.append('commons')
+    v['defines_more'] = sorted(set(da) - set(db))
+    v['undefined_more'] = sorted(set(ext(a, 'UNDF')) - set(ext(b, 'UNDF')))
+    bad += ['undefined ' + n for n in v['undefined_more'] if n in db]
+    if not v['grown'] and not v['added']:
+        bad.append('nothing more')
+    v['problems'] = bad
+    return v
+
+
+def grown_judge(c, img, o, gs, recs, rows, man, runs, recs_, known):
+    """plan 1086: {base object: its judgement} and [(name, section, place, size)] of the new parts."""
+    rid, b, res, spans, bss = c['run'], c['base'], collections.OrderedDict(), [], []
+    J = lambda x: json.loads(json.dumps({k: v for k, v in x.items() if k != 'object_sha256'}))
+    for x, un in c['grown'].items():
+        hit = [(s, i, u, recs_[q['record']]) for q in c['probes'] for s in [T.load(q['spec'])] for i, u in enumerate(s['units']) if u['name'] == un and un in q['skip']]
+        on = c['prefix'] + x[len(b['prefix']):]
+        k = [i for i, l in enumerate(runs) if l.endswith((' -o @R/stage/' + on, ' -o stage/' + on))]
+        assert len(hit) == 1 and len(k) == 1 and k[0] > 0 and runs[k[0] - 1] == runs[k[0]].split(' -o ')[0].replace(' -c ', ' -M '), x
+        (s, i, u, r), k = hit[0], k[0] - 1
+        l = T.lines(s)[i]
+        v = same_as(rid, on, k, T.rid(s), T.out(s, u), 2 * i)
+        g, p = T.judge(img, o, gs, recs, rows, man, rid, u, on, k, l), T.judge(img, o, gs, recs, rows, man, T.rid(s), u, T.out(s, u), 2 * i, l)
+        v.update(unit=un, status=g['status'], placements=g['placements'], sizes=g['sizes'], probe_run=T.rid(s))
+        v['probe_ok'] = r['run'] == T.rid(s) and r['units'][un]['object_sha256'] == v['object'][2] and J(p) == J(r['units'][un]) == J(g)
+        v['growth'] = w = growth(R + rid + '/out/' + on, R + b['run'] + '/out/' + x)
+        own = Z.L.placements_from_image(img, R + b['run'] + '/out/' + x)
+        v['text_place'] = own.get('__TEXT,__text') is not None and '%#010x' % own['__TEXT,__text'] == g['placements']['__TEXT,__text']
+        at = {q: int(z, 16) for q, z in g['placements'].items() if z is not None}
+        new = [(q, at.get(q), n[1] - n[0]) for q, n in w['grown'].items()] + [(q, at.get(q), n) for q, n in w['added'].items()]
+        v['placed'] = all(a is not None for _, a, _ in new)
+        spans += [(on, q, a, n) for q, a, n in new if a is not None]
+        sta = grade_key(g['status'])
+        v['grade'] = GRADE.get(sta, (None, None))[0] if not g['zero_fill'] else None
+        if g['zero_fill'] == ['__DATA,__bss']:
+            q = '__DATA,__bss'
+            if q in w['added']:                                              # placed by its external name (m6_sparc_set.asm_checks: the names and the size of the open range)
+                bss.append(on)
+                v['bss'] = 'placed by its symbol'
+                v['grade'] = 'OBJECT_MATCH, bss placed by its symbol' if sta == 'text+data supported' and u.get('bss') and at.get(q) == int(u['bss'][0], 16) else None
+            else:                                                            # as the earlier record found it
+                v['bss'] = [hex(lo) for lo, hi, n in known if KSA.norm(n) == KSA.norm(x) and hi - lo == g['sizes'][q] and (at.get(q) in (None, lo))]
+                v['grade'] = GRADE.get(sta, (None, None))[1] if len(v['bss']) == 1 and q not in w['grown'] else None
+        v['ok'] = v['ok'] and v['probe_ok'] and v['text_place'] and v['placed'] and not w['problems'] and v['grade'] is not None
+        res[x] = v
+    return res, spans, bss
 
 
 def stab_type(s, i, nums):
@@ -437,8 +552,9 @@ def cmd_compare(c, path, outp):
         hdr = [x for x in bn if want.get(x)]
         dbg = [x for x in bn if x in dbg or x in hdr]
         S['cohort_header'] = dict(header=hd['header'], added=hd['added'], objects=hdr, no_dependency_line=[x for x in hdr if x in hd['no_dependency_line']], failed=sorted(x for x in want if not want[x]))
+    grw = [x for x in bn if x in c.get('grown', {}) and x not in byte and x not in can and x not in dbg]      # plan 1086
     norm = lambda r, k: [x.replace((NDRV + R + r + '/').encode(), b'@R/') for x in VA.log(R + r + '/out/_log', k)]
-    S['cohort'] = dict(objects=len(bn), same_bytes=len(byte), same_but_the_run_directory=can, differ=[x for x in bn if x not in byte and x not in can and x not in dbg], logs_differ=[k for k in range(nb) if norm(b['run'], k) != norm(rid, k)])
+    S['cohort'] = dict(objects=len(bn), same_bytes=len(byte), same_but_the_run_directory=can, differ=[x for x in bn if x not in byte and x not in can and x not in dbg and x not in grw], logs_differ=[k for k in range(nb) if norm(b['run'], k) != norm(rid, k)])
     log_ok = set()                                                           # plan 1077: compile logs that may differ (line numbers of warnings): those of debug_only, equal to the probe's
     if c.get('debug_only'):                                                  # plan 1071: each is also the object of its probe, judged against the original there
         S['cohort']['debug_records_only'] = collections.OrderedDict()
@@ -453,7 +569,7 @@ def cmd_compare(c, path, outp):
             y['probe_status'], y['probe_run'] = r['status'][un], T.rid(s)
             y['ok'] = y['ok'] and r['run'] == T.rid(s) and r['units'][un]['object_sha256'] == y['object'][2] and grade_key(r['status'][un]) in GRADE
             S['cohort']['debug_records_only'][x] = y
-    S['cohort_ok'] = S['run_ok'] and [x for x in dbg if not hd or x not in hdr] == sorted(c.get('debug_only', {}), key=bn.index) and (not hd or len(hdr) == hd['objects']) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) == len(bn) and not S['cohort']['differ'] and not set(S['cohort']['logs_differ']) - log_ok and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
+    S['cohort_ok'] = S['run_ok'] and [x for x in dbg if not hd or x not in hdr] == sorted(c.get('debug_only', {}), key=bn.index) and (not hd or len(hdr) == hd['objects']) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) + len(grw) == len(bn) and sorted(grw) == sorted(c.get('grown', {})) and not S['cohort']['differ'] and not set(S['cohort']['logs_differ']) - log_ok and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
     img, o, gs, recs, rows = T.context()
     man, S['units'], found = {k: e[2] for k, e in f.items()}, collections.OrderedDict(), []
     J = lambda x: json.loads(json.dumps({k: v for k, v in x.items() if k != 'object_sha256'}))
@@ -472,6 +588,10 @@ def cmd_compare(c, path, outp):
         if x['zero_fill']:
             found.append((u['name'], rd + on, x))
     known = known_bss(c)
+    spans, grown_bss = [], []
+    if c.get('grown'):
+        S['grown'], spans, grown_bss = grown_judge(c, img, o, gs, recs, rows, man, runs, recs_, known)
+        S['grown_ok'] = list(S['grown']) == list(c['grown']) and all(v['ok'] for v in S['grown'].values())
     for u, z in bss_judge(c, P.OrigImg('sparc'), found, known).items():
         S['units'][u]['bss'] = z
     for v in S['units'].values():
@@ -484,11 +604,11 @@ def cmd_compare(c, path, outp):
     t = sorted((int(v['text'], 16), int(v['text'], 16) + v['bytes'], u) for u, v in S['units'].items() if v['text'])
     S['text_overlap'] = [(p[2], q[2]) for p, q in zip(t, t[1:]) if p[1] > q[0]]
     S['text_ok'] = not S['text_overlap']
-    if c.get('rest') or any(x[1]['kind'] == 'data' for x in us):             # plan 1077
-        S['rest'] = rest_check(c, us, S, bd, bn, prev if reuse else None)
+    if c.get('rest') or c.get('grown') or any(x[1]['kind'] == 'data' for x in us):             # plan 1077
+        S['rest'] = rest_check(c, us, S, bd, bn, prev if reuse else None, spans)
         S['rest_ok'] = S['rest']['ok']
     old, new = [rd + x for x in names[:len(bn)]], [rd + x[4] for x in us]
-    d1, u1, c1, _ = DA.cohort(old)
+    d1, u1, c1, _ = DA.cohort([bd + x if x in grw else q for x, q in zip(bn, old)])         # plan 1086: before, the grown objects as they were
     d2, u2, c2, tw = DA.cohort(old + new)
     dn, un, cn, _ = DA.cohort(new)
     n_ = S['names'] = collections.OrderedDict(defined_twice=tw, overlap=sorted(dn & d1), common_sizes_differ=sorted(n for n in cn if len(c2[n]) != 1), common_added=sorted(set(cn) - set(c1) - d1))
@@ -499,7 +619,7 @@ def cmd_compare(c, path, outp):
     S['names_ok'] = not tw and not n_['overlap'] and not n_['common_sizes_differ'] and n_['common_added'] == e['names']['common_added'] and all([n_[k]['before'], n_[k]['after'], len(n_[k]['gone']), len(n_[k]['new'])] == e['names'][k] for k in ('all', 'strict'))
     was, now = FA.bss_objects(R + b['run'], bn), FA.bss_objects(R + rid, names)
     S['bss_set'] = dict(before=len(was), now=len(now), known_places=len(known), new=sorted(set(now) - set(was)))
-    S['bss_set_ok'] = [len(was), len(now)] == e['bss_objects'] and set(was) <= set(now) and {KSA.norm(n) for _, _, n in known} == set(was) and len(known) == len(was) and len(now) - len(was) == len(found)
+    S['bss_set_ok'] = [len(was), len(now)] == e['bss_objects'] and set(was) <= set(now) and {KSA.norm(n) for _, _, n in known} == set(was) and len(known) == len(was) and len(now) - len(was) == len(found) + len(grown_bss)
     S['accepted'] = all(S[k] for k in S if k.endswith('_ok'))
     cnt = lambda q: dict(sorted(collections.Counter(v['grade'] for v in S['units'].values() if q(v)).items()))
     if S['accepted']:
@@ -510,9 +630,11 @@ def cmd_compare(c, path, outp):
         S['m6_bytes_added'] = sum(v['bytes'] for v in S['units'].values())
         if any('data' in v for v in S['units'].values()):
             S['m6_data_bytes_added'] = sum(v['data'][2] for v in S['units'].values() if 'data' in v)
+        if c.get('grown'):
+            S['grown_bytes'] = {q: sum(n for _, z, _, n in spans if z == q) for q in sorted({z for _, z, _, _ in spans})}
         S['m4_ledger'] = dict(accepted=DA.LEDGER_M4[0], by_grade=DA.LEDGER_M4[1], changed=False)
     files = ([path, P.IMG['sparc'], T.TSV[0], T.ROWS[0], gp, b['gates'], b['record'][0], DA.FP_BASE] + list(c['fingerprints']) + [x + '.manifest.json' for x in (c['stage'], b['stage'], c['same_stage'])]
-             + [y for q in c['probes'] for y in (q['spec'], q['record'])] + [R + 'tools/' + b['run'] + '.cmd', R + 'tools/' + rid + '.cmd', R + rid + '/run.cmd', R + rid + '/output.manifest'] + [p for p, _ in c['bss_known']] + c.get('rest', [])[:1])
+             + [y for q in c['probes'] for y in (q['spec'], q['record'])] + [R + 'tools/' + b['run'] + '.cmd', R + 'tools/' + rid + '.cmd', R + rid + '/run.cmd', R + rid + '/output.manifest'] + [p for p, _ in c['bss_known']] + c.get('rest', [])[:1] + [p for p, _ in c.get('rest_through', [])])
     out = dict(plan=c['plan'], decisions=['D189', c['decision']], run=rid, stage=c['stage'], inputs={x: sha(x) for x in files},
                tools={x: sha(os.path.join(HERE, x)) for x in ('m6_sparc_adopt.py', 'm6_sparc_set.py', 'm6_sparc_g3p.py', 'm6_sparc_g2p.py', 'm6_sparc_g2adopt.py', 'm6_sparc_lkadopt.py', 'm6_sparc_lkp.py', 'm5_sparc_l1resolve.py',
                                                              'objc_sparc_place.py', 'objc_meta_sparc.py', 'stage_sparc.py', 'zerofill_sparc.py', 'm5_sparc_dfadopt.py', 'm5_sparc_dfp.py', 'm5_sparc_probe.py', 'm5_sparc_minimon.py',

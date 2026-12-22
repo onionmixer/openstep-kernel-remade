@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062), pre1069_tree.py (plan 1069), pre1071_tree.py (plan 1071), pre1073_tree.py (plan 1073), pre1074_tree.py (plan 1074), pre1077_tree.py (plan 1077) and pre1081_tree.py (plan 1081)."""
+"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062), pre1069_tree.py (plan 1069), pre1071_tree.py (plan 1071), pre1073_tree.py (plan 1073), pre1074_tree.py (plan 1074), pre1077_tree.py (plan 1077), pre1081_tree.py (plan 1081) and pre1086_tree.py (plan 1086)."""
 import os, sys, copy, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -271,6 +271,76 @@ class Adopt(unittest.TestCase):
                 ok, s = go(n + 1, k)
                 self.assertEqual((ok, [x for x in s if x.endswith('_ok') and not s[x]]), (False, [w]), n)
 
+    def test_lines_1086(self):                                   # plan 1086 (D413): two units more, three base lines whose objects grow
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1086-adopt.json')
+        us = T.units(c)
+        r, e = T.lines_now(c, us)
+        self.assertEqual(([x[1]['name'] for x in us], len(r), len(e), len(T.known_bss(c))), (['ioconf', 'keytables'], 810, 406, 60))
+        self.assertEqual([x.replace('V1086__', 'V1079__') for x in r[:806]], T.base_lines(c)[0])
+
+    def test_rest_1086(self):                                    # plan 1086: the chain of records, one open range filled by two units, the new parts of grown objects
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1086-adopt.json')
+        us, bd = T.units(c), T.R + 'm3p1079-cc/out/'
+        bn = [x.split()[1] for x in T.base_lines(c)[1]]
+        D, K, B = '__DATA,__data', '__TEXT,__const', '__DATA,__bss'
+        S = {'units': {'ioconf': dict(text=None, bytes=0, data=[D, '0xf011d2a0', 112]), 'keytables': dict(text=None, bytes=0, data=[D, '0xf011d310', 2562])}}
+        sp = [('locore', D, 0xf00fe000, 51098), ('locore', B, 0xf012f1f8, 4), ('midasm', D, 0xf01128b8, 84), ('sparcfb', K, 0xf00f9c60, 1024)]
+        go = lambda k=c, w=us, s=S, n=bn, p=sp: T.rest_check(k, w, s, bd, n, None, p)
+        v = go()
+        self.assertEqual((v['ok'], v['same_objects'], len(v['units']), v['overlap'], len(v['through'])), (True, True, 6, [], 2))
+        self.assertFalse(go(n=bn[1:])['ok'])
+        r = c['rest_through']
+        for z in ([r[1]], [r[0]], r[::-1], [r[0], [r[1][0], '0' * 64]]):                                            # a record missing, another order, another hash
+            self.assertFalse(go(k=dict(c, rest_through=z))['ok'], z)
+        i = [x[1]['name'] for x in us].index('keytables')                                                           # the two holes leave a gap
+        w = list(us)
+        w[i] = (us[i][0], dict(us[i][1], hole=['0xf011d314', us[i][1]['hole'][1]]), *us[i][2:])
+        self.assertFalse(go(w=w)['ok'])
+        for q in (('x', K, 0xf00f9218, 16), ('x', D, 0xf00fe000 - 4, 8), ('x', D, 0xf011d2a0, 4), ('x', K, 0xf00f9c60, 1024), ('x', B, 0xf012f1f8, 0)):       # in PCKeymap.c, over an edge, in ioconf, twice, empty
+            self.assertFalse(go(p=sp + [q])['ok'], q)
+
+    def test_growth(self):                                       # plan 1086: what a grown object may change
+        import tempfile
+        b, p = T.R + 'm3p1079-cc/out/V1079__', T.R + 'm6p1086-sparc-p01/out/P1086p01__'
+        D, K, B = '__DATA,__data', '__TEXT,__const', '__DATA,__bss'
+        pairs = {'locore': (b + 'S4_003__locore.o', p + 'locore.o'), 'midasm': (b + 'S4_004__midasm.o', p + 'midasm.o'), 'sparcfb': (b + 'M6__sparcfb.o', p + 'sparcfb.o')}
+        want = {'locore': ({}, {D: 51098, B: 4}, []), 'midasm': ({}, {D: 84}, ['_sun4m_ebe_handler', '_sun4m_l15_async_fault', '_sun4m_memerr_init']), 'sparcfb': ({K: [36, 1060]}, {}, [])}
+        for n, (old, new) in pairs.items():
+            v = T.growth(new, old)
+            self.assertEqual((v['grown'], v['added'], v['problems'], v['undefined_more']), (want[n][0], want[n][1], [], want[n][2]), n)
+        old, new = pairs['sparcfb']
+        self.assertEqual(T.growth(old, old)['problems'], ['nothing more'])
+        self.assertTrue(T.growth(old, new)['problems'])                                                            # smaller
+        self.assertTrue(T.growth(pairs['midasm'][1], pairs['locore'][0])['problems'])
+        z = T.rb(new)
+        o = T.macho_obj.parse(z)
+        s = {q['segname'] + ',' + q['sectname']: q for q in o['sections']}
+        rel = {r['address'] + k for r in s['__TEXT,__text']['relocs'] for k in range(4)}
+        free = [k for k in range(s['__TEXT,__text']['size']) if k not in rel][0]
+        with tempfile.TemporaryDirectory(dir='scratch') as d:
+            for n, (k, at, bad) in enumerate(((K, 1059, ['old part of ' + K]), (K, 0, []), ('__TEXT,__text', free, ['bytes of __TEXT,__text']))):
+                w = bytearray(z)
+                w[s[k]['offset'] + at] ^= 1
+                with open('%s/%d.o' % (d, n), 'wb') as f:
+                    f.write(w)
+                self.assertEqual(T.growth('%s/%d.o' % (d, n), old)['problems'], bad, (k, at))
+
+    def test_pre1086(self):
+        import json, pre1086_tree as P9
+        with open(P9.TABLE, encoding='utf-8') as f:
+            J = json.load(f)
+        self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1086, [2, 2, 3, 5, 3]))
+        if not os.path.exists(J['files'][0]):
+            self.skipTest('a restored tree')
+        for h in J['changed']:
+            with open(h['file'], encoding='utf-8', newline='') as f:
+                t = f.read()
+            self.assertEqual((P9.shab(t.encode('utf-8')), P9.shab(P9.undo_lines(t, h['lines']).encode('utf-8'))), (h['after'], h['before']))
+        U = {P9.PROV: [(r + '\n', '') for r in J['provenance_rows']] + [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P9.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
+        for p, ch in U.items():
+            with open(p, encoding='utf-8', newline='') as f:
+                self.assertEqual(P9.shab(P9.undo(f.read(), ch).encode('utf-8')), J['documents'][p])
+
     def test_pre1081(self):
         import json, pre1081_tree as P8
         with open(P8.TABLE, encoding='utf-8') as f:
@@ -281,6 +351,9 @@ class Adopt(unittest.TestCase):
             t = f.read()
         if P8.shab(t.encode('utf-8')) == h['before']:
             self.skipTest('a restored tree')
+        with open('10_tools/reconstruction/pre1086.json', encoding='utf-8') as f:
+            if json.load(f)['modifications_rows'][0] in open(P8.MODS, encoding='utf-8').read():
+                self.skipTest('the tree after plan 1086: run it in the tree of pre1086_tree.py')
         self.assertEqual((P8.shab(t.encode('utf-8')), P8.shab(P8.undo_lines(t, h['lines']).encode('utf-8'))), (h['after'], h['before']))
         U = {P8.PROV: [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P8.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
         for p, ch in U.items():

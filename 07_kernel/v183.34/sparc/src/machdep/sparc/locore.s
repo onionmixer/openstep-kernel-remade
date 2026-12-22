@@ -1808,11 +1808,13 @@ Lf0003a94:
 	nop	! f0003a98 01000000
 	ba Lf00034a0	! f0003a9c 10bffe81
 	or %g0,%l7,%sp	! f0003aa0 9c100017
+Lf0003aa4:
 	sethi %hi(_eintrnames),%o0	! f0003aa4 113c0429
 	or %o0,%lo(_eintrnames),%o0	! f0003aa8 90122384
 	call _printf	! f0003aac 400042eb
 	nop	! f0003ab0 01000000
 	ba,a Lf0003a94	! f0003ab4 30bffff8
+Lf0003ab8:
 	sethi %hi(_xlvl1),%l5	! f0003ab8 2b3c0454
 	or %l5,%lo(_xlvl1),%l5	! f0003abc aa1560b4
 Lf0003ac0:
@@ -1851,6 +1853,7 @@ Lf0003b34:
 	sethi %hi(_level1_spurious),%g1	! f0003b34 033c04cf
 	st %g0,[%g1+%lo(_level1_spurious)]	! f0003b38 c0206118
 	ba,a Lf0003a94	! f0003b3c 30bfffd6
+Lf0003b40:
 	sethi %hi(_xlvl2),%l5	! f0003b40 2b3c0454
 	or %l5,%lo(_xlvl2),%l5	! f0003b44 aa1561a4
 Lf0003b48:
@@ -1889,6 +1892,7 @@ Lf0003bbc:
 	sethi %hi(_level2_spurious),%g1	! f0003bbc 033c04cf
 	st %g0,[%g1+%lo(_level2_spurious)]	! f0003bc0 c0206120
 	ba,a Lf0003a94	! f0003bc4 30bfffb4
+Lf0003bc8:
 	sethi %hi(_xlvl3),%l5	! f0003bc8 2b3c0454
 	or %l5,%lo(_xlvl3),%l5	! f0003bcc aa156294
 Lf0003bd0:
@@ -1927,6 +1931,7 @@ Lf0003c44:
 	sethi %hi(_level3_spurious),%g1	! f0003c44 033c04cf
 	st %g0,[%g1+%lo(_level3_spurious)]	! f0003c48 c0206128
 	ba,a Lf0003a94	! f0003c4c 30bfff92
+Lf0003c50:
 	sethi %hi(_xlvl4),%l5	! f0003c50 2b3c0454
 	or %l5,%lo(_xlvl4),%l5	! f0003c54 aa156384
 Lf0003c58:
@@ -1965,6 +1970,7 @@ Lf0003ccc:
 	sethi %hi(_level4_spurious),%g1	! f0003ccc 033c04cf
 	st %g0,[%g1+%lo(_level4_spurious)]	! f0003cd0 c0206130
 	ba,a Lf0003a94	! f0003cd4 30bfff70
+Lf0003cd8:
 	sethi %hi(_xlvl5),%l5	! f0003cd8 2b3c0455
 	or %l5,%lo(_xlvl5),%l5	! f0003cdc aa156074
 Lf0003ce0:
@@ -2003,6 +2009,7 @@ Lf0003d54:
 	sethi %hi(_level5_spurious),%g1	! f0003d54 033c04cf
 	st %g0,[%g1+%lo(_level5_spurious)]	! f0003d58 c0206138
 	ba,a Lf0003a94	! f0003d5c 30bfff4e
+Lf0003d60:
 	sethi %hi(_xlvl6),%l5	! f0003d60 2b3c0455
 	or %l5,%lo(_xlvl6),%l5	! f0003d64 aa156164
 Lf0003d68:
@@ -2041,6 +2048,7 @@ Lf0003ddc:
 	sethi %hi(_level6_spurious),%g1	! f0003ddc 033c04cf
 	st %g0,[%g1+%lo(_level6_spurious)]	! f0003de0 c0206140
 	ba,a Lf0003a94	! f0003de4 30bfff2c
+Lf0003de8:
 	sethi %hi(_xlvl7),%l5	! f0003de8 2b3c0455
 	or %l5,%lo(_xlvl7),%l5	! f0003dec aa156254
 Lf0003df0:
@@ -2079,6 +2087,7 @@ Lf0003e64:
 	sethi %hi(_level7_spurious),%g1	! f0003e64 033c04cf
 	st %g0,[%g1+%lo(_level7_spurious)]	! f0003e68 c0206148
 	ba,a Lf0003a94	! f0003e6c 30bfff0a
+Lf0003e70:
 	sethi %hi(_xlvl8),%l5	! f0003e70 2b3c0455
 	or %l5,%lo(_xlvl8),%l5	! f0003e74 aa156344
 Lf0003e78:
@@ -2117,6 +2126,7 @@ Lf0003eec:
 	sethi %hi(_level8_spurious),%g1	! f0003eec 033c04cf
 	st %g0,[%g1+%lo(_level8_spurious)]	! f0003ef0 c0206150
 	ba,a Lf0003a94	! f0003ef4 30bffee8
+Lf0003ef8:
 	sethi %hi(_xlvl9),%l5	! f0003ef8 2b3c0456
 	or %l5,%lo(_xlvl9),%l5	! f0003efc aa156034
 Lf0003f00:
@@ -2155,6 +2165,7 @@ Lf0003f74:
 	sethi %hi(_level9_spurious),%g1	! f0003f74 033c04cf
 	st %g0,[%g1+%lo(_level9_spurious)]	! f0003f78 c0206158
 	ba,a Lf0003a94	! f0003f7c 30bffec6
+Lf0003f80:
 	sethi %hi(_xlvl10),%l5	! f0003f80 2b3c0456
 	or %l5,%lo(_xlvl10),%l5	! f0003f84 aa156124
 Lf0003f88:
@@ -2193,6 +2204,7 @@ Lf0003ffc:
 	sethi %hi(_level10_spurious),%g1	! f0003ffc 033c04cf
 	st %g0,[%g1+%lo(_level10_spurious)]	! f0004000 c02060f0
 	ba,a Lf0003a94	! f0004004 30bffea4
+Lf0004008:
 	sethi %hi(_xlvl11),%l5	! f0004008 2b3c0456
 	or %l5,%lo(_xlvl11),%l5	! f000400c aa156214
 Lf0004010:
@@ -2231,6 +2243,7 @@ Lf0004084:
 	sethi %hi(_level11_spurious),%g1	! f0004084 033c04cf
 	st %g0,[%g1+%lo(_level11_spurious)]	! f0004088 c02060f8
 	ba,a Lf0003a94	! f000408c 30bffe82
+Lf0004090:
 	sethi %hi(_xlvl12),%l5	! f0004090 2b3c0456
 	or %l5,%lo(_xlvl12),%l5	! f0004094 aa156304
 Lf0004098:
@@ -2269,6 +2282,7 @@ Lf000410c:
 	sethi %hi(_level12_spurious),%g1	! f000410c 033c04cf
 	st %g0,[%g1+%lo(_level12_spurious)]	! f0004110 c0206100
 	ba,a Lf0003a94	! f0004114 30bffe60
+Lf0004118:
 	sethi %hi(_xlvl13),%l5	! f0004118 2b3c0456
 	or %l5,%lo(_xlvl13),%l5	! f000411c aa1563f4
 Lf0004120:
@@ -2307,6 +2321,7 @@ Lf0004194:
 	sethi %hi(_level13_spurious),%g1	! f0004194 033c04cf
 	st %g0,[%g1+%lo(_level13_spurious)]	! f0004198 c0206108
 	ba,a Lf0003a94	! f000419c 30bffe3e
+Lf00041a0:
 	sethi %hi(_xlvl14),%l5	! f00041a0 2b3c0457
 	or %l5,%lo(_xlvl14),%l5	! f00041a4 aa1560e4
 Lf00041a8:
@@ -2345,8 +2360,10 @@ Lf000421c:
 	sethi %hi(_level14_spurious),%g1	! f000421c 033c04cf
 	st %g0,[%g1+%lo(_level14_spurious)]	! f0004220 c0206110
 	ba,a Lf0003a94	! f0004224 30bffe1c
+Lf0004228:
 	ba Lf00034a0	! f0004228 10bffc9e
 	or %g0,%l7,%sp	! f000422c 9c100017
+Lf0004230:
 	call _flush_writebuffers	! f0004230 40024bcd
 	nop	! f0004234 01000000
 	sethi %hi(_level1_spurious),%l0	! f0004238 213c04cf
@@ -2380,6 +2397,7 @@ Lf0004298:
 	call _not_serviced	! f00042a0 40025360
 	or %g0,%l2,%o2	! f00042a4 94100012
 	ba,a Lf0003a94	! f00042a8 30bffdfb
+Lf00042ac:
 	call _flush_writebuffers	! f00042ac 40024bae
 	nop	! f00042b0 01000000
 	sethi %hi(_level2_spurious),%l0	! f00042b4 213c04cf
@@ -2443,6 +2461,7 @@ Lf0004380:
 	call _not_serviced	! f0004388 40025326
 	or %g0,%l2,%o2	! f000438c 94100012
 	ba,a Lf0003a94	! f0004390 30bffdc1
+Lf0004394:
 	call _flush_writebuffers	! f0004394 40024b74
 	nop	! f0004398 01000000
 	sethi %hi(_level3_spurious),%l0	! f000439c 213c04cf
@@ -2506,6 +2525,7 @@ Lf0004468:
 	call _not_serviced	! f0004470 400252ec
 	or %g0,%l2,%o2	! f0004474 94100012
 	ba,a Lf0003a94	! f0004478 30bffd87
+Lf000447c:
 	call _flush_writebuffers	! f000447c 40024b3a
 	nop	! f0004480 01000000
 	sethi %hi(_level4_spurious),%l0	! f0004484 213c04cf
@@ -2569,6 +2589,7 @@ Lf0004550:
 	call _not_serviced	! f0004558 400252b2
 	or %g0,%l2,%o2	! f000455c 94100012
 	ba,a Lf0003a94	! f0004560 30bffd4d
+Lf0004564:
 	call _flush_writebuffers	! f0004564 40024b00
 	nop	! f0004568 01000000
 	sethi %hi(_level5_spurious),%l0	! f000456c 213c04cf
@@ -2632,6 +2653,7 @@ Lf0004638:
 	call _not_serviced	! f0004640 40025278
 	or %g0,%l2,%o2	! f0004644 94100012
 	ba,a Lf0003a94	! f0004648 30bffd13
+Lf000464c:
 	call _flush_writebuffers	! f000464c 40024ac6
 	nop	! f0004650 01000000
 	sethi %hi(_level6_spurious),%l0	! f0004654 213c04cf
@@ -2695,6 +2717,7 @@ Lf0004720:
 	call _not_serviced	! f0004728 4002523e
 	or %g0,%l2,%o2	! f000472c 94100012
 	ba,a Lf0003a94	! f0004730 30bffcd9
+Lf0004734:
 	call _flush_writebuffers	! f0004734 40024a8c
 	nop	! f0004738 01000000
 	sethi %hi(_level7_spurious),%l0	! f000473c 213c04cf
@@ -2758,6 +2781,7 @@ Lf0004808:
 	call _not_serviced	! f0004810 40025204
 	or %g0,%l2,%o2	! f0004814 94100012
 	ba,a Lf0003a94	! f0004818 30bffc9f
+Lf000481c:
 	call _flush_writebuffers	! f000481c 40024a52
 	nop	! f0004820 01000000
 	sethi %hi(_level8_spurious),%l0	! f0004824 213c04cf
@@ -2821,6 +2845,7 @@ Lf00048f0:
 	call _not_serviced	! f00048f8 400251ca
 	or %g0,%l2,%o2	! f00048fc 94100012
 	ba,a Lf0003a94	! f0004900 30bffc65
+Lf0004904:
 	call _flush_writebuffers	! f0004904 40024a18
 	nop	! f0004908 01000000
 	sethi %hi(_level9_spurious),%l0	! f000490c 213c04cf
@@ -2914,6 +2939,7 @@ Lf0004a44:
 	call _not_serviced	! f0004a4c 40025175
 	or %g0,%l2,%o2	! f0004a50 94100012
 	ba,a Lf0003a94	! f0004a54 30bffc10
+Lf0004a58:
 	call _flush_writebuffers	! f0004a58 400249c3
 	nop	! f0004a5c 01000000
 	sethi %hi(_level11_spurious),%l0	! f0004a60 213c04cf
@@ -3007,6 +3033,7 @@ Lf0004b98:
 	call _not_serviced	! f0004ba0 40025120
 	or %g0,%l2,%o2	! f0004ba4 94100012
 	ba,a Lf0003a94	! f0004ba8 30bffbbb
+Lf0004bac:
 	call _flush_writebuffers	! f0004bac 4002496e
 	nop	! f0004bb0 01000000
 	sethi %hi(_level12_spurious),%l0	! f0004bb4 213c04cf
@@ -3070,6 +3097,7 @@ Lf0004c80:
 	call _not_serviced	! f0004c88 400250e6
 	or %g0,%l2,%o2	! f0004c8c 94100012
 	ba,a Lf0003a94	! f0004c90 30bffb81
+Lf0004c94:
 	call _flush_writebuffers	! f0004c94 40024934
 	nop	! f0004c98 01000000
 	sethi %hi(_level13_spurious),%l0	! f0004c9c 213c04cf
@@ -3163,6 +3191,7 @@ Lf0004dd4:
 	call _not_serviced	! f0004ddc 40025091
 	or %g0,%l2,%o2	! f0004de0 94100012
 	ba,a Lf0003a94	! f0004de4 30bffb2c
+Lf0004de8:
 	call _flush_writebuffers	! f0004de8 400248df
 	nop	! f0004dec 01000000
 	sethi %hi(_level14_spurious),%l0	! f0004df0 213c04cf
@@ -3196,6 +3225,7 @@ Lf0004e50:
 	call _not_serviced	! f0004e58 40025072
 	or %g0,%l2,%o2	! f0004e5c 94100012
 	ba,a Lf0003a94	! f0004e60 30bffb0d
+Lf0004e64:
 	call _l15_async_fault	! f0004e64 400248b0
 	or %g0,%l4,%o0	! f0004e68 90100014
 	ba,a Lf0003a94	! f0004e6c 30bffb0a
@@ -3480,3 +3510,83 @@ _get_mmu_entry:
 _get_iommu_entry:
 	jmpl %o7+8,%g0	! f0005240 81c3e008
 	ld [%o0+%g0],%o0	! f0005244 d0020000
+
+! data (plan 1085): __data [0xf00fe000, 0xf010a79a) and __bss [0xf012f1f8, 0xf012f1fc) of the original, written from its bytes (D024)
+	.data
+	.align 3
+	.globl _intstack
+_intstack:
+	.space 32768
+	.globl _eintstack
+	.globl _kernel_stack
+_eintstack:
+_kernel_stack:
+	.space 16384
+	.globl _ekernel_stack
+	.globl _kclock14_vec
+_ekernel_stack:
+_kclock14_vec:
+	.space 16
+	.globl _mon_clock14_vec
+_mon_clock14_vec:
+	.space 20
+	.globl _active_pcb
+_active_pcb:
+	.long _kernel_pcb
+	.globl _kernel_pcb
+_kernel_pcb:
+	.space 676
+	.globl _bad_fault_at
+_bad_fault_at:
+	.long 0xdeadbeef
+	.globl _afsrbuf
+_afsrbuf:
+	.space 16
+	.globl _overflowcnt
+_overflowcnt:
+	.space 4
+	.globl _underflowcnt
+_underflowcnt:
+	.space 4
+	.globl _int_vector
+_int_vector:
+	.long Lf0003aa4, Lf0004230, Lf00042ac, Lf0004394
+	.long Lf000447c, Lf0004564, Lf000464c, Lf0004734
+	.long Lf000481c, Lf0004904, level10, Lf0004a58
+	.long Lf0004bac, Lf0004c94, Lf0004de8, Lf0004e64
+	.long Lf0003aa4, Lf0003ab8, Lf0003b40, Lf0003bc8
+	.long Lf0003c50, Lf0003cd8, Lf0003d60, Lf0003de8
+	.long Lf0003e70, Lf0003ef8, Lf0003f80, Lf0004008
+	.long Lf0004090, Lf0004118, Lf00041a0, Lf0004228
+	.globl _intrnames
+_intrnames:
+	.asciz "sc0", "sc1", "sc2", "sc3", "xdc0", "xdc1", "xdc2", "xdc3"
+	.asciz "xyc0", "xyc1", "xyc2", "xyc3", "isc0", "isc1", "isc2", "isc3"
+	.asciz "isc4", "isc5", "isc6", "isc7", "?disk0", "?disk1", "?disk2", "?disk3"
+	.asciz "?disk0", "?disk1", "?disk2", "?disk3", "?disk0", "?disk1", "?disk2", "?disk3"
+	.asciz "tm0", "tm1", "tm2", "tm3", "xtc0", "xtc1", "xtc2", "xtc3"
+	.asciz "?tape0", "?tape1", "?tape2", "?tape3", "?tape0", "?tape1", "?tape2", "?tape3"
+	.asciz "ec0", "ec1", "ec2", "ec3", "ie0", "ie1", "ie2", "ie3"
+	.asciz "fddi0", "fddi1", "fddi2", "fddi3", "ie4", "?ether1", "?ether2", "?ether3"
+	.asciz "vpc0", "vpc1", "vpc2", "vpc3", "vp0", "vp1", "vp2", "vp3"
+	.asciz "mti0", "mti1", "mti2", "mti3", "SCP", "SCP", "SCP", "SCP"
+	.asciz "zs0", "zs0", "zs0", "zs0", "zs1", "zs1", "zs1", "zs1"
+	.asciz "zs0", "zs0", "zs0", "zs0", "zs1", "zs1", "zs1", "zs1"
+	.asciz "?serial0", "?serial1", "?serial2", "?serial3", "pc0", "pc1", "pc2", "pc3"
+	.asciz "cgtwo0", "?frbuf", "?frbuf", "?frbuf", "gpone0", "?gp", "?gp", "?gp"
+	.asciz "sky0", "???", "???", "???", "slchan", "slchan", "slchan", "slchan"
+	.asciz "tbi0", "tbi1", "tbi2", "tbi3", "?Sun", "?Sun", "?Sun", "?Sun"
+	.asciz "?Sun", "?Sun", "?Sun", "?Sun", "?Sun", "?Sun", "?Sun", "?Sun"
+	.asciz "?User", "?User", "?User", "?User", "?User", "?User", "?User", "?User"
+	.asciz "?User", "?User", "?User", "?User", "?User", "?User", "?User", "?User"
+	.asciz "?User", "?User", "?User", "?User", "?User", "?User", "?User", "?User"
+	.asciz "?User", "?User", "?User", "?User", "?User", "?User", "?User", "?User"
+	.asciz "?User", "?User", "?User", "?User", "?User", "?User", "?User", "?User"
+	.asciz "?User", "?User", "?User", "?User", "?User", "?User", "?User", "?User"
+	.asciz "?User", "?User", "?User", "?User", "?User", "?User", "?User", "?User"
+	.globl _eintrnames
+_eintrnames:
+	.asciz "level zero interrupt!"
+
+	.globl _clk_intr
+	.zerofill __DATA,__bss,_clk_intr,4,2
