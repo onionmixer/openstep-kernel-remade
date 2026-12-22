@@ -2,6 +2,8 @@
 
 `06_reconstruction/m68k-function-sources.tsv`: 3556 rows. 07 is not changed.
 
+Corrected by plan 1115 (17 rows; the counts below are those before the correction): see `functions-sparc-1115.md`.
+
 ## How a row is made
 
 - Addresses and names: function records (`N_FUN`) of the linked, unstripped m68k kernel of run `m7p1113-m68k-ln`. Its `__text` is byte-identical to the original's, so an address of the build is an address of the original.
