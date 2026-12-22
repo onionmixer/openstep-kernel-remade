@@ -1573,3 +1573,98 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 회귀: §1071 비교를 되돌린 나무에서 다시 돌려 도구 셋의 해시만 다름; §1072 의 재판정은 `m6_sparc_set.py` 의 해시만 다름; 시험 출력 48 개 OK.
 - 검증: `scratch/p1073/verify1073.py`(도구 없이) 95/95(검증기 쪽 고친 것 둘: `-M` 이 없는 줄의 셈, COMMON 을 뺀 이름 셈의 정의). 앞 검증기 `verify1072.py` 81/86(예측한 종류 다섯: 고친 도구의 해시 둘, 07 의 변화, 마지막 결정 행, git 줄).
 - 열린 것: 07 의 `KernDeviceDescription.m` 에도 같은 `parsenum` 이 있으나 BSD 고지가 없음(D017, 사용자); `_keytables` 의 주인; `__bss` 의 임자, COMMON 할당, 링크 때의 이름·절 차례; x86 전체 재빌드.
+
+## 1074. SPARC-REST-2 — D403: ObjC 모듈 73/73 뒤에 SPARC 에 남은 것의 전체 조사 + `KernDeviceDescription.m` 의 BSD 고지(코딩 전 계획, 2026-12-22; 조사는 읽기 전용, 고지는 주석만)
+
+### 1074.1 사실(python 미리 셈; `scratch/p1074/f1.py`…`f6.py`)
+- 바탕: 실행 `m3p1073-cc` 의 객체 396. 자리는 원본 기호(`l1_sparc`), ObjC 모듈 기록(`objc_sparc_place`), `__bss` 는 받아들인 기록의 자리 60.
+- `__text` 993,944: 놓인 객체 383 이 963,828 을 덮고 겹침 0. 빈 구간 여섯 30,116: 보류 `kern_prot` 3,944·`ip_output` 5,072, 멈춘 `scsi_control` 묶음 18,704 + 1,428, **새로 드러난 둘** `__IOCopyMemory` 84 와 `_objc_msgSend`…`_objc_msgSendv` 884. 이 둘은 §1045 에서 M6 구멍 안에 묻혀 따로 적지 않았음.
+- `__const` 23,124: 빈 구간 가운데 큰 것 868(0xf00f9214)·56(`_IODMAStatusStrings`)·1,028(0xf00f9c5c)·164(`LIBRARY:libDriver`)·176(`_objc_VERS_STRING`).
+- `__data` 201,204: 빈 구간 가운데 큰 것 51,136(맨 앞, `_intstack`…`_eintrnames`)·95(`_fpu_exists`·`_v_*`)·2,680(`_av_opstab`·`_scsi_conf`·`_keytables`)·4,024(`_esp_*`)·1,294·424(`_IOScStatusStrings` 등)·44(`__poseAs` 등). 기호가 없어 놓이지 않은 작은 `__data` 일곱은 내용이 빈 구간에 있음(여섯은 한 곳, `ip_output` 의 13 B 는 여러 곳).
+- `__bss` 19,192: 빈 곳은 `_clk_intr` 4, 64, 63 과 작은 것 셋. 절이 다 놓이는 `__OBJC` 절 14 는 빈 곳 0; 나머지 문자열·참조 풀의 `__class_names`·`__meth_var_*` 는 원본과 같은 문자열 모음.
+- 이름: 원본 이름 4,531 가운데 어느 객체도 갖지 않은 것 232(텍스트 76, 자료 62, `__const` 3, `__bss` 1, `__common` 88, 절대 2). 부르지만 정의 없는 이름 99 는 그 부분. 객체에만 있는 이름은 0. 객체의 COMMON 464 이름은 모두 원본의 `__common` 에 있음; 크기가 객체마다 다른 이름 다섯(`_dk_*`: 16 과 128).
+- 임자 후보(이름·내용 대응일 뿐): x86 객체 `memcpy.o`·`objc_msg.o`·`libDriver_dma.o`·`SCSIGlobals.o`·`objc_globaldata.o`·`objc_vers.o`·`libDriver_vers.o` 가 같은 이름을, `PCinit.o` 의 `__const` 가 868 B 구간의 글을 가짐. 이 여덟은 SPARC 실행에 없음.
+- `KernDeviceDescription.m`: `parsenum` 의 글은 `autoconf_sparc.m` 의 것과 같고, 그 앞에 BSD 고지가 없음. 07 에서 `cutlim` 이 있는 파일은 이 둘과 고지의 출처 `src/bsd/libkern/strtol.c` 뿐. 파일에 `__LINE__`·assert 없음.
+
+### 1074.2 고지(07 을 고치는 것은 이것뿐)
+1. `parsenum` 의 주석 앞에 `autoconf_sparc.m` 과 같은 고지 블록을 넣고, 머리말에 한 문장을 더함. 주석을 뺀 글이 전과 같음을 확인. PROVENANCE 행 하나 고침, MODIFICATIONS 행 하나 더함, `06_reconstruction/evidence/x86-KernDeviceDescription.md` 에 문단.
+2. 실기 컴파일(탐침 이름 `m6p1074-x86-a`, `m6p1074-sparc-a`): 각각 `s6ln-g3a`·`m3p1073-cc` 의 그 한 줄, 스테이지는 사본에서 이 파일만 바꿈. 받아들인 객체와 절 머리·바이트·재배치·디버그 아닌 기호가 같아야 하고, 디버그 기록은 줄 번호(`N_SLINE` 등의 desc)만 달라야 함.
+3. 되돌린 나무 `pre1074.json`·`pre1074_tree.py`(다음 반영의 회귀에서 앞 관문을 돌리는 데 씀; 되돌린 결과가 커밋 `32d2eeff1` 의 07 과 같음을 확인).
+
+### 1074.3 조사
+- 새 스크립트 `scratch/p1074/survey1074.py` → 기록 `09_validation/reconstruction/sparc-rest-1074-20261222.json`(두 번, 바이트째 같음). 프로젝트 도구는 고치지 않음.
+- 담는 것: 객체마다 자리·크기·자리의 근거; 절마다 덮음과 빈 구간(범위, 앞뒤 객체, 원본 기호, 0 아닌 바이트 수, 갈래, 임자 후보와 그 근거); 놓이지 않은 작은 절과 내용이 맞는 곳; 이름 232 와 부르는 객체 수; COMMON 의 크기와 원본의 다음 이름까지의 거리; 문자열 풀 견줌.
+- 갈래: 보류 M5 / 멈춘 M4 / x86 대응 파일 있음 / SPARC 에만 있음 / 맞춤 채움(기호 없는 8 B 미만의 0) / 미정.
+- 임자 후보는 이름과 내용의 대응이며 증거로 쓰지 않음. 객체의 등급은 앞 기록의 것 그대로.
+
+### 1074.4 검증과 예측
+- `scratch/p1074/verify1074.py`(프로젝트 도구 없이): 기록의 자리에서 재배치 밖 바이트가 원본과 같은지, 덮음·빈 구간·이름·COMMON·문자열을 스스로 다시 셈. 예측 = 1074.1 의 수.
+- 앞 검증기 `verify1073.py` 의 예측 BAD: 마지막 결정 행, git 줄, `KernDeviceDescription.m` 의 해시를 보는 것(PROVENANCE·스테이지와 07 의 같음).
+
+### 1074.5 하지 않는 것
+고지 밖의 07 변경, 스테이지·SPARC 빌드 반영, 빠진 파일의 컴파일, 링크, 임자 판정, 푸시, 관문 폴더 정리.
+
+### 1074.6 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+내 쪽 잘못: 1074.1 이 `libDriver_vers.o` 도 "같은 이름" 을 가진 것처럼 적었으나 그 객체에는 밖으로 나가는 이름이 없고 내용(판 문자열)만 닮음. `PCinit.o` 의 `__const` 도 같은 16 B 창이 많다는 것까지만 봄.
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 자리가 정해졌다고 바이트가 맞는 것은 아님; `placements_from_image` 는 기호 하나로도 놓고 `IODevice` 는 참조 넷이 다름 | `l1_compare.py:467-479`; `f1.py` 출력의 `IODevice` "4 refs differ" | ✅ 채택: 재배치 밖 비트를 절마다 견줌(결과: 다른 것 0). 참조가 L1 에서 다른 여섯은 이름을 적음(등급은 반영 기록의 `L1_RESOLVED`) |
+| 8 B 미만의 0 이라는 규칙은 어림; 다음 절의 정렬로 판정해야 함; `__bss` 는 바이트가 없음 | `cx.py`: 작은 구간 가운데 176 이 정렬과 맞고, 0 네 바이트 하나(0xf012eb04)는 맞지 않음 | ✅ 채택(규칙을 바꿈) |
+| 여덟 파일은 SPARC 실행에 없음; 이름 대응과 창 대응은 임자의 증거가 아님 | `cx.py` 의 EXPECT 검색 0 | ✅ 채택(위 잘못 고침) |
+| `_dk_*` 는 `init_main.c` 가 `DK_NDRIVE` 4, `autoconf.c` 가 `DK_MAX` 32 로 선언; 원본의 거리는 128 | `init_main.c:152-162`, `dk.h:47`, `autoconf.c:140,166`, 거리 128(python) | ✅ 채택: COMMON 은 큰 쪽을 따르므로 원본과 맞음 |
+| 주석만 넣어도 디버그의 여러 칸에 줄 번호가 있음(`N_FUN` 포함); 두 아키텍처의 앞뒤 객체를 모든 칸으로 견줄 것 | `parsenum:f4` 의 desc 466 등(`cx.py`; codex 의 463 이 아님) | ⚖️ 채택: 모든 칸을 견줌; 수는 제 것 |
+
+### 1074.7 결과(2026-12-22)
+**고지**: 기록 `09_validation/reconstruction/notice-1074-20261222.json`(79af8eab). 주석을 뺀 글은 전과 같고, x86(`m6p1074-x86-a`)과 SPARC(`m6p1074-sparc-a`) 객체는 절·재배치·기호가 받아들인 객체와 같으며 디버그 기록의 줄 번호만 +2(머리말)·+35(고지 뒤) 밀림. `pre1074_tree.py` 로 되돌린 07 은 커밋 `32d2eeff1` 과 같음.
+
+**조사**: 기록 `09_validation/reconstruction/sparc-rest-1074-20261222.json`(b2e279b3; 두 번 바이트째 같음).
+- 놓인 절은 모두 재배치 밖 비트가 원본과 같음. `__text` 는 96.97 % 가 놓임. `__text`·`__const`·`__data` 를 합쳐 열린 것은 92,313 B 이고, 그 가운데 51,136 은 맨 앞의 스택·벡터 구간임.
+- 자리가 있는 `__OBJC` 절은 빈 곳이 없고, 이름·타입 문자열 모음도 원본과 같음.
+- 정렬 채움(판정됨): `__data` 167 곳 630 B, `__const` 6 곳 22 B, `__bss` 3 곳 10 B.
+- 열린 구간 28:
+
+| 절 | 시작 | 바이트 | 내용과 임자 후보(증거 아님) |
+|---|---|---|---|
+| __text | 0xf000ed4c | 3,944 | 보류 `kern_prot`(D231) |
+| __text | 0xf0033480 | 5,072 | 보류 `ip_output` |
+| __text | 0xf00b374c | 18,704 | 멈춘 `esp` 묶음(D319) |
+| __text | 0xf00b8f08 | 1,428 | 멈춘 `scsi_control`·`scsi_transport` 일부(D311) |
+| __text | 0xf00c625c | 84 | `__IOCopyMemory`; x86 은 `driverkit/memcpy.c` |
+| __text | 0xf00f1870 | 884 | `_objc_msgSend` 등 넷; x86 은 `objc-msg-i386-lock.s` |
+| __const | 0xf00f4d55 | 7 | 이름 없음; 정렬 채움과 `ufs_alloc` 의 4 B 꼴(00000004) |
+| __const | 0xf00f9214 | 868 | 이름 없음; `EventSrcPCKeyboard` 의 `__const` 858 B 가 한 번 더 있음(앞 4, 뒤 6 은 0) |
+| __const | 0xf00f978c | 56 | `_IODMAStatusStrings`; x86 `libDriver/dma.c` 의 56 B 와 크기 같음 |
+| __const | 0xf00f9c5c | 1,028 | 이름 없음; 끝이 00RRGGBB 회색 단계인 표. SPARC 에만 |
+| __const | 0xf00fa084 | 164 | `LIBRARY:libDriver` 판 문자열; x86 `libDriver` 의 `vers.c` 160 B |
+| __const | 0xf00fa38c | 176 | `_objc_VERS_STRING`·`_objc_VERS_NUM`; x86 `objc_vers.c` 170 B |
+| __data | 0xf00fe000 | 51,136 | 맨 앞: 인터럽트·커널 스택, 시계 벡터, `_kernel_pcb`, `_int_vector`, `_intrnames`, 부트 장치 이름 표. 0 아닌 것은 1,015 B. 끝에 `strncat` 의 SCCS 31 B |
+| __data | 0xf010c86d | 19 | 이름 없음; `ip_output` 의 `mget` 문자열(보류) |
+| __data | 0xf010f7f0 | 72 | `mach_msg` 의 문자열 69 B(내용 맞음) |
+| __data | 0xf01128b1 | 95 | `_fpu_exists`·`_fpu_version`·`_v_*` 벡터 14 |
+| __data | 0xf011c137 | 33 | `fpu_sim` 의 SCCS 28 B(내용 맞음) |
+| __data | 0xf011d2a0 | 2,680 | `_av_opstab`·`_scsi_conf`·`_keytables` 와 자판 표 |
+| __data | 0xf011e198 | 4,024 | 멈춘 `esp` 묶음의 자료 |
+| __data | 0xf011f1af | 41 | `scsi_control` 의 SCCS 36 B(내용 맞음) |
+| __data | 0xf011f4e2 | 1,294 | 이름 없음; SCSI 장치 종류 문자열. `scsi_transport` 의 SCCS 38 B 포함 |
+| __data | 0xf011fc40 | 32 | `fbutil` 의 SCCS 30 B(내용 맞음) |
+| __data | 0xf012eb04 | 4 | 이름 없는 0 네 바이트(정렬로 설명 안 됨) |
+| __data | 0xf012ed00 | 424 | `_IOScStatusStrings` 등 셋; x86 `SCSIGlobals.m` 의 424 B 와 크기 같음 |
+| __data | 0xf012f0e4 | 44 | `__poseAs` 등 열하나; x86 `objc-globaldata.m` 의 44 B 와 크기 같음 |
+| __bss | 0xf012f1f8 | 4 | `_clk_intr` |
+| __bss | 0xf0131808 | 64 | 이름 없음; `scsi_resource` 와 `km` 사이 |
+| __bss | 0xf0132f3d | 63 | 이름 없음; `kmGraphics` 와 `PCPointer` 사이 |
+
+- 이름: 원본 4,531 가운데 어느 객체도 갖지 않은 것 232. 그 가운데 부르는 객체가 있는 것이 정의 없는 이름 99 임: COMMON 51, 자료 38(x86 대응 파일 13), 텍스트 7(x86 대응 5, 멈춘 묶음 2), `__bss` 1, 절대 이름 2(`_DVMA`·`__mh_execute_header`).
+- COMMON 552: 객체에 있는 464 는 모두 다음 이름 앞에 들어맞음(남는 곳은 많아야 8 B). 어느 객체에도 없는 88 은 2,640 B 로, 59 은 `_*_spurious` 인터럽트 셈이고 나머지는 `_kernel_pmap`·`_mem_region`·`_boot_file`·`_nzs` 등임.
+- 원본에만 있는 C 문자열 52: 51 은 구간 8·23 의 표가 가리킴. 나머지 하나 `Does not recognize selector %s` 는 자료 구간이 가리키지 않음(x86 에서는 `objc_msg.o` 에 있음).
+
+**다음 제안(사용자 결정)**
+1. (권함) x86 07 에 이미 있는 자료 파일 다섯(`libDriver` 의 `dma.c`·`SCSIGlobals.m`·`vers.c`, `objc-runtime` 의 `objc-globaldata.m`·`objc_vers.c`)을 SPARC 로 컴파일해 구간 8·10·11·23·24 와 견주는 탐침.
+2. SPARC 에만 있는 작은 글: `__IOCopyMemory` 84, `_objc_msgSend` 묶음 884.
+3. SPARC 자료: 구간 12·15·17, COMMON 88, `_clk_intr`.
+4. 이름 없는 구간 7·9·20·22·26·27 의 임자. 7 은 자판 표가 한 번 더 들어간 객체를 뜻하므로, 받아들인 객체 하나가 `__const` 를 빠뜨렸을 가능성이 있음(후보는 기록의 `objects_between_by_text_order`).
+5. 보류·멈춘 단위(구간 0–3·13·18).
+
+- 검증: `scratch/p1074/verify1074.py`(프로젝트 도구 없이) 19/19. 앞 검증기 `verify1073.py` 88/95(일곱: 07·PROVENANCE 가 바뀐 것을 보는 다섯, 계획 절, git; 예측한 종류). 시험 출력 49 개 OK.
+- 진행 중 고친 것: `__bss` 기록의 이름 꼴이 달라 `kalloc` 을 못 찾은 것(단위 이름으로 맞춤); 검증기의 M6 `__bss` 단위 수 21 → 20.
