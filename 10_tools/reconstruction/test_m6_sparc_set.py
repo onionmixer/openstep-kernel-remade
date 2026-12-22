@@ -68,6 +68,15 @@ class Set(unittest.TestCase):
         with self.assertRaises(AssertionError):                                                          # HashTable.o and hashtable.o
             T.load('10_tools/reconstruction/m6_sparc_specs/1061-p01.json')
 
+    def test_swap_and_absolute(self):
+        s = T.load('10_tools/reconstruction/m6_sparc_specs/1063-p04.json')
+        L = [x for x in T.lines(s) if 'KernLock.m' in x[2]][0]
+        self.assertTrue(L[2].startswith('RUN /bin/cc -arch sparc ') and ' -O2 ' in L[2] and ' -O3 ' not in L[2] and '@ABS' not in L[2])
+        self.assertTrue(L[2].endswith(' -c src/src/driverkit/KernLock.m -o stage/P1063p04__KernLock.o'))
+        s['units'][0]['swap'] = {'-O9': '-O2'}
+        with self.assertRaises(AssertionError):
+            T.lines(s)
+
     def test_deps(self):
         a = T.deps('m6x', 'src/src/driverkit/libDriver', 'A.o: Kernel/A.m \\\n /ndrv/openstep-kernel-remade/08_build/runs/m6x/src/src/b.h /usr/include/c.h')
         self.assertEqual(a, (['A.o:'], ['src/driverkit/libDriver/Kernel/A.m', 'src/b.h', '?/usr/include/c.h']))

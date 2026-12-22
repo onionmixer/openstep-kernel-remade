@@ -6,7 +6,7 @@ the output name changed (and, only when the spec says so, more -I first), a -M l
 A probe only: nothing in 07 is changed or accepted.  SPARC only, compile only.
   python3 10_tools/reconstruction/m6_sparc_set.py stage SPEC | cmd SPEC | compare SPEC RECORD.json
 Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, out (object name, default name), row, row_from, kind, module,
-  first_I, drop (options of the x86 line left out), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
+  first_I, drop (options of the x86 line left out), swap {option of the x86 line: option used}, class (the class of the marker check when it is not the name), deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
 """
 import sys, os, json, collections, shutil, csv, re
 
@@ -97,19 +97,22 @@ def lines(s, table=None):
     res = []
     for u in s['units']:
         r = table['x86-' + u['name']]
-        a = r['argv']
-        m = re.match(r'(/bin/cc -arch i386 .*) -c (\S+) -o @R/stage/F__%s\.o$' % re.escape(u['name']), a)
+        a = r['argv'].replace(' @ABS/', ' src/src/')                    # an absolute module path: the stage file (the spec's text gives the name)
+        m = re.match(r'(/bin/cc -arch i386 .*) -c (\S+) -o (@R/)?stage/F__%s\.o$' % re.escape(u['name']), a)
         assert m and a.count(' -arch i386 ') == 1 and 'i386' not in a.replace(' -arch i386 ', ' ').replace(m.group(2), ''), u['name']
         c = m.group(1).replace(' -arch i386 ', ' -arch sparc ')
         for x in u.get('drop', []):
             assert c.count(' ' + x) == 1, x
             c = c.replace(' ' + x, '')
+        for x, y in u.get('swap', {}).items():
+            assert (c + ' ').count(' %s ' % x) == 1, x
+            c = (c + ' ').replace(' %s ' % x, ' %s ' % y)[:-1]
         for i in reversed(u.get('first_I', [])):
             j = c.index(' -I')
             c = c[:j] + ' -I@R/src/' + i + c[j:]
         d = r['runin_dir'] or None
         h = 'RUNIN %s ' % d if d else 'RUN '
-        res.append((d, h + c + ' -M ' + m.group(2), h + c + ' -c %s -o @R/stage/%s' % (m.group(2), out(s, u)), 'EXPECT ' + out(s, u), m.group(2)))
+        res.append((d, h + c + ' -M ' + m.group(2), h + c + ' -c %s -o %sstage/%s' % (m.group(2), m.group(3) or '', out(s, u)), 'EXPECT ' + out(s, u), m.group(2)))
     return res
 
 
@@ -421,7 +424,7 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
         bad.append('stderr')
     tgt, dp = deps(run_id, line[0], log(n, 'out').decode('latin1'))
     v['deps'] = dp
-    src = os.path.normpath((line[0][4:] + '/' if line[0] else '') + line[4]) if line[0] else line[4].replace('@R/src/', '')
+    src = os.path.normpath((line[0][4:] + '/' if line[0] else '') + line[4]) if line[0] else re.sub(r'^(@R/)?src/', '', line[4])
     if tgt != [os.path.basename(src)[:-2] + '.o:'] or not dp or dp[0] != src or not all(x in man for x in dp):
         bad.append('deps')
     bad += ['deps: without ' + x for x in u.get('deps_with', []) if x not in dp] + ['deps: with ' + x for x in u.get('deps_without', []) if x in dp]
@@ -466,7 +469,7 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
                 bad.append('external at another place: ' + y['name'])
         elif y['kind'] == 'ABS' and (y['value'], q[0]['kind'], q[0]['value'], q[0]['ext']) != (0, 'ABS', 0, True):
             bad.append('absolute symbol: ' + y['name'])
-    if u['kind'] == 'objc' and '.objc_class_name_' + u['name'] not in [y['name'] for y in ys if y['kind'] == 'ABS']:
+    if u['kind'] == 'objc' and '.objc_class_name_' + u.get('class', u['name']) not in [y['name'] for y in ys if y['kind'] == 'ABS']:
         bad.append('class-name marker')
     v['undefined'] = sorted(y['name'] for y in ys if y['kind'] == 'UNDF')
     v['commons'] = {y['name']: y['value'] for y in ys if y['kind'] == 'COMMON'}
