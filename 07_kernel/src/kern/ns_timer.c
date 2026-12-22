@@ -1,9 +1,53 @@
 /*
- * kern/ns_timer.c -- nanosecond timer support.
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
  *
- * plan 234 (authored, D024): written from the original OPENSTEP 4.2
- * x86 kernel object [0x160478, 0x160adc).  The function list follows
- * the original symbol order; no reference text was copied.
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*	@(#)ns_timer.c	1.0	12/8/87		(c) 1987 NeXT	*/
+/* 
+ * Copyright (c) 1992 NeXT, Inc.
+ */ 
+/*
+ * Routines to optimize some forms of long-long math.
+ *
+ * Copyright (c) 1992 NeXT, Inc.
+ *
+ * HISTORY
+ *
+ *  1Nov92 Brian Pinkerton at NeXT
+ *	Created.
+ */
+
+/*
+ * kern/ns_timer.c -- nanosecond timer support (plan 234).
+ *
+ * ns_div and ns_div_val follow llp_div_l and ll_div_l of Darwin 0.1
+ * kernel/machdep/i386/longlong.h; ns_sleep, ns_time_to_timeval and
+ * timeval_to_ns_time follow kernel/kern/ns_timer.c (the notices above are
+ * from these files).  Checked against the OPENSTEP 4.2 x86 kernel object
+ * [0x160478, 0x160adc) (D024).  The function list follows the original
+ * symbol order.
  */
 
 #import <sys/param.h>

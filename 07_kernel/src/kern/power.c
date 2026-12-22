@@ -1,9 +1,43 @@
 /*
- * kern/power.c -- power management callout and kernel server side.
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
  *
- * plan 238 (authored, D024): written from the original OPENSTEP 4.2
- * x86 kernel object [0x160adc, 0x160e84).  The types and constants
- * come from kern/power.h; no reference function text was copied.
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright 1994 NeXT Computer, Inc.
+ * All rights reserved.
+ */
+
+/*
+ * kern/power.c -- power management callout and kernel server side (plan
+ * 238).
+ *
+ * handle_power_event (get_power_event), power_init, kern_PMSetPowerState
+ * and kern_PMSetPowerManagement follow Darwin 0.1 kernel/kern/power.c
+ * (the notices above are from it), with other local names.  Checked
+ * against the OPENSTEP 4.2 x86 kernel object [0x160adc, 0x160e84) (D024).
+ * The types and constants come from kern/power.h.
  */
 
 #import <mach/mach_types.h>

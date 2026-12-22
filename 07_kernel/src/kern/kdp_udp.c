@@ -1,12 +1,51 @@
 /*
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
+ *
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1993 NeXT Computer, Inc.  All rights reserved.
+ *
+ * kdp_udp.c -- Kernel Debugging Protocol UDP implementation.
+ *
+ * History:
+ * 10 Nov 1997	Herb Ruth [ruth1@apple.com]
+ *	Added extern declarations for implicit function
+ *	declarations.
+ *
+ */
+/*	@(#)udp_usrreq.c	2.2 88/05/23 4.0NFSSRC SMI;	from UCB 7.1 6/5/86	*/
+
+/*
  * kern/kdp_udp.c -- UDP/IP transport of the kernel debugger (plan 257).
  *
- * Written for this project from the OPENSTEP 4.2 x86 kernel object
- * [0x1624a8, 0x162d80) (D024).  Darwin 0.1 kern/kdp_udp.c, a later form
- * of this file, was consulted for structure only; the control flow is
- * fixed by the bytes and may resemble it (D027).  Differences from
- * Darwin 0.1: the packet driver (kdp_machdep.c) is called directly, no
- * kprintf, a different message for a missing state, UDP port 1139.
+ * All ten functions follow Darwin 0.1 kernel/kern/kdp_udp.c, a later form
+ * of this file (the notices above are from it), with its local names.
+ * Checked against the OPENSTEP 4.2 x86 kernel object [0x1624a8, 0x162d80)
+ * (D024).  Differences from Darwin 0.1: the packet driver (kdp_machdep.c)
+ * is called directly, no kprintf, a different message for a missing
+ * state, UDP port 1139.
  */
 
 #import <mach/boolean.h>

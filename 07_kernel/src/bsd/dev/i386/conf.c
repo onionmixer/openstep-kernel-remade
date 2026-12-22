@@ -1,10 +1,51 @@
 /*
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
+ *
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1997 by Apple Computer, Inc., all rights reserved
+ * Copyright (c) 1993 NeXT Computer, Inc.
+ *
+ * UNIX Device switch tables.
+ *
+ * HISTORY
+ *
+ * 30 July 1997 Umesh Vaishampayan (umeshv@apple.com)
+ * 	enabled file descriptor pseudo-device.
+ * 18 June 1993 ? at NeXT
+ *	Cleaned up a lot of crap in this file.
+ */
+
+/*
  * bsd/dev/i386/conf.c (plan 397).
  *
- * UNIX device switch tables of the OPENSTEP 4.2 kernel, __data
- * [0x1e2cf4, 0x1e36a0): bdevsw 24 x 24 B, nblkdev, cdevsw 43 x 44 B, nchrdev.
- * Written for this project from the original bytes (D024); Darwin 0.1
- * kernel/bsd/dev/i386/conf.c was consulted for the slot plan only.  The
+ * UNIX device switch tables of the OPENSTEP 4.2 kernel, __data [0x1e2cf4,
+ * 0x1e36a0): bdevsw 24 x 24 B, nblkdev, cdevsw 43 x 44 B, nchrdev.  The
+ * entries were written from the original bytes (D024); the layout of the
+ * tables and their number comments follow Darwin 0.1
+ * kernel/bsd/dev/i386/conf.c (the notices above are from it).  The
  * entries use the OPENSTEP SDK <sys/conf.h> structures (6 and 11 fields).
  */
 #import <sys/param.h>

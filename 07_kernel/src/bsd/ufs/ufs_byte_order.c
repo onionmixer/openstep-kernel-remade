@@ -1,12 +1,50 @@
 /*
- * ufs_byte_order.c -- convert big-endian (68k/NeXT) on-disk UFS and disk
- * label structures to and from the host byte order.
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
  *
- * plan 271: written from the original OPENSTEP 4.2 kernel bytes (D024).
- * No reference tree in 01_resources holds this NeXT 4.x version (Darwin
- * 0.1 bsd/ufs/ufs/ufs_byte_order.c has several functions of the same
- * names with other layouts and code, consulted for structure only, D027).  Structure layouts are those of the
- * OPENSTEP 4.2 SDK headers.
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/* Copyright (c) 1998, Apple Computer, Inc. All rights reserved.
+ *
+ * UFS byte swapping routines to make a big endian file system useful on a
+ * little endian machine.
+ *
+ * HISTORY
+ *
+ * 16 Feb 1998 A. Ramesh at Apple
+ *      Rhapsody version created.
+ */
+
+/*
+ * ufs_byte_order.c -- convert big-endian (68k/NeXT) on-disk UFS and disk
+ * label structures to and from the host byte order (plan 271).
+ *
+ * byte_swap_ints, byte_swap_shorts and byte_swap_cylgroup
+ * (byte_swap_ocylgroup) follow Darwin 0.1
+ * kernel/bsd/ufs/ufs/ufs_byte_order.c (the notices above are from it);
+ * the other functions have other layouts and code and were written from
+ * the original OPENSTEP 4.2 kernel bytes (D024).  Structure layouts are
+ * those of the OPENSTEP 4.2 SDK headers.
  */
 
 #import <sys/param.h>

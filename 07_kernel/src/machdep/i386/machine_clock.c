@@ -1,11 +1,55 @@
 /*
- * machdep/i386/machine_clock.c -- the i386 system clock and timer
- * (8254 counter 0).
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
  *
- * plans 240, 386, 389, 390 (authored, D024): written from the original
- * OPENSTEP 4.2 x86 kernel bytes (__text [0x187844, 0x187fe9),
- * __const [0x1d14a0, 0x1d14dc), __data [0x1e17f8, 0x1e1841)).  No
- * reference function text was copied.
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1992, 1993, 1994, 1995 NeXT Computer, Inc.
+ *
+ * Machine dependent clock and timer routines
+ * for i386 architecture.
+ *
+ * HISTORY
+ *
+ * 11 June 1995 ? at NeXT
+ *	Major rewrite for new clock API - banished
+ *	all occurrances of ns_time_t in favor of
+ *	tvalspec_t.
+ *
+ * 24 March 1992 ? at NeXT
+ *	Created from m68k version.
+ */
+
+/*
+ * machdep/i386/machine_clock.c -- the i386 system clock and timer (8254
+ * counter 0) (plans 240, 386, 389, 390).
+ *
+ * us_spin_calibrate follows Darwin 0.1
+ * kernel/machdep/i386/machine_clock.c (the notices above are from it);
+ * the rest was written from the original OPENSTEP 4.2 x86 kernel bytes
+ * (D024; __text [0x187844, 0x187fe9), __const [0x1d14a0, 0x1d14dc),
+ * __data [0x1e17f8, 0x1e1841)).
  */
 
 #import <mach/mach_types.h>

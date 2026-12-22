@@ -1,14 +1,53 @@
 /*
+ * Copyright (c) 1999 Apple Computer, Inc. All rights reserved.
+ *
+ * @APPLE_LICENSE_HEADER_START@
+ * 
+ * "Portions Copyright (c) 1999 Apple Computer, Inc.  All Rights
+ * Reserved.  This file contains Original Code and/or Modifications of
+ * Original Code as defined in and that are subject to the Apple Public
+ * Source License Version 1.0 (the 'License').  You may not use this file
+ * except in compliance with the License.  Please obtain a copy of the
+ * License at http://www.apple.com/publicsource and read it before using
+ * this file.
+ * 
+ * The Original Code and all software distributed under the License are
+ * distributed on an 'AS IS' basis, WITHOUT WARRANTY OF ANY KIND, EITHER
+ * EXPRESS OR IMPLIED, AND APPLE HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+ * INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT.  Please see the
+ * License for the specific language governing rights and limitations
+ * under the License."
+ * 
+ * @APPLE_LICENSE_HEADER_END@
+ */
+
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
+/*
+ * Copyright (c) 1988 Regents of the University of California.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms are permitted
+ * provided that this notice is preserved and that due credit is given
+ * to the University of California at Berkeley. The name of the University
+ * may not be used to endorse or promote products derived from this
+ * software without specific prior written permission. This software
+ * is provided ``as is'' without express or implied warranty.
+ *
+ *	@(#)in_cksum.c	7.1 (Berkeley) 3/29/88
+ */
+
+/*
  * m68k Internet checksum (plans 518-520, D024, D027, D103, D111).
  *
- * Written for this project from the OPENSTEP 4.2 m68k kernel bytes.
  * in_cksum is the in_cksum body of the i386 in_cksum.c of this project
- * (plan 247) without the two "<< 8" of the odd-byte additions (m68k is
- * big-endian; original _in_cksum at 0x40927d4, 212 bytes).  oc_cksum is the
- * instruction sequence of the original _oc_cksum (0x40928a8, 182 bytes),
- * written as a file-scope asm after in_cksum (D111); there is no reference
- * text for it.  The i386 file notes that its sequence may coincide with
- * Darwin 0.1 machdep/i386/in_cksum.c; no Darwin text is used here.
+ * (plan 247), which follows Darwin 0.1 kernel/machdep/i386/in_cksum.c
+ * (the notices above are from it), without the two "<< 8" of the odd-byte
+ * additions (m68k is big-endian; original _in_cksum at 0x40927d4, 212
+ * bytes).  oc_cksum is the instruction sequence of the original _oc_cksum
+ * (0x40928a8, 182 bytes), written as a file-scope asm after in_cksum
+ * (D111); there is no reference text for it.
  */
 
 #import <sys/param.h>
