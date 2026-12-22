@@ -1243,13 +1243,13 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 | 아키텍처 | 지금의 07 로 만든 빌드 | QEMU 부팅 | 안내 |
 |---|---|---|---|
-| x86(mk-183.34.4) | `s6lp` 재빌드 + 링크 `s6p1106-ln1`(§1106) | Workspace(§406, PIC 12 B 고친 판) | `HOWTOCOMPILE.md` 1–9 절 |
-| m68k(mk-183.34) | `m7p1106-m68k-cc`·`m7p1106-m68k-ln`(§1106) | Workspace(§788) | 10 절 |
-| SPARC(mk-183.34) | `m3p1106-cc`(§1106) | 로그인 창(§1098) | 11 절 |
+| x86(mk-183.34.4) | `s6lq` 재빌드 + 링크 `s6p1109-ln1`(§1109) | Workspace(§406, PIC 12 B 고친 판) | `HOWTOCOMPILE.md` 1–9 절 |
+| m68k(mk-183.34) | `m7p1109-m68k-cc`·`m7p1109-m68k-ln`(§1109) | Workspace(§788) | 10 절 |
+| SPARC(mk-183.34) | `m3p1109-cc`(§1109) | 로그인 창(§1098) | 11 절 |
 
 - 로컬 전용 입력(`07_kernel/nextdev`·`nextdev_private`, SDK 사본, 바탕 스테이지)이 있어야 다시 만들 수 있습니다. 바이트 일치는 원본 소스의 증명이 아닙니다.
 - **사용자 결정을 기다리는 것**:
-  1. 고지와 출처: Darwin 0.1 을 따르는 16 파일과 사본 4, m68k 시프트 셋은 반영함(D419, §1106). 남은 것은 `kd.c` 의 고지(보관 §1044).
+  1. 고지와 출처: Darwin 0.1 을 따르는 16 파일과 사본 4, m68k 시프트 셋은 반영함(D419, §1106). 출처가 섞인 130 파일에서 빠진 고지도 36 파일에 반영함(§1108·§1109). 남은 것은 `kd.c` 의 고지(보관 §1044).
   2. PR #2(m68k FPSP): 기술 주장은 맞음. D174, 출처, 라이선스의 판단이 필요함(§1103).
   3. `ip_output.c` 를 세 아키텍처가 함께 쓰는 한 글로 합칠지(D077 을 바꿈; 보관 §1089).
   4. Darwin 색인의 낱말을 `sparcfb.c` 의 이름으로 쓸지(D017·D030; 보관 §1082).
@@ -1681,3 +1681,38 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - m68k `video.c`(커서 함수 둘)와 `snd_server.c`(함수 셋)는 Darwin 의 driverkit 파일과 거의 같음 → D030 의 문장("nearly the same as Darwin 0.1 …")을 적음. `snd_server.c` 의 "글은 들어 있지 않다" 는 재기와 맞지 않음.
 - `next/cpu.h`·`next/scr.h` 의 이름만 쓴 파일은 PROVENANCE 에 출처가 있으므로 그대로 둠. 우연으로 판정한 짝은 기록에 적음.
 
+## 1109. 빠진 고지와 틀린 출처 문장을 07 에 반영 (D419 의 4 회차, 코딩 전 계획, 2026-12-23; 실기는 컴파일·링크만)
+
+### 1109.1 근거
+- AGENTS.md: NeXTMach 글은 원래 고지를 지키고(D013), Darwin 0.1 글은 고지와 출처를 적은 것만 커밋함. §1108 의 표는 이 규칙에 어긋난 곳임. 새 결정이 아니라 있는 규칙의 이행이고, 라이선스 판단은 하지 않음.
+
+### 1109.2 07 의 변경(주석과 두 문서뿐; 초안 `scratch/p1109/draft.py`)
+1. §1108 의 32 파일 가운데 30: 참조의 고지 덩이를 줄 그대로 넣고(HISTORY 는 뺌), A 의 7 파일은 출처 문장도 고침. `mfs_prim.c` 둘은 뺌: `mapfs.c` 의 고지는 파일 이름 한 줄만 다르고 같은 저작권 문장이 이미 있음.
+2. m68k 사본 `init_sysent.c` 하나를 더함(출처 칸이 07 의 본 파일만 가리켜 §1108 의 표에서 빠졌음). 사본 128 을 모두 본 파일과 견주어 더 없음을 봄.
+3. 문장만: m68k `video.c`(D030 문장), `dword.h`·`udivdi3.c`·`umoddi3.c`·`bdiv.c`(GCC 2.7.2 와 견준 사실). 공용체의 멤버 이름은 바꾸지 않음(사용자 결정 감).
+4. PROVENANCE: 위 파일의 행과, §1107 에서 찾은 잘못된 함수 목록(`ns_timer.c` 셋, `callout.c` 둘, `ufs_byte_order.c`)을 고침. MODIFICATIONS: 새 행. 근거 노트 `06_reconstruction/evidence/notices-1109.md`.
+
+### 1109.3 도구·빌드·판정
+- §1106 과 같음: `pre1109_tree.py`·`pre1109.json`(복사할 `.c` 는 없음), `stage_sparc.py --plan 1109`(SPARC 덮어쓰기 6 만 바뀜, 관문 `sparc1106`), `stage_m68k.py` `M4FILES[1109]`·`EXCEPTS[1109]`, 그 뒤 `stage_current.py refresh`. `HOWTOCOMPILE.md` 의 번호.
+- x86 일곱 묶음(`s6lq`)과 링크 `s6p1109-ln1`, m68k `m7p1109-m68k-cc`·`-ln`, SPARC `m3p1109-cc`. **세 커널이 원본과 바이트째 같아야 함.** 객체는 §1106 과 디버그 기록 밖에서 같아야 함. 아니면 07 을 되돌리고 멈춤.
+
+### 1109.4 codex 교차검토(코딩 전, gpt-6.2-sol·medium, 읽기 전용, 물음 3)와 제 확인
+내가 틀렸던 것(먼저): 초안의 문장 넷이 정확하지 않았음(아래 채택 넷).
+
+| codex 주장 | 제가 연 곳 | 판정 |
+|---|---|---|
+| `mach_net.c`: Darwin 도 `ip_output` 에 인자 넷 | Darwin `kern/mach_net.c:240` | 채택: 다른 것은 결과를 쓰지 않는 것(전부터 있던 문장의 잘못) |
+| `i386_init.c`: 두 선언이 Darwin 의 `extern` 을 뺐음 | Darwin `i386_init.c:78-88` 에 `extern` 없음; 07 의 "(was extern)" 은 07 의 앞 글 이야기 | 기각 |
+| `machdep.c`: `us_spin` 은 Darwin `machine_clock.c:147` | 두 글 | 채택: "most of the other functions" |
+| SPARC `machdep.c`: `reboot_mach` 의 인자 선언은 i386 과 같음 | i386 `:87-95`, ppc `:67-74` | 채택: `md_do_shutdown` 과 `boot()` 호출만 적음 |
+| m68k `ns_div` 는 어셈블리가 다름 | `ns_timer.c:116-138`, Darwin `longlong.h:36` | 채택: "m68k form of" |
+| `sched.h`: `POLICY_INTERACTIVE` 를 더한 고친 글 | NeXTMach `kern/sched.h:141-200` 과 `diff`: 60 줄이 모두 같음 | 기각 |
+| `MACH_ASSERT` 가 켜지면 `__LINE__` 이 바뀜 | `generated/mach_assert.h` 는 0 | 채택(영향 없음), 커널 비교로 확인 |
+| 1109 의 precheck 가 새로 필요, `x86gate` 는 지금의 나무에서 실패 | `stage_sparc.py`, `stage_m68k.py:763-788` | 채택: 계획대로 되돌린 나무에서 돎 |
+
+### 1109.5 결과(2026-12-23)
+- 07 의 36 파일(A 7 · B 7 · C 17 · 문장만 5)의 주석을 고침. 코드 토큰은 같음. PROVENANCE 42 행(36 파일과, 함수 목록을 고친 다른 파일의 6 행), MODIFICATIONS 새 행 36.
+- **세 커널 모두 원본과 바이트째 같음**(x86 `s6p1109-ln1`, m68k `m7p1109-m68k-ln`, SPARC `m3p1109-cc`). §1106 의 객체와 디버그 기록 밖에서 다른 것 0(x86 403 · m68k 296 · SPARC 410). 커널을 설치하거나 부팅하지 않음.
+- 관문 113 모두 참, 시험 68 모두 통과. 기록 `09_validation/reconstruction/m9-notices-1109-20261223.json`, 근거 노트 `06_reconstruction/evidence/notices-1109.md`.
+- 계획에 없던 도구 변경 하나: m68k 사본의 고지는 등록된 표시 덩이 안에 들어가므로 덩이의 줄 수가 넷에서 늘었음(`kern_clock.c`·`in_pcb.c`·`ip_icmp.c`·`ns_timer.c`). 첫 스테이지가 이 검사에서 멈췄고, `stage_m68k.py` 에 `MARKERS_1109` 를 두어 1109 부터만 새 줄 수를 쓰게 함. 앞 계획의 줄 수는 그대로임.
+- 검증기 `verify1109.py`; 앞 검증기 `verify1108.py` 는 07 이 바뀌지 않았다는 줄만 예측 BAD.
