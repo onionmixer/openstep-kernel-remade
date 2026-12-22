@@ -90,6 +90,41 @@ class Set(unittest.TestCase):
         self.assertFalse(T.address_reader(0xd0232154, 8))                                               # st %o0, [%o4+..]
         self.assertFalse(T.address_reader(0xd0222154, 8))                                               # st %o0, [%o0+..]
 
+    def test_flow_plain(self):
+        ws = [0x01000000, 0x1100000c, 0xd2022154, 0x90102000]                                            # nop; sethi, ld, mov 0, %o0
+        f = lambda w, a: T.flow(lambda x: w[x // 4], a, True)
+        self.assertEqual(f(ws, 4), ([8], []))
+        self.assertEqual(f([0x40000010] + ws[1:], 4)[0], None)                                            # in the slot of a call
+        self.assertEqual(T.flow(lambda x: ws[x // 4], 4)[0], None)
+
+    def test_flow_copies(self):
+        SAVE, HL, MOV, LD, RET, REST, NOP = 0x9de3bf90, 0x2100000c, 0xa4100010, 0xd204a154, 0x81c7e008, 0x81e80000, 0x01000000   # sethi, %l0; mov %l0, %l2; ld [%l2+0x154], %o1
+        f = lambda w, h, t: T.flow_copies(lambda x: w[x // 4] if x >= 0 else 1 / 0, h, t)
+        self.assertEqual(f([SAVE, HL, MOV, LD, RET, REST], 4, 12), ([12], None))
+        self.assertEqual(f([SAVE, HL, MOV, 0x40000010, NOP, LD, RET, REST], 4, 20), ([20], None))          # over a call
+        other = [SAVE, HL, 0x02800004, MOV, 0x25000001, NOP, LD, RET, REST]                               # be: one path sets %l2 again
+        self.assertIn('another value', f(other, 4, 24)[1])
+        self.assertIn('another value', f([SAVE, 0x02800004, NOP, HL, MOV, LD, RET, REST], 12, 20)[1])      # a path around the sethi
+        self.assertIn('not followed', f([SAVE, HL, 0x90100010, LD, RET, REST], 4, 12)[1])                 # copied to %o0
+        self.assertIn('does not add', f([SAVE, HL, MOV, 0xe0222000, LD, RET, REST], 4, 16)[1])            # st %l0, [%o0]
+        self.assertIn('return', f([SAVE, HL, MOV, LD, RET, 0x81ec8000], 4, 12)[1])                        # restore reads %l2
+        self.assertIn('outside delay', f([SAVE, 0x40000010, HL, MOV, LD, RET, REST], 8, 16)[1])
+
+    def test_rule_j(self):
+        G = T.G3.LIT_REASON
+        fn = [dict(names=['f'], byte_differences=0, refs_differ=2, ref_diff_offsets=[0x20, 0x10], refs_unverified=[G], data_sections={}, verdict='DIFF')]
+        l1 = ['__TEXT,__text: fail', '__TEXT,__text: 2 refs differ, 1 unverified']
+        it = [dict(hi='0x8', ok=True, consumers=['0x20'])]
+        w = [dict(lo='0x20', lo_lit=[3, 8], lo_scattered=False, hi=dict(hi='0x10', lit=[3, 4], ok=True, consumers=['0x14']))]
+        z = T.rule_j(fn, l1, it, [], w)
+        self.assertEqual((z[0][0]['verdict'], z[0][0]['refs_differ'], z[1]), ('MATCH_UNVERIFIED', 0, ['__TEXT,__text: unverified', '__TEXT,__text: 0 refs differ, 1 unverified']))
+        h = w[0]['hi']
+        for a in ((fn, l1, it, [0x30], w), ([dict(fn[0], ref_diff_offsets=[0x10, 0x20, 0x24])], l1, it, [], w), ([dict(fn[0], byte_differences=1)], l1, it, [], w),
+                  (fn, l1, [dict(it[0], ok=False)], [], w), (fn, l1, [dict(it[0], consumers=['0x24'])], [], w), (fn, l1, it, [], [dict(w[0], lo_lit=[3, 4])]),
+                  (fn, l1, it, [], [dict(w[0], hi=dict(h, ok=False))]), (fn, l1, it, [], [dict(w[0], hi=dict(h, consumers=['0x14', '0x20']))]), (fn, l1, it, [], [dict(w[0], lo_scattered=True)]),
+                  (fn, l1 + [l1[0]], it, [], w)):
+            self.assertIsNone(T.rule_j(*a))
+
     def test_flow_agrees_with_rule_f(self):
         img = self.ctx[0]
         n = 0

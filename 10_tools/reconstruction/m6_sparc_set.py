@@ -6,7 +6,7 @@ the output name changed (and, only when the spec says so, more -I first), a -M l
 A probe only: nothing in 07 is changed or accepted.  SPARC only, compile only.
   python3 10_tools/reconstruction/m6_sparc_set.py stage SPEC | cmd SPEC | compare SPEC RECORD.json
 Spec: plan, decision, iteration, base, base_manifest_sha256, files {stage path: [source, sha256]}, replace [stage paths], units [{name, row, kind, module,
-  first_I, deps_with, deps_without, warnings (the exact lines the compile must give; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
+  first_I, deps_with, deps_without, warnings (the exact lines the compile must give, @R for the run directory; default none)}]; kind: objc (class-name marker of the same name) | objccat | objc0 (module without methods) | plain (no module).
 """
 import sys, os, json, collections, shutil, csv, re
 
@@ -160,10 +160,11 @@ def grade(x, methods):
     return status, reasons, n if ok else None
 
 
-def flow(word, a, limit=400):
+def flow(word, a, plain=False, limit=400):
     """rule F2: the readers of the register the sethi at a writes, from its branch delay slot along every path until it is written again or its window is left.
     word(offset) -> instruction.  Returns (sorted offsets, None) or (None, reason).  Unlike m6_sparc_g3p.flow a call does not end a path: %l and %i are kept by the
-    callee; a register the callee may write is followed too, and there only a read of a return value (%o0, %o1; not through an address with a LO10: see open_items) is allowed."""
+    callee; a register the callee may write is followed too, and there only a read of a return value (%o0, %o1; not through an address with a LO10: see open_items) is allowed.
+    plain: the sethi is an ordinary instruction outside delay slots (rule J), followed from the next one."""
     bicc = lambda w: w >> 30 == 0 and w >> 22 & 7 == 2
     leaves = lambda w: w >> 30 == 1 or w >> 30 == 0 and w >> 22 & 7 in (2, 6, 7) or w >> 30 == 2 and w >> 19 & 63 in (0x38, 0x39, 0x3a)
 
@@ -177,14 +178,14 @@ def flow(word, a, limit=400):
         return ([t], p + 8) if an else ([t, p + 8], None)
     h = word(a)
     rd = h >> 25 & 31
-    if not bicc(word(a - 4)) or h >> 30 != 0 or h >> 22 & 7 != 4 or rd == 0:
+    if (leaves(word(a - 4)) if plain else not bicc(word(a - 4))) or h >> 30 != 0 or h >> 22 & 7 != 4 or rd == 0:
         return None, 'not a sethi in a branch delay slot'
-    if leaves(word(a - 8)):
+    if not plain and leaves(word(a - 8)):
         return None, 'the branch is itself in a delay slot'
     if rd in (5, 6, 7, 14, 15, 30, 31):
         return None, 'register not followed'
     kept = rd >= 16
-    todo, seen, use, late = [(p, False) for p in after(a - 4, word(a - 4))[0]], set(), set(), set()
+    todo, seen, use, late = [(p, False) for p in ([a + 4] if plain else after(a - 4, word(a - 4))[0])], set(), set(), set()
     if not todo:
         return None, 'the delay slot is never executed'
     while todo:
@@ -228,6 +229,77 @@ def flow(word, a, limit=400):
     return (sorted(use), sorted(late)) if use else (None, 'no consumer')
 
 
+def flow_copies(word, h, target, limit=4000):
+    """rule K (plan 1059.8): walk every path from the entry (the save) of the function of h with the set of registers that hold the value of the sethi at h, through mov copies.
+    Returns (sorted offsets of its readers that are no copies, None) or (None, reason); on every path that comes to target its address register must hold the value."""
+    bicc = lambda w: w >> 30 == 0 and w >> 22 & 7 == 2
+    leaves = lambda w: w >> 30 == 1 or w >> 30 == 0 and w >> 22 & 7 in (2, 6, 7) or w >> 30 == 2 and w >> 19 & 63 in (0x38, 0x39, 0x3a)
+    save = lambda w: w >> 30 == 2 and w >> 19 & 63 == 0x3c
+    H = word(h)
+    if H >> 30 != 0 or H >> 22 & 7 != 4 or leaves(word(h - 4)):
+        return None, 'not a sethi outside delay slots'
+    entry = h
+    while not save(word(entry)):
+        entry -= 4
+    a = entry + 4
+    todo, seen, use, met = [(a, frozenset())], set(), set(), False
+    while todo:
+        p, held = todo.pop()
+        if (p, held) in seen:
+            continue
+        seen.add((p, held))
+        if len(seen) > limit:
+            return None, 'limit'
+        w, q, nxt = word(p), p, [p + 4]
+        if w == 0x81c7e008:                                     # ret; restore
+            s = word(p + 4)
+            if s >> 30 != 2 or s >> 19 & 63 != 0x3d or any(r > 23 for r in held) or s >> 14 & 31 in held or not s >> 13 & 1 and s & 31 in held:
+                return None, 'return not followed at %#x' % p
+            continue
+        if bicc(w):
+            d, c, an = w & 0x3fffff, w >> 25 & 15, w >> 29 & 1
+            t = p + 4 * (d - ((d >> 21) << 22))
+            if c in (0, 8):
+                z = t if c else p + 8
+                if an:
+                    todo.append((z, held))
+                    continue
+                nxt = [z]
+            elif an:
+                todo.append((p + 8, held))
+                nxt = [t]
+            else:
+                nxt = [t, p + 8]
+            q = p + 4
+        elif w >> 30 == 1:
+            if word(p + 8) >> 22 == 0:
+                return None, 'call with a structure result at %#x' % p
+            q, nxt = p + 4, [p + 8]
+        if q != p and leaves(word(q)):
+            return None, 'control transfer in a delay slot at %#x' % q
+        i = word(q)
+        r = G3.regs(i)
+        if r is None or save(i):
+            return None, 'instruction not decoded at %#x' % q
+        if q == target:
+            met = True
+            if i >> 14 & 31 not in held:
+                return None, 'another value comes to the reader'
+        new = r[1]
+        if i >> 30 == 2 and i >> 19 & 63 == 2 and i >> 14 & 31 == 0 and not i >> 13 & 1 and i & 31 in held:
+            after = held | {new}
+        else:
+            if held & r[0]:
+                if not any(address_reader(i, x) and not (held & r[0]) - {x} for x in held):
+                    return None, 'a reader does not add its LO10 to the register'
+                use.add(q)
+            after = held - {new} | ({new} if q == h else frozenset())
+        if any(not 16 <= x <= 29 for x in after):
+            return None, 'value in a register not followed'
+        todo += [(x, after) for x in nxt]
+    return (sorted(use), None) if met else (None, 'the reader is not reached')
+
+
 def address_reader(w, rd):
     """w reads rd only as the register its LO10 is added to."""
     if w >> 30 == 3:
@@ -235,8 +307,10 @@ def address_reader(w, rd):
     return w >> 30 == 2 and w >> 14 & 31 == rd and w >> 13 & 1 == 1
 
 
-def open_items(img, path, placements):
-    """rule F2 for every unjoined literal HI22 of __text: (list of results, unjoined LO10 offsets); the end of m6_sparc_g3p.open_items with flow() above."""
+def open_items(img, path, placements, wrong=None, copies=None):
+    """rule F2 for every unjoined literal HI22 of __text: (list of results, unjoined LO10 offsets); the end of m6_sparc_g3p.open_items with flow() above.
+    wrong: a list that receives the L1 pairs with another content (rule J, plan 1059.7-1059.8), each with its HI22 judged by rule F2 from the next instruction.
+    copies: a list that receives one result of rule K per unjoined LO10 it verifies; these offsets are left out of the second value."""
     import types
     import macho_obj
     import sparc_reloc as RL
@@ -247,20 +321,25 @@ def open_items(img, path, placements):
     s = [y for y in ob['sections'] if L.key(y) == '__TEXT,__text'][0]
     delta = {y['index']: placements[L.key(y)] - y['addr'] for y in ob['sections'] if placements.get(L.key(y)) is not None}
     base = s['addr'] + delta[s['index']]
-    lo = {}
+    lo, hi = {}, {}
     for i, r, pr in RL.entries(s['relocs']):
         e = L.evaluate(img, ob, data, delta, s, i, r, pr)
+        if e['t'] == 'HI22' and e['lit']:
+            hi[e['a']] = dict(lit=e['lit'], scattered=bool(r['scattered']))
         if e['t'] == 'LO10':
             lo[e['a']] = dict(lit=e['lit'], scattered=bool(r['scattered']))
-    unj, lo_unj = B.literal_items(types.SimpleNamespace(img=img), path, placements)[1:]
+    joins, unj, lo_unj = B.literal_items(types.SimpleNamespace(img=img), path, placements)
 
     def word(a):
         if a < 0 or a % 4 or a + 4 > s['size']:
             raise ValueError('outside __text: %#x' % a)
         return int.from_bytes(data[s['offset'] + a:s['offset'] + a + 4], 'big')
     res = []
-    for x in unj:
-        c, late = flow(word, x['a'])
+    bad = [j for j in joins if j['content'] != 'equal'] if wrong is not None else []
+    his = {j['hi']['a']: dict(a=j['hi']['a'], lit=j['hi']['lit'], scattered=j['hi']['scattered'], field=j['hi_field']) for j in bad}
+    for x in unj + [his[k] for k in sorted(his)]:
+        plain = x['a'] in his
+        c, late = flow(word, x['a'], plain)
         rd = word(x['a']) >> 25 & 31
         if c is None:
             ok, why, U = False, late, None
@@ -272,8 +351,46 @@ def open_items(img, path, placements):
             ok, why, U = False, 'a reader is a LO10 of something else', None
         else:
             ok, why, U = G3.rule_f(x, c, lo, lambda a: int.from_bytes(img.read(base + a, 4), 'big') & RL.MASK['LO10'], lambda u: L.lit_check(img, ob, data, x['lit'][0], x['lit'][1], u)[0])
-        res.append(dict(hi=hex(x['a']), lit=x['lit'], image_field=hex(x['field']), consumers=[hex(a) for a in c or []], U=hex(U) if U is not None else None, ok=ok, why=why))
+        e = dict(hi=hex(x['a']), lit=x['lit'], image_field=hex(x['field']), consumers=[hex(a) for a in c or []], U=hex(U) if U is not None else None, ok=ok, why=why)
+        if plain:
+            his[x['a']] = e
+        else:
+            res.append(e)
+    if copies is not None:
+        for L10 in list(lo_unj):
+            for h in sorted(a for a, z in hi.items() if z['lit'] == lo[L10]['lit'] and not z['scattered']):
+                c, why = flow_copies(word, h, L10)
+                if c is None or L10 not in c:
+                    continue
+                x = dict(a=h, lit=list(hi[h]['lit']), scattered=False, field=int.from_bytes(img.read(base + h, 4), 'big') & RL.MASK['HI22'])
+                if any(z in lo and not lo[z]['lit'] for z in c):
+                    continue
+                ok, why, U = G3.rule_f(x, c, lo, lambda a: int.from_bytes(img.read(base + a, 4), 'big') & RL.MASK['LO10'], lambda u: L.lit_check(img, ob, data, x['lit'][0], x['lit'][1], u)[0])
+                if ok:
+                    copies.append(dict(lo=hex(L10), hi=hex(h), lit=x['lit'], consumers=[hex(a) for a in c], U=hex(U)))
+                    lo_unj = [a for a in lo_unj if a != L10]
+                    break
+    if wrong is not None:
+        wrong += [dict(lo=hex(j['lo']['a']), lo_lit=j['lo']['lit'], lo_scattered=j['lo']['scattered'], hi=his[j['hi']['a']]) for j in bad]
     return res, lo_unj
+
+
+def rule_j(functions, l1, items, lo_unj, wrong):
+    """rule J (plan 1059.7-1059.8): (functions, L1 reasons) without the L1 differences that come only from a wrong pairing, or None.  Every differing reference of __text is
+    the LO10 or HI22 of a pair whose two relocations carry different (section, value); its LO10 is a consumer of an unjoined HI22 that rule F2 verified; its HI22 passes rule F2 itself."""
+    d = sorted(a for f in functions for a in f['ref_diff_offsets'])
+    at = sorted({int(w['lo'], 16) for w in wrong} | {int(w['hi']['hi'], 16) for w in wrong})
+    if not d or d != at or lo_unj or any(f['byte_differences'] for f in functions):
+        return None
+    good = {c for t in items if t['ok'] for c in t['consumers']}
+    if not all(w['lo_lit'] != w['hi']['lit'] and not w['lo_scattered'] and w['lo'] in good and w['hi']['ok'] and w['lo'] not in w['hi']['consumers'] for w in wrong):
+        return None
+    k = sum(len(f['refs_unverified']) for f in functions)
+    a, b = '__TEXT,__text: fail', '__TEXT,__text: %d refs differ, %d unverified' % (len(d), k)
+    if l1.count(a) != 1 or l1.count(b) != 1 or not k:
+        return None
+    return ([dict(f, refs_differ=0, ref_diff_offsets=[], verdict='MATCH_UNVERIFIED' if f['refs_unverified'] or 'unverified' in f['data_sections'].values() else 'MATCH') if f['ref_diff_offsets'] else f for f in functions],
+            ['__TEXT,__text: unverified' if t == a else '__TEXT,__text: 0 refs differ, %d unverified' % k if t == b else t for t in l1])
 
 
 def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
@@ -288,7 +405,7 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     v, bad = collections.OrderedDict(kind=u['kind'], object_sha256=sha(p)), []
     if (ob['cputype'], ob['endian'], ob['filetype']) != (14, 'big', 1):
         bad.append('header')
-    v['stderr'] = [log(n, 'err').decode('latin1'), log(n + 1, 'err').decode('latin1')]
+    v['stderr'] = [log(k, 'err').decode('latin1').replace(NDRV + R + run_id + '/', '@R/') for k in (n, n + 1)]
     if v['stderr'][0] or v['stderr'][1] != ''.join(x + '\n' for x in u.get('warnings', [])) or log(n + 1, 'out'):
         bad.append('stderr')
     tgt, dp = deps(run_id, line[0], log(n, 'out').decode('latin1'))
@@ -314,11 +431,11 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     v['sizes'] = {key(s): s['size'] for s in ob['sections'] if s['size']}
     v['l1'] = dict(verdict=r['object_verdict'], reasons=r['object_reasons'])
     names = {s['index']: key(s) for s in ob['sections']}
-    v['functions'] = [dict({k: f[k] for k in ('names', 'verdict', 'image_range', 'byte_differences', 'diff_offsets', 'refs_differ', 'refs_unverified')},
+    v['functions'] = [dict({k: f[k] for k in ('names', 'verdict', 'image_range', 'byte_differences', 'diff_offsets', 'refs_differ', 'ref_diff_offsets', 'refs_unverified')},
                            data_sections={names.get(k, str(k)): x for k, x in f['data_sections'].items()}) for f in r['functions']]
-    start, end = rows[u['row']]
+    start, end, last = rows[u['row']]                          # the row table's lower bound of the start, upper bound of the end, upper bound of the start
     v['row'] = [u['row'], '%#010x' % start, '%#010x' % end]
-    if pl.get('__TEXT,__text') != start or start + v['sizes'].get('__TEXT,__text', 0) > end:
+    if not start <= (pl.get('__TEXT,__text') or 0) <= last or pl['__TEXT,__text'] + v['sizes'].get('__TEXT,__text', 0) > end:
         bad.append('text not at the row')
     for s in ob['sections']:
         x = pl.get(key(s))
@@ -348,10 +465,19 @@ def judge(img, o, g, recs, rows, man, run_id, u, obj, n, line):
     im = len(recs['modules'][v['module']]['methods']) if v['module'] in recs['modules'] else None
     v['methods'] = [im, om]
     v['status'], v['reasons'], k = grade(v, (im, om))
-    v['first_status'], v['first_reasons'], v['rule_f'] = v['status'], list(v['reasons']), None
+    v['first_status'], v['first_reasons'], v['rule_f'], v['rule_j'], v['rule_k'] = v['status'], list(v['reasons']), None, None, None
+    at = {a: x for a, x in pl.items() if x is not None}
+    if k is None and pl.get('__TEXT,__text') is not None and any(f['ref_diff_offsets'] for f in v['functions']):
+        wrong = []
+        items, lo = open_items(img, p, at, wrong, [])
+        z = rule_j(v['functions'], v['l1']['reasons'], items, lo, wrong)
+        if z:
+            v['rule_j'] = wrong
+            v['status'], v['reasons'], k = grade(dict(v, functions=z[0], l1=dict(v['l1'], reasons=z[1])), (im, om))
     if k is not None:
-        v['rule_f'], lo = open_items(img, p, {a: x for a, x in pl.items() if x is not None})
-        if len(v['rule_f']) == k and not lo and all(t['ok'] for t in v['rule_f']):
+        v['rule_k'] = []
+        v['rule_f'], lo = open_items(img, p, at, copies=v['rule_k'])
+        if len(v['rule_f']) + len(v['rule_k']) == k and not lo and all(t['ok'] for t in v['rule_f']):
             v['reasons'] = []
             v['status'] = 'text+data supported (rule F), bss unverified' if v['zero_fill'] else 'L1_RESOLVED_MATCH' + (', COMMON allocation unverified' if v['commons'] else '')
     return v
@@ -367,7 +493,7 @@ def context():
     assert sha(P.IMG['sparc']) == P.IMG_SHA['sparc'] and sha(ROWS[0]) == ROWS[1]
     img = L.Image(P.IMG['sparc'])
     o = macho_obj.parse(rb(P.IMG['sparc']))
-    rows = {w[0]: (int(w[5], 16), int(w[8], 16)) for w in (l.split('\t') for l in open(ROWS[0]).read().split('\n')[1:]) if len(w) > 8 and w[0].startswith('sparc-') and w[5].startswith('0x') and w[8].startswith('0x')}
+    rows = {w[0]: (int(w[5], 16), int(w[8], 16), int(w[6], 16)) for w in (l.split('\t') for l in open(ROWS[0]).read().split('\n')[1:]) if len(w) > 8 and w[0].startswith('sparc-') and w[5].startswith('0x') and w[8].startswith('0x')}
     return img, o, DF.orig_symbols(o), Q.image_records(img), rows
 
 
