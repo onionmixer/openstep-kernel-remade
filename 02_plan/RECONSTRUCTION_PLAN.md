@@ -2374,3 +2374,54 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 앞 반영 여덟을 다시 비교하는 일은 하지 않음: `m6_sparc_adopt.py` 와 그 입력이 바뀌지 않았고, 이번에는 커널 파일 전체를 견줌.
 - 한계: 파일이 같다는 것은 원래 소스나 링크 명령이 같다는 증거가 아님. 자리가 정해지지 않은 여섯 파일의 선언과 60 B 의 정적 배열(임자·형·뜻 모름)은 1096.3 의 B 를 고른 것임. 실기의 컴파일러는 이름이 같은 다른 판이며(지문 기록), 시각·호스트 이름은 원본의 `vers` 문자열을 그대로 소스에 둔 것임. QEMU 부팅(M8)은 §1098.
 - 내 잘못: 사용자에게 드린 B 의 설명이 틀렸음(1097.1). 빌드의 첫 시도는 스테이지 이름을 빠뜨려 시작되지 않음(실행 번호는 쓰이지 않음). 새 도구가 잘못된 접두어를 거부하지 않는 것을 시험이 찾아 고침.
+
+## 1098. SPARC M8 L3 — 07 에서 만든 SPARC 커널의 QEMU 부팅 시험(D417 의 3 회차; 07 은 바꾸지 않음)
+
+### 1098.1 사실(확인함)
+- 시험할 커널: `08_build/runs/m3p1097-cc/out/k.kernel`(1,441,656 B, SHA-256 `287ababa…`). 시험 디스크의 바탕 `09_validation/images/sparc/openstep42-sparc-ss20.raw`(1024 MiB, SHA-256 `1cd6b27b…`, `nextufs fsck -n` 다섯 단계 경고 없음, 33529 파일)의 `/mach_kernel`(inode 17025, 0444, nlink 2)도 같은 바이트임. 그래서 부팅 결과는 원본 커널과 구별되지 않고, 소스에 대한 새 증거가 아님. 보이는 것은 새 이름으로 넣은 파일이 부트 프로그램·커널·사용자 공간까지 이어진다는 것과 절차임(§788 과 같음).
+- 부트 프로그램 `/usr/standalone/sparc/boot`(66,200 B, `OPENSTEP boot v40.13.1`): `boot: ` 에서 10 초를 기다리며, 디스크의 `BootHelp.txt` 가 적은 꼴은 `[kernel] [-v] [-s] [-a] [options]`. 없는 파일에는 `Can't find %s` 문자열이 있음(동작은 실행으로 판정).
+- `vm-sparc20.sh boot --disk RAW --snapshot --vnc SOCK`: SS-20, OBP 2.22, 디스크와 NVRAM 에 쓰지 않음. NVRAM 은 입력 없이 디스크로 부팅하도록 되어 있음(2026-10-25 기록). QEMU 실행 중 없음. 저장 공간 여유 11,660 MB.
+- `-display none` 은 부트 프로그램을 멈추게 하므로 VNC 를 씀.
+
+### 1098.2 준비(QEMU 없이; 어긋나면 멈춤)
+1. 커널 사본 `09_validation/images/sparc/kernels/mach_kernel.l2`(무시 대상), SHA-256 대조.
+2. 시험 디스크 `09_validation/images/sparc/openstep42-sparc-ss20.l2test.raw` = 바탕의 사본(이름이 비어 있음을 확인, 같은 SHA-256, 바탕과 다른 inode).
+3. 사본에만 `nextufs mkfile --from-file … /mach_kernel.l2` 와 `--chmod … 0444`, 이어서 `fsck -n`(다섯 단계와 요약 줄이 있고 경고가 없으며 파일 수가 하나 늘어남).
+4. 읽기 전용 확인(`installed_kernel_identity.py` 의 읽기 코드): 새 파일은 일반 파일·0444·0/0·1,441,656 B·같은 SHA-256, `/mach_kernel` 불변. 바탕의 SHA-256 불변.
+
+### 1098.3 부팅(매번 새 QEMU, 시험 디스크 + `--snapshot`; 임시 덮개는 `TMPDIR` 로 저장소의 scratch 에)
+- 드라이버 `scratch/p1098/ss20.py`(QMP): `send-key`·`screendump`(PNG)·`query-status`·`memsave`·`stop`·`quit` 만 씀. 화면은 제가 PNG 를 읽어 판단함.
+- P(관찰): 입력 없이 부팅해 화면을 1 초마다 남기고, `boot:` 가 나오는 때와 모양을 얻음. 뒤의 실행은 그 모양이 나타난 다음에 글자를 넣음.
+- R0(대조): `nosuchkern -v -s`. 커널이 뜨지 않아야 함. 시간 제한 3 분.
+- R1(단일 사용자): `mach_kernel.l2 -v -s`. 시간 제한 10 분. `hostinfo`, `ls -l /mach_kernel.l2`.
+- R1 의 셸에서 QMP `memsave` 로 `__TEXT`(0xf0000000)를 읽어 파일과 비교함. 커널이 자기 코드를 고칠 수 있으므로 다른 바이트의 자리만 기록하고 판정에는 쓰지 않음.
+- R2(다중 사용자): `mach_kernel.l2 -v`. 시간 제한 15 분. 로그인 창 또는 Workspace.
+- 끝: `stop`·`quit`, 프로세스 종료, 시험 디스크·바탕·NVRAM 의 SHA-256 불변.
+
+### 1098.4 판정(미리 정함)
+- L3(QEMU) 충족 = R0 에서 커널이 뜨지 않고, R1 이 `NeXT Mach 4.2: … RELEASE_SPARC` 판 문자열로 단일 사용자 셸에 이르러 `hostinfo` 가 같은 문자열을 내며, 해시가 모두 그대로임. R2 는 이른 단계를 기록함.
+- R1·R2 가 패닉하거나 멈추면 화면을 남기고, 같은 시험을 `/mach_kernel` 로 돌려 비교함. 기능은 고치지 않음.
+- 한계: QEMU 만이고 실기는 아님.
+
+### 1098.5 codex 교차검토(부팅 전, gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 첫 낱말이 커널 이름, 나머지는 인자; 없는 이름이면 `Can't find …` 뒤 `boot:` 로 돌아오고 시간 제한이 없어짐 | 문자열 둘이 있음을 확인. 기계어 주소는 따라가 보지 않음; 동작은 R0·R1 로 판정 | ⚖️ 실행으로 판정 |
+| VNC 만으로 `send-key` 가 Sun 키보드에 감; 대기열이 차면 조용히 버려지므로 한 글자씩 보낼 것 | `escc.c:218–223`(256 칸이 차면 버림), `ui/input.c:46–50` 열람. 도구는 한 글자씩 보냄 | ✅ |
+| `memsave` 는 `0xf0000000`, 크기 `0xfe000`(파일의 `__TEXT`) | Mach-O 머리에서 두 값 확인; `physmem-qmp-cmds.c` 의 읽기 경로 열람. 접근 비트가 바뀔 수 있다는 말은 확인하지 않음 | ✅ 값만 |
+| `TMPDIR` 를 따르고 `-snapshot` 은 모든 `-drive` 에 걸림 | `block.c:851–872`, `vl.c:718–723`, `blockdev.c:577` 열람; 끝에 해시로 다시 확인 | ✅ |
+| 거짓 통과: 글자가 안 들어가도 R0 은 시간 초과로 통과할 수 있음; 두 커널이 같은 바이트라 셸·`hostinfo`·메모리 비교로는 어느 파일인지 알 수 없음 | 1098.1·1098.4 와 맞음 | ✅ 채택(아래) |
+
+**고친 판정(R0·R1 실행 전에 적음)**: R0 은 `Can't find nosuchkern` 과 새 `boot:` 가 화면에 있어야 통과. R1·R2 는 넣은 글줄 `mach_kernel.l2 …` 와 부트 프로그램의 `Loading …`(이름이 나오면 그 이름)이 화면에 남은 것을 먼저 확인함. 비교에 더해, 같은 이름을 쓰는 커널이 없을 때 실패한다는 것(R0)이 이름이 쓰인다는 근거임.
+
+### 1098.6 결과(2026-12-23) — **SPARC M8 L3(QEMU) 충족**
+- 준비: 시험 디스크 `openstep42-sparc-ss20.l2test.raw` 에 `/mach_kernel.l2`(inode 73, 0444, 1,441,656 B, SHA-256 `287ababa…`)를 넣음. `fsck -n` 은 33529 파일에서 33530 파일로, 다섯 단계 경고 없음.
+- R0 `nosuchkern -v -s`: `Can't find nosuchkern` 뒤 새 `boot:`. 커널은 뜨지 않음 → 이름이 실제로 쓰임.
+- R1 `mach_kernel.l2 -v -s`: 판 문자열 `NeXT Mach 4.2: Sun Apr 27 14:33:09 PDT 1997; root(rcbuilder):Objects/mk-183.34.obj~4/RELEASE_SPARC`, 약 45 초에 단일 사용자 셸. `hostinfo` 가 같은 문자열(448.00 MB, 태스크 10, 스레드 26). 게스트의 `cmp /mach_kernel.l2 /mach_kernel` 은 출력 없음.
+- R2 `mach_kernel.l2 -v`: 장치 설정 뒤 약 15 초마다 빈 줄을 내며 기다림(`rc.net` 의 `en0` 주소 자동 설정). 341 초에 `c` 를 넣었으나 그대로였고, 354 초에 Ctrl+C 를 넣자 이어져 20 초 안에 로그인 창. 로그인은 하지 않음.
+- 메모리의 `__TEXT` 0xfe000 B 가운데 다른 낱말은 14: 트랩 표의 0 번·0xff 번 칸, `mon_breakpoint_vec`, `_romp`, `_bootops`. 실행 중에 채우는 자리로 보이며 판정에는 쓰지 않음.
+- 끝: 바탕 디스크 `1cd6b27b…`, 시험 디스크 `5476a06b…`, NVRAM `a5acd937…` 모두 처음과 같음. 임시 덮개 남지 않음.
+- 기록 `09_validation/reconstruction/m8-sparc-p1098-boot-20261223.json`(01afe794…), 화면은 무시 대상 `09_validation/images/sparc/logs/l3-boot-20261223/`. 검증 `verify1098.py` 10/10.
+- 한계: QEMU 만이고 실기는 없음. 커널이 설치본과 같은 바이트이므로 소스에 대한 새 증거가 아님. R2 의 대기를 설치본 `/mach_kernel` 로 다시 재지는 않음(같은 바이트이고, 멈춤이 아니라 네트워크 대기였음). 2026-10-25 의 부팅은 입력 없이 Workspace 까지 갔는데, 이번에는 왜 대기했는지는 확인하지 않음(그 뒤 디스크에 개발자 CD 를 설치했음).
+- 틀린 예측: 고친 판정에서 기대한 `Loading <이름>` 은 나오지 않음(부트 프로그램은 `Loading OPENSTEP` 만 찍음). 이름의 근거는 화면에 남은 입력 줄과 R0 임. 드라이버에 `&` 키가 빠져 R1 의 명령 하나가 중간에서 끊겼고, `cmp` 까지만 실행함.
