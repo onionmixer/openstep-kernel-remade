@@ -1649,3 +1649,35 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 ### 1107.5 결과(2026-12-23)
 - `functions.tsv` 82 행의 출처를 고침(91 가운데 9 는 `authored` 그대로). 나머지 행과 모든 판정 칸은 그대로. `06_reconstruction/README.md` 에 읽는 법을 더함. 검증 `scratch/p1107/verify1107.py`.
 - m68k 나눗셈 넷의 주석과 PROVENANCE 의 잘못된 함수 목록은 07 을 고치는 회차로 넘김.
+
+## 1108. 출처가 섞인 파일의 고지와 출처 문장 재기 (D419 의 3 회차, 코딩 전 계획, 2026-12-23; 07 불변, 실기 실행 없음)
+
+### 1108.1 사실
+- §1100 은 PROVENANCE 의 출처가 `authored` 뿐인 288 파일만 쟀음. 출처가 섞인 파일(`authored+darwin01` 등) 130 은 재지 않았음.
+- 저작권 문장(해와 이름)으로 견주면, 참조로 적은 파일의 문장이 07 파일에 없는 짝이 있음(`scratch/p1108/scan2.py`). 그 참조에만 있는 줄 수(`scan3.py`): `kdp.c` 219/242(Darwin), `mach_net.c` 157/209(NeXTMach), `i386_init.c` 133/207(Darwin), `machdep.c` 51/120(Darwin), m68k `trap.c` 213/431 등.
+- 그런데 `kdp.c`·`i386_init.c`·`mach_net.c` 의 머리글은 "structure only", `machdep.c` 는 "다른 참조 글은 옮기지 않았다" 고 함. 사실과 맞지 않음.
+
+### 1108.2 할 일(읽기만)
+1. §1100 의 도구를 고치지 않고 대상만 바꿔 130 파일을 함수 단위로 잼(`scratch/p1108/scan1108.py`).
+2. 파일마다 셋으로 가름: G1 = 머리글의 출처 문장이 사실과 다름, G2 = 글이 따르는 참조의 저작권 문장이 없음, G3 = 줄 몇 개만 가져왔고 그 참조의 앞머리 고지(APSL)는 있으나 다른 이름의 문장이 없음. 이름만 쓴 것(`cpu.h`·`scr.h`)은 G4 로 따로 적음.
+3. 판정은 두 글을 직접 열어 함. 규칙은 AGENTS.md(D013: 파일·함수·이름마다 원래 고지를 지킴)이고 라이선스 판단은 하지 않음.
+
+### 1108.3 다음
+- 고침은 §1109: G1·G2 를 07 의 주석과 PROVENANCE 에서 바로잡고, §1107 에서 넘긴 것(m68k 나눗셈 넷, PROVENANCE 의 함수 목록)도 같이 한 뒤 세 커널을 다시 만듦.
+
+### 1108.4 codex 교차검토(고치기 전, gpt-6.2-sol·medium, 읽기 전용, 물음 2)와 제 확인
+내가 틀렸던 것(먼저): ① `mach_net.c` 가 NeXTMach 를 따른다고 적었으나 Darwin 이 더 가까움. ② 첫 재기는 시작 직후 끊겼는데 끝났다고 말했음(다시 돌려 끝냄, 대상 130 · 함수 1,628).
+
+| codex 주장 | 제가 확인한 방법(주석을 뺀 줄을 차례대로 맞춤, python) | 판정 |
+|---|---|---|
+| `mach_net.c`: Darwin 297 줄, NeXTMach 233 줄 | 297/315, 232/315 | 채택(233 은 제 셈으로 232) |
+| `kdp.c`·`i386_init.c`·`machdep.c` 의 "structure only" 류는 모자람 | 304/332, 324/381, 149/232 | 채택 |
+| m68k `trap.c`·`shutdown.c` 의 출처 문장은 맞음 | NeXTMach 330/675, 27/48; 머리글을 엶 | 채택 |
+| `trap.c` 의 Regents 고지, `sched.h` 의 Tevanian 고지가 빠짐 | NeXTMach `next/trap.c:108-114`, `kern/sched.h:79-86` | 채택: 고지 덩이마다 견줌 |
+
+### 1108.5 결과(2026-12-23)
+- 고지나 출처 문장을 고칠 파일 32: A 7(문장도 틀림) · B 7(고지 하나가 빠짐) · C 18(표시한 줄만 같음, 그 참조의 나머지 고지가 빠짐). 표와 줄 범위는 기록 `09_validation/reconstruction/m9-notices-scan-1108-20261223.json`.
+- 가장 큰 것은 `machdep/i386/unix_signal.c` 와 `kern/mach_net.c`: 거의 모든 함수가 Darwin 을 따르는데 APSL 고지가 없음.
+- m68k `video.c`(커서 함수 둘)와 `snd_server.c`(함수 셋)는 Darwin 의 driverkit 파일과 거의 같음 → D030 의 문장("nearly the same as Darwin 0.1 …")을 적음. `snd_server.c` 의 "글은 들어 있지 않다" 는 재기와 맞지 않음.
+- `next/cpu.h`·`next/scr.h` 의 이름만 쓴 파일은 PROVENANCE 에 출처가 있으므로 그대로 둠. 우연으로 판정한 짝은 기록에 적음.
+
