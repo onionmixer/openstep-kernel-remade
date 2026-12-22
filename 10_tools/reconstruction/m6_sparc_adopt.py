@@ -4,13 +4,14 @@ Run <run> = the lines of the base run (prefix renamed) + the -M and compile line
 stage_sparc.py --plan <plan>.  compare accepts only if every *_ok entry holds: pinned inputs, stage, gates, run; the base objects and logs unchanged;
 each unit equal to its probe object (m6_sparc_lkadopt.canon) and judged again in this run (m6_sparc_set.judge) as the probe object is; the __bss place
 of each unit that has one inferred (zerofill_sparc.analyse, unique, negative check detected, no overlap); the name counts as configured.
-Grades, counted apart: OBJECT_MATCH, L1_RESOLVED_MATCH (D189), CODE+BSS_INFERRED, L1_RESOLVED+BSS_INFERRED (rule F and an inferred __bss place).
+Grades, counted apart: OBJECT_MATCH, L1_RESOLVED_MATCH (D189), CODE+BSS_INFERRED, L1_RESOLVED+BSS_INFERRED (rule F and an inferred __bss place);
+plan 1073 (D402): L1_RESOLVED+BSS_UNREFERENCED (rule F; no relocation names the __bss, its place is the gap between its neighbours).
 SPARC only, compile only (no link, no boot).
   python3 10_tools/reconstruction/m6_sparc_adopt.py cmd CONFIG | compare CONFIG RECORD.json
 Configuration: plan, decision, run, prefix, stage, stage_counts, base {run, prefix, cmd_sha256, stage, record [path, sha256], gates}, probes [{spec, record, sha256, skip}],
   same_stage (the probe stage the stage must equal), new_gate, fingerprints, bss_known (records with inferred places after plan 1055), expect {names, bss_objects, modules_before}.
 """
-import sys, os, json, collections
+import sys, os, re, json, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -33,7 +34,7 @@ GRADE = {'OBJECT_MATCH': ('OBJECT_MATCH', 'CODE+BSS_INFERRED'), 'L1_RESOLVED_MAT
 
 def load(path):
     c = json.load(open(os.path.join(ROOT, path)))
-    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'} | (set(c) & {'stage_changed', 'debug_only'})   # plan 1071: two optional keys
+    assert set(c) == {'plan', 'decision', 'run', 'prefix', 'stage', 'stage_counts', 'base', 'probes', 'same_stage', 'new_gate', 'fingerprints', 'bss_known', 'expect'} | (set(c) & {'stage_changed', 'debug_only', 'debug_only_header', 'bss_pointer', 'bss_unreferenced'})   # plans 1071 and 1073: optional keys
     assert os.path.basename(path) == '%d-adopt.json' % c['plan']
     return c
 
@@ -74,10 +75,11 @@ def cmd_cmd(c):
     import kr_run
     os.chdir(ROOT)
     runs, exps = lines_now(c)
+    absolute = [T.ABSLINE] if any(x[1].get('abs') for x in units(c)) else []            # plan 1073
     FA.write_cmd(c['run'], 'plan %d (%s): the %s lines (prefix renamed) and the units of %s, from %s'
-                 % (c['plan'], c['decision'], c['base']['run'], ', '.join(os.path.basename(q['spec']) for q in c['probes']), c['stage']), runs, exps)
+                 % (c['plan'], c['decision'], c['base']['run'], ', '.join(os.path.basename(q['spec']) for q in c['probes']), c['stage']), absolute + runs, exps)
     r, e = kr_run.parse_cmdfile(R + 'tools/' + c['run'] + '.cmd')
-    assert (len(r), len(e)) == (len(runs), len(exps))
+    assert r[:len(absolute)] == [x.split() for x in absolute] and (len(r) - len(absolute), len(e)) == (len(runs), len(exps))   # the parser puts the marker first
 
 
 def same_as(rid, new, k, old_rid, old, pk):
@@ -114,6 +116,108 @@ def debug_only(rid, new, old_rid, old):
     return stabs(a) != stabs(b) and no_debug(a) is not None and no_debug(a) == no_debug(b)
 
 
+def stab_type(s, i, nums):
+    """one stabs type of GCC 2.7 at s[i:]; (its text with every type number as '#', next i); the type numbers go to nums as [number, defined here]."""
+    k = s[i]
+    if k.isdigit():
+        j = i
+        while j < len(s) and s[j].isdigit():
+            j += 1
+        nums.append([int(s[i:j]), s[j:j + 1] == '='])
+        if s[j:j + 1] != '=':
+            return '#', j
+        t, j = stab_type(s, j + 1, nums)
+        return '#=' + t, j
+    if k in '*f&Bk':
+        t, j = stab_type(s, i + 1, nums)
+        return k + t, j
+    if k == 'x':                                                             # a cross reference: xs<tag>:
+        j = s.index(':', i) + 1
+        assert s[i + 1] in 'sue'
+        return s[i:j], j
+    if k == 'r':
+        t, j = stab_type(s, i + 1, nums)
+        m = re.compile(r';-?\d+;-?\d+;').match(s, j)
+        return 'r' + t + m.group(0), m.end()
+    if k == 'a':
+        assert s[i + 1] == 'r'
+        t, j = stab_type(s, i + 1, nums)
+        u, j = stab_type(s, j, nums)
+        return 'a' + t + u, j
+    if k == 'e':
+        m = re.compile(r'e(?:[\w$]+:-?\d+,)*;').match(s, i)
+        return m.group(0), m.end()
+    if k in 'su':
+        m = re.compile(r'\d+').match(s, i + 1)
+        out, j = k + m.group(0), m.end()
+        while s[j] != ';':
+            n = s.index(':', j)
+            assert re.match(r'[\w$]*$', s[j:n]), s[j:n]
+            v = n + 3 if s[n + 1] == '/' else n + 1                          # an instance variable: /0, /1 or /2 (private, protected, public) before its type
+            t, e = stab_type(s, v, nums)
+            m = re.compile(r',\d+,\d+;').match(s, e)
+            out, j = out + s[j:v] + t + m.group(0), m.end()
+        return out + ';', j + 1
+    raise AssertionError('stabs type %r' % s[i:i + 40])
+
+
+def stab_text(name):
+    """(the text of a symbol stab with its type numbers as '#', the type numbers)"""
+    m = re.match(r'[-+]\[[^\]]*\]:|[^:]*:', name)
+    m2 = re.compile(r'[A-Za-z]*').match(name, m.end())
+    nums = []
+    t, j = stab_type(name, m2.end(), nums)
+    rest = name[j:]
+    assert re.match(r'(,[\w$]+,[\w$]+)?$', rest), rest
+    return name[:m2.end()] + t + rest, nums
+
+
+def stab_records(syms):
+    """the debug records of a canon object in order: [everything but the place in the table, text, type numbers]; continued strings joined."""
+    res, open_ = [], False
+    for y in syms:
+        if y['stab']:
+            if open_:
+                assert y['name'] and y['type'] == res[-1][0]['type']
+                res[-1][1] += y['name']
+            else:
+                res.append([{k: v for k, v in y.items() if k not in ('index', 'name')}, y['name'], []])
+            open_ = res[-1][1].endswith('\\')
+            if open_:
+                res[-1][1] = res[-1][1][:-1]
+    assert not open_
+    for r in res:
+        if r[0]['type'] in (0x20, 0x24, 0x26, 0x28, 0x40, 0x80, 0xa0) and ':' in r[1]:                 # GSYM FUN STSYM LCSYM RSYM LSYM PSYM
+            r[1], r[2] = stab_text(r[1])
+    return res
+
+
+def stabs_plus(old, new, added):
+    """new = old plus the records whose texts are added (one place), the type numbers renamed one to one."""
+    texts = [r[1] for r in new]
+    at = [i for i in range(len(new) - len(added) + 1) if texts[i:i + len(added)] == added]
+    if len(at) != 1 or len(new) != len(old) + len(added) or any(r[1] in added for r in old):
+        return False
+    rest, own = new[:at[0]] + new[at[0] + len(added):], [n for r in new[at[0]:at[0] + len(added)] for n in r[2]]
+    made = {n for n, d in own if d}
+    if {n for n, _ in own} != made:                                          # an added type names no type but the added ones
+        return False
+    fwd, back = {}, {}
+    for a, b in zip(old, rest):
+        if a[:2] != b[:2] or [d for _, d in a[2]] != [d for _, d in b[2]]:
+            return False
+        for (x, _), (y, _) in zip(a[2], b[2]):
+            if fwd.setdefault(x, y) != y or back.setdefault(y, x) != x:
+                return False
+    return not made & set(back)
+
+
+def header_only(rid, new, old_rid, old, added):
+    """the objects differ only by the debug records of the types a header declares more (plan 1073)."""
+    a, b = A.canon(R + rid + '/out/' + new, rid)[0], A.canon(R + old_rid + '/out/' + old, old_rid)[0]
+    return no_debug(a) is not None and no_debug(a) == no_debug(b) and stabs_plus(stab_records(b['symbols']), stab_records(a['symbols']), added)
+
+
 def known_bss(c):
     """[(lo, hi, name)] of the inferred __bss places of the earlier runs."""
     res = B.others39() + [(B.BSS[0], B.BSS[1], B.OUTNAME[B.BSS_UNIT])]
@@ -138,20 +242,92 @@ def infer(O, path, x):
         Z.L.placements_from_image = keep
 
 
+def to_bss(path):
+    """[(section, relocation)] of the relocations that name the __bss of the object: local, scattered or by a symbol in it (plan 1073)."""
+    ob = macho_obj.parse(rb(path))
+    z = [s for s in ob['sections'] if (s['segname'], s['sectname']) == ('__DATA', '__bss')][0]
+    inside = {y['index'] for y in ob['symbols'] if not y['stab'] and y['kind'] == 'SECT' and y['sect'] == z['index']}
+    res = []
+    for s in ob['sections']:
+        for r in s['relocs']:
+            hit = z['addr'] <= r['value'] < z['addr'] + z['size'] if r['scattered'] else r['symbolnum'] in inside if r['extern'] else r['type'] != 1 and r['symbolnum'] == z['index']
+            if hit:
+                res.append((Z.L.key(s), r))
+    return ob, z, res
+
+
+def bss_pointer(O, path, v, places, at):
+    """plan 1073: as m4_sparc_srmadopt.bss_infer (plan 1028): the place is solved by the instruction references, then the one pointer word of __data at
+    offset `at`, which zerofill_sparc.py has no rule for, is checked against it.  v = the analysis (rejected for that pointer only)."""
+    ob, z, refs = to_bss(path)
+    f = lambda k: [(x['field'], x['V']) for x in v['records'] if x['type'] == k]
+    v = dict(v, tool_problems=list(v['problems']), tool_solve=v['solve'])
+    only = v['problems'] == ['unsupported VANILLA length 2 pcrel 0 at __DATA,__data+%#x' % at] and v['solve'] == 'problems'
+    d, why = Z.solve(f('HI22'), f('LO10'))
+    v['solve'] = why
+    if d is None or not only:
+        return dict(v, checks={})
+    lo = Z.place(z['addr'], d)
+    hi = lo + z['size']
+    q = [r for k, r in refs if k == '__DATA,__data']
+    b, s = rb(path), [s for s in ob['sections'] if (s['segname'], s['sectname']) == ('__DATA', '__data')][0]
+    word = int.from_bytes(b[s['offset'] + at:s['offset'] + at + 4], 'big')
+    g = O.img.read(int(places['__DATA,__data'], 16) + at, 4)
+    c = collections.OrderedDict()
+    c['range_not_wrapping'] = hi <= Z.M
+    c['aligned'] = lo % (1 << z['align']) == 0
+    c['inside_zero_fill_image_section'] = any((t['segname'], t['sectname'], t['flags'] & 0xff) == ('__DATA', '__bss', 1) and t['addr'] <= lo and hi <= t['addr'] + t['size'] for t in O.img.o['sections'])
+    c['no_image_symbol_inside'] = not [y for y in O.img.o['symbols'] if not y['stab'] and y['kind'] == 'SECT' and lo <= y['value'] < hi]
+    c['field_targets_in_range'] = bool(v['records']) and all(Z.target_in_range(x, z['addr'], z['size']) for x in v['records'])
+    c['equal_to_l1_placement'] = places['__DATA,__bss'] is not None and int(places['__DATA,__bss'], 16) == lo
+    c['pointer_relocation'] = len(q) == 1 and (q[0]['address'], q[0]['type'], q[0]['length'], bool(q[0]['pcrel']), bool(q[0]['extern']), bool(q[0]['scattered'])) == (at, 0, 2, False, False, False)
+    c['pointer_word'] = 0 <= word - z['addr'] < z['size'] and g is not None and int.from_bytes(g, 'big') == Z.place(word, d)
+    los = sorted((x for x in v['records'] if x['type'] == 'LO10'), key=lambda x: (x['section'], x['address']))
+    d2, why2 = Z.solve(f('HI22'), [((x['field'] + 4) % Z.B if k == 0 else x['field'], x['V']) for k, x in enumerate(los)])
+    return dict(v, problems=[], candidate=[lo, hi], checks=c, negative_check=dict(detected=d2 is None, why=why2), pointer=[at, hex(word), g and g.hex()])
+
+
+def bss_unreferenced(O, path, v, place, known):
+    """plan 1073: no relocation names the __bss; its place is the gap between two known places, which it fills exactly.  This is a place by the order of the
+    objects, no proof that the original has the variable."""
+    ob, z, refs = to_bss(path)
+    lo, hi = int(place[0], 16), int(place[1], 16)
+    c = collections.OrderedDict()
+    c['no_relocation'] = refs == [] and v['references'] == 0 and v['problems'] == []
+    c['size'] = hi - lo == z['size']
+    c['aligned'] = lo % (1 << z['align']) == 0
+    c['inside_zero_fill_image_section'] = any((t['segname'], t['sectname'], t['flags'] & 0xff) == ('__DATA', '__bss', 1) and t['addr'] <= lo and hi <= t['addr'] + t['size'] for t in O.img.o['sections'])
+    c['no_image_symbol_inside'] = not [y for y in O.img.o['symbols'] if not y['stab'] and y['kind'] == 'SECT' and lo <= y['value'] < hi]
+    c['neighbours'] = [n for a, b, n in known if b == lo] == [place[2]] and [n for a, b, n in known if a == hi] == [place[3]]
+    c['no_overlap'] = MM.overlaps((lo, hi), known) == []
+    return dict(candidate=[hex(lo), hex(hi)], against=len(known), overlapping=MM.overlaps((lo, hi), known), neighbours=KSA.neighbours((lo, hi), known), checks=c, analysis={k: t for k, t in v.items() if k != 'records'},
+                conclusion='gap-inferred' if all(c.values()) else 'fail')
+
+
 def bss_judge(c, O, found, known):
     """found: [(unit, path, judgement)]; every place against the known ones and the other new ones."""
     z = {u: infer(O, p, x) for u, p, x in found}
+    ptr, unref = c.get('bss_pointer', {}), c.get('bss_unreferenced', {})
+    assert set(ptr) | set(unref) <= set(z) and not set(ptr) & set(unref)
+    pre = {}
+    for u, p, x in found:                                                    # plan 1073
+        if u in ptr:
+            z[u] = bss_pointer(O, p, z[u], x['placements'], ptr[u])
+        elif u in unref:
+            pre[u] = (p, z.pop(u))
     new = {u: tuple(v['candidate']) for u, v in z.items() if v.get('candidate')}
     res = {}
     for u, v in z.items():
         oth = known + [(a, b, n) for n, (a, b) in new.items() if n != u]
         neg = v.get('negative_check', {}).get('detected') is True
-        ck = v['problems'] == [] and v['solve'] == 'unique' and len(v['checks']) == 7 and u in new and MM.overlaps(new[u], oth) == []
+        ck = v['problems'] == [] and v['solve'] == 'unique' and len(v['checks']) == (8 if u in ptr else 7) and u in new and MM.overlaps(new[u], oth) == []
         failed = sorted(k for k, t in v['checks'].items() if not t)
         ck = ck and failed == []
         res[u] = dict(candidate=[hex(t) for t in new.get(u, ())], against=len(oth), overlapping=MM.overlaps(new[u], oth) if u in new else None, neighbours=KSA.neighbours(new[u], oth) if u in new else None,
                       analysis={k: t for k, t in v.items() if k != 'records'}, conclusion=Z.conclude(ck, neg))
-    return res
+    for u, (p, v) in pre.items():                                            # against the places just found as well; each of them must be inferred
+        res[u] = bss_unreferenced(O, p, v, unref[u], known + [(a, b, n) for n, (a, b) in new.items() if res[n]['conclusion'] == 'reference-inferred'])
+    return {u: res[u] for u, _, _ in found}
 
 
 def cmd_compare(c, path, outp):
@@ -178,6 +354,8 @@ def cmd_compare(c, path, outp):
     S['gates_ok'] = g['plan'] == c['plan'] and set(g['gates']) == set(g0['gates']) | {c['new_gate']} and all(v['ok'] for v in g['gates'].values())
     runs, exps = lines_now(c, us)
     S['run'], names = A.integrity(rid, c['stage'])
+    if any(x[1].get('abs') for x in us):                                     # plan 1073: the marker of the run and the ABSROOT line in both command files
+        T.abs_integrity(None, S['run'], rid, c['stage'])
     S['run_ok'] = all(S['run'].values())
     S['commands_ok'] = A.run_lines(rid) == runs and ['EXPECT ' + x for x in names] == exps
     br, be = base_lines(c)
@@ -187,11 +365,28 @@ def cmd_compare(c, path, outp):
     byte = [x for x in bn if rb(bd + x) == rb(rd + ren(x))]
     can = [x for x in bn if x not in byte and A.canon(rd + ren(x), rid) == A.canon(bd + x, b['run'])]
     dbg = [x for x in bn if x in c.get('debug_only', {}) and x not in byte and x not in can and debug_only(rid, ren(x), b['run'], x)]
+    hd = c.get('debug_only_header')
+    if hd:                                                                   # plan 1073: a header declares more types; every object that differs reads it
+        want, line = {}, {l.split(' -o ')[1]: i for i, l in enumerate(runs) if ' -c ' in l}
+        for x in [x for x in bn if x not in byte and x not in can and x not in dbg]:
+            i = [i for o, i in line.items() if o.endswith('stage/' + ren(x))]
+            assert len(i) == 1
+            src, dirn = runs[i[0]].split(' -c ')[1].split(' -o ')[0], runs[i[0]].split()[1] if runs[i[0]].startswith('RUNIN ') else None
+            mk = [k for k in (i[0] - 1, i[0] + 1) if 0 <= k < len(runs) and runs[k] == runs[i[0]].split(' -c ')[0] + ' -M ' + src]    # its -M line, before or after it
+            assert len(mk) == (0 if x in hd['no_dependency_line'] else 1), x
+            if mk:
+                reads = hd['header'] in T.deps(rid, dirn, rb(R + rid + '/out/_log/%02d.out' % mk[0]).decode('latin1'))[1]
+            else:                                                            # no -M line in the run: the old object has the record of a structure that only this header declares
+                reads = sum(r[1].startswith(hd['own_record']) for r in stab_records(A.canon(R + b['run'] + '/out/' + x, b['run'])[0]['symbols'])) == 1
+            want[x] = reads and header_only(rid, ren(x), b['run'], x, hd['added'])
+        hdr = [x for x in bn if want.get(x)]
+        dbg = [x for x in bn if x in dbg or x in hdr]
+        S['cohort_header'] = dict(header=hd['header'], added=hd['added'], objects=hdr, no_dependency_line=[x for x in hdr if x in hd['no_dependency_line']], failed=sorted(x for x in want if not want[x]))
     norm = lambda r, k: [x.replace((NDRV + R + r + '/').encode(), b'@R/') for x in VA.log(R + r + '/out/_log', k)]
     S['cohort'] = dict(objects=len(bn), same_bytes=len(byte), same_but_the_run_directory=can, differ=[x for x in bn if x not in byte and x not in can and x not in dbg], logs_differ=[k for k in range(nb) if norm(b['run'], k) != norm(rid, k)])
     if c.get('debug_only'):                                                  # plan 1071: each is also the object of its probe, judged against the original there
         S['cohort']['debug_records_only'] = collections.OrderedDict()
-        for x in dbg:
+        for x in [x for x in dbg if x in c['debug_only']]:
             un = c['debug_only'][x]
             s, i, r = [(s, i, recs_[q['record']]) for q in c['probes'] for s in [T.load(q['spec'])] for i, u in enumerate(s['units']) if u['name'] == un and un in q['skip']][0]
             k = [i_ for i_, l in enumerate(runs) if l.endswith(' -o @R/stage/' + ren(x))][0] - 1
@@ -199,7 +394,7 @@ def cmd_compare(c, path, outp):
             y['probe_status'], y['probe_run'] = r['status'][un], T.rid(s)
             y['ok'] = y['ok'] and r['run'] == T.rid(s) and r['units'][un]['object_sha256'] == y['object'][2] and r['status'][un].split(',')[0] in GRADE
             S['cohort']['debug_records_only'][x] = y
-    S['cohort_ok'] = S['run_ok'] and dbg == sorted(c.get('debug_only', {}), key=bn.index) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) == len(bn) and not S['cohort']['differ'] and not S['cohort']['logs_differ'] and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
+    S['cohort_ok'] = S['run_ok'] and [x for x in dbg if not hd or x not in hdr] == sorted(c.get('debug_only', {}), key=bn.index) and (not hd or len(hdr) == hd['objects']) and all(y['ok'] for y in S['cohort'].get('debug_records_only', {}).values()) and len(byte) + len(can) + len(dbg) == len(bn) and not S['cohort']['differ'] and not S['cohort']['logs_differ'] and all(A.canon(rd + ren(x), rid)[1] > 0 for x in can)
     img, o, gs, recs, rows = T.context()
     man, S['units'], found = {k: e[2] for k, e in f.items()}, collections.OrderedDict(), []
     J = lambda x: json.loads(json.dumps({k: v for k, v in x.items() if k != 'object_sha256'}))
@@ -220,6 +415,8 @@ def cmd_compare(c, path, outp):
     for v in S['units'].values():
         a, i = GRADE.get(v['status'].split(',')[0], (None, None))
         v['grade'] = a if not v['zero_fill'] else i if v['zero_fill'] == ['__DATA,__bss'] and v['bss']['conclusion'] == 'reference-inferred' else None
+        if v['zero_fill'] == ['__DATA,__bss'] and v['bss']['conclusion'] == 'gap-inferred' and i == 'L1_RESOLVED+BSS_INFERRED':   # plan 1073
+            v['grade'] = 'L1_RESOLVED+BSS_UNREFERENCED'
         v['ok'] = v['ok'] and v['probe_ok'] and v['judgement_equal_probe'] and v['grade'] is not None
     S['units_ok'] = len(S['units']) == len(us) and all(v['ok'] for v in S['units'].values())
     t = sorted((int(v['text'], 16), int(v['text'], 16) + v['bytes'], u) for u, v in S['units'].items())

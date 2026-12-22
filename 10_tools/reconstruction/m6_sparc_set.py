@@ -539,16 +539,17 @@ def context():
     return img, o, DF.orig_symbols(o), Q.image_records(img), rows
 
 
-def abs_integrity(s, run):
+def abs_integrity(s, run, run_id=None, stage=None):
     """plan 1072: a run with ABSROOT has one more input, the marker src/src/.krabs (its content is the run ID); the rest is the stage, and both command files
     have the one line ABSROOT sparc before the commands."""
-    d = R + rid(s) + '/'
+    run_id, stage = run_id or rid(s), stage or stage_dir(s)               # plan 1073: also for the run of m6_sparc_adopt.py
+    d = R + run_id + '/'
     ent = {l.split(' ')[2]: l.split(' ')[0] for l in open(d + 'input.expected').read().split('\n') if l}
     mark = ent.pop('src/src/.krabs', None)
     import hashlib
-    run['inputs_are_stage'] = {k[4:]: h for k, h in ent.items() if k.startswith('src/')} == P.walk(stage_dir(s))
-    run['absroot_marker'] = mark == hashlib.sha256((rid(s) + '\n').encode()).hexdigest() == sha(d + 'src/src/.krabs')
-    ls = [[l for l in open(p).read().split('\n') if l and not l.startswith('#')] for p in (R + 'tools/' + rid(s) + '.cmd', d + 'run.cmd')]
+    run['inputs_are_stage'] = {k[4:]: h for k, h in ent.items() if k.startswith('src/')} == P.walk(stage)
+    run['absroot_marker'] = mark == hashlib.sha256((run_id + '\n').encode()).hexdigest() == sha(d + 'src/src/.krabs')
+    ls = [[l for l in open(p).read().split('\n') if l and not l.startswith('#')] for p in (R + 'tools/' + run_id + '.cmd', d + 'run.cmd')]
     run['absroot_line'] = ls[0] == ls[1] and ls[0][0] == ABSLINE and sum(l.startswith('ABSROOT') for l in ls[0]) == 1
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062) and pre1069_tree.py (plan 1069)."""
+"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062), pre1069_tree.py (plan 1069), pre1071_tree.py (plan 1071) and pre1073_tree.py (plan 1073)."""
 import os, sys, copy, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -109,6 +109,80 @@ class Adopt(unittest.TestCase):
         self.assertNotEqual(change(lambda b: b['sections'][i]['relocs'][j].update(symbolnum=a['symbols'][other]['index'])), good)
         self.assertIsNone(change(lambda b: b['sections'][i]['relocs'][j].update(symbolnum=a['symbols'][stab[0]]['index'])))
 
+    def test_lines_1073(self):
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1073-adopt.json')
+        us = T.units(c)
+        r, e = T.lines_now(c, us)
+        self.assertEqual((len(us), len(r), len(e)), (23, 790, 396))
+        self.assertEqual([x.replace('V1073__', 'V1071__') for x in r[:744]], T.base_lines(c)[0])
+        self.assertTrue(all(x.count(' @ABS/') == 1 and ' -arch sparc ' in x for x in r[744:]))
+        with open(T.R + 'tools/m3p1073-cc.cmd') as f:
+            t = f.read().split('\n')
+        self.assertEqual((t[1], sum(x.startswith('ABSROOT') for x in t)), ('ABSROOT sparc', 1))
+        self.assertEqual(len(T.known_bss(c)), 48)
+
+    def test_stabs(self):
+        self.assertEqual(T.stab_text('a:T36=s20x:1,0,32;p:37=*2,32,32;f:/12,64,8;;'), ('a:T#=s20x:#,0,32;p:#=*#,32,32;f:/1#,64,8;;', [[36, True], [1, False], [37, True], [2, False], [2, False]]))
+        self.assertEqual(T.stab_text('b:t39=ar1;0;2;1'), ('b:t#=ar#;0;2;#', [[39, True], [1, False], [1, False]]))
+        self.assertEqual(T.stab_text('-[A b:c:]:f40=*41=xsid:'), ('-[A b:c:]:f#=*#=xsid:', [[40, True], [41, True]]))
+        self.assertEqual(T.stab_text('n:F1,n,m')[0], 'n:F#,n,m')
+        for bad in ('a:t3=q4', 'a:t3=s4x:1,0;;', 'a:t1 2'):
+            with self.assertRaises((AssertionError, AttributeError, IndexError, ValueError)):
+                T.stab_text(bad)
+        rec = lambda *t: [[dict(type=128, desc=0), *T.stab_text(x)] for x in t]
+        add = [' :T#=ea:0,;', 'n:t#']
+        old = rec('i:t1=r1;0;9;', 's:T2=s4x:1,0,32;;', 'v:G2')
+        mid = rec('i:t1=r1;0;9;', ' :T2=ea:0,;', 'n:t2')
+        self.assertTrue(T.stabs_plus(old, mid + rec('s:T3=s4x:1,0,32;;', 'v:G3'), add))
+        self.assertFalse(T.stabs_plus(old, mid + rec('s:T3=s4x:1,0,32;;', 'v:G2'), add))              # a type that is now the added one
+        self.assertFalse(T.stabs_plus(old, mid + rec('s:T3=s4x:3,0,32;;', 'v:G3'), add))              # another type of a field
+        self.assertFalse(T.stabs_plus(old, mid + rec('s:T3=s8x:1,0,32;;', 'v:G3'), add))              # another size
+        self.assertFalse(T.stabs_plus(old, mid + rec('s:T3=s4x:1,0,32;;'), add))                     # one record less
+        self.assertFalse(T.stabs_plus(old, rec('i:t1=r1;0;9;', ' :T2=ea:1,;', 'n:t2', 's:T3=s4x:1,0,32;;', 'v:G3'), add))   # another value
+        self.assertFalse(T.stabs_plus(old, old, add))
+        x = mid + rec('s:T3=s4x:1,0,32;;', 'v:G3')
+        x[-1][0] = dict(type=128, desc=1)
+        self.assertFalse(T.stabs_plus(old, x, add))
+
+    def test_header_only(self):
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1073-adopt.json')
+        add, a, b = c['debug_only_header']['added'], T.R + 'm3p1073-cc/out/', T.R + 'm3p1071-cc/out/'
+        x = 'V10%s__L2_317__kern_notify.o'
+        self.assertTrue(T.header_only('m3p1073-cc', x % 73, 'm3p1071-cc', x % 71, add))
+        self.assertFalse(T.header_only('m3p1073-cc', x % 73, 'm3p1071-cc', x % 71, add[:1]))
+        self.assertFalse(T.header_only('m3p1071-cc', x % 71, 'm3p1071-cc', x % 71, add))
+        self.assertFalse(T.header_only('m3p1073-cc', x % 73, 'm3p1071-cc', 'V1071__L2_335__ux_exception.o', add))
+
+    def test_bss_1073(self):
+        import json
+        c = T.load('10_tools/reconstruction/m6_sparc_specs/1073-adopt.json')
+        with open(c['probes'][0]['record']) as f:
+            U = json.load(f)['units']
+        O, known = T.P.OrigImg('sparc'), T.known_bss(c)
+        F = [(u, T.R + 'm6p1073-sparc-p01/out/P1073p01__%s.o' % u, x) for u, x in U.items() if x['zero_fill']]
+        z = T.bss_judge(c, O, F, known)
+        self.assertEqual((len(z), sorted(u for u in z if z[u]['conclusion'] != 'reference-inferred')), (12, ['SCSIGenericKern']))
+        self.assertEqual((z['kmGraphics']['candidate'], z['SCSIGenericKern']['conclusion']), (['0xf0132078', '0xf0132f3d'], 'gap-inferred'))
+        d = dict(c)
+        del d['bss_pointer'], d['bss_unreferenced']                                          # without the two rules both are refused
+        self.assertEqual(sorted(u for u, v in T.bss_judge(d, O, F, known).items() if v['conclusion'] == 'fail'), ['SCSIGenericKern', 'kmGraphics'])
+        self.assertEqual(T.bss_judge(dict(c, bss_pointer={'kmGraphics': 20}), O, F, known)['kmGraphics']['conclusion'], 'fail')
+        for g in (['0xf013124c', '0xf0131254'] + c['bss_unreferenced']['SCSIGenericKern'][2:], ['0xf0131250', '0xf0131254'] + c['bss_unreferenced']['SCSIGenericKern'][2:], c['bss_unreferenced']['SCSIGenericKern'][:3] + ['other']):
+            self.assertEqual(T.bss_judge(dict(c, bss_unreferenced={'SCSIGenericKern': g}), O, F, known)['SCSIGenericKern']['conclusion'], 'fail')
+        self.assertEqual(T.bss_judge(dict(c, bss_pointer={}, bss_unreferenced={'kmGraphics': ['0xf0132078', '0xf0132f3d', 'kmDevice', 'x']}), O, F, known)['kmGraphics']['conclusion'], 'fail')
+
+    def test_pre1073(self):
+        import json, pre1073_tree as P3
+        with open(P3.TABLE, encoding='utf-8') as f:
+            J = json.load(f)
+        self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1073, [26, 26, 3, 29, 3]))
+        if not os.path.exists(J['files'][0]):
+            self.skipTest('a restored tree')
+        U = {P3.PROV: [(r + '\n', '') for r in J['provenance_rows']] + [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P3.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
+        for p, ch in U.items():
+            with open(p, encoding='utf-8', newline='') as f:
+                self.assertEqual(P3.shab(P3.undo(f.read(), ch).encode('utf-8')), J['documents'][p])
+
     def test_pre1071(self):
         import json, pre1071_tree as P1
         with open(P1.TABLE, encoding='utf-8') as f:
@@ -117,6 +191,9 @@ class Adopt(unittest.TestCase):
         h = J['header']
         if J['files'][0] not in open(P1.PROV, encoding='utf-8').read() and not os.path.exists(J['files'][0]):
             self.skipTest('a restored tree')
+        with open('10_tools/reconstruction/pre1073.json', encoding='utf-8') as f:
+            if os.path.exists(json.load(f)['files'][0]):
+                self.skipTest('the tree after plan 1073: run it in the tree of pre1073_tree.py')
         U = {P1.PROV: [(r + '\n', '') for r in J['provenance_rows']] + [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P1.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
         for p, ch in U.items():
             with open(p, encoding='utf-8', newline='') as f:

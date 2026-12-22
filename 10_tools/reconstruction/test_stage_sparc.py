@@ -2536,7 +2536,7 @@ class T(unittest.TestCase):
             for plan in earlier:
                 self.assertEqual(S.overlay_kind(S.RB, False, plan), 'skip', plan)
             self.assertEqual(S.overlay_kind(S.RB, False, 925), 'header')
-            self.assertEqual(S.OVLFROM, {'generated/simple_clock.h': 815, 'src/kern/thread_call_private.h': 815, 'src/bsd/sparc/reboot.h': 925})
+            self.assertEqual({k: v for k, v in S.OVLFROM.items() if v <= 925}, {'generated/simple_clock.h': 815, 'src/kern/thread_call_private.h': 815, 'src/bsd/sparc/reboot.h': 925})
             self.assertNotIn(S.RB, S.SPARC_C)
         finally:
             os.chdir(cwd)
@@ -5888,6 +5888,43 @@ class T(unittest.TestCase):
             S.STAGE_1052, S.OVL = keep, keep_ovl
             shutil.rmtree(d)
             shutil.rmtree(alt)
+            os.chdir(cwd)
+
+    def test_precheck_1073(self):                                # plan 1073 (D402): 51 files added, one changed
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1073][-2:], [1071, 1073])
+            want, ov = S.want_1073()
+            self.assertEqual((len(want), len(ov), len(S.ADD_1073), {v[1] for v in S.ADD_1073.values()}), (52, 16, 36, {1073}))
+            m = 'src/driverkit/sparc/autoconf_sparc.m'
+            self.assertEqual(sorted(k for k, v in S.OVLFROM.items() if v > 925), ['src/driverkit/sparc/SPARCKernBus.h', 'src/driverkit/sparc/SPARCKernDeviceDescription.h', 'src/machdep/sparc/kernBootStruct.h'])
+            self.assertEqual([S.overlay_kind(m, False, p) for p in (1071, 1073)], ['skip', 'sparc_c'])
+            self.assertEqual([S.overlay_kind('src/machdep/sparc/kernBootStruct.h', False, p) for p in (1071, 1073)], ['skip', 'header'])
+            for bad in ('src/driverkit/sparc/other.m', 'src/driverkit/sparc/other.c'):
+                with self.assertRaises(AssertionError):
+                    S.overlay_kind(bad, False, 1073)
+            st = '08_build/runs/tools/m3p1073-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1073(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (208, True))
+            with open(S.STAGE_1071 + '.manifest.json') as f:
+                before = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            some = [m, 'src/machdep/sparc/pmap.h', 'src/bsd/dev/SCSIDiskKern.m']
+            old = [x for x in sorted(good) if x not in want][0]
+            for change in [{k: (k, good[k][1], '0' * 64)} for k in some] + [{k: (k, '07_kernel/other', good[k][2])} for k in some] + [
+                    {some[1]: before[some[1]]}, {old: (old, good[old][1], '0' * 64)}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}]:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1073(st, dict(good, **change))
+            for x in (old, m):
+                with self.assertRaises(AssertionError):
+                    S.precheck_1073(st, {k: v for k, v in good.items() if k != x})
+        finally:
             os.chdir(cwd)
 
     def test_precheck_1071(self):                                # plan 1071 (D400): one file added, two changed
