@@ -1424,3 +1424,54 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 엔디언: 원본과 객체는 모두 빅 엔디언으로 읽음(`cputype` 14·`big` 확인은 판정기에 있음). x86 에서 가져온 것은 컴파일 옵션 줄뿐.
 - 이로써 행 461 도 맞는 글이 있음. **07 은 바꾸지 않음.** COMMON `_fakeshmem`(0x448) 의 할당은 확인하지 않음. 파일 이름이 상대 경로 폴더의 임시 이름이라 반영에 실기의 링크가 필요하지 않음.
 - 검증: `scratch/p1070/verify1070.py` 21/21; 앞 검증기 `verify1069.py` 24/28: 도구 해시 둘, 마지막 결정 행, git 상태.
+
+## 1071. SPARC-M6-21 — D400: 모듈 기록 없는 C 단위 셋(`sparcfb`·`driverServerServer`·`objc_support`)을 SPARC 빌드에 반영(코딩 전 계획, 2026-12-22; 실기는 컴파일만)
+
+### 1071.1 사실(python; `scratch/p1071/facts1071.py`·`hdr.py`)
+- 탐침 상태: `sparcfb` text+data 지지(규칙 F, `__bss` 미확인; §1070), `driverServerServer`(§1064)와 `objc_support`(§1063) OBJECT_MATCH. 셋 다 ObjC 모듈 기록이 없어 실기의 접두 링크가 필요 없음.
+- `objc_support.m` 은 07 의 글이 이미 스테이지에 있음 → 컴파일 줄만 더함. 단, 탐침은 고친 `pmap.h` 가 든 스테이지에서 했으므로(읽는 글 25 개는 지금과 같음) 새 바탕에서 다시 탐침함.
+- `driverServerServer.c`: 07 의 것은 `-arch i386` MIG 산출물. SPARC 산출물은 실행 `m3p812-mig4` 의 `driverServerServer.c`(8c876587). 그 글은 `IOSPARCInterruptList`·`IOSPARCMemoryMap` 이 필요해 §1064 의 `sparc/driverTypesPrivate.h`(175b2ed4)도 있어야 함.
+- 그 머리글을 읽는 기존 객체는 370 가운데 `IODisplay` 하나 → 그 객체의 디버그 기록(stab)이 달라질 수 있음.
+- 370 객체에 셋을 더하면: 두 번 정의·겹침·COMMON 크기 충돌 없음; 새 COMMON `_NXArgv`·`_fakeshmem`(`_master_cpu` 8 은 앞과 같음); 정의 없는 이름 172 → 173(14 해소, 15 새로), 327 → 329(13, 15). 새 이름 15 는 `driverServerXXX`·`KernDevice` 등 링크를 기다리는 모듈의 것.
+- `__bss` 객체 47 → 48.
+
+### 1071.2 07 의 변경
+1. 새 파일 `07_kernel/src/driverkit/libDriver/sparc/sparcfb.c` = §1070 p06 글.
+2. 새 SPARC 오버레이 `07_kernel/v183.34/sparc/src/driverkit/driverServerServer.c` = MIG 산출물 그대로(공통 파일은 x86·m68k 용으로 둠).
+3. `07_kernel/nextdev_private/driverkit/sparc/driverTypesPrivate.h`(git 밖)를 §1064 글로 바꿈. x86·m68k 는 읽지 않음.
+4. PROVENANCE: 새 행 둘, 머리글 행의 해시와 설명 고침. MODIFICATIONS: 행 셋을 끝에 더함. `objc_support.m` 은 바뀌지 않으므로 행 없음.
+
+### 1071.3 도구
+1. 탐침 `1071-p01`: 바탕 `m3p1069-stage`, 단위 셋 + 머리글의 영향을 보는 `IODisplay`(반영 때 `skip`). 기록 `m6-sparc-g4-1071-20261222.json`.
+2. `stage_sparc.py --plan 1071`: 오버레이 표 `SPARC_C` 에 `src/driverkit/driverServerServer.c: 1071`, 표 `stage_sparc_add/1071.json`(새 `sparcfb.c`, 바뀐 머리글: 같은 스테이지 경로의 §1062 항목을 덮음). `precheck_1071`: `m3p1069-stage` 의 항목이 바뀐 둘을 빼고 그대로, 새 경로는 하나. 1113 파일. 관문 `sparc1069`(되돌린 나무에서 `--plan 1069`) → 105.
+3. `pre1071_tree.py` + `pre1071.json`: 문서 둘·머리글을 앞 바이트로 되돌리고 새 파일 둘을 뺌. 그 안에서 `pre1069_tree.py` 가 돌아감.
+4. `m6_sparc_adopt.py` 에 설정 두 칸: `stage_changed`(바탕 스테이지에서 바뀌어도 되는 경로; 실제 바뀐 집합과 **같아야** 함), `debug_only`(stab 밖만 같으면 되는 바탕 객체; 그 객체는 실제로 달라야 하고, 머리·절의 정보와 내용·디버그 아닌 기호의 모든 칸과 순서·재배치 전부가 같아야 하며, 외부 재배치는 디버그 아닌 기호 목록에서의 자리로 견줌; 원본에 판정한 탐침의 객체와도 같아야 함; 기록에 따로 셈). 두 칸이 없으면 앞과 같은 검사.
+5. 실행 `m3p1071-cc` = 738 줄 + 6 줄, 객체 373. 예측: `sparcfb` 는 L1_RESOLVED+BSS_INFERRED([0xf01330e4, 0xf0133ce8)), 나머지 둘 OBJECT_MATCH; M6 ObjC 모듈 50/73 그대로, 바이트 +10,812.
+
+### 1071.4 회귀와 검증
+관문 105; §1069 비교를 고친 도구로 되돌린 나무에서 다시 돌려 도구 해시 밖이 같음; `IODisplay` 는 새 객체를 원본에 다시 판정; 시험은 §1069 묶음 + 새 것. `scratch/p1071/verify1071.py` + 앞 검증기 `verify1070.py`. 푸시·링크·부팅 없음.
+
+### 1071.5 codex 교차검토(코딩 전)와 내 판정
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| `ADD_1071` 을 합침 순서의 끝에 두면 `PLAN >= 1071` 에서만 같은 경로의 앞 항목을 덮음 | `stage_sparc.py` `cmd_stage` 의 `more` 줄을 엶(거르기가 사전 넣기보다 먼저) | ✅ |
+| `driverServerServer.c` 는 BASE 스테이지에 있어 오버레이가 덮음 | `m3p809-stage.manifest.json` 을 python 으로 읽음: 항목 있음(dc81c4cb) | ✅ |
+| `stage_ok` 의 "바탕 항목 전부 같음" 과 `cohort_ok` 의 `differ` 가 걸림 | `m6_sparc_adopt.py` `cmd_compare` 를 엶 | ✅ 설정 두 칸으로 |
+| 머리글을 읽는 것은 `IODisplay` 뿐(로그 644·645) | `hdr.py`(368 개의 `-M` 출력) + 실행 줄 번호를 python 으로 | ✅ |
+| 이름만 견주면 같은 이름의 다른 기호를 놓침 → 재배치를 전부, 외부 기호는 모호하지 않게 | `macho_obj.py` 의 `relocs`·기호 기록을 엶 | ✅ 1071.3 의 4 를 강하게 |
+| `precheck_table` 은 더하기만 다룸 → 새 `precheck_1071`, 허용 목록과 `test_stage` 도 | 함수를 엶(`not set(new) & set(tb)`) | ✅ |
+| 스테이지 수 [1113, 77, 231] | `--plan 1071 stage` 의 출력: 1113, 77, 231(사전 점검 12/12) | ✅ |
+| 되돌린 나무의 도구는 되돌린 글을 읽음 | `pre1062_tree.py`·`pre1069_tree.py` 를 엶; 관문 실행으로 다시 확인(1071.6) | ✅ |
+
+### 1071.6 결과(2026-12-22)
+- 탐침 `1071-p01`(기록 `09_validation/reconstruction/m6-sparc-g4-1071-20261222.json`, e6f6d7dd): 07 의 글과 `m3p1069-stage` 바탕에서 `sparcfb` 는 text+data 지지(규칙 F), `driverServerServer`·`objc_support`·`IODisplay` 는 OBJECT_MATCH.
+- 07: 새 파일 둘(`libDriver/sparc/sparcfb.c`, SPARC 오버레이 `driverServerServer.c`), 로컬 머리글 하나 고침, PROVENANCE 새 행 둘·고친 행 하나, MODIFICATIONS 행 셋. 공통 `driverServerServer.c` 는 그대로.
+- 스테이지 `m3p1071-stage` 1113 파일·사전 검사 12/12·매니페스트 01b88c74; 관문 105 모두 참. 실행 `m3p1071-cc`: 744 명령 상태 0, 객체 373, 지문 앞 = 뒤 = §1018.
+- 기록 `09_validation/reconstruction/m6-sparc-g3-adopt-1071-20261222.json`(9649f60c; 두 번 바이트째 같음) **받아들임**: `sparcfb` L1_RESOLVED+BSS_INFERRED(`__bss` [0xf01330e4, 0xf0133ce8) 추정), 나머지 둘 OBJECT_MATCH.
+- 앞 370 객체: 357 이 바이트째, 12 가 실행 폴더 이름 밖에서 같음. `IODisplay` 하나는 디버그 기록만 다름(머리글이 더한 타입 이름 셋과 번호 이동; 절·재배치·디버그 아닌 기호는 같음, 원본에 판정한 탐침 객체와 바이트째 같음).
+- 정의 없는 이름 172 → 173, 327 → 329: 해소 14(13), 새로 15. 새 15 는 `_kern_IO…` 14 와 `_convert_port_to_dev` 로, 정의할 모듈이 아직 반영되지 않음.
+- 장부: M6 ObjC 모듈 50/73 그대로(남음 23, 모두 실기의 SPARC 접두 링크 뒤); M6 바이트 165,984 + 10,812 = 176,796.
+- 진행 중 고친 것: `m6_sparc_adopt.py` 의 `lines_now` 는 출력 경로에 `@R/` 가 있는 단위만 받았음 → C 단위의 꼴도 받게 함(§1069 의 줄은 그대로임을 확인). 첫 실행 시도는 명령 파일이 없어 준비 단계에서 끝났고 실기에 실행이 남지 않음.
+- 회귀: §1069 비교를 되돌린 나무에서 다시 돌려 도구 셋(`stage_sparc.py`·`m6_sparc_set.py`·`m6_sparc_adopt.py`)의 해시만 다름; 시험 출력 46 개 OK.
+- 검증: `scratch/p1071/verify1071.py`(도구 없이) 35/35. 앞 검증기 `verify1070.py` 18/21(예측한 셋: 07 변경 없음, 마지막 결정 행, git 줄).
+- 열린 것: `__bss` 의 임자, COMMON 할당, 링크 때의 이름·절 차례.
