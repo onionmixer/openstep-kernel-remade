@@ -2345,3 +2345,28 @@ L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 �
 - 도구: `row_from`(이어진 앞 행부터 시작하는 파일). 바뀐 도구로 §1058·§1059 를 다시 판정해 상태가 같음.
 - 검증: `scratch/p1060/verify1060.py` 37/37, 앞 `verify1059.py` 는 1059 의 커밋 전 상태를 보므로 도구 해시와 git 두 줄만 BAD.
 - 제 잘못: p03 의 주석에 점프 표 주소를 눈대중으로 잘못 적음(python 으로 다시 구해 고침).
+
+## 1061. SPARC-M6-11 — D396: objc-runtime 열넷의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 4회; 07 불변, 실기는 컴파일만)
+
+### 1061.1 사실
+- 대상: 행 463–474·476·477 = `HashTable`·`List`·`Object`·`Protocol`·`except`·`hashtable`·`maptable`·`objc-class`·`objc-errors`·`objc-globaltext`·`objc-zone`·`objc-load`·`objc-runtime`·`objc-sel`. 어셈블리 `objc-msg.s`(475)와 자료만 있는 `objc-globaldata`·`objc_vers` 는 뺌. 원본 모듈 기록이 있는 것 여덟(그 가운데 넷은 메서드 0 → `objc0`), 없는 것 여섯(`plain`).
+- 명령 줄은 x86 표대로 `-O`(libDriver 와 달리 `-O3` 가 아님). SPARC 에서 수준이 다른지는 바이트로 봄.
+- 의존 파일은 `scratch/closure.py` 로 좇음(풀리지 않는 이름 0), 바탕 `m6p1060-p04-stage`.
+- SPARC 에서 갈라질 수 있는 곳: `objc-config.h:19`(hppa·i386·m68k 만), `objc-class.m:1465-` 의 스레드 상태(hppa·i386·m68k 만), `objc-private.h:130`, `except.c`(hppa), `objc-runtime.m:914`(m68k).
+
+### 1061.2 방법, 예측, 검증
+도구·규칙은 앞 회와 같음(명세 `1061-pNN.json`). 예측: 작은 것은 첫 반복에 맞고, `objc-class`·`objc-runtime`·`except` 는 갈래 때문에 다를 수 있음. 검증 `scratch/p1061/verify1061.py` + `verify1060.py`. 07 변경·반영·푸시 없음.
+
+### 1061.3 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| SPARC 커널은 스레드 상태 갈래가 필요 없음(`OBJC_COLLECTING_CACHE` 꺼짐), `except.c` 는 잠금 초기값 0·아래로 자라는 스택 갈래, `objc-runtime.m:914` 의 C 글은 꺼 둠 | p03 에서 세 파일이 07 글 그대로 원본과 같음 | ✅ |
+| (말하지 않음) 컴파일 선택지의 차이 | p02 에서 드러남(1061.4) | 놓침 |
+
+### 1061.4 결과(2026-12-22; 07 불변)
+- p01 은 컴파일은 되었으나 `HashTable.o` 와 `hashtable.o` 가 대소문자만 달라 수집되지 않음(실행 `m6p1061-sparc-p01` 은 쓰지 않음; 도구가 이런 명세를 거부하도록 함). p02(x86 줄 그대로)는 둘만 맞음: 원본의 잎 함수가 `save` 없이 `retl` 로 끝남.
+- **SPARC 의 objc-runtime 은 `-O` 이고 `-fno-omit-frame-pointer` 가 없음**: 그 선택지만 뺀 p03 에서 열넷 모두 지지됨. libDriver(`-O3 -fno-omit-frame-pointer`)·커널 C(D183)와 다른 선택지이며, 근거는 열네 파일의 바이트.
+- 기록 `09_validation/reconstruction/m6-sparc-g7-1061-20261222.json`(c3d92cff): OBJECT_MATCH 아홉(`Object`·`Protocol`·`except`·`hashtable`·`objc-errors`·`objc-globaltext`·`objc-zone`·`objc-load`·`objc-sel`), L1_RESOLVED_MATCH 넷(`HashTable`·`List`·`maptable`·`objc-class`), bss 미확인 하나(`objc-runtime`). 글은 모두 07 그대로.
+- 행 경계: 열네 파일이 0xf00ea1dc 부터 행 477 의 끝까지 이어지고 빈 곳은 `objc-msg.s`(행 475)뿐.
+- 경고: `except`·`objc-class` 는 x86 과 같음; `hashtable` 은 x86 의 한 줄(544)이 SPARC 에서 없음.
+- 검증: `scratch/p1061/verify1061.py` 50/50. 바뀐 도구(`out`·`drop`)로 §1058–§1060 을 다시 판정해 상태가 같음; 시험 13.
