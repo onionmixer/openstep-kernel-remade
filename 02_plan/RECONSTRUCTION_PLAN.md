@@ -1925,3 +1925,56 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 검증: 독립 검증 `scratch/p1052/verify1052.py`(프로젝트 도구 없이; Mach-O 는 `verify1051` 의 MO 를 ast 로 가져와 날 nlist 까지 견줌, 이름은 316 객체를 스스로 셈) 문서 전 13/15(계획 절과 git, 예측대로) → 문서 뒤 15/15 예측. 앞 검증기 `verify1051.py` 예측 12/14(계획 검사(D389 마지막 아님)와 git).
 - **내 잘못**: (1) 1052.1 의 "§1051 객체에는 실행 경로가 없다" 는 틀렸습니다. `src/mach/sparc/simple_lock.h` 를 `-I@R/…` 절대 경로로 찾아 그 디버그 기호 이름에 실행 폴더가 들어갑니다(`NXSpinLock` 3·`NXConditionLock` 5·`NXLock` 0 개). 그래서 첫 `compare`(a1·a2, 기록 아님)는 "§1051 객체와 파일째 같음" 조건에서 둘이 떨어져 받아들이지 않았고, 그 조건을 "머리·절·모든 기호 칸이 같고 기호 이름 속 실행 폴더만 다름(그 수도 같음)" 으로 고쳤습니다(고치기 전 도구는 `scratch/p1052/m6_sparc_lkadopt.py.v1`). 절 바이트는 처음부터 같았습니다. (2) 1052.3 (다) 에 "`test_stage_sparc.py` 전부를 지금 트리에서" 라고 썼으나, 옛 시험 15 개는 07 이 뒤에 바뀌어(§1020 주의문 등) 지금 트리에서는 통과할 수 없습니다(그 출력은 `_t_stage-livetree-wrongmethod.out` 으로 남김). §1049 꼴의 되돌린 나무에서 돌렸습니다. (3) 디스크 여유가 4.5 GB → 2.9 GB 로 줄었습니다(관문 약 1 GB, 되돌린 나무 약 230 MB).
 - **다음 제안(사용자 결정)**: M6 의 다음 묶음을 고르는 읽기 전용 조사(남은 상대 이름 ObjC 모듈 47 = x86 짝 있음 44 + 없음 3; 짝 있는 것부터), 또는 절대 경로 이름 모듈 23 을 위한 실기 링크(사용자 작업). 오래된 관문 폴더 `m3p1041`·`m3p1044`(각 약 1 GB) 정리는 사용자 확인 뒤에.
+
+## 1053. SPARC-M6-3 — D391: 다음 M6 묶음을 고르는 읽기 전용 조사(코딩 전 계획, 2026-12-21; 07·도구 불변, 실기 없음)
+
+### 1053.1 사실(python; `scratch/p1053/facts1053.py` → `_facts.out`)
+- §1045 기록의 M6 구멍 일곱(2·3·6·7·8·9·10)에 §931 항목 1,604 개가 들고, 항목의 `bytes`(다음 항목까지의 채움 포함) 합은 236,744 B 로 구멍 합과 같습니다(`gap` 칸까지 더한 첫 셈 241,210 은 두 번 센 잘못). 항목의 M2 객체 행(`owner`)은 122 개.
+- §1052 로 놓인 락 셋은 행 `sparc-414`·`415`·`416` 입니다. 그 바로 뒤 다섯 행 `sparc-417`(`Kernel/generalFuncsPrivate.m`, 1,032 B)·`418`(`IOBufDevice.m`, 504 B)·`419`(`IONetwork.m`, 920 B)·`420`(`IONetbufQueue.m`, 368 B)·`421`(`devswAndVfssw.m`, 1,548 B)는 이어진 [0xf00ca080, 0xf00cb194) 4,372 B 이고, 키는 행마다 07 libDriver 파일 하나. 항목은 `sparc-417` 의 `_IOVmTaskForBuf`(0xf00ca358, unconfirmed) 하나 밖이 confirmed 입니다(**고침 — 처음에 "항목 모두 confirmed" 로 쓴 것은 제 잘못; codex 지적 1053.7**).
+- 다섯의 x86 표 줄(`l2_build_forms-s6p398.tsv`)은 `NXLock.m` 줄과 출력 이름 밖이 같습니다(더한 `-D`/`-U` 없음, RUNIN `src/src/driverkit/libDriver`). x86 등급: 넷 A, `generalFuncsPrivate` P(계획 398 때의 등급이며 지금 x86 커널은 원본과 바이트째 같음). 07 글에 `i386`·`ppc`·`hppa`·`sparc`·`m68k`·`EISA`·`PCI` 가 든 전처리 줄 없음. 07 의 `common`·`sparc` 덮어쓰기에 이 경로들은 없음.
+- ObjC 모듈 차례는 x86 과 SPARC 가 같습니다(`NXLock` → `generalFuncsPrivate` → `IOBufDevice` → `IONetwork` → `IONetbufQueue` → `IOEthernet`). `devswAndVfssw.m` 은 두 커널 모두 모듈 기록이 없습니다(`@implementation` 없음). `generalFuncsPrivate.m` 은 모듈 기록이 있으나 클래스·메서드가 없습니다(C 함수 19 항목, 이름 있는 것 18).
+- **머리 파일(1053.7 에서 확인)**: 다섯의 직접 `#import` 을 SPARC 컴파일 줄(`m3p1052-cc.cmd` 631 행)의 `-I` 뿌리로 `m3p1052-stage` 에서 찾으면 `driverkit/kernelDriver.h`·`driverkit/IOBufDevice.h`·`driverkit/IONetwork.h`·`driverkit/IONetbufQueue.h` 넷이 없습니다(`devswAndVfssw.m` 의 직접 머리는 모두 있음). 넷은 07 의 SDK 머리(`07_kernel/nextdev/driverkit/`, `IOBufDevice.h` 는 `nextdev_private/driverkit/`; 둘 다 git 밖)에 있고, x86 L2 스테이지(`08_build/runs/s6l4-g2ba/src/components/driverkit-1/driverkit/`)에는 들어 있었습니다. SPARC 스테이지의 `components/driverkit-1/driverkit/` 은 x86 G1X 바탕이 쓴 머리만 가집니다.
+- **판정 도구(1053.7 에서 확인)**: 메서드가 0 인 모듈(`generalFuncsPrivate.m`)은 `l1_compare.placements_from_methods` 가 `placed=False` 를 돌려(`l1_compare.py` 459 행) `objc_sparc_place.compare` 가 NOT_MATCH 를 냅니다. 이런 모듈과 모듈 기록이 없는 파일(`devswAndVfssw.m`)은 `l1_sparc` 기호 배치(+ 모듈 기록 따로 확인)가 필요합니다.
+- 뒤의 행들은 x86 줄에 `-DMACH_USER_API`·`-UKERNEL_PRIVATE` 가 더해지거나(예: `IOEthernet`·`IOSCSIController`·오디오 무리) 07 글에 아키텍처 전처리 줄이 있습니다(예: `IODirectDevice`·`IODiskPartition`·`IOEthernetDebugger`·`AudioChannel`).
+
+### 1053.2 조사(새 스크립트 `scratch/p1053/survey1053.py`; 프로젝트 도구는 쓰기만)
+- 입력 고정(SHA-256): 원본 SPARC·x86 커널, §931·§1045·§1050·§1052 기록, x86 표, `m3p1052-stage` 매니페스트.
+- M6 구멍의 M2 행마다: 구멍 번호, 첫 항목·끝(바이트 합), 항목 수·verdict 셈, 키 셈, 이름 없는 항목 수, 메서드 이름(`-[`·`+[`) 항목 수와 그 밖 항목 수; 키가 07 의 `.m`/`.c` 하나면 그 파일의 존재·줄 수·SHA, 덮어쓰기 유무, 아키텍처 전처리 줄(위 낱말, 전처리 줄만), x86 표 줄의 등급·RUNIN·`NXLock` 줄과의 깃발 차이; 원본 ObjC 모듈(이름·차례·클래스·범주·메서드, 범주가 다른 모듈의 클래스인지); 놓인 객체(§1052 실행의 316)와 겹침 없음.
+- 직접 머리 찾기: 07 글의 `#import`/`#include` 를 SPARC 컴파일 줄의 `-I` 뿌리(`@R/src/` = 스테이지 뿌리; 따옴표 꼴은 파일의 폴더 먼저)로 `m3p1052-stage` 에서 찾고, 없는 것은 07 `nextdev`·`nextdev_private` 에 같은 상대 경로가 있는지 적음(전이 닫힘은 셈하지 않음 — 탐침의 `-M` 이 정함).
+- 판정 갈래: 원본 모듈의 메서드가 있으면 `objc_sparc_place`, 메서드 0 의 모듈이나 모듈 없음은 `l1_sparc` 기호 배치(도구 공백으로 적음).
+- 고정 규칙(돌리기 전) — 등급: **R0** = 키가 `driverkit/libDriver/` 의 07 파일 하나, 깃발 차이 없음, 아키텍처 줄 없음, 덮어쓰기 없음, 직접 머리 모두 스테이지에 있음; **R1** = R0 에서 직접 머리만 빠졌고 빠진 것이 모두 07 `nextdev`·`nextdev_private` 에 있음(스테이지에 SDK 머리를 더하는 일이 필요); **B** = 그 밖(까닭을 적음). unconfirmed 항목 수는 등급을 바꾸지 않고 따로 적음(탐침이 정함). R0·R1 행이 이어진 묶음(원본 차례, 사이에 다른 행 없음)을 바이트와 함께 셈.
+- 기록 `09_validation/reconstruction/sparc-m6-survey2-1053-20261221.json`(이름 비어 있음 확인).
+
+### 1053.3 예측
+- 122 행, 1,604 항목, 236,744 B. 락 셋 바로 뒤 다섯 행(4,372 B)은 `devswAndVfssw` 가 R0, 넷이 R1 로 한 묶음(R0·R1). 그 밖의 묶음도 나올 수 있음(예: `IODisplay`·`IOEventSource`).
+
+### 1053.4 검증
+- 독립 검증 `scratch/p1053/verify1053.py`(프로젝트 도구 없이 §931 항목·x86 표·07 글을 스스로 읽어 셈; 기록의 수와 묶음을 다시 얻음) + 앞 검증기 `verify1052.py`(예측한 BAD: 계획 검사 줄(D390 마지막 아님)·HEAD 대조 줄(§1052 가 커밋됨)·git → 12/15).
+
+### 1053.5 하지 않는 것
+컴파일·실기·07 변경·도구 변경·커밋. 행의 끝은 §931 항목에서 온 것이며 객체의 길이를 증명하지 않습니다(탐침이 정함).
+
+### 1053.6 다음 제안(조사 뒤)
+§1054 = 고른 묶음(예측대로면 다섯)을 07 글 그대로 `-O2` 로 SPARC 컴파일하는 탐침(§1051 꼴; R1 은 탐침 스테이지에 07 SDK 머리를 더함; ObjC 는 `objc_sparc_place`, 메서드 0·모듈 없음은 `l1_sparc` 기호 배치).
+
+### 1053.7 codex 교차검토(코딩 전, 2026-12-21; gpt-6.2-sol·medium, 읽기 전용, 물음 5)와 제 확인
+
+| codex 주장 | 내 확인 | 판정 |
+|---|---|---|
+| 항목 `bytes` 는 다음 항목까지(§919 틈 끝에서 자름)의 길이라 합이 236,744; `gap` 은 §919 틈 다섯의 번호(0–4)라 더하면 뜻 없음 | `scratch/p931/scope.py` 45–70 행(`gi` = 틈 번호, `b = min(end, GAPS[g][1])`); python: `gap` 값 집합 {0,1,2,3,4}, `bytes` 합 236,744 = 구멍 합 | ✅ 채택(1053.1 에 적음) |
+| `sparc-417`…`421` 은 [0xf00ca080, 0xf00cb194) 에 이어지고 사이에 다른 행 없음; `sparc-417` 에 unconfirmed 하나(`_IOVmTaskForBuf` 0xf00ca358) | python 으로 다섯 행의 항목과 verdict 를 셈(unconfirmed 는 그 하나, 나머지 넷은 없음); 범위 합 4,372 | ✅ 채택(제 잘못을 1053.1 에서 고침) |
+| 다섯의 x86 줄은 `NXLock.m` 줄과 입력·출력 밖이 같음; `generalFuncsPrivate` 의 뒤 x86 명령(`s6l4-g2ba/run.cmd` 65 행)도 같음 | python: 다섯 모두 파일 이름을 바꾸면 줄이 같음(RUNIN 같음); `s6l4-g2ba/run.cmd` 65 행을 열어 출력 밖이 TSV 줄과 같음(`-O3`). §404 링크 입력과 바이트째 같다는 부분은 확인하지 않음(계획에 쓰지 않음) | ⚖️ 부분 채택 |
+| 넷의 직접 머리 `driverkit/kernelDriver.h`·`IOBufDevice.h`·`IONetwork.h`·`IONetbufQueue.h` 가 SPARC 스테이지에 없음; `devswAndVfssw.m` 의 직접 머리는 있음 | `m3p1052-cc.cmd` 631 행의 `-I` 뿌리; 스테이지에서 `find` 로 넷 없음, `driverkit/devsw.h`·`machkit/NXLock.h` 있음; 넷은 `07_kernel/nextdev(_private)/driverkit/` 와 `s6l4-g2ba/src/components/driverkit-1/driverkit/` 에 있음 | ✅ 채택(규칙에 머리 찾기와 R1 등급을 더함) |
+| 메서드 0 모듈은 지금의 `objc_sparc_place.compare` 로 NOT_MATCH | `objc_sparc_place.py` 243–270 행(`if not minfo['placed']` → NOT_MATCH), `l1_compare.py` 457–464 행(`if n and …` 일 때만 `placed=True`) | ✅ 채택(판정 갈래를 더함) |
+| `kern/sched.h` 는 스테이지에서 찾아지고 `machine/sched_param.h` 는 `STAT_TIME=1` 로 꺼진 갈래 | 확인하지 않음(직접 머리만 셈하는 조사에 쓰지 않고, 전이 닫힘은 탐침이 정함) | ⏭️ |
+| `verify1052` 는 지금 12/15(HEAD 대조·D390 마지막·git) | 검사 15 개 가운데 HEAD·D390·git 상태를 보는 셋이 BAD 가 될 것을 검증기 본문(23–123 행)에서 확인; 실행은 조사 뒤 제가 다시 함 | ⚖️(실행 결과는 1053 결과에 적음) |
+
+### 1053.8 결과(2026-12-21)
+- 기록 `09_validation/reconstruction/sparc-m6-survey2-1053-20261221.json`(4de7a03d; `survey1053.py` 를 두 번 돌려 바이트째 같음). 실기·컴파일 없음, 07·도구 불변.
+- M6 구멍 일곱: 행 122·항목 1,604·236,744 B(구멍 합과 같음). 등급: placed 3(988 B, §1052 의 락 셋)·**R0 1(1,548 B)·R1 11(28,184 B)**·B 107(206,024 B). B 의 까닭(행마다 여럿일 수 있음): 키가 07 파일 하나가 아님 46, x86 줄이 `NXLock.m` 과 다름 51, `driverkit/libDriver/` 밖 35, 아키텍처 줄 32, 빠진 머리가 07 SDK 머리에도 없음 2(`IODeviceDescription.m`: `driverkit/KernBus.h`·`KernDeviceDescription.h`, `EventInput.m`: `machdep/m88k/xpr.h`·`mon/mon_service.h`).
+- R0·R1 이 이어진 묶음 다섯(합 29,732 B = R0 + R1): `IODisplay`+`EventDriver` 11,560 B; `EventIO`+`IOEventSource`+`KeyMap` 5,996 B; `SCSIDiskThread` 4,388 B(unconfirmed 1); **락 셋 바로 뒤 다섯 행 [0xf00ca080, 0xf00cb194) 4,372 B**(`generalFuncsPrivate`·`IOBufDevice`·`IONetwork`·`IONetbufQueue` R1, `devswAndVfssw` R0; unconfirmed 1 = `_IOVmTaskForBuf`); `IOTokenRing` 3,416 B. 예측대로입니다.
+- 주의: `EventDriver`·`EventIO` 가 찾지 못한 머리에 `bsd/dev/machine/ev_private.h` 가 있습니다. `machine/` 경로의 SDK 머리는 아키텍처를 고르는 길이라 SPARC 에서 무엇이 되는지는 이 조사로 정하지 않았습니다.
+- 판정 갈래: 다섯 가운데 `IOBufDevice`·`IONetwork`·`IONetbufQueue` 는 `objc_sparc_place`, `generalFuncsPrivate`(모듈 기록 있음·메서드 0)·`devswAndVfssw`(모듈 기록 없음)는 `l1_sparc` 기호 배치 + 모듈 기록 확인이 필요합니다(도구 공백).
+- 검증: 독립 검증 `scratch/p1053/verify1053.py`(프로젝트 도구 없이 §931 항목·x86 표·07 글·스테이지를 스스로 읽어 122 행의 등급을 제 규칙으로 다시 셈) 문서 전 6/8(계획 절과 git, 예측대로) → 문서 뒤 8/8 예측. 앞 검증기 `verify1052.py` 12/15(예측한 셋: HEAD 대조·D390 마지막·git).
+- **내 잘못**: (1) 1053.1 에 다섯 행의 항목이 "모두 confirmed" 라고 썼으나 `sparc-417` 에 unconfirmed 하나가 있습니다(codex 지적, 고침). (2) 첫 셈 스크립트가 `bytes` 에 `gap`(틈 번호)을 더해 241,210 으로 두 번 셌습니다(계획 전에 알아채 고침). (3) 조사 스크립트의 까닭 이름 정리가 숫자를 모두 바꿔 "x86" 이 "xN" 으로 나왔습니다. 기록을 쓰기 전에 고쳤습니다(고치기 전 스크립트 `survey1053.py.v1`).
+- **다음 제안(사용자 결정)**: §1054 = 락 셋 바로 뒤 다섯 행(4,372 B)을 07 글 그대로 `-O2` 로 SPARC 컴파일하는 탐침입니다. 탐침 스테이지에 07 SDK 머리 넷(`driverkit/kernelDriver.h`·`IONetwork.h`·`IONetbufQueue.h` 는 `07_kernel/nextdev/`, `IOBufDevice.h` 는 `nextdev_private/`)을 x86 L2 스테이지처럼 `components/driverkit-1/driverkit/` 에 더하고, 전이 머리는 `-M` 으로 확인합니다. 판정은 ObjC 셋 `objc_sparc_place`, 둘은 `l1_sparc` 기호 배치 + 모듈 기록 확인(새 탐침 도구 안).
