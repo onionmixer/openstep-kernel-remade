@@ -53,6 +53,9 @@ AFTER = {
     'driverkit/libDriver/vers.c': 'driverkit/machdepFuncs.c',  # libDriver Makefile:631 OFILES vers.o
     'conf/vers.c': 'mach/vm_write.c',                          # Makefile.template:386-387 ... $(MACH_OFILES) vers.o
 }
+# plan 1081 (D411): used only when the rebuild has the object, so that the lists of the earlier rebuilds stay the same
+AFTER_1081 = {'bsd/dev/i386/PCKeymap.c': 'bsd/dev/i386/EventSrcPCPointer.m'}   # files.i386:66-68
+TREES = ('07_kernel/src/', '07_kernel/nextdev_private/')
 LD = ['/bin/ld', '-static', '-e', '_start', '-segaddr', '__TEXT', '0x100000', '-segaddr', '__LINKEDIT', '0x780000',
       '-segalign', '0x1000', '-force_cpusubtype_ALL', '-u', '__muldi3']
 
@@ -73,8 +76,20 @@ def load(prefix):
     return rows
 
 
+def logical(source):
+    t = [p for p in TREES if source.startswith(p)]
+    assert len(t) == 1, source
+    return source[len(t[0]):]
+
+
+def after_of(src):
+    """AFTER, and the plan 1081 entry when that object is there"""
+    return dict(AFTER, **{k: v for k, v in AFTER_1081.items() if k in src.values()})
+
+
 def link_order(rows):
-    src = {n: x['source'][len('07_kernel/src/'):] for n, x in rows.items()}
+    src = {n: logical(x['source']) for n, x in rows.items()}
+    after_ = after_of(src)
     text = {}
     for n, x in rows.items():
         t = (json.load(open(x['l1']))['sections'].get('__TEXT,__text') or {}).get('address')
@@ -85,9 +100,9 @@ def link_order(rows):
     for n in rows:
         by_src.setdefault(src[n], []).append(n)
     data_only = [n for n in rows if n not in text]
-    assert sorted(src[n] for n in data_only) == sorted(AFTER), sorted(src[n] for n in data_only)
+    assert sorted(src[n] for n in data_only) == sorted(after_), sorted(src[n] for n in data_only)
     # insert data-only objects; chains (an AFTER target that is itself data-only) are not used
-    for s, after in AFTER.items():
+    for s, after in after_.items():
         (n,), (a,) = by_src[s], by_src[after]
         order.insert(order.index(a) + 1, n)
     return order, src
@@ -135,7 +150,7 @@ def cmd_prepare(rid, prefix):
                      'libobjc': [src[n] for n in libobjc], 'mach': [src[n] for n in mach], 'vers': [src[n] for n in vers]},
            'rows': [{'n': n, 'source': src[n], 'obj': rows[n]['obj'], 'sha256': rows[n]['obj_sha256'], 'copy': name[n]}
                     for n in order],
-           'after': AFTER, 'ld': LD, 'libs': ['-lcc (/lib/libcc.a)'], 'strip': ['/bin/strip', '-x']}
+           'after': after_of(src), 'ld': LD, 'libs': ['-lcc (/lib/libcc.a)'], 'strip': ['/bin/strip', '-x']}
     json.dump(rec, open(T + rid + '.link.json', 'w'), indent=1)
     print('parts', {k: len(v) for k, v in rec['parts'].items()}, 'command lengths', [len(l) for l in lines[1:5]])
     print('next: python3 10_tools/reconstruction/kr_run.py prepare %s %s %s; launch; wait; collect' % (rid, sd, cmdf))

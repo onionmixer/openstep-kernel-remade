@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062), pre1069_tree.py (plan 1069), pre1071_tree.py (plan 1071), pre1073_tree.py (plan 1073), pre1074_tree.py (plan 1074) and pre1077_tree.py (plan 1077)."""
+"""tests of m6_sparc_adopt.py, pre1062_tree.py (plan 1062), pre1069_tree.py (plan 1069), pre1071_tree.py (plan 1071), pre1073_tree.py (plan 1073), pre1074_tree.py (plan 1074), pre1077_tree.py (plan 1077) and pre1081_tree.py (plan 1081)."""
 import os, sys, copy, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -271,6 +271,22 @@ class Adopt(unittest.TestCase):
                 ok, s = go(n + 1, k)
                 self.assertEqual((ok, [x for x in s if x.endswith('_ok') and not s[x]]), (False, [w]), n)
 
+    def test_pre1081(self):
+        import json, pre1081_tree as P8
+        with open(P8.TABLE, encoding='utf-8') as f:
+            J = json.load(f)
+        self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1081, [0, 0, 2, 2, 1]))
+        h = J['changed'][0]
+        with open(h['file'], encoding='utf-8', newline='') as f:
+            t = f.read()
+        if P8.shab(t.encode('utf-8')) == h['before']:
+            self.skipTest('a restored tree')
+        self.assertEqual((P8.shab(t.encode('utf-8')), P8.shab(P8.undo_lines(t, h['lines']).encode('utf-8'))), (h['after'], h['before']))
+        U = {P8.PROV: [(n + '\n', o + '\n') for n, o in J['provenance_changed']], P8.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
+        for p, ch in U.items():
+            with open(p, encoding='utf-8', newline='') as f:
+                self.assertEqual(P8.shab(P8.undo(f.read(), ch).encode('utf-8')), J['documents'][p])
+
     def test_pre1077(self):
         import json, pre1077_tree as P7
         with open(P7.TABLE, encoding='utf-8') as f:
@@ -278,6 +294,9 @@ class Adopt(unittest.TestCase):
         self.assertEqual((J['plan'], [len(J[k]) for k in ('files', 'provenance_rows', 'provenance_changed', 'modifications_rows', 'changed')]), (1077, [4, 4, 0, 4, 0]))
         if not os.path.exists(J['files'][0]):
             self.skipTest('a restored tree')
+        with open('10_tools/reconstruction/pre1081.json', encoding='utf-8') as f:
+            if json.load(f)['modifications_rows'][0] in open(P7.MODS, encoding='utf-8').read():
+                self.skipTest('the tree after plan 1081: run it in the tree of pre1081_tree.py')
         U = {P7.PROV: [(r + '\n', '') for r in J['provenance_rows']], P7.MODS: [(r + '\n', '') for r in J['modifications_rows']]}
         for p, ch in U.items():
             with open(p, encoding='utf-8', newline='') as f:
