@@ -146,28 +146,30 @@ extern struct kernboot	static_KERNBOOTSTRUCT;
 extern struct machinfo	mach_info;
 extern struct modinfo	mod_info[];
 extern int		boothowto;
-extern char		boot_file[];
 extern char		init_args[];
 extern int		nbuf;
 extern int		fix_user_alignment;
-extern u_int		*utimersp;
 extern caddr_t		pmsgbuf;
-extern int		vac_mode;
-extern char		*etext;
-extern u_int		mem_size;
-extern vm_offset_t	virtual_avail, virtual_end;
 
 extern void		srmmu_init();
 
 int		a_head[2];
 int		a_tail[2];
+char		boot_file[NBOOTFILE + 1];
 int		cpu;
 int		ctxtab_align;
 char		*end;
+char		*etext;
+struct mem_region	mem_region[64];
+u_int		mem_size;
+int		num_regions;
 char		rootdevice[8];
+u_int		*utimersp;
 int		vac_linesize;
+int		vac_mode;
 int		vac_nlines;
 int		vac_pglines;
+vm_offset_t	virtual_avail, virtual_end;
 
 static int	maxmem;			/* in kilobytes from the boot arguments, then in bytes */
 

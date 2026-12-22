@@ -45,6 +45,8 @@
 #import <sys/tty.h>
 #import <sys/proc.h>
 #import <sys/uio.h>
+
+dev_t	consdev, fbdev, mousedev, rconsdev;
 struct tty	cons, *cons_tp;	/* plan 276: was next/cons.h (m68k), as tty.c plan 245; plan 400 (Darwin): defined here (cons as Darwin 0.1 bsd/dev/i386/cons.c:47, cons_tp D059) */
 
 /*ARGSUSED*/

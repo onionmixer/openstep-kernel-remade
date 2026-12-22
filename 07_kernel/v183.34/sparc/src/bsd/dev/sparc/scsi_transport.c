@@ -12,6 +12,8 @@ static char sccsid[] = "@(#)scsi_transport.c 1.2 89/03/24 SMI";
 
 struct scsi_pkt;
 
+int	nzs;
+
 struct scsi_tran {			/* provisional */
 	int	(*op_0)();		/* +0 */
 	int	(*transport)();		/* +4 */

@@ -294,6 +294,7 @@ struct poolhead		seg_active, seg_semi_active, seg_free;
 queue_head_t		garbage;
 zone_t			garbage_zone, pool_zone, pmap_zone, pv_entry_zone;
 pmap_t			active_pmap;
+pmap_t			kernel_pmap;
 struct context		*context_table;
 u_int			wmap0, wmap1, mmap0, mmap1;
 

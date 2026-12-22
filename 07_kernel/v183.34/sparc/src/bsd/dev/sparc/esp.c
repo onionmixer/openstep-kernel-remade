@@ -226,6 +226,8 @@ int esp_identify(), esp_attach(), esp_start(), esp_abort(), esp_reset();
 int esp_commoncap(), esp_getcap(), esp_setcap(), esp_ustart(), esp_startcmd();
 int esp_link_start(), esp_finish(), espsvc(), esp_phasemanage(), esp_handle_unknown();
 int esp_nhardints, esp_nmultsvc;
+int nscsi_devices;
+struct sc_dev *sd_root;
 int esp_handle_cmd_start(), esp_handle_cmd_done(), esp_handle_msg_out();
 int esp_handle_msg_out_done(), esp_handle_clearing(), esp_handle_data();
 int esp_handle_data_done(), esp_handle_c_cmplt(), esp_handle_msg_in();

@@ -38,6 +38,7 @@
 static EventSrcPCKeyboard *instance = (EventSrcPCKeyboard *)0;
 
 int wserver_on = 0;		// Set while the keyboard has an owner
+id type5kbd_owner;
 
 // Forward declarations
 static void autoRepeatCallout( void *data );

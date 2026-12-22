@@ -4,6 +4,8 @@
 ! original addresses; the words 0xf0003000-0xf000303f are data.
 	.text
 	.align 2
+	.globl _DVMA
+_DVMA = 0xfff00000	! absolute in the original: the DVMA window
 	.globl _scb
 	.globl _start
 	.globl _zeros

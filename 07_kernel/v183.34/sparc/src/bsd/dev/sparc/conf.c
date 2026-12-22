@@ -15,6 +15,8 @@
 #import <sys/tty.h>
 #import <sys/conf.h>
 
+struct dev_info	*options_devinfo;
+
 extern int	nulldev();
 extern int	seltrue();
 

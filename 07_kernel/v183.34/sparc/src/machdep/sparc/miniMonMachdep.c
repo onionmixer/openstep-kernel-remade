@@ -42,6 +42,8 @@
 #import <sys/reboot.h>
 #import <kern/miniMonPrivate.h>
 
+struct fsi_regs	*fptraprp;
+
 miniMonCommand_t miniMonMDCommands[] =
 {
     {0,0,0}	/* plan 956: the end entry only (the SPARC original has 40 B of zero there) */

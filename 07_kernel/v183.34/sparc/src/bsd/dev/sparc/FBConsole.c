@@ -32,6 +32,7 @@
 extern void	*IOMalloc(int);
 extern void	IOFree(void *, int);
 extern int	IOLog(const char *, ...);
+static int	unused_static[15];	/* 60 bytes of __bss that nothing refers to; the original owner is not known */
 
 /* Window margins */
 #define BG_MARGIN	2	/* pixels of background to leave as margin */

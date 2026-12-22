@@ -70,7 +70,8 @@ struct consinfo {
 extern struct tty	cons, *cons_tp;
 extern struct tty	zs_tty[];
 extern dev_t		kbddev, mousedev, fbdev, rconsdev, consdev;
-extern int		kbddevopen, keyclick;
+extern int		kbddevopen;
+int			keyclick;
 extern struct dev_info	*top_devinfo, *options_devinfo;
 
 extern int	strncmp();

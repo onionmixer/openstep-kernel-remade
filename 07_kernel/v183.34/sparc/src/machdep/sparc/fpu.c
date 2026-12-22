@@ -186,6 +186,25 @@ extern int	beval;
 extern int	fpu_exists;
 extern struct fsi_regs	*fptraprp;
 
+/* unreferenced here; counted in locore.s where that file names them */
+int	fp_accrued_exceptions;
+int	level1_spurious, level2_spurious, level3_spurious, level4_spurious,
+	level5_spurious, level6_spurious, level7_spurious, level8_spurious,
+	level9_spurious, level10_spurious, level11_spurious, level12_spurious,
+	level13_spurious, level14_spurious, level15_spurious;
+int	olvl1_spurious, olvl2_spurious, olvl3_spurious, olvl4_spurious,
+	olvl5_spurious, olvl6_spurious, olvl7_spurious, olvl8_spurious,
+	olvl9_spurious, olvl10_spurious, olvl11_spurious, olvl12_spurious,
+	olvl13_spurious, olvl14_spurious, olvl15_spurious;
+int	slvl1_spurious, slvl2_spurious, slvl3_spurious, slvl4_spurious,
+	slvl5_spurious, slvl6_spurious, slvl7_spurious;
+int	vlvl1_spurious, vlvl2_spurious, vlvl3_spurious, vlvl4_spurious,
+	vlvl5_spurious, vlvl6_spurious, vlvl7_spurious;
+int	xlvl1_spurious, xlvl2_spurious, xlvl3_spurious, xlvl4_spurious,
+	xlvl5_spurious, xlvl6_spurious, xlvl7_spurious, xlvl8_spurious,
+	xlvl9_spurious, xlvl10_spurious, xlvl11_spurious, xlvl12_spurious,
+	xlvl13_spurious, xlvl14_spurious, xlvl15_spurious;
+
 extern int	prom_nextnode();
 extern int	prom_childnode();
 extern int	prom_getprop();
