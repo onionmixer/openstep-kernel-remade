@@ -1347,3 +1347,45 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 ### 1068.5 검증
 - `scratch/p1068/verify1068.py` 32/32(첫 실행 31/32 는 0xf00ea1dc 에 기호가 있다고 본 검사의 잘못; 그 구간에는 기호가 없고 다음 함수가 바로 시작함). 앞 검증기 `verify1067.py` 19/22: 바뀐 도구의 해시, 마지막 결정 행, git 상태.
+
+## 1069. SPARC-M6-19 — D398: 상대 경로 모듈 셋(`IOSPARCDirectDevice`·`IOSPARCDeviceDescription`·`SPARCFrameBufferDisplay`)을 SPARC 빌드에 반영(코딩 전 계획, 2026-12-22; 실기는 컴파일만)
+
+### 1069.1 사실(python; `scratch/p1069/facts1069.py` → `_facts.out`)
+- 탐침 상태: 셋 다 OBJECT_MATCH(§1064 p01, §1068 p17), `__bss` 없음. 모듈 이름이 상대 경로라 실기의 SPARC 접두 링크가 필요 없음.
+- 스테이지에 새로 필요한 것은 다섯: 글 셋과, 이미 07 에 있는 `nextdev/driverkit/IOFrameBufferDisplay.h`·`nextdev_private/driverkit/IOFrameBufferShared.h`(뒤의 것은 git 밖). `m3p1062-stage` 1107 + 5 = 1112.
+- §1064 의 두 모듈은 탐침 스테이지에서 고친 `machdep/sparc/pmap.h` 를 읽었고 `m3p1062-stage` 는 07 의 것을 가짐 → 새 바탕에서 셋을 다시 탐침해야 함.
+- `m3p1062-cc` 의 객체 367 에 셋을 더해도 두 번 정의 없음, 겹치는 정의 없음, COMMON 크기 충돌과 새 COMMON 없음; 정의 없는 이름 172·327 그대로; `__bss` 객체 47 그대로.
+- 참조와의 비슷함(주석을 뺀 낱말): `IOSPARCDirectDevice` 0.604(Darwin 0.1 `ppc/IOPPCDirectDevice.m`), `IOSPARCDeviceDescription` 0.357 이하(작은 글), `SPARCFrameBufferDisplay` 0.648(`Kernel/IOFrameBufferDisplay.m`). 첫째와 셋째의 머리말은 D030 대로 "nearly the same as Darwin 0.1 …" 를 이미 적고 있음.
+
+### 1069.2 07 의 변경
+1. 새 파일 셋 `07_kernel/src/driverkit/libDriver/sparc/{IOSPARCDirectDevice,IOSPARCDeviceDescription,SPARCFrameBufferDisplay}.m` = 탐침 글과 바이트째 같게(`i386/`·`pci/` 와 같은 자리). 기존 소스는 고치지 않으므로 x86·m68k 객체에 영향 없음.
+2. PROVENANCE·MODIFICATIONS 에 행 셋씩.
+
+### 1069.3 도구
+1. 탐침 `1069-p01`: 바탕 `m3p1062-stage`, 글 다섯의 원천은 07, 단위 셋(명령 줄·경고는 앞 명세 그대로) → 기록 `m6-sparc-g3-1069-20261222.json`.
+2. `stage_sparc.py --plan 1069`: 표 `stage_sparc_add/1069.json`(5 행), 고정 매니페스트 `m3p1062-stage`, `precheck_1069`(5×4 = 20 항목), 관문 `sparc1062`(되돌린 나무에서 `--plan 1062` 스테이지) → 104.
+3. `pre1069_tree.py` + `pre1069.json`: 문서 둘을 앞 바이트로 되돌리고 새 글 셋을 뺌. 그 나무 안에서 `pre1062_tree.py` 가 돌아감.
+4. `m6_sparc_adopt.py`: 검사 `bss_set_ok` 의 `set(was) < set(now)` 를 `<=` 로(이번에는 `__bss` 가 새로 생기지 않음; 개수의 검사는 그대로라 느슨해지지 않음). 설정 `m6_sparc_specs/1069-adopt.json`(`bss_known` 에 §1062 기록). 실행 `m3p1069-cc` = 앞의 732 줄 + 6 줄, 객체 370.
+5. 받아들임 조건은 §1062.4 와 같음. 예측: 앞 367 객체는 그대로(실행 폴더 이름이 든 것만 `canon`), 셋 다 OBJECT_MATCH, M6 ObjC 모듈 47 → 50/73, 남음 23, 바이트 +14,336.
+
+### 1069.4 회귀와 검증
+관문 104; §1062 반영 비교를 고친 도구로 되돌린 나무에서 다시 돌려 도구 해시 밖이 같음; 시험은 §1062 의 묶음 + 새 것. 검증 `scratch/p1069/verify1069.py` + `verify1068.py`. 푸시·링크·부팅 없음.
+
+### 1069.5 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| `<=` 로 바꿔도 이름이 빠지거나 바뀌면 걸리고 두 개수는 그대로 고정됨 | `cmd_compare` 의 `bss_set_ok` 를 읽음; `now` 가 `was` 를 품고 개수가 `expect` 와 같아야 함 | ✅ |
+| `known_bss` 의 47 은 개수만 견주므로 이름은 확인되지 않음 | 직접 셈: 47 곳, 이름 47 이 앞 실행의 `__bss` 객체와 하나씩 맞고 서로 겹치지 않음 → 조건에 이름 집합이 같은지를 더함 | ✅ 채택 |
+| 되돌린 나무에서 살아 있는 `07_kernel` 을 읽는 길은 보이지 않으나 완전한 격리는 확인 못 함 | 관문 `sparc1062` 가 나무에서 만든 스테이지의 매니페스트가 고정 매니페스트와 같음; `verify1069.py` 가 나무에 새 글 셋이 없고 두 문서가 커밋 7daef5ba2 와 같음을 봄 | ✅ |
+| 글 자리의 겹침은 새 단위끼리만 봄; `canon` 의 셈은 앞 객체가 모두 바이트째 같으면 뜻이 없음; 등급은 예측이지 조건이 아님 | 코드에서 확인. 새 자리와 앞에서 받아들인 M6 단위의 자리를 `verify1069.py` 가 견줌; 바이트째 다른 12 는 `canon` 으로 견주어짐; 등급 셋도 검증기가 확인 | ✅ 채택 |
+
+### 1069.6 결과(2026-12-22)
+- 탐침 `1069-p01`(기록 `09_validation/reconstruction/m6-sparc-g3-1069-20261222.json`, 3ce87ada): 07 의 글과 `m3p1062-stage` 바탕에서 셋 다 OBJECT_MATCH.
+- 07: 새 파일 셋, PROVENANCE·MODIFICATIONS 행 셋씩. 기존 소스는 고치지 않음.
+- 스테이지 `m3p1069-stage` 1112 파일·사전 검사 20/20·매니페스트 7a2913ee; 관문 104 모두 참. 실행 `m3p1069-cc`: 738 명령 상태 0, 객체 370, 지문 앞 = 뒤 = §1018.
+- 기록 `09_validation/reconstruction/m6-sparc-g3-adopt-1069-20261222.json`(fb48e93e; 두 번 바이트째 같음) **받아들임**: 앞 367 객체는 355 가 바이트째, 12 가 실행 폴더 이름 밖에서 같음; 셋 다 OBJECT_MATCH; 정의 없는 이름 172·327 그대로.
+- 장부: **M6 ObjC 모듈 73 가운데 50(OBJECT_MATCH 27, L1_RESOLVED_MATCH 15, CBI 2, L1_RESOLVED+BSS_INFERRED 6), 남음 23**; M6 바이트 151,648 + 14,336 = 165,984. M4·M5 그대로.
+- 남은 23 모듈은 모두 절대 경로 이름이라 실기의 SPARC 접두 링크(사용자 일) 뒤에 반영함. 모듈 기록 없는 `driverServerServer`·`objc_support` 는 링크 없이 가능하나 이번 범위(D398)에 넣지 않음.
+- 회귀: §1062 비교를 되돌린 나무에서 다시 돌려 도구 셋(`stage_sparc.py`·`m6_sparc_set.py`·`m6_sparc_adopt.py`)의 해시만 다름; 시험 출력 44 개 OK.
+- 검증: `scratch/p1069/verify1069.py`(도구 없이) 28/28. 앞 검증기 `verify1068.py` 29/32: 07 의 새 글, 마지막 결정 행, git 상태.
+- 열린 것: COMMON 할당, 링크 때의 이름·절 차례.
