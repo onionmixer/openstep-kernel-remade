@@ -2255,3 +2255,61 @@ p01: `machine/ev_private.h` = 07 글 + `#elif defined (__sparc__)` 갈래; `spar
 - 검증: `scratch/p1058/verify1058.py`(도구 없이; 공용 `scratch/m6v.py`) 21/21, `verify1057.py` 20/22(예측대로).
 - 제 잘못: 1058.1 이 x86 `-M` 만 보아 `sparc/driverTypesPrivate.h` 를 빠뜨림(codex 가 찾음); 규칙 F2 의 첫 초안이 `call` 뒤 독자를 놓칠 수 있었음.
 - 반영은 디스크(회당 약 1.4 GB)를 아끼려고 몇 묶음을 모아 한 번에 합니다.
+
+## 1059. SPARC-M6-9 — D396: libDriver 의 남은 파일 가운데 오디오를 뺀 열다섯의 SPARC 탐침(코딩 전 계획, 2026-12-22; 연속 10회의 2회; 07 불변, 실기는 컴파일만)
+
+### 1059.1 사실(python; `scratch/closure.py` → `scratch/p1059/cl.json`, `scratch/mkspec.py`)
+- 대상(행의 범위 합 43,840 B): `kernelDiskMethods`(428)·`IOConfigTable`(405)·`IODisk`(408)·`IOLogicalDisk`(409)·`IODiskPartition`(410)·`volCheck`(411, 메서드 없는 모듈)·`IODevice`(404)·`IODeviceDescription`(412)·`IODirectDevice`(413)·`IOEthernet`(422)·`IOSCSIController`(427)·`SCSIDisk`(429)·`SCSIDiskPrivate`(430)·`SCSIGeneric`(432)·`EventInput`(435).
+- 의존 파일은 호스트 전처리기를 SPARC 정의(`m0p792-abi2` 의 cc 기록)로 돌려 끝까지 좇음(분석용, 판정에 쓰지 않음; §1058 에서 x86 `-M` 만 보아 놓친 것의 대책). 바탕 `m6p1058-p01-stage` 에 더할 것 40(소스 15, 머리 25), 모두 07 글. 풀리지 않는 이름 0.
+- 명령 줄은 x86 표의 줄 그대로에서 `-arch`·출력 이름만 바꿈(`-DMACH_USER_API`·`-UKERNEL_PRIVATE` 도 x86 대로).
+- SPARC 갈래가 있는 곳: `IODirectDevice.m` 의 `#elif sparc`. `IODiskPartition.m`·`IOConfigTable.m`·`volCheck.m`·`SCSIDiskPrivate.m` 은 `i386` 조건만 있어 SPARC 에서는 그 밖의 갈래.
+
+### 1059.2 방법
+명세 `10_tools/reconstruction/m6_sparc_specs/1059-pNN.json`, 도구는 §1058 의 `m6_sparc_set.py` 그대로. p01 은 07 글을 바꾸지 않음. 다른 단위만 원본 명령어를 근거로 글을 고쳐(07 밖 `scratch/p1059/texts/`) 다음 반복에서 그 단위만 다시 컴파일함. 고친 글이 조건(`#if sparc`) 밖에 있으면 x86 객체가 그대로인지 반영 전에 봄. x86 과 같은 경고만 명세에 적음.
+
+### 1059.3 예측
+i386 조건이 없는 `kernelDiskMethods`·`IODisk`·`IOLogicalDisk`·`IODeviceDescription`·`IOEthernet`·`IOSCSIController`·`SCSIGeneric`·`EventInput`·`IODevice` 는 대부분 첫 반복에 맞고, `IOConfigTable`·`IODirectDevice`·`IODiskPartition`·`volCheck`·`SCSIDisk`·`SCSIDiskPrivate` 에서 다른 곳이 나올 수 있음.
+
+### 1059.4 검증과 하지 않는 것
+`scratch/p1059/verify1059.py`(공용 `scratch/m6v.py`) + `verify1058.py`. 07 변경, 빌드 반영, 푸시는 하지 않음.
+
+### 1059.5 codex 교차검토(코딩 전, 읽기 전용) 판정
+| codex 주장 | 내 검증 | 결과 |
+|---|---|---|
+| 1 여섯 파일의 SPARC 갈래(`nil` 반환, `initSPARC`, 첫 라벨 0, 꺼내기 5 등)가 원본과 맞음 | 따로 해독하지 않음; p01 의 바이트 비교에서 `IOConfigTable`·`IODiskPartition`·`IODirectDevice`·`volCheck`·`SCSIDisk` 는 맞음. `SCSIDiskPrivate` 는 codex 가 보지 않은 `initResources` 에서 다름 | ⚖️ |
+| 2 SPARC 판 머리가 따로 필요한 증거 없음 | p01 이 모두 컴파일됨; 다만 1059.6 의 스레드 수 | ⚖️ |
+| 3 **`sparc-412`·`413` 의 시작은 표에 범위로만 있는데 도구가 하한과 정확히 같아야 한다고 봄** | `sparc-objects.tsv` 의 두 행(0xf00c8aa8–0xf00c8c58, 0xf00c911c–0xf00c9318), 원본 0xf00c8c58·0xf00c9318 이 `save` 로 시작 | ✅ 도구가 하한–상한 안인지를 보도록 고침(정확히 알려진 행은 그대로) |
+| 3 `volCheck` 는 `objc0`, `__bss` 는 미확인으로 남음 | p01 결과 "text+data supported (rule F), bss unverified" | ✅ |
+
+### 1059.6 p01 의 결과와 다른 곳
+- 실행 `m6p1059-sparc-p01`: 30 명령 상태 0. 경고는 네 단위가 x86(`s6ln-g2ba`)과 줄째 같음. `SCSIDisk` 는 여섯 줄이 더 있음: SPARC 에서 `SCSIStructInlines.h:168`·`209` 의 자연 정렬 갈래가 `prototypes.h` 보다 먼저 `bcopy` 를 부르기 때문(글은 07 그대로) → 그 줄들을 명세에 적어 허용.
+- 바이트가 다른 함수 셋:
+  1. `-[IODisk setLogicalDisk:]`(0xf00c6744): 원본은 `_nextLogicalDisk` 가 0 일 때만 저장. Darwin 0.1 `IODisk.m` 의 `#else GROK_APPLE` 글과 같음; `|| (diskId == nil)` 은 x86 에만 있음(§313).
+  2. `-[SCSIDisk(Private) initResources]`: 원본은 `cmp %l4, 0; ble` 로 스레드 하나(x86 은 여섯). Darwin 의 `initResources` 가 `#if defined(i386) || defined(hppa)` MAX, 아니면 `NUM_SD_THREADS_MIN`(1). 원본의 `_thread` 는 `[6^v]` 라 배열 크기는 그대로.
+  3. `-[IOEthernet performLoopback:]`(0xf00cb8ec): 길이에 14 를 더하는 명령이 `if (nb)` 뒤에 있음.
+- `IODevice`(둘)·`IOSCSIController`·`EventInput` 의 "refs differ" 여섯 쌍은 바이트가 같고, L1 의 짝짓기가 원인: `join_low` 는 LO10 을 바로 앞의 같은 레지스터 HI22 가운데 위 22 비트가 같은 것과 짝짓는데, 재배치 항목이 가진 전체 값 V 가 다름(예: 0x98c 의 LO10 V=0x1dfc 를 0x960 의 HI22 V=0x1df8 과 짝지음; 진짜 짝은 분기 지연 슬롯의 V=0x1dfc). 객체에서는 두 값의 위 비트가 같아 드러나지 않고, 원본에서는 두 글자가 1 KB 경계의 양쪽에 있어 다르게 보임.
+
+### 1059.7 규칙 J(짝짓기 잘못; 코딩 전 계획)
+L1 이 "differs" 로 적은 리터럴 HI22/LO10 이 모두 다음을 만족할 때만 그 "differs" 를 없는 것으로 봄:
+1. 그 자리들이 정확히 `join_low` 의 쌍 가운데 내용이 다른 쌍의 lo·hi 자리들이고, 그런 쌍은 모두 lo 의 전체 (절, V) 와 hi 의 전체 (절, V) 가 다름(흩어진 재배치 없음).
+2. 그런 쌍의 lo 는 규칙 F2 로 풀린(ok) 짝 없는 HI22 의 소비자에 들어 있음(F2 가 같은 V·같은 U·같은 내용·레지스터 흐름을 확인).
+3. 그런 쌍의 hi 는 (절, V) 가 같은 lo 와의 다른 쌍이 하나 이상 있고 그 내용이 같음.
+그 밖의 참조(밖 이름·절 참조)의 "differs" 가 하나라도 있으면 적용하지 않음. 뒤는 규칙 F2 와 같은 길로 등급을 매기며 이름은 `L1_RESOLVED_MATCH`(OBJECT_MATCH 로 세지 않음).
+
+### 1059.8 규칙 J 의 codex 교차검토 판정과 규칙 K(코딩 전 계획)
+- codex: 규칙 J 의 조건 3("같은 V 의 다른 쌍이 하나 있음")만으로는, 잘못 짝지어진 HI22 가 먹이는 **다른** LO10 의 진짜 차이를 가릴 수 있음(글자 셋·블록 다섯의 반례). 내 검증: `join_low` 가 글자 차례로만 짝짓는 것을 코드에서 확인, 반례는 이론상 성립(그런 객체는 HI22 와 LO10 의 V 가 다른 쌍을 실제로 이루어야 하므로 GCC 가 만들지는 않음) → ✅ 채택: 조건 3 을 "그 HI22 자신도 다음 명령부터 규칙 F2 의 흐름 추적으로 모든 소비자가 확인될 것, 그리고 문제의 lo 가 그 소비자에 없을 것" 으로 바꿈.
+- p02 에서 `EventInput` 만 남음: `-detachEventSources` 의 LO10(0xb28)이 `mov %l0, %l2` 로 복사된 HI22 값(0xa90)을 `%l2` 로 읽어 L1 이 짝을 못 찾음.
+- **규칙 K(짝 없는 LO10)**: 짝 없는 리터럴 LO10 L 마다, 전체 (절, V) 가 같고 흩어지지 않은 HI22 h 가 있어 다음이 성립하면 확인된 것으로 봄. h 는 제어 이동의 지연 슬롯 밖에 있고, h 의 값을 담은 레지스터 **집합**을 모든 갈래로 좇음: `or %g0, r, r2`(mov) 이면 r2 를 더하고, 다시 쓰이면 뺌. 집합의 레지스터는 `%l`·`%i`(16–29)만 허용(그 밖으로 복사되면 거부; 그래서 `call` 을 넘어 살아 있음). `ret; restore` 에서는 `%l` 만 버려지고, 집합에 `%i` 가 있거나 `restore` 가 읽으면 거부. `mov` 가 아닌 모든 독자는 그 레지스터를 LO10 의 주소로 쓰는 명령이어야 하고, 규칙 F 와 같이 모두 같은 (절, V)·같은 U·같은 내용이어야 하며, L 이 그 가운데 있어야 함.
+- codex 판정(규칙 K): L 에 닿는 **모든** 길에서 그 레지스터가 h 의 값이어야 함(다른 갈래가 `%l2` 에 다른 값을 넣을 수 있음) → ✅ 채택: h 에서 앞으로만 좇지 않고, L 을 담은 함수의 입구(`save`)에서 모든 갈래를 걸으며 집합을 지니고, L 에 닿았을 때 주소 레지스터가 집합에 없는 길이 하나라도 있으면 거부.
+- 규칙 F2·J·K 를 지난 단위의 등급 이름은 모두 `L1_RESOLVED_MATCH`(D189 대로 따로 셈).
+
+### 1059.9 결과(2026-12-22; 07 불변)
+- p02(`m6p1059-p02-stage` 1,039 파일, 실행 `m6p1059-sparc-p02` 30 명령 상태 0, 지문 앞 = 뒤 = §1018)에서 **열다섯 모두 지지됨**. 기록 `09_validation/reconstruction/m6-sparc-g5-1059-20261222.json`(ca3b60f5).
+  - OBJECT_MATCH 여덟: `kernelDiskMethods`·`IOConfigTable`·`IODisk`·`IOLogicalDisk`·`IODeviceDescription`·`SCSIDisk`·`SCSIDiskPrivate`·`SCSIGeneric`.
+  - L1_RESOLVED_MATCH 넷: `IODiskPartition`·`IODirectDevice`·`IOSCSIController`·`EventInput`(`EventInput` 은 규칙 F2·J·K 모두 씀).
+  - 텍스트·자료 지지, `__bss` 미확인 셋: `volCheck`·`IODevice`·`IOEthernet`(반영 때 CBI 로 판정).
+- 고친 글 셋(07 밖 `scratch/p1059/texts/p02/`): 1059.6 의 셋. `IOEthernet.m` 의 것은 조건 없이 고쳐 x86 객체가 그대로인지 반영 전에 보아야 함(다르면 `#if sparc`).
+- 행 경계: 세 파일이 빈틈없이 이어짐: `volCheck` 끝 = `IODeviceDescription` 시작 0xf00c8c58, 그 끝 = `IODirectDevice` 시작 0xf00c91b4(codex 가 말한 0xf00c9318 은 첫 함수가 아님).
+- 도구: `m6_sparc_set.py` 에 행 범위, 경고 줄의 실행 폴더 이름(`@R`), 규칙 J·K; 시험 11. 바뀐 도구로 §1058 을 다시 판정해 다섯 상태가 같음.
+- 검증: `scratch/p1059/verify1059.py` 52/52, `verify1058.py` 19/21(커밋 전; 도구 해시와 git, 도구를 고친 까닭).
+- 제 잘못: §1058 의 판정 도구가 행 시작을 하한으로만 보았고, 규칙 J·K 의 초안이 각각 불건전했음(codex 가 찾음).
