@@ -57,6 +57,20 @@
  *	Task management primitives implementation.
  */
 
+/*
+ * The allocation of u_address and the calls of utask_zero and utask_free are
+ * those of NeXTMach mk-108.1 kern/task.c:204, :206, :301 (the zone is named
+ * u_task_zone here), whose notice is:
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1989 Carnegie-Mellon University
+ * Copyright (c) 1988 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
 #include <mach_host.h>
 #include <norma_task.h>
 

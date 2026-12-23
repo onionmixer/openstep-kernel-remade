@@ -56,6 +56,22 @@
  *	Virtual memory object module.
  */
 
+/*
+ * The body of vm_object_deactivate_pages, the form of vm_object_hash and the
+ * panic string in vm_object_cache_trim are those of NeXTMach mk-108.1
+ * vm/vm_object.c:537-548, :976-977, :564, whose notices are:
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+/*
+ *	Copyright (C) 1985, Avadis Tevanian, Jr., Michael Wayne Young
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
 #include <norma_vm.h>
 #include <mach_pagemap.h>
 

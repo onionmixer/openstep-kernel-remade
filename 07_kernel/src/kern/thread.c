@@ -65,6 +65,25 @@
  *	Thread management primitives implementation.
  */
 
+/*
+ * The lines with tmp_address and tmp_object and the test of
+ * POLICY_INTERACTIVE are those of NeXTMach mk-108.1 kern/thread.c:590-591,
+ * :923-926, :1847-1851; the lines that set sleep_time stand there
+ * (:1822-1825) as well as in Mach4.  The notices of that file are:
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1989 Carnegie-Mellon University
+ * Copyright (c) 1988 Carnegie-Mellon University
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+/*
+ *	Copyright (C) 1986, Avadis Tevanian, Jr., Michael Wayne Young
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
 #include <cpus.h>
 #include <hw_footprint.h>
 #include <mach_host.h>

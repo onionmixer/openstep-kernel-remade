@@ -4,6 +4,10 @@
  * Written for this project from the OPENSTEP 4.2 SPARC kernel bytes (D024,
  * 0xf00c4388-0xf00c4620).  No reference tree has this module; the static
  * function has no symbol in the original, its name is provisional.
+ * allocateResourcesForKey: and parseIntrResourceByKey: have the shape of
+ * allocateResourcesForKey: and _parseItemResourceByKey:value: of the superclass
+ * in KernDeviceDescription.m, whose text is nearly the same as Darwin 0.1
+ * kernel/driverkit/KernDeviceDescription.m (D030).
  */
 
 #import <mach/mach_types.h>

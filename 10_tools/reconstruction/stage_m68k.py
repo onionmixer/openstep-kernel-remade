@@ -6,7 +6,7 @@ reproduction of the plan 429/432 test results.
   python3 10_tools/reconstruction/stage_m68k.py cmd CC.cmd
   python3 10_tools/reconstruction/stage_m68k.py x86gate WORKDIR
   python3 10_tools/reconstruction/stage_m68k.py compare RUN_ID STAGE_DIR WORKDIR GATE.json RECORD.json
-  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786, 822, 824, 830, 832, 837, 848, 1106, 1109, 1111, 1113): the
+  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786, 822, 824, 830, 832, 837, 848, 1106, 1109, 1111, 1113, 1118): the
   record's plan number, the output prefix O<N>__ and the pre-registered exception list.
 
 stage    s6l4-g1a-stage (the x86 base; s6l5-g1a-stage from plan 466, D082; s6l6 from plan 467; s6l7 from plan 469; s6l8 from plan 471; s6l9 from plan 472; s6la from plan 473; s6lb from plan 474; s6lc from plan 475; s6ld from plan 476; s6le from plan 478; s6lf from plan 479; s6lg from plan 480; s6lh from plan 482; s6li from plan 483; s6lj from plan 485; s6lk from plan 488; s6ll from plan 494) + the real-machine SDK m68k headers (plan 413, local
@@ -141,6 +141,7 @@ M4FILES[1106] = [x[:-1] + 's' if x in ('ashldi3.c', 'lshldi3.c', 'lshrdi3.c') el
 M4FILES[1109] = list(M4FILES[1106])   # plan 1109 (D419): no new machdep source; notices in comments only
 M4FILES[1111] = list(M4FILES[1109])   # plan 1111 (D419): as plan 1109
 M4FILES[1113] = list(M4FILES[1111])   # plan 1113 (D419): as plan 1111
+M4FILES[1118] = list(M4FILES[1113])   # plan 1118 (D419): as plan 1113
 M4HEADERS = {506: [('next/bmap.h', 'src/bsd/m68k/bmap.h')],   # plan 506 (D104): 07_kernel/nextmach/<path> -> stage path
              510: [('next/bmap.h', 'src/bsd/m68k/bmap.h'), ('next/mmu.h', 'src/bsd/m68k/mmu.h'),   # plan 510 (D107)
                    ('nextdev/snd_dspreg.h', 'src/bsd/dev/m68k/snd_dspreg.h')],
@@ -573,6 +574,7 @@ EXCEPTS[1106] = dict(EXCEPTS[848])   # plan 1106 (D419): notices in 07 files (co
 EXCEPTS[1109] = dict(EXCEPTS[1106])   # plan 1109 (D419): notices in 07 files (comments only); run stage_current.py refresh after the stage
 EXCEPTS[1111] = dict(EXCEPTS[1109])   # plan 1111 (D419): as plan 1109
 EXCEPTS[1113] = dict(EXCEPTS[1111])   # plan 1113 (D419): as plan 1111
+EXCEPTS[1118] = dict(EXCEPTS[1113])   # plan 1118 (D419): as plan 1113
 X86 = {433: 's6l4', 466: 's6l5', 467: 's6l6', 469: 's6l7', 471: 's6l8', 472: 's6l9', 473: 's6la', 474: 's6lb', 475: 's6lc', 476: 's6ld', 478: 's6le', 479: 's6lf', 480: 's6lg', 482: 's6lh', 483: 's6li', 485: 's6lj', 488: 's6lk', 494: 's6ll', 554: 's6lm', 559: 's6ln'}   # plans 466-494, 554: x86 rebuild prefix of the base and the x86 gate
 GROUPS = ['g1a', 'g2aa', 'g2ba', 'g3a', 'g4a', 'g5a', 'g6a']
 

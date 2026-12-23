@@ -57,6 +57,20 @@
  *
  */
 
+/*
+ * The fields tmp_address and tmp_object of struct thread are those of
+ * NeXTMach mk-108.1 kern/thread.h:218-221, whose notice is:
+ */
+/* 
+ * Mach Operating System
+ * Copyright (c) 1989 Carnegie-Mellon University
+ * Copyright (c) 1988 Carnegie-Mellon University
+ * Copyright (c) 1987 Carnegie-Mellon University
+ * All rights reserved.  The CMU software License Agreement specifies
+ * the terms and conditions for use and redistribution.
+ */
+/* Modified 2026-12-23: see 07_kernel/MODIFICATIONS.md */
+
 #ifndef	_KERN_THREAD_H_
 #define _KERN_THREAD_H_
 
