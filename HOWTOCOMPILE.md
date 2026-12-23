@@ -7,6 +7,8 @@ SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f14890`,
 1,117,920 B). 근거와 경위는 `02_plan/plans/RECONSTRUCTION_PLAN-374-408.md` 393–405 절, `02_plan/plans/RECONSTRUCTION_PLAN-1077-1099.md` 1081 절에 있습니다(보관된 절은 `02_plan/plans/` 에 있고, 계획서의 "보관된 세부 계획 색인" 이 파일을 알려 줍니다). 1–9 절은 x86 입니다.
 m68k 커널은 10 절, SPARC 커널은 11 절을 봅니다.
 
+**저장소의 파일만으로, 실기 혼자서 빌드하려면 `BUILDING_ON_OPENSTEP.md`(영어) 를 보십시오**(계획 1130). `gcds`·NFS·Python·로컬 기록이 필요 없고, 세 커널이 원본과 같게 나옵니다. 이 문서는 소스를 고치며 작업할 때 쓰는, 호스트에서 실기를 부리고 입력과 출력을 모두 기록하는 방법입니다.
+
 ## 1. 준비물
 
 | 항목 | 내용 |
@@ -15,7 +17,7 @@ m68k 커널은 10 절, SPARC 커널은 11 절을 봅니다.
 | 실기 도구 | `/bin/cc`, `/bin/as`, `/bin/ld`, `/bin/strip`, `/usr/bin/mig`, `/lib/cpp`, `/lib/i386/*`, 라이브러리 `/lib/libcc.a`. 도구 16 개의 해시(실기 = i386 VM)는 `08_build/toolchains/real-i386-20261001/sha256-vs-vm.json`, `/usr/lib/migcom3` 은 `real-only-20261002.json`(로컬 전용 디렉터리). 실행할 때 kr_run 이 해시를 검사하는 것은 `kr_run.py` 의 `ALLOWED_TOOLS` 9 개뿐입니다(`/lib/i386/cc1obj` 등 백엔드와 `/lib/libcc.a` 는 실행 시 검사하지 않음; `/lib/libcc.a` 는 2026-10-08 krsha256 으로 원본 보관본 `03_original/x86/userland/binaries/lib/libcc.a` 와 같음을 따로 확인) |
 | 파일 공유 | 실기가 호스트의 `NeXT_DRIVER/` 디렉터리를 NFS 로 `/ndrv` 에 마운트합니다. 이 저장소는 실기에서 `/ndrv/openstep-kernel-remade` 입니다 |
 | 원격 실행 | 호스트의 `NeXT_DRIVER/bin/gcds` 와 저장소 밖 설정 파일 `NeXT_DRIVER/etc/gcds.cnf` 로 실기에 명령을 보냅니다. 주소·계정은 이 설정 파일에만 있고 저장소에는 넣지 않습니다 |
-| 호스트 | Python 3(도구 실행), 이 저장소, `01_resources/` 의 참조 원문(Darwin 0.1·NeXTMach·Mach4), 실기에서 읽어 온 SDK 머리 사본 `07_kernel/nextdev/` 와 그 위에 쓴 작성 머리 `07_kernel/nextdev_private/`(둘 다 로컬 전용, D017·D018·D023 — 공개 저장소에는 없으므로 따로 갖춰야 함), krsha256 도구 `08_build/runs/tools/target/krsha256-default`, 이전 기록(`06_reconstruction/l2_build_forms.tsv`, 그 행이 가리키는 `08_build/runs/<run>/` 의 실행 기록·스테이징 manifest, 기준선 `09_validation/reconstruction/s6-l2-baseline-20261008/`) |
+| 호스트 | Python 3(도구 실행), 이 저장소, `01_resources/` 의 참조 원문(Darwin 0.1·NeXTMach·Mach4), 실기에서 읽어 온 SDK 머리 사본 `07_kernel/nextdev/` 와 그 위에 쓴 작성 머리 `07_kernel/nextdev_private/`(둘 다 D429 로 저장소에 있음), krsha256 도구 `08_build/runs/tools/target/krsha256-default`, 이전 기록(`06_reconstruction/l2_build_forms.tsv`, 그 행이 가리키는 `08_build/runs/<run>/` 의 실행 기록·스테이징 manifest, 기준선 `09_validation/reconstruction/s6-l2-baseline-20261008/`) |
 
 연결 확인(호스트의 `NeXT_DRIVER/` 에서):
 
@@ -185,7 +187,7 @@ python3 10_tools/runtime/make_i386_pic_kernel.py --in 08_build/runs/$RID/out/mac
 
 2026-11-09 에 이 절차로 만든 커널은 원본 `03_original/m68k/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `m7p787-cc1`·`m7p787-ln1`, SHA-256 `dff6c51c952add68ce326d861150df799737b9476bad95e51976b36683ba5d75`, 832,196 B). 2026-12-23 에 그 뒤 바뀐 07 로 다시 만들어 같은 결과를 얻었습니다(run `m7p1128-m68k-cc`·`m7p1128-m68k-ln`). 근거는 787 절(`02_plan/plans/RECONSTRUCTION_PLAN-778-789.md`), 1101·1106·1109·1111·1113·1118 절(`02_plan/plans/RECONSTRUCTION_PLAN-1100-1118.md`), 1120 절(`02_plan/plans/RECONSTRUCTION_PLAN-1119-1121.md`), 1123·1126·1127·1128 절(`02_plan/RECONSTRUCTION_PLAN.md`)입니다.
 
-- 입력(저장소에 없는 로컬 전용 포함): `08_build/runs/tools/s6ln-g1a-stage` 와 그 `.manifest.json`(x86 G1 스테이지), `08_build/artifacts/m0p413/sdk-m68k` 와 `sdk-m68k.target-sha.txt`, `07_kernel/nextdev/`·`07_kernel/nextdev_private/`.
+- 입력(저장소에 없는 로컬 전용 포함): `08_build/runs/tools/s6ln-g1a-stage` 와 그 `.manifest.json`(x86 G1 스테이지), `08_build/artifacts/m0p413/sdk-m68k` 와 `sdk-m68k.target-sha.txt`, 저장소에 있는 `07_kernel/nextdev/`·`07_kernel/nextdev_private/`.
 - 컴파일러: 같은 i386 실기의 `/bin/cc -arch m68k`(`/lib/m68k/*`). `kr_run` 은 `/lib/m68k/*` 를 해시하지 않으므로, 기준 지문(`08_build/artifacts/m0p413/tools-post.txt`)과 같은지 실기의 `krsha256-default` 로 따로 확인합니다.
 - 소스: `07_kernel/src/`, 1997 판 공통 오버레이 `07_kernel/v183.34/common/`, m68k 오버레이 `07_kernel/v183.34/m68k/`, NeXTMach 유래 머리 `07_kernel/nextmach/`, FPSP 는 아래.
 - FPSP(계획 1128, D427): `07_kernel/motorola/fpsp/` 의 Motorola `.sa` 를 `python3 10_tools/reconstruction/gen_fpsp.py` 로 변환한 `07_kernel/v183.34/m68k/generated/fpsp/` 를 FPSP Makefile 대로 파일마다 `cc -c -g` 하고 `ld -r` 로 묶어 `M4_fpsp.o` 를 만듭니다. 스테이지 전에 `gen_fpsp.py --check` 가 통과해야 합니다(호스트의 C 컴파일러가 필요합니다).
@@ -222,7 +224,7 @@ cmp 08_build/runs/$B/out/mach_kernel 03_original/m68k/binaries/mach_kernel
 
 2026-12-23 에 이 절차로 만든 커널은 원본 `03_original/sparc/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `m3p1097-cc`, 고지를 넣은 뒤 `m3p1106-cc`·`m3p1109-cc`·`m3p1111-cc`·`m3p1113-cc`·`m3p1118-cc`·`m3p1120-cc`·`m3p1123-cc`·`m3p1126-cc`·`m3p1127-cc`; SHA-256 `287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1`, 1,441,656 B). 근거는 1097·1099 절(`02_plan/plans/RECONSTRUCTION_PLAN-1077-1099.md`), 1106·1109·1111·1113·1118 절(`02_plan/plans/RECONSTRUCTION_PLAN-1100-1118.md`), 1120 절(`02_plan/plans/RECONSTRUCTION_PLAN-1119-1121.md`), 1123·1126·1127·1128 절(`02_plan/RECONSTRUCTION_PLAN.md`)입니다.
 
-- 입력(저장소에 없는 로컬 전용): 바탕 스테이지 `08_build/runs/tools/m3p809-stage` 와 그 `.manifest.json`, 비교용 스테이지 `08_build/runs/tools/m3p1127-base-stage` 와 그 `.manifest.json`, `07_kernel/nextdev/`·`07_kernel/nextdev_private/`. 바탕 스테이지에는 실기 `/NextDeveloper/Headers` 의 SPARC 머리가 들어 있습니다(사본 `08_build/artifacts/m0p792/sdk-sparc`). 컴파일에 필요한 07 밖의 파일은 이 가운데 32 개뿐입니다(1099 절).
+- 입력(저장소에 없는 로컬 전용): 바탕 스테이지 `08_build/runs/tools/m3p809-stage` 와 그 `.manifest.json`, 비교용 스테이지 `08_build/runs/tools/m3p1127-base-stage` 와 그 `.manifest.json`. `07_kernel/nextdev/`·`07_kernel/nextdev_private/` 는 저장소에 있습니다. 바탕 스테이지에는 실기 `/NextDeveloper/Headers` 의 SPARC 머리가 들어 있습니다(사본 `08_build/artifacts/m0p792/sdk-sparc`). 컴파일에 필요한 07 밖의 파일은 이 가운데 32 개뿐입니다(1099 절).
 - 컴파일러: 같은 i386 실기의 `/bin/cc -arch sparc`(`/lib/sparc/*`). `kr_run` 은 `/lib/sparc/*` 를 해시하지 않으므로, 기준 지문(`08_build/artifacts/m6p1093/full-tools-pre.txt`)과 같은지 실기의 `krsha256-default` 로 따로 확인합니다.
 - 소스: `07_kernel/src/`, 덮어쓰기 `07_kernel/v183.34/common/` 과 `07_kernel/v183.34/sparc/`.
 - 명령 파일: `06_reconstruction/sparc-l2.cmd`(명령 818: `cc -M` 406, 컴파일 408, 링크와 `strip` 4). 컴파일과 링크를 한 실행에서 합니다. 객체 이름의 앞붙이 `V1097__` 은 이 저장소의 관리용 이름입니다.

@@ -45,7 +45,7 @@ the boot checks the procedure; the evidence about the sources is the rebuild.
 **SPARC: the rebuilt kernel is byte-identical to the original.** All 408 objects are compiled in one run on the
 same OPENSTEP 4.2 machine (`cc-744.13 -arch sparc`), then linked with `ld -arch sparc` and `strip -x`. The result
 has the same SHA-256 as the original `mach_kernel` (`287ababa…`, 1,441,656 bytes). The inputs are `07_kernel/` and
-32 SPARC headers of the machine's own SDK (local copies, not in this repository). In QEMU (SPARCstation 20 with
+32 SPARC headers of the machine's own SDK (`08_build/native/headers/sparc/`). In QEMU (SPARCstation 20 with
 Sun PROM 2.22) it boots OPENSTEP 4.2 to a single-user shell, where `hostinfo` reports the original version string,
 and to the login window. The file equals the kernel already installed on that disk, so the boot checks the
 procedure; the evidence about the sources is the rebuild.
@@ -58,7 +58,8 @@ procedure; the evidence about the sources is the rebuild.
 | QEMU regression tests | all 31 tests pass ([details](09_validation/regression/L4_QEMU_TESTS.md)) |
 | Limits | the link options and per-object compile lines match the bytes but are not the original build commands; the place of some common declarations and one unreferenced 60-byte array were chosen, not proved; byte equality does not prove the original source text |
 
-How to build and use the kernel: [HOWTOCOMPILE.md](HOWTOCOMPILE.md), [HOWTOUSE.md](HOWTOUSE.md).
+How to build the kernels on an OPENSTEP 4.2 machine from this repository alone:
+[BUILDING_ON_OPENSTEP.md](BUILDING_ON_OPENSTEP.md). The project's own build, and use: [HOWTOCOMPILE.md](HOWTOCOMPILE.md), [HOWTOUSE.md](HOWTOUSE.md).
 The plan and the evidence for every step are in [02_plan/RECONSTRUCTION_PLAN.md](02_plan/RECONSTRUCTION_PLAN.md)
 and [02_plan/DECISIONS.md](02_plan/DECISIONS.md); per-object evidence is in `06_reconstruction/evidence/`. Most finished plan sections (`§N`, "plan N", "계획 N")
 are moved to archive files in `02_plan/plans/`; the plan's archive index names the file of each archived section.
@@ -84,8 +85,9 @@ most generated configuration headers have no row of their own) and changes to re
   the files keep the Motorola notice they carry.
 - **Project-authored code** — written from the original bytes where no reference text fits (D024), or
   nearly the same as a Darwin-only file (D030); 50 of these files carry the notices of that Darwin file (D425, D426).
-- The OPENSTEP 4.2 SDK header copies (`07_kernel/nextdev/`, `07_kernel/nextdev_private/`) stay local
-  while their licence is undecided (D017).
+- The OPENSTEP 4.2 SDK header copies (`07_kernel/nextdev/`, `08_build/native/headers/`, and the overlays in
+  `07_kernel/nextdev_private/`) are here so that the kernels can be built from this repository alone (D429). They are the
+  work of NeXT and others, keep the notices they came with, and their licence is undecided (D017).
 - Licence judgement is still open for several categories (recorded as `license TBD` or as the user's
   judgement in `PROVENANCE.tsv`, e.g. D030 files and MIG output generated from SDK `.defs`); preserved notices
   do not by themselves settle the licence of the whole tree.
@@ -133,10 +135,9 @@ docs/images/       Images used by this README
 
 The m68k and SPARC files are byte ranges cut from the fat container at the offsets and sizes recorded in `provenance.json`; no tool beyond a byte copy is needed. Most reports in `09_validation/` name the input hashes they were produced from, so a restored input can be checked against the recorded evidence.
 
-**SDK header copies, build runs, toolchain records and VM disks.** `07_kernel/nextdev/` and
-`07_kernel/nextdev_private/` (OPENSTEP 4.2 SDK headers and overlays on them), `08_build/runs/` (build
+**Build runs, toolchain records and VM disks.** `08_build/runs/` (build
 runs and their objects), `08_build/artifacts/` (per-run records, the m68k and SPARC SDK copies, gate copies and tool fingerprints), `08_build/toolchains/` (tool copies and hash records) and `09_validation/images/`
-(VM disks and kernel copies) are local only. `HOWTOCOMPILE.md` lists what a build needs.
+(VM disks and kernel copies) are local only. `HOWTOCOMPILE.md` lists what the project's own build needs; `BUILDING_ON_OPENSTEP.md` needs none of these.
 
 **IDA databases, Ghidra projects and the IDA SDK.** `05_ida/databases/`, `05_ida/snapshots/` and `04_ghidra/projects/` are excluded because they are derived from the excluded binaries and are large. `10_tools/vendor-cache/` keeps the pinned GhidraDec bundle and the built headless plugins, but not the Hex-Rays IDA SDK bundle, which is not redistributable; its pinned commit and hash are listed in `10_tools/vendor-cache/README.md`.
 

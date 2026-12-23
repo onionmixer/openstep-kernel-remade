@@ -1,0 +1,83 @@
+/*
+ * bsd/dev/kmreg_com.h - kernel-private header (plan 303, D032).
+ *
+ * Not in the OPENSTEP 4.2 SDK; needed by libDriver objects that match the
+ * original kernel bytes.  The text is nearly the same as Darwin 0.1
+ * kernel/bsd/dev/kmreg_com.h; kept as project-authored under D030/D032, without
+ * Darwin's notices (license judgement: D017).
+ */
+
+#ifdef	KERNEL_PRIVATE
+
+#ifndef	_BSD_DEV_KMREG_COM_
+#define _BSD_DEV_KMREG_COM_
+
+#import <sys/types.h>
+#import <sys/ioctl.h> 
+
+/* 
+ * Colors for fg, bg in struct km_drawrect 
+ */
+#define KM_COLOR_WHITE		0
+#define KM_COLOR_LTGRAY		1
+#define KM_COLOR_DKGRAY		2
+#define KM_COLOR_BLACK		3
+
+/*
+ * The data to be rendered is treated as a pixmap of 2 bit pixels.
+ * The most significant bits of each byte is the leftmost pixel in that 
+ * byte.  Pixel values are assigned as described above.
+ *
+ * Each scanline should start on a 4 pixel boundry within the bitmap,
+ * and should be a multiple of 4 pixels in length.
+ *
+ * For the KMIOCERASERECT call, 'data' should be an integer set to the 
+ * color to be used for the clear operation (data.fill).
+ * A rect at (x,y) measuring 'width' by 'height' will be cleared to 
+ * the specified value.
+ */
+struct km_drawrect {
+	unsigned short x;	/* Upper left corner of rect to be imaged. */
+	unsigned short y;
+	unsigned short width;	/* Width and height of rect to be imaged, 
+				 * in pixels */
+	unsigned short height;
+	union {
+		void *bits;	/* Pointer to 2 bit per pixel raster data. */
+		int   fill;	/* Const color for erase operation. */
+	} data;
+};
+
+/*
+ * Argument to KMIOCANIMCTL.
+ */
+typedef enum {
+	KM_ANIM_STOP,		/* stop permanently */
+	KM_ANIM_SUSPEND,	/* suspend */
+	KM_ANIM_RESUME		/* resume */
+} km_anim_ctl_t;
+
+#define	KMIOCPOPUP	_IO('k', 1)		/* popup new window */
+#define	KMIOCRESTORE	_IO('k', 2)		/* restore background */
+#define	KMIOCDUMPLOG	_IO('k', 3)		/* dump message log */
+#define KMIOCDRAWRECT	_IOW('k', 5, struct km_drawrect)  /* Draw rect from 
+							   * bits */
+#define KMIOCERASERECT	_IOW('k', 6, struct km_drawrect)  /* Erase a rect */
+
+#ifdef	KERNEL_PRIVATE
+#define	KMIOCDISABLCONS	_IO('k', 8)		/* disable console messages */
+#endif	/* KERNEL_PRIVATE */
+
+#define KMIOCANIMCTL	_IOW('k',9, km_anim_ctl_t)	
+						/* stop animation */
+#define KMIOCSTATUS	_IOR('k',10, int)	/* get status bits */
+#define KMIOCSIZE	_IOR('k',11, struct winsize) /* get screen size */
+
+/*
+ * Status bits returned via KMIOCSTATUS.
+ */
+#define KMS_SEE_MSGS	0x00000001
+
+#endif	/* _BSD_DEV_KMREG_COM_ */
+
+#endif	/* KERNEL_PRIVATE */
