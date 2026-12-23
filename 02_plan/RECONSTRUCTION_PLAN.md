@@ -1267,16 +1267,15 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 | 아키텍처 | 지금의 07 로 만든 빌드 | QEMU 부팅 | 안내 |
 |---|---|---|---|
 | x86(mk-183.34.4) | `s6lx` 재빌드 + 링크 `s6p1127-ln1`(§1127) | Workspace(§406, PIC 12 B 고친 판) | `HOWTOCOMPILE.md` 1–9 절 |
-| m68k(mk-183.34) | `m7p1127-m68k-cc`·`m7p1127-m68k-ln`(§1127) | Workspace(§788) | 10 절 |
+| m68k(mk-183.34) | `m7p1128-m68k-cc`·`m7p1128-m68k-ln`(§1128) | Workspace(§788) | 10 절 |
 | SPARC(mk-183.34) | `m3p1127-cc`(§1127) | 로그인 창(§1098) | 11 절 |
 
 - 로컬 전용 입력(`07_kernel/nextdev`·`nextdev_private`, SDK 사본, 바탕 스테이지)이 있어야 다시 만들 수 있습니다. 바이트 일치는 원본 소스의 증명이 아닙니다.
 - 고지와 출처: 07 의 글을 참조와 함수·줄 단위로 재어, 빠진 고지와 틀린 출처 문장을 07 에 넣었습니다(D419·D421; 보관 §1106·§1109·§1111·§1113·§1118·§1120, 그리고 §1123·§1126·§1127). 함수 ↔ 소스 표는 `06_reconstruction/functions.tsv`(x86)·`m68k-function-sources.tsv`·`sparc-function-sources.tsv` 입니다(보관 §1114–§1116).
 - 현재 상태를 적은 문서와 `.gitignore` 를 고쳤습니다(D422; 보관 §1121). §1121 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`a599cfb30`).
-- D419 의 연속 회차 20 회(§1106–§1125)를 다 했습니다. §1126 은 D425, §1127 은 D426 으로 했습니다. §1126 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`eb20451f2`).
-- **정해진 것(D424·D425·D426, 2026-12-23)**: `BasicConsole.c` 의 고지와 `ip_output.c` 의 한 글(§1123), 공개 D030 파일 50 의 Darwin 고지(§1126·§1127)와 `AGENTS.md` 의 예외 문장(§1127). 그대로 두기로 한 것: `sparcfb.c` 의 임시 이름, m68k `dword.h` 의 이름, 호스트 절대 경로(기록과 `10_tools` 도구 6 의 기본값; §1124).
-- **남은 것**:
-  1. PR #2(m68k FPSP): 답글을 올림(2026-12-23). 파일의 출처에 대한 답을 받은 뒤 병합을 정함(D174 도 바꿔야 함; 보관 §1103, §1122).
+- D419 의 연속 회차 20 회(§1106–§1125)를 다 했습니다. §1126 은 D425, §1127 은 D426, §1128(PR #2 병합)은 D427 로 했습니다. §1127 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`ebf2d8d6d`).
+- **정해진 것(D424–D427, 2026-12-23)**: `BasicConsole.c` 의 고지와 `ip_output.c` 의 한 글(§1123), 공개 D030 파일 50 의 Darwin 고지(§1126·§1127)와 `AGENTS.md` 의 예외 문장(§1127), PR #2(m68k FPSP) 병합(§1128). 그대로 두기로 한 것: `sparcfb.c` 의 임시 이름, m68k `dword.h` 의 이름, 호스트 절대 경로(기록과 `10_tools` 도구 6 의 기본값; §1124).
+- **남은 것**: 사용자 결정을 기다리는 항목은 없습니다.
 - 미룬 것: m68k 의 L4 회귀 시험(M9, D181). x86·SPARC 의 L4 회귀 시험은 하지 않았고, SPARC 에서도 미룰지는 따로 정하지 않았음(보관 §790.3 의 9).
 
 ## 1122. PR #2 에서 확인하지 않은 두 가지 (D424, D419 의 17 회차, 코딩 전 계획, 2026-12-23; 07 불변, 병합·댓글 없음, 실기 실행 없음)
@@ -1420,3 +1419,35 @@ D424 의 읽기 ③에 따라 항목 4–7 은 바꾸지 않고, 지금의 파�
 - **세 커널이 모두 원본과 바이트까지 같음**(`s6p1127-ln1`, `m7p1127-m68k-ln`, `m3p1127-cc`). §1126 의 객체와 코드가 다른 객체 0: SPARC 410 objects, 392 the same file, 18 with other debug records only; m68k 296 objects, 296 the same file, 0 with other debug records only; x86 403 objects, 388 the same file, 15 with other debug records only.
 - 관문 120 모두 통과, 시험 75 모두 OK. 증거 `06_reconstruction/evidence/notices-1127.md`, 기록 `09_validation/reconstruction/m9-notices-1127-20261223.json`.
 - 검증 `scratch/p1127/verify1127.py` 21/21. D246: `verify1126 28480a7ac~1` 15/21(BAD 여섯: PROVENANCE·MODIFICATIONS 의 이 회차 행, `pre1126_tree.py` 는 이제 `pre1127` 의 나무 안에서 돌아야 함, 두 스테이지와 도구 해시와 빌드 안내의 옛 이름). §1126 의 고지 글과 커널 검사는 그대로 통과.
+
+## 1128. PR #2(m68k FPSP) 병합 (D427, 코딩 전 계획, 2026-12-23; 실기는 컴파일·링크만)
+
+### 1128.1 할 일
+1. PR 의 커밋 `48593b99d` 를 병합 커밋으로 합침(기여자의 커밋을 이력에 그대로 둠). 충돌 파일은 main 의 글에 PR 의 내용을 옮겨 적음.
+2. PR 이 쓴 번호를 main 에 맞춤: 계획 2001 → 1128(2001 로 두면 1128–2000 의 스테이지가 새 FPSP 를 쓰지 않음), 결정 D347(main 에서는 다른 결정) → D427. 파일 안의 표시(`skeleton.sa` 의 세 곳과 그 변환 결과)도 함께.
+3. 출처 표기는 D427 대로 "Motorola reference material on the Internet" 로만 적음: `07_kernel/motorola/fpsp/` 로 자리를 옮기고(44 파일), 근거 노트는 `06_reconstruction/evidence/m68k-fpsp-motorola.md`, PROVENANCE·MODIFICATIONS·도구·명령 파일·`HOWTOCOMPILE.md` 의 글을 고침. `conv.c`·`Makefile` 에는 고지가 없다는 사실을 그대로 적음. `.sa` 의 Motorola 고지는 그대로.
+4. 앞 계획의 혼성 `fpsp.s`·`fpsp.h`(D174, D175)는 지우지 않음(계획 770–1127 의 스테이지와 관문이 씀). `README.md` 의 출처 목록에 한 줄. PR 이 PROVENANCE 에 더한 도구 둘의 행은 넣지 않음(이 표는 07 파일만 적음).
+
+### 1128.2 도구·빌드·판정(미리 정함)
+- `stage_m68k.py`: `M4FILES[1128]`(1127 에서 `fpsp.s` 뺌), `M4HEADERS[1128]`(`fpsp.h` 뺌), `OVLFROMDIR`(`generated/fpsp/` 는 1128 부터), `EXCEPTS[1128]`. `stage_sparc.py`: `--plan 1128`, `precheck_1128`(SPARC 스테이지는 `m3p1127-base-stage` 와 모두 같아야 함), 관문 `sparc1127`. `pre1128.json`·`pre1128_tree.py`: 더해진 07 파일과 두 문서의 행을 없앤 나무.
+- `gen_fpsp.py --check` 가 42 파일 통과. m68k 바탕 스테이지와 `m7p1127-m68k-base-stage` 의 차이는 `fpsp.s`·`fpsp.h` 가 빠지고 `generated/fpsp/` 42 가 더해진 것뿐. `--plan 1127` 스테이지는 `m7p1127-m68k-base-stage` 와 같아야 함. x86 스테이지 일곱도 §1127 과 같아야 함.
+- 빌드는 m68k 만(`m7p1128-m68k-cc`·`-ln`): **커널이 원본(`dff6c51c…`)과 바이트째 같고**, 객체는 `M4_fpsp.o`(`f453b249…`) 말고는 §1127 과 코드가 같아야 함. SPARC·x86 은 입력이 같음을 확인하는 것으로 대신함.
+- 관문·시험 모두 통과, `verify1128.py`, D246 은 `verify1127`. 하나라도 어긋나면 병합하지 않고 되돌림. 모두 맞으면 커밋하고 origin 의 main 에 푸시(병합 지시에 따름; GitHub 에서 PR 이 병합됨으로 닫힘). PR 댓글은 쓰지 않고 사용자에게 물음.
+
+### 1128.3 codex 교차검토(코딩 전)와 판정
+| codex 주장 | 제가 확인한 것 | 판정 |
+|---|---|---|
+| PR 의 표는 `M4FILES[786]`·`EXCEPTS[848]` 을 이어받으므로 번호만 바꾸면 안 됨 | PR 의 diff 와 지금의 `M4FILES[1127]`; 병합 스크립트는 1127 의 항목에서 만듦 | 채택(이미 그렇게 함) |
+| 표시를 바꾸면 `skeleton.s` 의 바이트가 바뀌므로 PR 의 스테이지와 같다는 단언은 쓸 수 없음 | 526·565·575·601 줄이 모두 주석 | 채택: §1127 스테이지와의 차이로 판정하고 객체 해시로 다시 확인 |
+| 복원 나무는 더해진 디렉터리도 없애야 함 | `pre1127_tree.py` 는 07 전체를 베끼고 파일만 지움 | 채택: 빈 디렉터리를 지우는 줄을 더함 |
+| 명령 파일과 `m3_m68k_generated.py` 의 해시를 지금의 관문이 고정하지 않음 | 이름 검색 결과 두 도구뿐이고 관문을 돌려 확인함 | 관문 결과로 확인 |
+| `07_kernel/README.md`·`v183.34/README.md` 의 목록도 고쳐야 함 | 두 파일을 열어 봄: 새 디렉터리가 없음 | 채택: 한 문단씩 더하고 `pre1128.json` 에 넣음 |
+| `06_reconstruction/README.md:49` 도 고쳐야 함 | 명령 파일이 있다는 문장뿐이라 그대로 맞음 | 기각 |
+
+### 1128.4 결과(2026-12-23)
+내 쪽 잘못: 병합 스크립트가 처음 두 번 멈춤(PR 의 PROVENANCE 에 도구 행 둘이 더 있는 것을 놓침; 기존 README 의 글까지 검사함). 두 번 모두 커밋 전이었고, 병합을 취소하고 처음부터 다시 적용함.
+- PR #2 를 합침: `07_kernel/motorola/fpsp/` 44 파일, `v183.34/m68k/generated/fpsp/` 42 파일, PROVENANCE 86 행, MODIFICATIONS 3 행. 출처 표기는 D427 대로. PR 의 커밋은 이력에 그대로 있으므로 그 커밋의 글과 파일 자리는 처음 것임.
+- **m68k 커널이 원본과 바이트까지 같음**(`m7p1128-m68k-ln`, `dff6c51c…`). `M4_fpsp.o` 는 PR 이 적은 `f453b249…` 와 같고, 나머지 295 객체는 §1127 의 파일과 같음.
+- x86·SPARC 스테이지와 명령은 §1127 과 모두 같아 다시 만들지 않음. `--plan 1127` 의 m68k 스테이지도 전과 같음.
+- 관문 121 모두 통과, 시험 76 모두 OK. 증거 `06_reconstruction/evidence/m68k-fpsp-motorola.md`, 기록 `09_validation/reconstruction/m7-m68k-p1128-pr2-merge-20261223.json`.
+- 검증 `scratch/p1128/verify1128.py` 18/18. D246: `verify1127 68bc96ac1~1` 16/21(BAD 다섯: PROVENANCE·MODIFICATIONS 에 이 회차가 더한 행, `pre1127_tree.py` 는 이제 `pre1128` 의 나무 안에서 돌아야 함, 도구 해시, 빌드 안내의 옛 이름). §1127 의 고지 글과 커널 검사는 그대로 통과.
