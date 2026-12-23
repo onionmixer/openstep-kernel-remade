@@ -11,6 +11,8 @@
 
 ## 생성 구성(계획 434)
 
+`m68k/generated/fpsp/`(계획 1128, D427)는 구성 머리가 아니라 `07_kernel/motorola/fpsp/` 를 `python3 10_tools/reconstruction/gen_fpsp.py` 로 변환한 어셈블리와 `fpsp.h` 입니다(확인은 `--check`; `--plan 1128` 부터 스테이지에 들어감).
+
 `m68k/generated/` 의 머리는 `06_reconstruction/config_options-m68k.tsv` 에서 `python3 10_tools/reconstruction/gen_config_headers.py --arch m68k` 로 만듭니다(확인은 `--check`; 손으로 고치지 않음). 이 표에는 x86 표(`06_reconstruction/config_options.tsv`)와 다르거나 x86 표에 없는 값만 있고, m68k 의 실효 구성은 x86 표에 이 표를 덮어쓴 것입니다. `meta_features.h` 는 x86 것을 그대로 씁니다(`iplmeas.h` 는 SDK `bsd/m68k/spl.h`·`kernserv/m68k/spl.h` 가 직접 가져옴).
 
 | 파일 | 값 | 상태 | 근거 |

@@ -125,7 +125,8 @@ def cmd_compare(outj, new_runs):
     gen['table_m68k'] = dict(path='06_reconstruction/config_options-m68k.tsv', sha256=sha('06_reconstruction/config_options-m68k.tsv'))
     gen['generator_sha256'] = sha('10_tools/reconstruction/gen_config_headers.py')
     gen['m68k_headers'] = {f: sha(os.path.join('07_kernel/v183.34/m68k/generated', f))
-                           for f in sorted(os.listdir('07_kernel/v183.34/m68k/generated'))}
+                           for f in sorted(os.listdir('07_kernel/v183.34/m68k/generated'))
+                           if os.path.isfile(os.path.join('07_kernel/v183.34/m68k/generated', f))}   # plan 1128: generated/fpsp/ is a directory
     mt = {k: [l.split() for l in open('08_build/artifacts/m3p434/mtools-%s.txt' % k)] for k in ('pre', 'post')}
     assert mt['pre'] == mt['post']
     S['generated_check_rc'] = [gen['x86']['check_rc'], gen['--arch m68k']['check_rc']]

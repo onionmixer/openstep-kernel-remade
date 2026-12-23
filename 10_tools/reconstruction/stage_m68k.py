@@ -6,7 +6,7 @@ reproduction of the plan 429/432 test results.
   python3 10_tools/reconstruction/stage_m68k.py cmd CC.cmd
   python3 10_tools/reconstruction/stage_m68k.py x86gate WORKDIR
   python3 10_tools/reconstruction/stage_m68k.py compare RUN_ID STAGE_DIR WORKDIR GATE.json RECORD.json
-  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786, 822, 824, 830, 832, 837, 848, 1106, 1109, 1111, 1113, 1118, 1120, 1123, 1126, 1127): the
+  Every command takes an optional leading --plan N (433 when absent; 435, 437, 438, 441, 444, 445, 446, 447, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 465, 466, 467, 468, 469, 471, 472, 473, 474, 475, 476, 478, 479, 480, 482, 483, 485, 488, 494, 497, 502, 504, 506, 508, 510, 512, 514, 517, 520, 523, 526, 529, 531, 535, 538, 542, 544, 547, 549, 551, 554, 556, 559, 563, 566, 570, 573, 576, 579, 583, 585, 600, 602, 604, 609, 612, 614, 618, 622, 627, 636, 639, 642, 644, 646, 649, 652, 655, 657, 663, 667, 670, 674, 676, 679, 683, 687, 689, 724, 727, 729, 736, 739, 754, 756, 758, 759, 761, 763, 764, 766, 770, 779, 784, 786, 822, 824, 830, 832, 837, 848, 1106, 1109, 1111, 1113, 1118, 1120, 1123, 1126, 1127, 1128): the
   record's plan number, the output prefix O<N>__ and the pre-registered exception list.
 
 stage    s6l4-g1a-stage (the x86 base; s6l5-g1a-stage from plan 466, D082; s6l6 from plan 467; s6l7 from plan 469; s6l8 from plan 471; s6l9 from plan 472; s6la from plan 473; s6lb from plan 474; s6lc from plan 475; s6ld from plan 476; s6le from plan 478; s6lf from plan 479; s6lg from plan 480; s6lh from plan 482; s6li from plan 483; s6lj from plan 485; s6lk from plan 488; s6ll from plan 494) + the real-machine SDK m68k headers (plan 413, local
@@ -146,6 +146,7 @@ M4FILES[1120] = list(M4FILES[1118])   # plan 1120 (D421): as plan 1118
 M4FILES[1123] = list(M4FILES[1120])   # plan 1123 (D424): as plan 1120; ip_output.c has no m68k overlay any more
 M4FILES[1126] = list(M4FILES[1123])   # plan 1126 (D425): as plan 1123
 M4FILES[1127] = list(M4FILES[1126])   # plan 1127 (D426): as plan 1126
+M4FILES[1128] = [f for f in M4FILES[1127] if f != 'fpsp.s']   # plan 1128 (D427, pull request 2): fpsp.s no longer staged (kept for plans 770-1127 and their gates); the FPSP is built from the Motorola .sa sources (generated/fpsp, conv output)
 M4HEADERS = {506: [('next/bmap.h', 'src/bsd/m68k/bmap.h')],   # plan 506 (D104): 07_kernel/nextmach/<path> -> stage path
              510: [('next/bmap.h', 'src/bsd/m68k/bmap.h'), ('next/mmu.h', 'src/bsd/m68k/mmu.h'),   # plan 510 (D107)
                    ('nextdev/snd_dspreg.h', 'src/bsd/dev/m68k/snd_dspreg.h')],
@@ -221,7 +222,9 @@ M4HEADERS[770] = list(M4HEADERS[766]) + [('machdep/m68k/fpsp.h', 'src/machdep/m6
 M4HEADERS[779] = list(M4HEADERS[770]) + [('mon/tftp.h', 'src/mon/tftp.h'), ('mon/bootp.h', 'src/mon/bootp.h'),   # plan 779 (D178): mon/tftp.h for subr_prf.c (D133 kept),
                                          ('next/scr.h', 'src/bsd/m68k/scr.h'),   # NeXTMach next/scr.h without scr1 for kern_exit.c,
                                          ('machdep/m68k/ev_vars.h', 'src/machdep/m68k/ev_vars.h', '07_kernel/src')]   # the ev variables header of ev.c
+M4HEADERS[1128] = [h for h in M4HEADERS[max(M4HEADERS)] if h[0] != 'machdep/m68k/fpsp.h']   # plan 1128 (D427): the 07 fpsp.h is replaced by generated/fpsp/fpsp.h (conv output of fpsp.sa)
 OVLFROM = {'src/bsd/kern/tty_pty.c': 764, 'src/bsd/kern/init_sysent.c': 774, 'generated/ldd.h': 777, 'generated/km.h': 777, 'generated/ev.h': 777, 'generated/vol.h': 777, 'src/bsd/dev/vol.c': 779, 'src/bsd/swapfs/swapfs.c': 784, 'src/bsd/nfs/nfs_client.c': 786}   # plan 764 (D064): overlay path -> first plan that stages it (older plans regenerate unchanged)
+OVLFROMDIR = {'generated/fpsp/': 1128}   # plan 1128 (D427): every overlay file under this directory is staged from this plan on
 OVLDROP = {433: [], 583: ['src/mon/global.h']}   # plan 583 (D132): overlay paths not staged from this plan on (the plan 437 partial mon/global.h)
 REFS = [('m3p429-cc2', 'W429__'), ('m3p432-int', 'A432__')]
 PLAN = 433                                # set by --plan (plan 435)
@@ -583,6 +586,7 @@ EXCEPTS[1120] = dict(EXCEPTS[1118])   # plan 1120 (D421): as plan 1118
 EXCEPTS[1123] = dict(EXCEPTS[1120])   # plan 1123 (D424): as plan 1120; ip_output.c is one text for x86, m68k and SPARC
 EXCEPTS[1126] = dict(EXCEPTS[1123])   # plan 1126 (D425): as plan 1123
 EXCEPTS[1127] = dict(EXCEPTS[1126])   # plan 1127 (D426): as plan 1126
+EXCEPTS[1128] = dict(EXCEPTS[1127])   # plan 1128 (D427): the FPSP from the Motorola .sa sources (stage and build commands only; no x86 change)
 X86 = {433: 's6l4', 466: 's6l5', 467: 's6l6', 469: 's6l7', 471: 's6l8', 472: 's6l9', 473: 's6la', 474: 's6lb', 475: 's6lc', 476: 's6ld', 478: 's6le', 479: 's6lf', 480: 's6lg', 482: 's6lh', 483: 's6li', 485: 's6lj', 488: 's6lk', 494: 's6ll', 554: 's6lm', 559: 's6ln'}   # plans 466-494, 554: x86 rebuild prefix of the base and the x86 gate
 GROUPS = ['g1a', 'g2aa', 'g2ba', 'g3a', 'g4a', 'g5a', 'g6a']
 
@@ -721,7 +725,8 @@ def cmd_stage(stage):
     for root in OVL:
         common = root.endswith('/common')
         for rel, src in overlay_files(root):
-            if rel in drop or PLAN < OVLFROM.get(rel, 0):   # plan 583 (D132); plan 764
+            first = OVLFROM.get(rel, max([v for d, v in OVLFROMDIR.items() if rel.startswith(d)] or [0]))   # plan 1128: or by directory
+            if rel in drop or PLAN < first:   # plan 583 (D132); plan 764
                 continue
             if common:                                  # plan 822 (D186), 824 (D187): a common file from its first plan on
                 assert rel in C18.COMMON, rel

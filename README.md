@@ -77,6 +77,8 @@ most generated configuration headers have no row of their own) and changes to re
 - **Darwin 0.1** and **Mach 4** — committed with the notices their files carry (mostly APSL 1.0 for Darwin, APSL 1.1
   for its driverkit files, with some BSD-licensed files; CMU / Utah for Mach 4); lines taken from them inside other files are marked and the
   notice is added (decision D061).
+- **Motorola FPSP** (`07_kernel/motorola/fpsp/`, m68k only) — Motorola reference material on the Internet (D427);
+  the files keep the Motorola notice they carry.
 - **Project-authored code** — written from the original bytes where no reference text fits (D024), or
   nearly the same as a Darwin-only file (D030); 50 of these files carry the notices of that Darwin file (D425, D426).
 - The OPENSTEP 4.2 SDK header copies (`07_kernel/nextdev/`, `07_kernel/nextdev_private/`) stay local

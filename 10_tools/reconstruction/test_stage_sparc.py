@@ -5890,6 +5890,28 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1128(self):                                # plan 1128 (D427): no change of the SPARC stage
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1128][-2:], [1127, 1128])
+            st = '08_build/runs/tools/m3p1128-base-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            self.assertEqual([x['ok'] for x in S.precheck_1128(st, dict(good))], [True])
+            old = sorted(good)[0]
+            for change in [{old: (old, good[old][1], '0' * 64)}, {old: (old, '07_kernel/other', good[old][2])}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}]:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1128(st, dict(good, **change))
+            with self.assertRaises(AssertionError):
+                S.precheck_1128(st, {a: v for a, v in good.items() if a != old})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1127(self):                                # plan 1127 (D426): notices in four SPARC overlay files, nothing added
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
