@@ -1262,23 +1262,21 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 ## 현재 상태와 다음 일 (2026-12-23)
 
-- **세 아키텍처 모두 지금의 07 로 만든 커널이 원본과 바이트 단위로 같습니다**(마지막 확인 §1126). QEMU 부팅은 그 앞의 §406(x86, PIC 12 B 를 고친 판)·§788(m68k)·§1098(SPARC)에서 같은 바이트의 커널로 확인했습니다. 2026-11 의 옛 상태 기록은 보관본 `plans/RECONSTRUCTION_PLAN-state-20261103.md` 에 있습니다.
+- **세 아키텍처 모두 지금의 07 로 만든 커널이 원본과 바이트 단위로 같습니다**(마지막 확인 §1127). QEMU 부팅은 그 앞의 §406(x86, PIC 12 B 를 고친 판)·§788(m68k)·§1098(SPARC)에서 같은 바이트의 커널로 확인했습니다. 2026-11 의 옛 상태 기록은 보관본 `plans/RECONSTRUCTION_PLAN-state-20261103.md` 에 있습니다.
 
 | 아키텍처 | 지금의 07 로 만든 빌드 | QEMU 부팅 | 안내 |
 |---|---|---|---|
-| x86(mk-183.34.4) | `s6lw` 재빌드 + 링크 `s6p1126-ln1`(§1126) | Workspace(§406, PIC 12 B 고친 판) | `HOWTOCOMPILE.md` 1–9 절 |
-| m68k(mk-183.34) | `m7p1126-m68k-cc`·`m7p1126-m68k-ln`(§1126) | Workspace(§788) | 10 절 |
-| SPARC(mk-183.34) | `m3p1126-cc`(§1126) | 로그인 창(§1098) | 11 절 |
+| x86(mk-183.34.4) | `s6lx` 재빌드 + 링크 `s6p1127-ln1`(§1127) | Workspace(§406, PIC 12 B 고친 판) | `HOWTOCOMPILE.md` 1–9 절 |
+| m68k(mk-183.34) | `m7p1127-m68k-cc`·`m7p1127-m68k-ln`(§1127) | Workspace(§788) | 10 절 |
+| SPARC(mk-183.34) | `m3p1127-cc`(§1127) | 로그인 창(§1098) | 11 절 |
 
 - 로컬 전용 입력(`07_kernel/nextdev`·`nextdev_private`, SDK 사본, 바탕 스테이지)이 있어야 다시 만들 수 있습니다. 바이트 일치는 원본 소스의 증명이 아닙니다.
-- 고지와 출처: 07 의 글을 참조와 함수·줄 단위로 재어, 빠진 고지와 틀린 출처 문장을 07 에 넣었습니다(D419·D421; 보관 §1106·§1109·§1111·§1113·§1118·§1120, 그리고 §1123·§1126). 함수 ↔ 소스 표는 `06_reconstruction/functions.tsv`(x86)·`m68k-function-sources.tsv`·`sparc-function-sources.tsv` 입니다(보관 §1114–§1116).
+- 고지와 출처: 07 의 글을 참조와 함수·줄 단위로 재어, 빠진 고지와 틀린 출처 문장을 07 에 넣었습니다(D419·D421; 보관 §1106·§1109·§1111·§1113·§1118·§1120, 그리고 §1123·§1126·§1127). 함수 ↔ 소스 표는 `06_reconstruction/functions.tsv`(x86)·`m68k-function-sources.tsv`·`sparc-function-sources.tsv` 입니다(보관 §1114–§1116).
 - 현재 상태를 적은 문서와 `.gitignore` 를 고쳤습니다(D422; 보관 §1121). §1121 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`a599cfb30`).
-- D419 의 연속 회차 20 회(§1106–§1125)를 다 했습니다. §1126 은 D425 로 했습니다. §1125 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`bbed5d7ec`).
-- **정해진 것(D424·D425, 2026-12-23)**: `BasicConsole.c` 의 고지와 `ip_output.c` 의 한 글(§1123), 공개 D030 파일 46 의 Darwin 고지(§1126). 그대로 두기로 한 것: `sparcfb.c` 의 임시 이름, m68k `dword.h` 의 이름, 호스트 절대 경로(기록과 `10_tools` 도구 6 의 기본값; §1124).
+- D419 의 연속 회차 20 회(§1106–§1125)를 다 했습니다. §1126 은 D425, §1127 은 D426 으로 했습니다. §1126 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`eb20451f2`).
+- **정해진 것(D424·D425·D426, 2026-12-23)**: `BasicConsole.c` 의 고지와 `ip_output.c` 의 한 글(§1123), 공개 D030 파일 50 의 Darwin 고지(§1126·§1127)와 `AGENTS.md` 의 예외 문장(§1127). 그대로 두기로 한 것: `sparcfb.c` 의 임시 이름, m68k `dword.h` 의 이름, 호스트 절대 경로(기록과 `10_tools` 도구 6 의 기본값; §1124).
 - **남은 것**:
   1. PR #2(m68k FPSP): 답글을 올림(2026-12-23). 파일의 출처에 대한 답을 받은 뒤 병합을 정함(D174 도 바꿔야 함; 보관 §1103, §1122).
-  2. 주석이 참조와 절반 넘게 같은 SPARC 덮어쓰기 넷(`EventSrcPCKeyboard.m`·`EventSrcPCPointer.m`·`kmDevice.m`·`TYPE5Keyboard.m`)에도 Darwin 고지를 넣을지(§1126).
-  3. `AGENTS.md` 의 D030 예외 문장에 D425 를 덧붙일지(§1126).
 - 미룬 것: m68k 의 L4 회귀 시험(M9, D181). x86·SPARC 의 L4 회귀 시험은 하지 않았고, SPARC 에서도 미룰지는 따로 정하지 않았음(보관 §790.3 의 9).
 
 ## 1122. PR #2 에서 확인하지 않은 두 가지 (D424, D419 의 17 회차, 코딩 전 계획, 2026-12-23; 07 불변, 병합·댓글 없음, 실기 실행 없음)
@@ -1396,3 +1394,29 @@ D424 의 읽기 ③에 따라 항목 4–7 은 바꾸지 않고, 지금의 파�
 - **세 커널이 모두 원본과 바이트까지 같음**(`s6p1126-ln1`, `m7p1126-m68k-ln`, `m3p1126-cc`). §1123 의 객체와 코드가 다른 객체 0: SPARC 410 objects, 357 the same file, 53 with other debug records only; m68k 296 objects, 296 the same file, 0 with other debug records only; x86 403 objects, 341 the same file, 62 with other debug records only.
 - 관문 119 모두 통과, 시험 74 모두 OK. 증거 `06_reconstruction/evidence/notices-1126.md`, 기록 `09_validation/reconstruction/m9-notices-1126-20261223.json`.
 - 검증 `scratch/p1126/verify1126.py` 21/21(처음 20/21: 고치지 않은 긴 경로 줄까지 폭을 재던 검사를 바뀐 줄만 재게 고침). D246: `verify1124 d39ea2065` 7/8(BAD: 07 불변), `verify1123 634958e1f~1` 16/22(BAD 여섯: 이 회차의 행·도구·빌드 안내·07 의 글, `pre1123_tree.py` 는 이제 `pre1126` 의 나무 안에서 돌아야 함).
+
+## 1127. SPARC 덮어쓰기 넷에도 Darwin 고지, `AGENTS.md` 의 예외 문장 (D426, 코딩 전 계획, 2026-12-23; 실기는 컴파일·링크만)
+
+### 1127.1 고칠 것(주석과 문서뿐)
+1. `v183.34/sparc/src/bsd/dev/sparc/` 의 넷: `EventSrcPCKeyboard.m`·`EventSrcPCPointer.m`·`kmDevice.m`(참조 Darwin 0.1 `kernel/bsd/dev/i386/` 의 같은 이름), `TYPE5Keyboard.m`(참조 `PS2Keyboard.m`, ObjC 부분). §1126 의 꼴: 머리 문장을 고치고, Apple 덩이(1–23 줄, APSL 1.0)와 NeXT 저작권 줄을 바이트 그대로 넣고 고친 날짜 줄. 코드 토큰은 그대로.
+2. PROVENANCE 4 행, MODIFICATIONS 새 행 4, 근거 노트, `README.md` 의 수(46 → 50).
+3. `AGENTS.md` 의 D030 예외에 D425·D426 의 문장을 덧붙임(파일의 목록은 PROVENANCE 의 "notices put in by plan 1126/1127" 행).
+
+### 1127.2 도구·빌드·판정(§1126 의 절차)
+- `pre1127.json`·`pre1127_tree.py`, `--plan 1127`, 관문 `sparc1126`, `chain.py`. SPARC 바탕 스테이지는 `m3p1126-base-stage` 와 정확히 이 넷만 달라야 함(덮어쓰기는 늘 지금의 07 에서 옴). x86·m68k 의 입력은 바뀌지 않아야 함.
+- 빌드 x86 `s6lx-*`·`s6p1127-ln1`, m68k `m7p1127-m68k-cc`·`-ln`, SPARC `m3p1127-cc`. **세 커널이 원본과 바이트째 같고 §1126 의 객체와 코드가 다른 것이 0 이어야 함.** 아니면 되돌림. 디스크 약 10 GB(관문 사본 1.8 GB).
+- 검증 `verify1127.py`, D246 은 `verify1126`.
+
+### 1127.3 codex 교차검토(코딩 전)와 판정
+| codex 주장 | 제가 확인한 것 | 판정 |
+|---|---|---|
+| 넷 모두 주석만 바뀌고 저작권 줄이 모두 들어 있음 | `draft.py` 의 토큰 비교와 저작권 줄이 하나뿐이라는 단언 | 채택 |
+| `TYPE5Keyboard.m` 의 "that file" 은 이름을 다시 적는 편이 분명함 | 초안 6–10 줄 | 채택: "The notices of PS2Keyboard.m follow" |
+| `AGENTS.md` 의 덧붙인 문장은 앞의 "without Darwin's notices" 와의 관계가 분명하지 않음 | 6 줄 | 채택: 앞 규칙에 "D425·D426 의 파일은 예외" 를 적고 출처 행의 표시 둘을 다 적음 |
+| 함께 바뀌는 07 의 파일은 두 문서뿐 | `apply1127.py` 가 고침 | 채택 |
+
+### 1127.4 결과(2026-12-23)
+- 넷에 고지를 넣음(APSL 1.0). 코드 토큰은 같음. PROVENANCE 4 행, MODIFICATIONS 새 행 4. `AGENTS.md` 의 예외 문장을 고침. 고지를 넣은 D030 파일은 모두 50.
+- **세 커널이 모두 원본과 바이트까지 같음**(`s6p1127-ln1`, `m7p1127-m68k-ln`, `m3p1127-cc`). §1126 의 객체와 코드가 다른 객체 0: SPARC 410 objects, 392 the same file, 18 with other debug records only; m68k 296 objects, 296 the same file, 0 with other debug records only; x86 403 objects, 388 the same file, 15 with other debug records only.
+- 관문 120 모두 통과, 시험 75 모두 OK. 증거 `06_reconstruction/evidence/notices-1127.md`, 기록 `09_validation/reconstruction/m9-notices-1127-20261223.json`.
+- 검증 `scratch/p1127/verify1127.py` 21/21. D246: `verify1126 28480a7ac~1` 15/21(BAD 여섯: PROVENANCE·MODIFICATIONS 의 이 회차 행, `pre1126_tree.py` 는 이제 `pre1127` 의 나무 안에서 돌아야 함, 두 스테이지와 도구 해시와 빌드 안내의 옛 이름). §1126 의 고지 글과 커널 검사는 그대로 통과.
