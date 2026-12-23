@@ -1276,7 +1276,7 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - D419 의 연속 회차 20 회(§1106–§1125)를 다 했습니다. §1126 은 D425, §1127 은 D426, §1128(PR #2 병합)은 D427 로 했습니다. §1127 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`ebf2d8d6d`).
 - **정해진 것(D424–D427, 2026-12-23)**: `BasicConsole.c` 의 고지와 `ip_output.c` 의 한 글(§1123), 공개 D030 파일 50 의 Darwin 고지(§1126·§1127)와 `AGENTS.md` 의 예외 문장(§1127), PR #2(m68k FPSP) 병합(§1128). 그대로 두기로 한 것: `sparcfb.c` 의 임시 이름, m68k `dword.h` 의 이름, 호스트 절대 경로(기록과 `10_tools` 도구 6 의 기본값; §1124).
 - **남은 것**: 사용자 결정을 기다리는 항목은 없습니다.
-- 미룬 것: m68k 의 L4 회귀 시험(M9, D181). x86·SPARC 의 L4 회귀 시험은 하지 않았고, SPARC 에서도 미룰지는 따로 정하지 않았음(보관 §790.3 의 9).
+- L4 회귀 시험은 세 기종 모두 QEMU 에서 했습니다(§1129, D428; m68k 를 미룬 D181 ① 은 끝남). 통과하지 못한 둘(m68k `V.protect`, x86 `N.host`)은 QEMU 의 한계입니다. 실기 부팅은 남은 일이 아닙니다.
 
 ## 1122. PR #2 에서 확인하지 않은 두 가지 (D424, D419 의 17 회차, 코딩 전 계획, 2026-12-23; 07 불변, 병합·댓글 없음, 실기 실행 없음)
 
@@ -1451,3 +1451,53 @@ D424 의 읽기 ③에 따라 항목 4–7 은 바꾸지 않고, 지금의 파�
 - x86·SPARC 스테이지와 명령은 §1127 과 모두 같아 다시 만들지 않음. `--plan 1127` 의 m68k 스테이지도 전과 같음.
 - 관문 121 모두 통과, 시험 76 모두 OK. 증거 `06_reconstruction/evidence/m68k-fpsp-motorola.md`, 기록 `09_validation/reconstruction/m7-m68k-p1128-pr2-merge-20261223.json`.
 - 검증 `scratch/p1128/verify1128.py` 18/18. D246: `verify1127 68bc96ac1~1` 16/21(BAD 다섯: PROVENANCE·MODIFICATIONS 에 이 회차가 더한 행, `pre1127_tree.py` 는 이제 `pre1128` 의 나무 안에서 돌아야 함, 도구 해시, 빌드 안내의 옛 이름). §1127 의 고지 글과 커널 검사는 그대로 통과.
+
+## 1129. L4 회귀 시험 — 세 기종, QEMU (D428, 코딩 전 계획, 2026-12-23; 07 불변, 실기는 시험 프로그램의 컴파일만)
+
+### 1129.1 이 시험이 말해 주는 것
+- 07 로 만든 m68k·SPARC 커널은 원본과 같은 바이트이고, x86 은 원본에서 12 B 만 다른 PIC 판(`304cb696…`)임(QEMU 의 IDE 때문; `HOWTOUSE.md`). 그래서 결과는 원본 커널의 결과와 구별되지 않고, 재구성한 소스에 대한 새 증거는 아님(D181 의 근거 그대로). 보이는 것은 세 커널이 부팅 뒤 파일·프로세스·IPC·드라이버 적재·네트워크 일을 QEMU 에서 해낸다는 것과, 앞으로 07 을 고칠 때 쓸 시험 도구임.
+- 시험할 커널은 지금의 빌드와 같은 파일임: `s6p1127-ln1`(+PIC 12 B), `m7p1128-m68k-ln`, `m3p1127-cc`.
+
+### 1129.2 시험 프로그램 `09_validation/regression/l4test.c`(프로젝트 작성, C89; Linux·SunOS·GNU 글을 쓰지 않음)
+실기의 `cc-744.13` 으로 `-arch i386 -arch m68k -arch sparc` 한 파일로 컴파일(`kr_run`). 항목마다 `PASS|FAIL 이름 값` 한 줄. 이름이 정해진 항목 수와 결과 줄 수가 같아야 함.
+- F 파일: 1 MB 쓰기·다시 읽기(무늬 비교), 구멍 있는 파일, `rename`·`link`·`symlink`·`unlink`, `mkdir`·`readdir`·`rmdir`, `chmod`·`stat`·`utimes`, `truncate`, 두 프로세스의 `flock`, `map_fd`, 없는 파일의 `ENOENT`.
+- P 프로세스: `fork`·`wait` 의 종료 값, `execve`, 파이프 256 KB, `kill`·신호 처리기, `setitimer`, `select` 시간 제한, 여러 자식 32, C 스레드의 잠금과 합계.
+- I IPC·VM: 포트 만들기, 단순 전문, 줄 밖 메모리 전문, 받기 시간 제한, 부모·자식 사이의 포트, `vm_allocate`·`vm_write`·`vm_read`·`vm_protect`(쓰기 금지 뒤의 신호), `vm_inherit` 공유, 쓸 때 복사.
+- N 네트워크: `socketpair`, UNIX 소켓, `127.0.0.1` 의 UDP·TCP 256 KB, 없는 포트의 `ECONNREFUSED`; 바깥(슬러프 `10.0.2.2`)의 TCP 1 MB 를 호스트의 응답 프로그램과 주고받아 합을 비교(호스트 쪽은 `127.0.0.1` 에서만 기다림).
+- D 드라이버(셸): `kl_util` 로 `/usr/lib/kern_loader/ppp/ppp_reloc` 를 더하고, 적재·상태·내리기·지우기. x86·SPARC 는 부팅 때 `driverLoader a` 가 넣은 드라이버 목록도 기록.
+- 반대 시험: `l4test -neg` 는 일부러 틀린 기대값 셋을 넣어 `FAIL` 셋이 나와야 함(실패를 실패로 적는지).
+
+### 1129.3 실행
+1. 시험 디스크 `…l4test.raw` = 기종별 `…l2test.raw` 의 새 사본(원본·`l2test` 는 불변). 사본에만 `nextufs` 로 `/private/l4/`(프로그램, `run.sh`)와 `/etc/rc.local` 끝의 부르는 줄, `/etc/hostconfig` 의 정적 값(이름·주소·넷마스크; 대기를 없앰)을 넣음. `fsck -n` 앞뒤.
+2. QEMU 는 늘 `--snapshot`, 창은 `Xvfb` 에(사용자 화면을 쓰지 않음; `-display none` 은 부트 프로그램을 멈추게 한 적이 있음). SPARC 는 `--vnc`. x86 은 `-nic user,model=pcnet` 를 더하고 `AMDPCnet32NetworkDriver` 의 설정을 시험 디스크에 넣음; 이 카드가 붙지 않으면 x86 의 바깥 네트워크 항목은 "환경 없음" 으로 따로 적고 까닭을 조사함.
+3. 부팅 뒤 `rc.local` 이 시험을 돌려 `/private/l4/out.txt` 에 쓰고 `sync`, 콘솔에 끝 표시. 호스트는 화면의 끝 표시를 본 뒤 VM 을 멈추고 QMP `drive-backup`(전체)으로 덮개까지 합친 디스크를 새 파일로 꺼내, `out.txt` 를 읽기 전용으로 읽음. 꺼낸 파일은 `fsck` 와 읽기가 끝나면 지움(제가 만든 것; 디스크 여유 약 9.5 GB 라 한 기종씩).
+4. 끝: `quit`, 바탕·`l2test`·`l4test` 디스크와 NVRAM 의 SHA-256 이 시작 때와 같음.
+
+### 1129.4 판정(미리 정함)
+- 기종마다: 화면에 그 커널의 판 문자열, 정해진 항목이 모두 `PASS`(빠진 줄 0), 반대 시험의 `FAIL` 이 정확히 셋, 패닉 없음, 해시 불변이면 **L4(QEMU) 충족**.
+- 실패가 있으면 같은 시험을 설치본 커널(x86 은 원본의 PIC 판)로 돌림. 커널이 같은 바이트이므로 결과도 같아야 하며, 같으면 시험 프로그램이나 에뮬레이터의 문제로 보고 까닭을 조사함. 커널의 기능은 고치지 않음.
+- 시험 프로그램을 고치면 고친 까닭을 적고 세 기종을 모두 다시 돌림.
+- 기록 `09_validation/regression/l4-qemu-1129-20261223.json` 과 기종별 `out.txt`(계정·주소 없음), 화면은 무시 대상. `HOWTOUSE.md` 에 다시 돌리는 방법.
+
+### 1129.5 codex 교차검토(ku7pejqof) 판정과 고침
+
+| codex 주장 | 내 검증 방법 | 결과 |
+|---|---|---|
+| `drive-backup` 은 덮개의 `BDRV_O_TEMPORARY` 를 대상에 넘겨 결과 파일이 `unlink` 됨 → `blockdev-add` + `blockdev-backup` | `qemu-NeXT/block.c:1248`, `blockdev.c:1711`(`flags = bs->open_flags`)·대상 `bdrv_open`, `block/file-posix.c:839`; sparcstep `block.c:1248`·`file-posix.c:847` 을 엶 | ✅ 바꿈 |
+| `sync` 뒤 기다림은 완료의 증거가 아님 → `fsync` 와 길이·요약값 대조 | `ufs_vfsops.c:655–675`, `vfs_bio.c:866`(`B_ASYNC`) 를 엶 | ✅ `l4test -seal` 이 `fsync` 뒤 길이·FNV 를 호스트에 알리고, 꺼낸 디스크의 파일과 대조 |
+| `kern_loader` 는 세 기종 모두 `mach_init` 이 띄움 | 세 시험 디스크의 `/private/etc/bootstrap.conf` 를 읽음 | ✅ `kl_util -s` 가 될 때까지 기다린 뒤 시험 |
+| 판 문자열만으로는 다른 파일로 부팅한 것을 못 가림 | `/mach` → `$BOOTFILE`(세 디스크의 링크 내용), m68k·SPARC 는 설치본과 같은 바이트 | ✅ `K.file`(부팅한 파일의 i 노드)·`K.same`(`cmp`) 를 넣음 |
+| 실행마다 새 RUNID, 항목 이름의 정확한 집합, 겹침·빠짐 거부 | 계획 1129.4 에 없었음 | ✅ `l4_qemu.py` 의 `POS`·`NEG`·`DRV` 와 순서까지 비교 |
+| 바깥 네트워크는 호스트 쪽에서도 내용을 확인, 드라이버는 처음 상태를 확인하고 단계마다 상태를 봄 | 계획 1129.2 에 뚜렷하지 않았음 | ✅ 호스트가 1 MB 를 비교; `D.absent` → `add` → `noif` → `load` → `if` → `unload` → `delete` |
+| `-nic user,model=pcnet` 은 `-nodefaults` 와 함께 됨; 게스트가 붙는지는 확인 필요 | 실행으로 확인 | ⏭️ 1129.6 |
+
+계획에서 바꾼 것: 반대 시험은 넷(틀린 내용, 틀린 종료 값, 죽는 자식, 멈춘 자식). i386·m68k 창은 `Xvfb` 가 아니라 사용자 화면에 띄움(사용자의 앞선 지시 "QEMU 는 사용자가 볼 수 있게 실행").
+
+### 1129.6 결과(2026-12-23)
+- 최종 실행(`p1129-<기종>-final`, 새로 준비한 디스크, 프로그램 `l4p1129-t5`): SPARC 31/31, m68k 30/31, x86 30/31. 부팅한 커널 확인 2, 드라이버 6, 반대 시험 4 는 세 기종 모두 기대대로임. 기록 `09_validation/regression/l4-qemu-1129-20261223.json`, 게스트 출력 `results-1129/`, 영어 문서 `L4_QEMU_TESTS.md`.
+- 1129.4 의 "모두 `PASS`" 에는 못 미침. 통과하지 못한 둘은 원인을 찾은 뒤 도구의 `LIMIT` 에 넣었고, 그 자리에 정해진 실패 줄이 있을 때만 받음:
+  - m68k `V.protect`: 원본 `trap.c` 는 처리하지 못한 사용자 쓰기 오류에서 `do_writeback(r)` 뒤 `goto out` 함. QEMU `op_helper.c` 의 `EXCP_ACCESS` 는 write-back 상태를 늘 0 으로 채우므로 신호 없이 같은 명령이 되풀이됨. 읽기 오류(`V.fault`)는 통과함.
+  - x86 `N.host`: 82557 드라이버가 유연 모드로 받음(디버거로 본 수신 기록: 명령 `0008`, 크기 0). `eepro100.c` 의 수신은 이 모드를 구현하지 않아 데이터를 0 B 로 자름. 보낸 ARP 요청은 패킷 기록으로 확인함. pcnet 은 보내기는 되나 인터럽트가 보이지 않았고 까닭은 밝히지 않음.
+- 제 시험의 잘못으로 고친 것: `I.process`(부트스트랩 포트 대신 예외 포트; 자식의 `mach_init` 이 부트스트랩 포트로 전문을 보냄), `N.unix`(이 커널의 `unp_usrclosed()` 는 비어 있어 `shutdown` 이 상대에게 가지 않음), 드라이버 단계의 기대 상태(`kl_util -a` 가 바로 적재함, 지운 뒤는 `Deallocated`), `X.crash`(쓰기 대신 읽기; m68k 한계 때문). 고친 뒤 세 기종을 다시 돌림.
+- 도구의 잘못으로 고친 것: NetInfo 대기에서 `c` 를 누르지 못함, 끝난 x86 을 제한 시간까지 기다림, GTK 창이 사용자의 입력을 가로챔(이제 창 없음).
+- 1129.4 의 설치본 대조 실행은 사용자 지시로 하지 않음(D428 ③). 커널 파일이 같은 바이트이므로 결과를 가를 수 없는 시험이었음.

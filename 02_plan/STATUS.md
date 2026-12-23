@@ -8,7 +8,8 @@
   `strip -x` 한 결과가 원본 `03_original/x86/binaries/mach_kernel`(SHA-256 `33469393…`, 1,117,920 B)과 같습니다
   (링크 run `s6p402-ln1`, 고지 주석 뒤 `s6p404-ln1`, 지금 07 전체 재빌드 `s6p1127-ln1`(2026-12-23); §402·404·1081·1118·1120·1123·1126·1127). 실기 디스크의 `/mach_kernel` 도 같은 SHA 입니다(§403).
 - **QEMU i386 부팅(L3)**: 위 커널에 이 QEMU 의 PIC 결함 대응 12 B 수정을 더한 판이 Workspace 까지 부팅했고, `hostinfo` 가 원본 판 문자열을 보였습니다(§406).
-  부팅한 것은 PIC 수정판이며, 수정 없는 판의 대조 부팅과 다시 만든 파일로의 실기 부팅은 하지 않았습니다.
+  부팅한 것은 PIC 수정판이며, 수정 없는 판의 대조 부팅과 다시 만든 파일로의 실기 부팅은 하지 않았습니다(실기 부팅은 남은 일이 아님, D428).
+- **L4 회귀 시험(QEMU, §1129)**: 31 항목 가운데 30 통과. 통과하지 못한 `N.host`(바깥 네트워크)는 QEMU 82557 의 수신 한계입니다(`09_validation/regression/L4_QEMU_TESTS.md`).
 - 객체 표(python 집계): `objects_confirmed.tsv` 315(A 314, A\* 1), `objects_partial.tsv` 70(P), `objects_data.tsv` 18(A), `objects_toolchain.tsv` 2(L) — 합 405.
   `__text` 851,436 B 중 A 622,696 B(73.13 %), P 227,802 B(26.76 %), L 340 B(0.04 %), 남은 598 B 는 정렬 채움(§398 기록 값, 이번에 python 으로 합·비율 재확인).
 - **등급 P 70 객체의 링크 배치 증명(§408, D063)**: 객체 단독 L1 로 위치를 정하지 못한 절(`__bss`·`__const`)을 strip 전 링크 결과의 절 끝·기호·STAB 으로 확인했고,
@@ -19,7 +20,7 @@
 
 - 키맵 둘째 사본(`__const` 0x1d58e4, 882 B)은 따로 컴파일한 `PCKeymap.c` 의 것으로 바꿨습니다(§1081, D411; D058 의 그 부분을 바꿈). `PCinit.c` 는 다시 Darwin 원문입니다. 임자는 SPARC 근거와 `files.i386:67` 에 따른 추론입니다(두 배치 모두 원본과 바이트째 같음; §1080).
 
-남은 x86 항목: PIC 없는 대조 부팅, 실기 부팅(사용자 작업), L4 회귀 시험, PROVENANCE 의 "license TBD"(D017) 판단.
+남은 x86 항목: PIC 없는 대조 부팅, PROVENANCE 의 "license TBD"(D017) 판단.
 
 ## m68k — 재구성 완료(L2 바이트 동일, QEMU L3)
 
@@ -30,7 +31,9 @@
 - 재현: `HOWTOCOMPILE.md` 10 절, 명령 파일 `06_reconstruction/m68k-l2-compile.cmd`·`m68k-l2-link.cmd`.
 - 한계: 링크 옵션과 객체별 컴파일 줄은 바이트와 맞는 후보이며 원래 빌드 명령의 증거가 아닙니다. 일부 이름(`fpsp_cnt0`–`8` 등)은 가칭입니다. 바이트 일치는 원본 소스의 증명이 아닙니다.
 
-남은 m68k 항목: L4 회귀 시험(M9, 보류 D181), 실기 부팅(실기 없음).
+- **L4 회귀 시험(M9; QEMU, §1129)**: 31 항목 가운데 30 통과. 통과하지 못한 `V.protect`(쓰기 금지 메모리에 쓰기)는 QEMU 68040 의 예외 프레임 한계입니다(`09_validation/regression/L4_QEMU_TESTS.md`).
+
+남은 m68k 항목: 없습니다(실기 부팅은 하지 않음, D428).
 
 ## SPARC — 재구성 완료(L2 바이트 동일, QEMU L3)와 세 아키텍처 공통 출처 고침
 
@@ -40,7 +43,9 @@
 - 이름 없는 `__const` 표(§1082, D412, 읽기만): 0xf00f9c60 의 낱말 256 개. `sparcfb.o` 의 `__const` 맨 앞으로 보이고, 값 239 개가 모두 Darwin `driverkit-1` 의 색인에서 배포되지 않은 머리글 `sparc/sparcfb.h` 의 낱말임. §1083~§1085 의 탐침에서 이 표, 드라이버 구성표와 자판 표(새 파일 `ioconf.c`, `keytables.c`), `locore.s`·`midasm.s` 의 자료가 원본과 같음이 나왔고, §1086 에서 다섯 파일을 07 과 SPARC 빌드에 반영함.
 - SPARC 의 지금 빌드(§1097, D418): **M7 끝.** 07(로컬 전용 `nextdev`·`nextdev_private` 포함)과 실기 SDK 의 SPARC 머리 32(사본 `sdk-sparc`; 그 밖의 입력은 없음, §1099)에서 한 실행(`m3p1097-cc`, 명령 818)으로 408 객체를 컴파일하고 링크한 커널이 원본 `mach_kernel` 과 바이트까지 같음(1,441,656 B, SHA-256 `287ababa…`). 스테이지 `m3p1097-stage` 1175 파일, 기록 `m7-sparc-p1097-build-20261223.json`. 고지를 넣을 때마다 다시 만들어 같음을 확인했고, 마지막은 `m3p1127-cc`(§1127). 링크 옵션 `-arch sparc -static -e _start -segaddr __TEXT 0xf0000000 -sectalign __TEXT __text 1000 -sectalign __DATA __data 10`, 묶음 둘은 `ld -r`, 끝에 `strip -x`. 자리나 임자가 바이트로 정해지지 않는 선언과 60 B 는 1096.3 의 B 배치(사용자 선택). **M8 L3(QEMU) 충족**(§1098): SS-20·OBP 2.22 에서 이 커널을 새 이름 `/mach_kernel.l2` 로 부팅해 단일 사용자 셸과 `hostinfo`, 다중 사용자 로그인 창까지 확인(네트워크 대기는 Ctrl+C 로 넘김). 커널이 설치본과 같은 바이트라 소스에 대한 새 증거는 아님. 실기 부팅은 없음.
 
-남은 SPARC 항목: L4 회귀 시험, 실기 부팅(하지 않음).
+- **L4 회귀 시험(QEMU, §1129)**: 31 항목 모두 통과(`09_validation/regression/L4_QEMU_TESTS.md`).
+
+남은 SPARC 항목: 없습니다(실기 부팅은 하지 않음, D428).
 
 ## 사용법
 
