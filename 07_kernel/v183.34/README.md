@@ -43,7 +43,7 @@ m68k 는 `MACHINE_AST` 이므로 07 본 `kern/ast.c` 의 정의(`#ifndef MACHINE
 
 ## SPARC 덮어쓰기의 지금 내용(2026-12-23)
 
-위 절은 계획 811 때의 처음 내용입니다. 그 뒤 SPARC 커널을 다시 만들면서(계획 1097 까지) 덮어쓰기가 늘어, 지금 `sparc/` 의 추적 파일은 160 개입니다(`src/machdep/sparc/` 49, `src/bsd/dev/` 34, `src/bsd/kern/` 13, `src/machdep/i386/` 13 — 이름은 07 본 트리 경로를 따른 것이고 내용은 SPARC 판, `src/bsd/ufs/` 7, `src/machdep/machine/` 7, `src/driverkit/sparc/` 5, 그 밖 32). 이 트리와 07 로 만든 SPARC 커널이 원본과 바이트까지 같습니다(`HOWTOCOMPILE.md` 11 절). 파일마다의 출처는 `07_kernel/PROVENANCE.tsv` 에 있습니다. m68k 는 75 개, `common/` 은 15 개입니다.
+위 절은 계획 811 때의 처음 내용입니다. 그 뒤 SPARC 커널을 다시 만들면서(계획 1097 까지) 덮어쓰기가 늘었다가, 계획 1123 에서 `ip_output.c` 를 07 본 파일 하나로 합쳐 두 덮어쓰기(m68k, SPARC)를 뺐습니다. 지금 `sparc/` 의 추적 파일은 159 개입니다(`src/machdep/sparc/` 49, `src/bsd/dev/` 34, `src/bsd/kern/` 13, `src/machdep/i386/` 13 — 이름은 07 본 트리 경로를 따른 것이고 내용은 SPARC 판, `src/bsd/ufs/` 7, `src/machdep/machine/` 7, `src/driverkit/sparc/` 5, 그 밖 31). 이 트리와 07 로 만든 SPARC 커널이 원본과 바이트까지 같습니다(`HOWTOCOMPILE.md` 11 절). 파일마다의 출처는 `07_kernel/PROVENANCE.tsv` 에 있습니다. m68k 는 74 개, `common/` 은 15 개입니다.
 
 ## SPARC 생성 구성과 수정 머리(계획 815)
 

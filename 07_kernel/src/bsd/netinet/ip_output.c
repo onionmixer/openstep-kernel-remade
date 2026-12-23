@@ -149,6 +149,8 @@ ip_output(m0, opt, ro, flags, mopts)
 	netbuf_t nb;
 	char *map;
 	int mhlen;
+	char *cp;			/* plans 1089, 1123 */
+	int sumoff;			/* plans 1089, 1123 */
 #endif	NeXT
 
 	if (opt) {
@@ -376,8 +378,17 @@ sendit:				/* plan 175 */
 	iph.ip_sum = 0;
 	bcopy((caddr_t)&iph, map, sizeof (struct ip));
 	iph.ip_sum = in_cksum(nb, hlen);
-	map[10] = ((char *)&iph.ip_sum)[0];
-	map[11] = ((char *)&iph.ip_sum)[1];
+	/*
+	 * plans 1089, 1123 (authored, D024): the checksum bytes are stored
+	 * through cp, and the offset of ip_sum is in a variable that is set
+	 * once, before the loop (original SPARC 0xf0033a14: mov 0xa,%i5).
+	 * The original source form is not known; this one text gives the
+	 * original bytes of the x86, m68k and SPARC kernels.
+	 */
+	sumoff = 10;
+	cp = map + sumoff;
+	cp[0] = ((char *)&iph.ip_sum)[0];
+	cp[1] = ((char *)&iph.ip_sum)[1];
 	error = (*ifp->if_output)(ifp, nb, (struct sockaddr *)dst);
 	if (error) {
 		goto bad;
@@ -416,22 +427,9 @@ sendit:				/* plan 175 */
 		iph.ip_sum = 0;
 		bcopy((caddr_t)&iph, (caddr_t)mhip, sizeof (struct ip));
 		iph.ip_sum = in_cksum(nb, mhlen);
-		{
-			/*
-			 * plan 383 (authored, D024; original [0x12781a, 0x12782b)):
-			 * the checksum bytes are stored through cp and map is
-			 * reused as the source pointer, so that cse does not fold
-			 * the address back to map + 10 (original "mov eax, map;
-			 * add eax, 0xa").  The original source form is not known;
-			 * this form gives the original bytes.
-			 */
-			char *cp;
-
-			cp = map + 10;
-			map = (char *)&iph.ip_sum;
-			cp[0] = map[0];
-			cp[1] = map[1];
-		}
+		cp = map + sumoff;
+		cp[0] = ((char *)&iph.ip_sum)[0];
+		cp[1] = ((char *)&iph.ip_sum)[1];
 		error = (*ifp->if_output)(ifp, nb, (struct sockaddr *)dst);
 		if (error) {
 			goto bad;

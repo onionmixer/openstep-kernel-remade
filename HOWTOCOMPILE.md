@@ -2,7 +2,7 @@
 
 이 문서는 `07_kernel/` 의 복원 소스를 OPENSTEP 4.2 i386 실기에서 컴파일하고 링크해
 `mach_kernel` 을 만드는 방법을 적습니다. 2026-10-08 에 이 절차로 만든 커널은 원본
-`03_original/x86/binaries/mach_kernel` 과 바이트 단위로 같았고, 그 뒤의 전체 재빌드도 같았습니다(run `s6p404-ln1`, `s6p1081-ln1`, 마지막 `s6p1120-ln1`(2026-12-23, 1120 절),
+`03_original/x86/binaries/mach_kernel` 과 바이트 단위로 같았고, 그 뒤의 전체 재빌드도 같았습니다(run `s6p404-ln1`, `s6p1081-ln1`, 마지막 `s6p1123-ln1`(2026-12-23, 1123 절),
 SHA-256 `33469393c0843fc741942c3ae9d91d838467d72abd647dcf2e5bf499a3f14890`,
 1,117,920 B). 근거와 경위는 `02_plan/plans/RECONSTRUCTION_PLAN-374-408.md` 393–405 절, `02_plan/plans/RECONSTRUCTION_PLAN-1077-1099.md` 1081 절에 있습니다(보관된 절은 `02_plan/plans/` 에 있고, 계획서의 "보관된 세부 계획 색인" 이 파일을 알려 줍니다). 1–9 절은 x86 입니다.
 m68k 커널은 10 절, SPARC 커널은 11 절을 봅니다.
@@ -183,7 +183,7 @@ python3 10_tools/runtime/make_i386_pic_kernel.py --in 08_build/runs/$RID/out/mac
 
 ## 10. m68k 커널 빌드(296 객체)
 
-2026-11-09 에 이 절차로 만든 커널은 원본 `03_original/m68k/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `m7p787-cc1`·`m7p787-ln1`, SHA-256 `dff6c51c952add68ce326d861150df799737b9476bad95e51976b36683ba5d75`, 832,196 B). 2026-12-23 에 그 뒤 바뀐 07 로 다시 만들어 같은 결과를 얻었습니다(run `m7p1120-m68k-cc`·`m7p1120-m68k-ln`). 근거는 787 절(`02_plan/plans/RECONSTRUCTION_PLAN-778-789.md`), 1101·1106·1109·1111·1113·1118 절(`02_plan/plans/RECONSTRUCTION_PLAN-1100-1118.md`), 1120 절(`02_plan/plans/RECONSTRUCTION_PLAN-1119-1121.md`)입니다.
+2026-11-09 에 이 절차로 만든 커널은 원본 `03_original/m68k/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `m7p787-cc1`·`m7p787-ln1`, SHA-256 `dff6c51c952add68ce326d861150df799737b9476bad95e51976b36683ba5d75`, 832,196 B). 2026-12-23 에 그 뒤 바뀐 07 로 다시 만들어 같은 결과를 얻었습니다(run `m7p1123-m68k-cc`·`m7p1123-m68k-ln`). 근거는 787 절(`02_plan/plans/RECONSTRUCTION_PLAN-778-789.md`), 1101·1106·1109·1111·1113·1118 절(`02_plan/plans/RECONSTRUCTION_PLAN-1100-1118.md`), 1120 절(`02_plan/plans/RECONSTRUCTION_PLAN-1119-1121.md`)입니다.
 
 - 입력(저장소에 없는 로컬 전용 포함): `08_build/runs/tools/s6ln-g1a-stage` 와 그 `.manifest.json`(x86 G1 스테이지), `08_build/artifacts/m0p413/sdk-m68k` 와 `sdk-m68k.target-sha.txt`, `07_kernel/nextdev/`·`07_kernel/nextdev_private/`.
 - 컴파일러: 같은 i386 실기의 `/bin/cc -arch m68k`(`/lib/m68k/*`). `kr_run` 은 `/lib/m68k/*` 를 해시하지 않으므로, 기준 지문(`08_build/artifacts/m0p413/tools-post.txt`)과 같은지 실기의 `krsha256-default` 로 따로 확인합니다.
@@ -194,7 +194,7 @@ python3 10_tools/runtime/make_i386_pic_kernel.py --in 08_build/runs/$RID/out/mac
 
 ```sh
 # 두 디렉터리 모두 새 이름이어야 합니다
-python3 10_tools/reconstruction/stage_m68k.py --plan 1120 stage 08_build/runs/tools/m68k-base
+python3 10_tools/reconstruction/stage_m68k.py --plan 1123 stage 08_build/runs/tools/m68k-base
 python3 10_tools/reconstruction/stage_current.py refresh m68k 08_build/runs/tools/m68k-base 08_build/runs/tools/m68k-stage
 
 A=<컴파일 RID>
@@ -219,9 +219,9 @@ cmp 08_build/runs/$B/out/mach_kernel 03_original/m68k/binaries/mach_kernel
 
 ## 11. SPARC 커널 빌드(408 객체)
 
-2026-12-23 에 이 절차로 만든 커널은 원본 `03_original/sparc/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `m3p1097-cc`, 고지를 넣은 뒤 `m3p1106-cc`·`m3p1109-cc`·`m3p1111-cc`·`m3p1113-cc`·`m3p1118-cc`·`m3p1120-cc`; SHA-256 `287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1`, 1,441,656 B). 근거는 1097·1099 절(`02_plan/plans/RECONSTRUCTION_PLAN-1077-1099.md`), 1106·1109·1111·1113·1118 절(`02_plan/plans/RECONSTRUCTION_PLAN-1100-1118.md`), 1120 절(`02_plan/plans/RECONSTRUCTION_PLAN-1119-1121.md`)입니다.
+2026-12-23 에 이 절차로 만든 커널은 원본 `03_original/sparc/binaries/mach_kernel` 과 바이트 단위로 같았습니다(run `m3p1097-cc`, 고지를 넣은 뒤 `m3p1106-cc`·`m3p1109-cc`·`m3p1111-cc`·`m3p1113-cc`·`m3p1118-cc`·`m3p1120-cc`·`m3p1123-cc`; SHA-256 `287ababa091f5f64b42cad2d289f0e828d88127cba858ba8fe440f88ae65b8e1`, 1,441,656 B). 근거는 1097·1099 절(`02_plan/plans/RECONSTRUCTION_PLAN-1077-1099.md`), 1106·1109·1111·1113·1118 절(`02_plan/plans/RECONSTRUCTION_PLAN-1100-1118.md`), 1120 절(`02_plan/plans/RECONSTRUCTION_PLAN-1119-1121.md`)입니다.
 
-- 입력(저장소에 없는 로컬 전용): 바탕 스테이지 `08_build/runs/tools/m3p809-stage` 와 그 `.manifest.json`, 비교용 스테이지 `08_build/runs/tools/m3p1118-base-stage` 와 그 `.manifest.json`, `07_kernel/nextdev/`·`07_kernel/nextdev_private/`. 바탕 스테이지에는 실기 `/NextDeveloper/Headers` 의 SPARC 머리가 들어 있습니다(사본 `08_build/artifacts/m0p792/sdk-sparc`). 컴파일에 필요한 07 밖의 파일은 이 가운데 32 개뿐입니다(1099 절).
+- 입력(저장소에 없는 로컬 전용): 바탕 스테이지 `08_build/runs/tools/m3p809-stage` 와 그 `.manifest.json`, 비교용 스테이지 `08_build/runs/tools/m3p1120-base-stage` 와 그 `.manifest.json`, `07_kernel/nextdev/`·`07_kernel/nextdev_private/`. 바탕 스테이지에는 실기 `/NextDeveloper/Headers` 의 SPARC 머리가 들어 있습니다(사본 `08_build/artifacts/m0p792/sdk-sparc`). 컴파일에 필요한 07 밖의 파일은 이 가운데 32 개뿐입니다(1099 절).
 - 컴파일러: 같은 i386 실기의 `/bin/cc -arch sparc`(`/lib/sparc/*`). `kr_run` 은 `/lib/sparc/*` 를 해시하지 않으므로, 기준 지문(`08_build/artifacts/m6p1093/full-tools-pre.txt`)과 같은지 실기의 `krsha256-default` 로 따로 확인합니다.
 - 소스: `07_kernel/src/`, 덮어쓰기 `07_kernel/v183.34/common/` 과 `07_kernel/v183.34/sparc/`.
 - 명령 파일: `06_reconstruction/sparc-l2.cmd`(명령 818: `cc -M` 406, 컴파일 408, 링크와 `strip` 4). 컴파일과 링크를 한 실행에서 합니다. 객체 이름의 앞붙이 `V1097__` 은 이 저장소의 관리용 이름입니다.
@@ -229,7 +229,7 @@ cmp 08_build/runs/$B/out/mach_kernel 03_original/m68k/binaries/mach_kernel
 
 ```sh
 # 두 디렉터리 모두 새 이름이어야 합니다
-python3 10_tools/reconstruction/stage_sparc.py --plan 1120 stage 08_build/runs/tools/sparc-base
+python3 10_tools/reconstruction/stage_sparc.py --plan 1123 stage 08_build/runs/tools/sparc-base
 python3 10_tools/reconstruction/stage_current.py refresh sparc 08_build/runs/tools/sparc-base 08_build/runs/tools/sparc-stage
 
 A=<RID>
