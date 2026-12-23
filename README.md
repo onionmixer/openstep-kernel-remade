@@ -23,6 +23,7 @@ Workspace, and `hostinfo` reports the original version string.
 | `__text` coverage by grade | A 73.13 %, P 26.76 %, L 0.04 %; the remaining 598 bytes are alignment padding |
 | Whole-kernel link | identical to the original (`cmp`, SHA-256, symbols 3,751, commons 417) |
 | QEMU i386 boot | PIC-fixed build boots to the Workspace (the unmodified build, like the original, locks IDE interrupts in this QEMU; that control boot has not been run) |
+| QEMU regression tests | 30 of 31 tests pass; the network test with the host is limited by QEMU ([details](09_validation/regression/L4_QEMU_TESTS.md)) |
 
 **m68k: the kernel rebuilt from `07_kernel/` is byte-identical to the original.** All 296 link inputs are
 compiled in one run from the current sources on the same OPENSTEP 4.2 machine (`cc-744.13 -arch m68k`), then
@@ -38,6 +39,7 @@ the boot checks the procedure; the evidence about the sources is the rebuild.
 | Link inputs | 296 objects: 76 machine-dependent, 204 common, 3 refreshed common, 13 data-only |
 | Whole-kernel link | identical to the original (`cmp`, SHA-256, symbols 3,809, commons 613) |
 | QEMU m68k boot | single user, then login window and Workspace; no real-machine boot |
+| QEMU regression tests | 30 of 31 tests pass; the write-protection test is limited by QEMU ([details](09_validation/regression/L4_QEMU_TESTS.md)) |
 | Limits | the link options and per-object compile lines match the bytes but are not the original build commands; some names are provisional; byte equality does not prove the original source text |
 
 **SPARC: the rebuilt kernel is byte-identical to the original.** All 408 objects are compiled in one run on the
@@ -53,6 +55,7 @@ procedure; the evidence about the sources is the rebuild.
 | Link inputs | 408 objects; 59 of them are first joined into `libDriver_kern.o` and 16 into `libkobjc.o` with `ld -r` |
 | Whole-kernel link | identical to the original (`cmp`, SHA-256) |
 | QEMU SPARC boot | single user, then login window (a wait for a network address was skipped with Ctrl+C); no real-machine boot |
+| QEMU regression tests | all 31 tests pass ([details](09_validation/regression/L4_QEMU_TESTS.md)) |
 | Limits | the link options and per-object compile lines match the bytes but are not the original build commands; the place of some common declarations and one unreferenced 60-byte array were chosen, not proved; byte equality does not prove the original source text |
 
 How to build and use the kernel: [HOWTOCOMPILE.md](HOWTOCOMPILE.md), [HOWTOUSE.md](HOWTOUSE.md).

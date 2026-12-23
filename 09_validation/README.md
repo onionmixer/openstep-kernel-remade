@@ -5,7 +5,7 @@
 
 - `static/`: 심볼/섹션/ABI/layout/차분 결과.
 - `boot/`: 기존/복원 커널의 부트 로그와 플랫폼 설정.
-- `regression/`: VM, IPC, syscall, filesystem, network, DriverKit/모듈 결과.
+- `regression/`: VM, IPC, syscall, filesystem, network, DriverKit/모듈 결과. 세 기종의 QEMU L4 시험은 `regression/L4_QEMU_TESTS.md`(§1129).
 - `images/`: 로컬 테스트 디스크/스냅샷. 커밋 제외.
 - `reconstruction/`(2026-10-01 부터): 복원·빌드 실행의 기록. 객체 L1 비교(`s6l*-…-l1-NNN.json`, x86 재빌드마다 한 벌), 묶음 판정(`s6-l1-G*-….json`), 커널 L2·관문·채택 기록(`m0-*`·`m2-*`·`m4-*`·`m6-*`·`m7-*`·`m9-*` 등, 파일 이름에 날짜). 계획 번호는 많은 기록에서 파일 안의 `plan` 에 있고, L1 객체·묶음 기록에는 없습니다(실행 이름과 `02_plan` 의 기록으로 찾음).
 - `runtime/`: 2026-09-30–10-01 의 x86 실기 런타임 관측 요약, 설치 커널 대조, QEMU 용 PIC 판의 검사 기록.

@@ -94,6 +94,8 @@ bash 11_emulation/scripts/vm-i386.sh boot-nocd \
 
 ## 4. 실기에서 쓰기(사용자 작업)
 
+(커널 시험은 QEMU 로 충분하다고 정했으므로(D428) 이 절은 필요할 때만 쓰는 참고입니다.)
+
 실기의 커널 교체와 재부팅은 사용자가 합니다. 복원 커널은 실기 디스크의 `/mach_kernel`(SHA-256 33469393…)과
 같은 바이트이고, 실기에서 실행 중인 커널의 판 문자열도 같습니다. 다만 복원 결과 파일 자체로 실기를 새로 부팅해 본
 시험은 아직 없습니다. 복원 커널(또는 07 을 고친 커널)을 실기에서 시험하려면:
@@ -168,3 +170,8 @@ bash 11_emulation/scripts/vm-sparc20.sh boot --disk "$PWD/09_validation/images/s
 - 다중 사용자 부팅이 `Setting tape block size …` 뒤 빈 줄만 내며 기다리면 네트워크 주소를 자동으로 찾는 중입니다. Ctrl+C 로 넘어갑니다.
 - `hostinfo` 의 판 문자열: `NeXT Mach 4.2: Sun Apr 27 14:33:09 PDT 1997; root(rcbuilder):Objects/mk-183.34.obj~4/RELEASE_SPARC`.
 - 끄기: QEMU 모니터에서 `quit`. `commit` 은 쓰지 않습니다. OPENSTEP 에서 전원을 꺼도 QEMU 는 끝나지 않습니다.
+
+## 8. 회귀 시험(L4, QEMU)
+
+부팅한 커널에서 파일·프로세스·IPC·드라이버·네트워크를 시험하는 도구와 결과, QEMU 의 한계는
+`09_validation/regression/L4_QEMU_TESTS.md`(영어)에 있습니다. 시험은 창을 띄우지 않고 `--snapshot` 으로 돕니다.
