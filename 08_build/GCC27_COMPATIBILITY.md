@@ -2,19 +2,21 @@
 
 사용자 확정 요구: **최종 복원 커널 소스는 GCC 2.7에서 컴파일 가능해야 한다.**
 x86 우선 적용 후 SPARC 및 확정될 후속 CPU에도 같은 기준을 적용한다.
-툴체인 확인 상태(2026-10-01): OPENSTEP 실기와 i386 VM 의 `cc-744.13`(`NeXT Software, Inc. version cc-744.13, gcc version 2.7.2.1`, 도구 15 개 해시 동일)으로 C·Objective-C·어셈블리·MIG probe 를 컴파일했고, 같은 컴파일러로 만든 함수 11 개가 원본 커널과 바이트가 같다(`02_plan/RECONSTRUCTION_PLAN.md` 11.2·13.2). 전체 커널 컴파일·링크(완료 판정 3)는 아직이다.
-m68k(2026-10-09, `02_plan/RECONSTRUCTION_PLAN.md` 412): 실기 `cc-744.13 -arch m68k`(교차, `/lib/m68k/*` 해시는 §409 기록과 같음)로 C·Objective-C·어셈블리·MIG·구조체 배치 probe 가 통과했다(완료 판정 2, m68k 작은 probe). 기록 `09_validation/reconstruction/m0-abi-m68k-20261009.json`. 원본 1997 m68k 컴파일러와의 코드 동일성은 §413 에서 일부 측정했다: 07 소스 46 객체를 `-arch m68k` 로 컴파일해 원본 m68k 커널과 비교하니 18 객체·함수 105 개가 바이트까지 같았다(`09_validation/reconstruction/m0-m68k-cc-l1-20261009.json`). §414 플래그 격자에서는 `-g -O2` 에 `-fwritable-strings` 를 뺀 조합이 34 객체·함수 240 개로 가장 많이 같았고(m68k 플래그 후보, 확정 아님), 남은 차이는 대부분 머리·구성 값(구조체 오프셋, 인라인 spl 등)이었다(`09_validation/reconstruction/m0-m68k-cause-20261009.json`). 전체 커널 빌드(완료 판정 3)는 아직이다.
+툴체인 확인 상태(2026-10-01): OPENSTEP 실기와 i386 VM 의 `cc-744.13`(`NeXT Software, Inc. version cc-744.13, gcc version 2.7.2.1`, 도구 15 개 해시 동일)으로 C·Objective-C·어셈블리·MIG probe 를 컴파일했고, 같은 컴파일러로 만든 함수 11 개가 원본 커널과 바이트가 같다(`02_plan/plans/RECONSTRUCTION_PLAN-011-099.md` 11.2·13.2). 전체 커널 컴파일·링크(완료 판정 3)는 그때 아직이었다(지금 판정은 아래).
+m68k(2026-10-09, `02_plan/plans/RECONSTRUCTION_PLAN-409-436.md` 412): 실기 `cc-744.13 -arch m68k`(교차, `/lib/m68k/*` 해시는 §409 기록과 같음)로 C·Objective-C·어셈블리·MIG·구조체 배치 probe 가 통과했다(완료 판정 2, m68k 작은 probe). 기록 `09_validation/reconstruction/m0-abi-m68k-20261009.json`. 원본 1997 m68k 컴파일러와의 코드 동일성은 §413 에서 일부 측정했다: 07 소스 46 객체를 `-arch m68k` 로 컴파일해 원본 m68k 커널과 비교하니 18 객체·함수 105 개가 바이트까지 같았다(`09_validation/reconstruction/m0-m68k-cc-l1-20261009.json`). §414 플래그 격자에서는 `-g -O2` 에 `-fwritable-strings` 를 뺀 조합이 34 객체·함수 240 개로 가장 많이 같았고(m68k 플래그 후보, 확정 아님), 남은 차이는 대부분 머리·구성 값(구조체 오프셋, 인라인 spl 등)이었다(`09_validation/reconstruction/m0-m68k-cause-20261009.json`). 전체 커널 빌드(완료 판정 3)는 그때 아직이었다.
+SPARC(2026-11-12, `02_plan/plans/RECONSTRUCTION_PLAN-791-795.md` 792): 실기 `cc-744.13 -arch sparc`(`/lib/sparc/*`)로 C·Objective-C·어셈블리·MIG·구조체 배치 probe 가 통과했다(기록 `09_validation/reconstruction/m0-abi-sparc-20261112.json`). SPARC 커널 C 파일의 기본 옵션은 D183.
+**지금 판정(2026-12-23)**: 세 아키텍처 모두 아래 완료 판정 1–4 를 채웠다. 같은 실기의 `cc-744.13`(gcc 2.7.2.1 의 NeXT 판)으로 아키텍처마다 커널 빌드 입력 전부를 컴파일하고 링크한 커널이 원본과 바이트까지 같다 — x86 컴파일 객체 403(`s6p1120-ln1`), m68k 링크 입력 296(`m7p1120-m68k-ln`), SPARC 컴파일 객체 408(`m3p1120-cc`; SPARC 은 실기 SDK 의 SPARC 머리 32 도 입력). 실행 기록은 `08_build/runs/<RID>/`(로컬)와 `09_validation/reconstruction/` 에 있다(빌드 방법 `HOWTOCOMPILE.md`). 판정 5 는 정적 비교(L1·L2)와 QEMU 부팅까지 했고, 회귀 시험(L4)은 아직이다.
 
 ## 툴체인 고정
 
 GCC 2.7 계열을 필수 컴파일러로 지정한다. 정확한 2.7.x 패치 버전,
-NeXT 수정판 여부, target 설정은 아직 확정하지 않았으므로 임의로 가정하지 않는다.
+NeXT 수정판 여부, target 설정은 처음(2026-09)에는 확정하지 않았으므로 임의로 가정하지 않았다(지금은 위의 `cc-744.13`, `-arch i386`·`m68k`·`sparc` 로 정해짐).
 P3 시작 시 실제 compiler 실행 경로, 버전 출력, 소스/실행 파일 해시, target,
 사용 옵션과 함께 assembler, linker, MIG, SDK 헤더 버전을 기록한다.
 GCC 버전 확인과 NeXT Mach-O·Objective-C ABI 지원 확인은 각각 필요하다.
 네이티브/크로스 빌드 중 어떤 경로를 선택하더라도 이 기준은 동일하다.
 
-원본 커널 빌드 플래그 가설(2026-10-02, `02_plan/RECONSTRUCTION_PLAN.md` 123.1·124.2): Darwin `conf/MASTER.i386:81` 의 RELEASE `gdb` 구성
+원본 커널 빌드 플래그 가설(2026-10-02, `02_plan/plans/RECONSTRUCTION_PLAN-100-199.md` 123.1·124.2): Darwin `conf/MASTER.i386:81` 의 RELEASE `gdb` 구성
 `-g -O3 -fno-omit-frame-pointer`. 확정·부분 객체 83 개를 `-g … -fno-omit-frame-pointer` 로 다시 빌드해도 비디버그 내용이 모두 같았고
 (`09_validation/reconstruction/s5p98-gregress-compare-20261002.json`), `kern/sched_prim.c` 는 `-g` 에서만 원본과 일치한다(GCC 2.7 인라인 판단).
 2026-10-02 이후 최종 빌드는 이 플래그를 쓴다(템플릿 `08_build/runs/tools/s5p99-build.cmd`). 역사적 사실로 확정된 것은 아니다.

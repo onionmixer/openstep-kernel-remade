@@ -1,6 +1,6 @@
 # 사용자 공간 시스템 라이브러리 원본 (x86 실기, 분석 준비)
 
-계획: `02_plan/RECONSTRUCTION_PLAN.md` 167 절. 향후 cthreads·libsys(libc) 분석/복원을 위한 원본 보존이며,
+계획: `02_plan/plans/RECONSTRUCTION_PLAN-100-199.md` 167 절. 향후 cthreads·libsys(libc) 분석/복원을 위한 원본 보존이며,
 아직 분석·복원 결과가 아니다.
 
 - `binaries/` (git 제외, `/03_original/**/binaries/*`): OPENSTEP 4.2 i386 실기에서 읽기 전용으로

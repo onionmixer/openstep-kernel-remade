@@ -3,13 +3,9 @@
 최종 컴파일러는 **GCC 2.7**이다. [호환 기준](GCC27_COMPATIBILITY.md)에 따라
 정확한 패치 버전/NeXT 수정판·target을 고정하고 전체 커널 컴파일·링크를 검증한다.
 
-- `configs/`: architecture/target별 빌드 명세, compiler/MIG/linker 옵션.
-- `toolchains/`: 고정 버전 도구의 로컬 설치 위치.
-- `logs/`: 실행 명령, 환경, 시작/종료 시각과 exit status.
-- `artifacts/<arch>/<run-id>/`: object, map, 커널, SHA-256 manifest.
+- `runs/<RID>/`(로컬 전용, git 제외): 실기 빌드 실행 하나마다의 스테이징 사본·명령·로그·출력(`kr_run.py`; 같은 RID 는 다시 쓰지 않음, `runs/REGISTRY`). `runs/tools/` 에 스테이지와 명령 파일이 있습니다.
+- `artifacts/`(로컬 전용): 실행별 기록, 실기 도구 지문(`tools-pre.txt`·`tools-post.txt` 와 앞붙이가 있는 `*-tools-pre.txt`·`*-tools-post.txt`), SDK 사본(`m0p413/sdk-m68k`, `m0p792/sdk-sparc`), 관문 사본(`m3p<N>/gates`).
+- `toolchains/`(로컬 전용): 실기 도구의 해시 기록(`real-i386-20261001/`, `real-cross-20261009/`).
+- `configs/`, `logs/`: 처음 준비 때의 빈 자리입니다(지금은 쓰지 않음).
 
-아직 빌드 명령은 확정하지 않았다. `environment.json`은 준비 당시 PATH의 도구 목록이며
-OPENSTEP 커널을 빌드할 수 있다는 검증 결과가 아니다.
-P3에서 freestanding C/assembly, 구형 Objective-C, Mach-O relocation/link,
-MIG message layout, generated headers를 각각 확인한다.
-makefile 복원 후 소스 revision·toolchain·config·출력 해시를 한 run manifest로 묶는다.
+빌드 명령과 절차는 `HOWTOCOMPILE.md` 에 있습니다. 세 아키텍처 모두 OPENSTEP 4.2 i386 실기의 `cc-744.13`(GCC 2.7.2.1)로 컴파일·링크하며, 결과 커널은 원본과 바이트까지 같습니다(`02_plan/STATUS.md`). `environment.json` 은 2026-09 준비 당시 호스트 PATH 의 도구 목록이며, 커널 빌드에는 쓰지 않습니다.

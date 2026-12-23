@@ -7,6 +7,10 @@ userland, session transcripts).
 
 ## openstep-iso-remade/
 
+**Moved out (2026-10-16).** The directory below is no longer here: it was copied to an archive disk outside this
+repository, compared entry by entry, and removed; the local note `12_archive/openstep-iso-remade.MOVED.txt`
+(ignored) names the place. The description below is kept as the record of what it holds.
+
 Records of the separate OPENSTEP 4.2 Japanese ISO repair and qemu-NeXT
 work, moved here on 2026-09-30 before that workspace
 (`/mnt/USERS/onion/DATA_ORIGN/Workspace/openstep-iso-remade`, also reached as

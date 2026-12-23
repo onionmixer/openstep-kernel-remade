@@ -19,12 +19,22 @@
 ## 규칙
 
 - `11_emulation/qemu-NeXT` 의 커밋되지 않은 작업 트리 수정은 다른 곳에 작업 트리로 존재하지 않는다. `checkout`·`reset`·`stash`·`clean` 을 하지 않고, 그 안에서 `configure` 하지 않는다.
-- 세 VM 은 `build/qemu-NeXT-lab/` 의 바이너리 하나씩만 쓴다. 다시 빌드하면 해시가 바뀌므로 `vm-m68k.sh` 의 해시와 구성 문서 표를 함께 고친다.
+- 세 VM 은 `build/qemu-NeXT-lab/` 의 바이너리 하나씩만 쓴다(2026-09-30 의 규칙. 지금 SPARC 스크립트 `vm-sparc20.sh` 는 `build/qemu-sparcstep/` 을, `vm-sparc.sh` 는 기본으로 그것을 쓰고 `--lab`·`--qemu62` 로 다른 빌드를 고름, `11_emulation/README.md`). 다시 빌드하면 해시가 바뀌므로 `vm-m68k.sh` 의 해시와 구성 문서 표를 함께 고친다.
 - 외부 매체 경로는 `11_emulation/site.conf` 에만 둔다. OPENSTEP_BOOTCD 처럼 위치가 바뀔 수 있는 프로젝트는 이름·크기·해시로만 식별한다.
 - 실행 스크립트의 기준은 실제로 설치를 완주한 실행의 인자다.
 - 계산은 Python, 설계 변경은 계획 → codex 교차검토 → 재검증 → 코딩 순서.
 
-## 상태 (2026-09-30)
+## 상태 (2026-12-23)
+
+| 머신 | 상태 |
+|---|---|
+| Intel | 설치 완료. 복원 x86 커널(+ QEMU 용 12 B PIC 수정)이 Workspace 까지 부팅(계획 406) |
+| m68k | 설치 완료. 복원 m68k 커널이 로그인 뒤 Workspace 까지 부팅(계획 788) |
+| SPARC | 설치 완료. SPARCstation 20(실 Sun PROM OBP 2.22, `vm-sparc20.sh`)에서 Workspace 까지 부팅하고 개발자 CD 를 설치(2026-10-25, 아래 "SS-20 에 개발자 CD 설치"). 복원 SPARC 커널이 다중 사용자 로그인 창까지 부팅(계획 1098) |
+
+남은 일: 아래 2026-09-30 목록의 1–3 은 끝났습니다(설치 커널 대조는 `11_emulation/QEMU_VM_CONFIGURATIONS.md` 4 절). 4(ELF 기호 파일)와 5(머신별 GDB 초기화 파일)는 아직 하지 않았습니다.
+
+## 상태 (2026-09-30, 그때의 기록)
 
 | 머신 | 상태 |
 |---|---|
@@ -32,7 +42,7 @@
 | m68k | 설치 완료 |
 | SPARC | 설치 준비 완료 |
 
-## 남은 일
+## 남은 일 (2026-09-30, 그때의 기록)
 
 1. m68k 설치를 마친다(1단계 뒤 `vm-m68k.sh boot` 로 2단계).
 2. SPARC 설치(`vm-sparc.sh install`, `boot cdrom`). GTK 화면에서 설치가 끝까지 되는지 확인한다.

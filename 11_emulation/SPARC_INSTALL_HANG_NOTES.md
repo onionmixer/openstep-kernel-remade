@@ -2,6 +2,8 @@
 
 QEMU 11.0.90(이 저장소 빌드)으로 OPENSTEP 4.2 SPARC 를 설치할 때 난 두 가지 문제의 증거와, 다음에 원인을 좁힐 방법이다. 설치 자체는 우회했다(아래 "현재 우회"). 이 메모는 원인이 밝혀질 때까지 유지한다.
 
+지금 상태(2026-12-23): 문제 1(실 PROM 에서의 치명 오류)의 원인은 아직 모른다. 문제 2 는 아래 "재현과 원인" 의 해석(게스트 커널의 잠금 경합 창; 에뮬레이터의 완료 시점은 확률에만 관여)에서 더 나아가지 않았다. 지금 SPARC VM 은 `build/qemu-sparcstep/` 의 SPARCstation 20(실 Sun PROM OBP 2.22, cg14)을 쓰며, 이 구성에서 Workspace 부팅(2026-10-25)과 복원 커널 부팅(계획 1098)이 된다(`QEMU_VM_CONFIGURATIONS.md` 2a 절).
+
 ## 문제 1 — 실제 Sun PROM 에서 커널 시작 직후 치명 오류
 
 - 구성: QEMU 11.0.90, `-M SS-20 -cpu 'TI SuperSparc 50' -m 64`, OBP 2.22(`sun-ss20-obp-2.22-SunOBP2-22_535-1377-07.ROM`), CD SCSI 6(512 바이트 블록), HDD SCSI 3, GTK(TCX).

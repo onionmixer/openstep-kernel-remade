@@ -146,7 +146,7 @@ $QI snapshot -a NAME $D     # 되돌리기
 | 기계·메모리 | `-M SS-20 -smp 1 -m 448` | SS-20 상한 안. PROM 의 메모리 검사는 미확인 |
 | 펌웨어 | `-bios` = `SS20_PROM`, 없으면 `firmware/sun-ss20-obp-2.22-SunOBP2-22_535-1377-07.ROM`(OBP 2.22, 부팅 확인) | sparcstep 의 2.25 전용 처리(`sun4m.c:699–722`)는 cg14 1920x1080 에만 쓰인다. 2.25 는 시험하지 않았다 |
 | 화면 | `-vga cg14 -g 1152x900x24`, 기본 `-display sdl`(모니터는 터미널), `--vnc SOCK` 이면 VNC | cg14 는 깊이 속성이 없어 `x24` 는 화면 크기만 정하고 깊이는 게스트가 정한다 |
-| HDD | `SS20_DISK`(raw), 없으면 `09_validation/images/sparc/openstep42-sparc-ss20.raw` 를 `scsi-hd`, SCSI ID 3, `vendor=SUN,product=SUN2.1G,removable=off,dpofua=off` | 기본 디스크는 qcow2 스냅샷 `before-devtools` 를 raw 로 푼 것에 CG14 화면 드라이버 설정을 넣은 것이다(SHA-256 `a4c2d63f…`, 아래). `--disk RAW`(`--snapshot` 과 함께만)로 재조립 커널을 넣은 사본을 쓴다 |
+| HDD | `SS20_DISK`(raw), 없으면 `09_validation/images/sparc/openstep42-sparc-ss20.raw` 를 `scsi-hd`, SCSI ID 3, `vendor=SUN,product=SUN2.1G,removable=off,dpofua=off` | 기본 디스크는 qcow2 스냅샷 `before-devtools` 를 raw 로 푼 것에 CG14 화면 드라이버 설정을 넣은 것이다(SHA-256 `a4c2d63f…`, 아래). 2026-10-25 에 개발자 CD 를 설치한 뒤의 지금 해시는 `1cd6b27b…` 이다(`02_plan/EMULATION_PLATFORM_PLAN.md` "SS-20 에 개발자 CD 설치"; 계획 1098 의 바탕 디스크). `--disk RAW`(`--snapshot` 과 함께만)로 재조립 커널을 넣은 사본을 쓴다 |
 | NVRAM | `SS20_NVRAM`, 없으면 `09_validation/images/sparc/nvram-ss20.bin` 을 `-drive if=mtd,format=raw`(m48t08, 8192 B) | 빈 파일은 8192 B 로 늘어나고, 다른 크기는 거부된다. 시작할 때마다 ID PROM(0x1fd8–)을 MAC·기종 값으로 다시 쓰고, 0 으로 찬 NVRAM 은 기본값으로 채운다(멈춘 채 `-S` 여도) |
 | NIC | `-net nic,model=lance,macaddr=…,netdev=net0 -netdev user,id=net0` | MAC 은 `SS20_MAC`(없으면 `08:00:20:C0:FF:EE`) |
 | CD | 빈 `scsi-cd`, SCSI ID 6. `--cd ISO|KEY` 로 넣는다 | 512 B 블록 설정은 넣지 않았다(사용자 인자와 같게) |
@@ -224,3 +224,5 @@ $QI snapshot -a NAME $D     # 되돌리기
 | SPARC | 설치 완료(`install-done`) | `/mach_kernel`, mk-183.34 RELEASE_SPARC | 같음 |
 
 근거: `09_validation/runtime/installed-kernel-identity-20261001.json`, 도구 `10_tools/runtime/installed_kernel_identity.py`(읽기 전용, root 불필요). 이 대조는 디스크의 파일만 본다. QEMU 안에서 실행 중인 이미지가 파일과 같다는 것은 확립하지 않는다.
+
+그 뒤(2026-12-23 까지): SPARC 는 2a 절의 SPARCstation 20 디스크(`openstep42-sparc-ss20.raw`)를 쓴다. 복원 커널은 저장소 디스크가 아닌 시험 사본(`*.l2test.raw`)에 넣어 `--snapshot` 으로 부팅했다: i386 `mach_kernel.l2.pic`(계획 406), m68k `/sdmachl2`(계획 788), SPARC `/mach_kernel.l2`(계획 1098). 방법은 `HOWTOUSE.md`.

@@ -4,7 +4,7 @@ m68k 커널은 6 절, SPARC 커널은 7 절을 봅니다. 아래 1–5 절은 x8
 
 `HOWTOCOMPILE.md` 의 절차로 만든 커널을 확인하고, QEMU 에서 부팅해 보는 방법을 적습니다.
 2026-10-08 에 이 절차로 07 에서 만든 커널이 원본과 바이트 단위로 같았고, 그 커널에 QEMU 용 12 B PIC 수정을
-더한 판이 QEMU i386 에서 Workspace 까지 부팅됐습니다(`02_plan/RECONSTRUCTION_PLAN.md` 402–406 절). PIC 수정이 없는
+더한 판이 QEMU i386 에서 Workspace 까지 부팅됐습니다(`02_plan/plans/RECONSTRUCTION_PLAN-374-408.md` 402–406 절). PIC 수정이 없는
 판의 QEMU 부팅(IDE 잠김이 예상되는 대조 시험)은 아직 하지 않았습니다.
 
 ## 1. 빌드 결과물
@@ -120,7 +120,7 @@ bash 11_emulation/scripts/vm-i386.sh boot-nocd \
 ```sh
 D=09_validation/images/m68k; S=$D/openstep42-m68k-hdd.raw; T=$D/openstep42-m68k-hdd.l2test.raw
 NU=11_emulation/nextufs/nextufs
-[ ! -e "$T" ] && [ ! -L "$T" ] && cp "$S" "$T"   # 이미 있으면 멈춥니다. T 가 S 와 같은 파일이 아니어야 합니다
+[ ! -e "$T" ] && [ ! -L "$T" ] && cp "$S" "$T"   # 이미 있으면 복사하지 않습니다(다음 줄들은 있던 사본에 씀). T 가 S 와 같은 파일이 아니어야 합니다
 $NU fsck -n "$T"
 $NU mkfile --from-file "$T" /sdmachl2 <빌드한 mach_kernel>
 $NU mkfile --chmod "$T" /sdmachl2 0444
@@ -149,7 +149,7 @@ bash 11_emulation/scripts/vm-m68k.sh boot --disk "$PWD/09_validation/images/m68k
 ```sh
 D=09_validation/images/sparc; S=$D/openstep42-sparc-ss20.raw; T=$D/openstep42-sparc-ss20.l2test.raw
 NU=11_emulation/nextufs/nextufs
-[ ! -e "$T" ] && [ ! -L "$T" ] && cp "$S" "$T"   # 이미 있으면 멈춥니다. T 가 S 와 같은 파일이 아니어야 합니다
+[ ! -e "$T" ] && [ ! -L "$T" ] && cp "$S" "$T"   # 이미 있으면 복사하지 않습니다(다음 줄들은 있던 사본에 씀). T 가 S 와 같은 파일이 아니어야 합니다
 $NU fsck -n "$T"
 $NU mkfile --from-file "$T" /mach_kernel.l2 <빌드한 k.kernel>
 $NU mkfile --chmod "$T" /mach_kernel.l2 0444

@@ -39,7 +39,11 @@ m68k 는 `MACHINE_AST` 이므로 07 본 `kern/ast.c` 의 정의(`#ifndef MACHINE
 
 ## SPARC 덮어쓰기(계획 811)
 
-`sparc/` 의 머리는 계획 810 의 SPARC 시험 머리를 옮긴 것입니다(배정 머리 7, `src/machdep/sparc/` 7, `src/bsd/sparc/spl.h`·`reg.h`). SPARC 빌드는 sparc → common → 07 본 트리 순으로 고르며, 스테이징 도구는 `10_tools/reconstruction/stage_sparc.py` 입니다(바탕 `m3p809-stage` 위에 common, sparc 를 차례로 덮어씀). x86·m68k 빌드는 `sparc/` 를 읽지 않습니다. 값의 근거와 한계(앞 바이트 자리, `TS_FORMAT` 후보, `xpr.h` 호환 후보)는 `06_reconstruction/evidence/sparc-overlay.md` 에 있습니다. SPARC 의 생성 구성은 아직 x86 것을 그대로 씁니다.
+`sparc/` 의 머리는 계획 810 의 SPARC 시험 머리를 옮긴 것입니다(배정 머리 7, `src/machdep/sparc/` 7, `src/bsd/sparc/spl.h`·`reg.h`). SPARC 빌드는 sparc → common → 07 본 트리 순으로 고르며, 스테이징 도구는 `10_tools/reconstruction/stage_sparc.py` 입니다(바탕 `m3p809-stage` 위에 common, sparc 를 차례로 덮어씀). x86·m68k 빌드는 `sparc/` 를 읽지 않습니다. 값의 근거와 한계(앞 바이트 자리, `TS_FORMAT` 후보, `xpr.h` 호환 후보)는 `06_reconstruction/evidence/sparc-overlay.md` 에 있습니다. SPARC 의 생성 구성은 그때 x86 것을 그대로 썼습니다(계획 815 에서 바뀜, 아래).
+
+## SPARC 덮어쓰기의 지금 내용(2026-12-23)
+
+위 절은 계획 811 때의 처음 내용입니다. 그 뒤 SPARC 커널을 다시 만들면서(계획 1097 까지) 덮어쓰기가 늘어, 지금 `sparc/` 의 추적 파일은 160 개입니다(`src/machdep/sparc/` 49, `src/bsd/dev/` 34, `src/bsd/kern/` 13, `src/machdep/i386/` 13 — 이름은 07 본 트리 경로를 따른 것이고 내용은 SPARC 판, `src/bsd/ufs/` 7, `src/machdep/machine/` 7, `src/driverkit/sparc/` 5, 그 밖 32). 이 트리와 07 로 만든 SPARC 커널이 원본과 바이트까지 같습니다(`HOWTOCOMPILE.md` 11 절). 파일마다의 출처는 `07_kernel/PROVENANCE.tsv` 에 있습니다. m68k 는 75 개, `common/` 은 15 개입니다.
 
 ## SPARC 생성 구성과 수정 머리(계획 815)
 

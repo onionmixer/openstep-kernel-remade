@@ -48,3 +48,19 @@ gzip이면 압축 스트림 CRC도 검사한다. 배포 파일명은 유지하�
 주요 산출물과 한계는 [전체 분석 보고서](../09_validation/reports/full-analysis/README.md)를 따른다.
 분석 스크립트는 GCC 2.7로 빌드할 커널 소스가 아니라 호스트용 도구다.
 주소 변환·개수·크기·coverage 등 계산은 사용자 요구에 따라 Python에서 수행한다.
+
+## 2026-09 정적 분석 감사 도구
+
+맨 위의 `audit_*.py`·`export_*.py`·`validate_*.py`·`run_ghidradec_*.py`(124 개)는 위에 적은 `audit_full.py` 말고는 2026-09 의 원본 바이트 전용 분석(`02_plan/MULTIARCH_STATIC_ANALYSIS.md`, `BINARY_ONLY_CONTRACT_ANALYSIS.md`)과 IDA·GhidraDec 실행에서 쓴 도구입니다. 113 개가 글 안에 `09_validation/reports/multiarch-input-20260921/` 를 가리킵니다. IDA·GhidraDec 사용은 `IDA_GHIDRADEC_HEADLESS.md`·`IDA_GHIDRADEC_GLOBAL_INSTALL.md` 를 봅니다.
+
+## 복원·빌드 도구 (`reconstruction/`)
+
+2026-10-01 부터의 소스 복원·빌드·비교 도구입니다(`HOWTOCOMPILE.md`). 중심 도구:
+
+- `kr_run.py`: 실기 빌드 실행(준비·시작·기다림·검증·공개, 입력·도구·출력 SHA-256 검사).
+- `stage_headers.py`(x86), `stage_m68k.py`, `stage_sparc.py`, `stage_current.py`: 스테이징과 그 갱신·확인.
+- `l1_compare.py`: 객체를 원본 바이트·참조와 비교. `l2_rebuild.py`·`l2_link.py`·`l2_compare.py`: x86 묶음 빌드·링크·커널 비교.
+- `gen_config_headers.py`: 생성 구성 머리. `pre<N>_tree.py`·`pre<N>.json`: 앞 회차의 07 을 되살린 나무(관문과 앞 시험용).
+- `test_*.py`: 도구 시험. 나머지는 계획마다의 측정·탐침 도구이며, 각 파일 머리가 그 계획 번호를 적습니다.
+
+`runtime/` 은 실기 런타임 관측(`02_plan/RUNTIME_OBSERVATION_PLAN.md`)과 QEMU 용 PIC 판(`make_i386_pic_kernel.py`)의 도구입니다.

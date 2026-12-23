@@ -1,6 +1,6 @@
 # 실제 복원 커널 소스
 
-여기에서만 실제 복원 코드를 편집한다. 채택된 목적 파일과 그 등급은 `06_reconstruction/objects_confirmed.tsv`·
+여기에서만 실제 복원 코드를 편집한다. 채택된 x86 목적 파일과 그 등급은(m68k·SPARC 의 표는 `06_reconstruction/README.md`) `06_reconstruction/objects_confirmed.tsv`·
 `objects_partial.tsv`, 함수 대응은 `06_reconstruction/functions.tsv` 가 기준이다.
 도구 체인 라이브러리에서 링크되는 구성원(libgcc, `-lcc`)은 07 에 소스를 두지 않고 `06_reconstruction/objects_toolchain.tsv`(등급 L, D051)에 기록한다.
 최종 코드·헤더·생성 코드는 GCC 2.7에서 컴파일되어야 한다.
@@ -17,8 +17,8 @@ D018; `stage_headers.py --nextdev` 로 Darwin 루트 뒤에서만 쓰임)에 있
 재구성한 함수는 `06_reconstruction/functions.tsv`의 evidence와 연결한다.
 generated headers/MIG output, 커널 config, linker 설정도 재현 가능하게 관리한다.
 아직 검증하지 않은 API에 성공을 반환하는 stub을 두어 복원 완료처럼 보이게 하지 않는다.
-빌드 산출물은 `08_build/artifacts/`에 둔다.
-최종 빌드 플래그는 `-g … -O3 -fno-omit-frame-pointer`(원본 RELEASE `gdb` 구성 가설), `-fno-common` 없음(계획 133), `-DINET`(계획 141: 원본 `afswitch` 의 INET 항목), `-DMACH`(계획 149: 원본 `raw_input` 의 `wakeup(&soft_net_wakeup)`), `-DMULTICAST`(계획 150: 원본 `raw_detach` 의 multicast 블록, `_rawcb` 크기 92 B), `-DPOSIX_KERN -D_POSIX_SOURCE`(계획 155: 원본 `soo_rw` 의 POSIX 검사와 POSIX 세션 함수; SDK `proc.h` 의 POSIX 블록이 쓰는 `pid_t` 는 `_POSIX_SOURCE` 에서만 정의)이며, 스테이징은 `stage_headers.py --prefer-07 --nextdev --bsd-set nextos --mach-set sdk` 이다. BSD 헤더는 `nextdev/`(SDK)·`nextmach/`(NeXTMach)·`nextdev_private/`(작성)에만 있고 `src/bsd/` 에는 BSD 소스(`libkern/strtol.c`)만 남는다. SDK 에 있는 `mach/`·`kernserv/`·`architecture/`·`driverkit/` 헤더도 `nextdev/` 의 SDK 판을 쓴다(D022, 계획 135); SDK 판이 커널 비공개 분기를 뺀 공개판인 7 개(`mach/mach_types.h`, `std_types.h`, `mach_traps.h`, `kernserv/lock.h`, `clock_timer.h`, `ns_timer.h`, `prototypes.h`)는 SDK 본문에 비공개 분기를 끼워 넣은 작성판을 `nextdev_private/` 에 둔다(D023, 계획 136). 근거와 템플릿은 `08_build/GCC27_COMPATIBILITY.md` 의 "툴체인 고정" 을 따른다.
+빌드 실행과 그 산출물은 `08_build/runs/<RID>/`(로컬 전용), 실행별 기록·지문은 `08_build/artifacts/` 에 둔다(`HOWTOCOMPILE.md`).
+x86 의 최종 빌드 플래그는(객체별 예외는 `HOWTOCOMPILE.md` 2 절의 표) `-g … -O3 -fno-omit-frame-pointer`(원본 RELEASE `gdb` 구성 가설), `-fno-common` 없음(계획 133), `-DINET`(계획 141: 원본 `afswitch` 의 INET 항목), `-DMACH`(계획 149: 원본 `raw_input` 의 `wakeup(&soft_net_wakeup)`), `-DMULTICAST`(계획 150: 원본 `raw_detach` 의 multicast 블록, `_rawcb` 크기 92 B), `-DPOSIX_KERN -D_POSIX_SOURCE`(계획 155: 원본 `soo_rw` 의 POSIX 검사와 POSIX 세션 함수; SDK `proc.h` 의 POSIX 블록이 쓰는 `pid_t` 는 `_POSIX_SOURCE` 에서만 정의)이며, 스테이징은 `stage_headers.py --prefer-07 --nextdev --bsd-set nextos --mach-set sdk` 이다. BSD 헤더는 `nextdev/`(SDK)·`nextmach/`(NeXTMach)·`nextdev_private/`(작성)에만 있고 `src/bsd/` 에는 머리가 없다(2026-12-23 `git ls-files` 로 확인; 이 문장은 처음에 "BSD 소스(`libkern/strtol.c`)만 남는다" 였음). SDK 에 있는 `mach/`·`kernserv/`·`architecture/`·`driverkit/` 헤더도 `nextdev/` 의 SDK 판을 쓴다(D022, 계획 135); SDK 판이 커널 비공개 분기를 뺀 공개판인 7 개(`mach/mach_types.h`, `std_types.h`, `mach_traps.h`, `kernserv/lock.h`, `clock_timer.h`, `ns_timer.h`, `prototypes.h`)는 SDK 본문에 비공개 분기를 끼워 넣은 작성판을 `nextdev_private/` 에 둔다(D023, 계획 136). 근거와 템플릿은 `08_build/GCC27_COMPATIBILITY.md` 의 "툴체인 고정" 을 따른다.
 
 `v183.34/`(D068, 계획 433)는 1997 년 m68k·SPARC 커널(판 183.34)의 덮어쓰기 트리입니다. 위 예약 구조 가운데 `src/common/`·`src/arch/…` 는 아키텍처 차이를 담는 자리로 쓰지 않고, 그 역할은 `v183.34/{common,m68k,sparc}/` 가 맡습니다(설명: `v183.34/README.md`).
 

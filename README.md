@@ -7,8 +7,8 @@ byte with the original image.
 ## Current status (2026-12-23)
 
 **x86: the kernel rebuilt from `07_kernel/` is byte-identical to the original.** All 403 objects are
-compiled from the reconstructed sources on an OPENSTEP 4.2 i386 machine with the original compiler
-(`cc-744.13`, GCC 2.7.2.1), linked with the Darwin 0.1 kernel link rules and `strip -x`. The result has the
+compiled from the reconstructed sources on an OPENSTEP 4.2 i386 machine with the OPENSTEP 4.2 compiler
+(`cc-744.13`, GCC 2.7.2.1; the machine's copy, not proved to be the build that made the original), linked with the Darwin 0.1 kernel link rules and `strip -x`. The result has the
 same SHA-256 as the original `mach_kernel` (`33469393…`, 1,117,920 bytes). The QEMU build of that kernel
 (the same bytes plus a 12-byte PIC interrupt fix needed by this emulator) boots OPENSTEP 4.2 to the
 Workspace, and `hostinfo` reports the original version string.
@@ -57,7 +57,8 @@ procedure; the evidence about the sources is the rebuild.
 
 How to build and use the kernel: [HOWTOCOMPILE.md](HOWTOCOMPILE.md), [HOWTOUSE.md](HOWTOUSE.md).
 The plan and the evidence for every step are in [02_plan/RECONSTRUCTION_PLAN.md](02_plan/RECONSTRUCTION_PLAN.md)
-and [02_plan/DECISIONS.md](02_plan/DECISIONS.md); per-object evidence is in `06_reconstruction/evidence/`.
+and [02_plan/DECISIONS.md](02_plan/DECISIONS.md); per-object evidence is in `06_reconstruction/evidence/`. Most finished plan sections (`§N`, "plan N", "계획 N")
+are moved to archive files in `02_plan/plans/`; the plan's archive index names the file of each archived section.
 
 ## Sources and licences
 
@@ -71,6 +72,8 @@ most generated configuration headers have no row of their own) and changes to re
 [07_kernel/MODIFICATIONS.md](07_kernel/MODIFICATIONS.md).
 
 - **NeXTMach** (mk-108.1) — committed with its original notices (decision D013).
+- **4.3BSD Net/2** (University of California) — files and marked lines taken from it keep the Berkeley notice in the file
+  (reference text acquired under D048 and D052, notice for copied lines D196; `net2` in the `source_id` column).
 - **Darwin 0.1** and **Mach 4** — committed with the notices their files carry (mostly APSL 1.0 for Darwin, with
   some BSD-licensed files; CMU / Utah for Mach 4); lines taken from them inside other files are marked and the
   notice is added (decision D061).
@@ -86,7 +89,7 @@ most generated configuration headers have no row of their own) and changes to re
 
 - **OPENSTEP 4.2 i386 machine:** builds every object and the kernel with `cc-744.13`, `ld` and `strip`;
   runs are driven and hash-checked by `10_tools/reconstruction/kr_run.py`.
-- **Python:** runs all explicit calculations, staging (`stage_headers.py`), the object comparison against
+- **Python:** runs all explicit calculations, staging (`stage_headers.py` for x86, `stage_m68k.py` and `stage_sparc.py` for the 1997 kernels, `stage_current.py` to bring a stage up to the present `07_kernel/`), the object comparison against
   the original (`l1_compare.py`), coverage, link preparation and image comparison (`l2_*.py`).
 - **QEMU (`11_emulation/`):** i386, SPARC and m68k virtual machines for boot tests.
 - **IDA, Ghidra and GhidraDec:** disassembly, function candidates, cross-references and decompiler
@@ -127,7 +130,7 @@ The m68k and SPARC files are byte ranges cut from the fat container at the offse
 
 **SDK header copies, build runs, toolchain records and VM disks.** `07_kernel/nextdev/` and
 `07_kernel/nextdev_private/` (OPENSTEP 4.2 SDK headers and overlays on them), `08_build/runs/` (build
-runs and their objects), `08_build/artifacts/` (per-run records, the m68k SDK copy and tool fingerprints), `08_build/toolchains/` (tool copies and hash records) and `09_validation/images/`
+runs and their objects), `08_build/artifacts/` (per-run records, the m68k and SPARC SDK copies, gate copies and tool fingerprints), `08_build/toolchains/` (tool copies and hash records) and `09_validation/images/`
 (VM disks and kernel copies) are local only. `HOWTOCOMPILE.md` lists what a build needs.
 
 **IDA databases, Ghidra projects and the IDA SDK.** `05_ida/databases/`, `05_ida/snapshots/` and `04_ghidra/projects/` are excluded because they are derived from the excluded binaries and are large. `10_tools/vendor-cache/` keeps the pinned GhidraDec bundle and the built headless plugins, but not the Hex-Rays IDA SDK bundle, which is not redistributable; its pinned commit and hash are listed in `10_tools/vendor-cache/README.md`.
