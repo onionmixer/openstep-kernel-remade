@@ -5890,6 +5890,16 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1120(self):
+        """plan 1120: the stage equals the pinned plan 1118 stage; one changed, one missing and one added entry are rejected"""
+        d = '08_build/runs/tools/m3p1120-base-stage'
+        ent = {e[0]: list(e[:3]) for e in S.json.load(open(d + '.manifest.json'))['files']}
+        self.assertEqual([x['ok'] for x in S.precheck_1120(d, ent)], [True])
+        k = sorted(ent)[0]
+        for bad in (dict(ent, **{k: ent[k][:2] + ['0' * 64]}), {x: ent[x] for x in ent if x != k}, dict(ent, **{'src/x.c': ['src/x.c', 'x', '0' * 64]})):
+            with self.assertRaises(AssertionError):
+                S.precheck_1120(d, bad)
+
     def test_precheck_1118(self):                                # plan 1118 (D419): a statement in one overlay file, nothing added
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))

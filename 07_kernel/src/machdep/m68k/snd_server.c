@@ -80,9 +80,9 @@
  *	and only the dsp streams use the NeXTMach region queues; the ports are
  *	allocated in snd_var.task_space.  The functions snd_get_stream_formats,
  *	snd_nx_encoding and snd_set_stream_format and the structure of the message
- *	handlers were written from the bytes with the structure of Darwin 0.1
- *	driverkit-1/libDriver/Kernel/snd_server.m as a reference (no text of it is
- *	included; the forms are nearly the same as that file's).
+ *	handlers were written from the bytes with Darwin 0.1
+ *	driverkit-1/libDriver/Kernel/snd_server.m as a reference; the text of
+ *	the three functions is nearly the same as that file's (plan 1120, D030).
  * The original has no symbols for its static functions and static data: the
  * NeXTMach statics keep their names; snd_owner_add, snd_owner_remove,
  * snd_get_stream_formats, snd_nx_encoding, snd_set_stream_format, the field names
