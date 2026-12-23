@@ -1416,3 +1416,46 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 - 계획서 본문에서 자기 절을 찾는 옛 검증기(`verify1106`–`verify1118` 가운데 그런 것)는 이제 그 줄이 BAD 가 됨(보관본에 있음).
 - 다음: `snd_server.c` 의 문장과 `kd.c` 의 고지는 07 을 바꾸므로 관문 사본이 필요함 → 사용자에게 물음. 그 밖에 07 을 바꾸지 않고 할 일이 남았는지 보고, 없으면 멈추고 보고함.
 
+## 1120. m68k `snd_server.c` 의 출처 문장을 D030 꼴로 (D419 의 15 회차, D421, 코딩 전 계획, 2026-12-23; 실기는 컴파일·링크만)
+
+### 1120.1 고칠 것(주석과 두 문서뿐)
+- 07 `src/machdep/m68k/snd_server.c` 81–85 줄: "(no text of it is included; the forms are nearly the same as that file's)" 를 "세 함수의 글이 Darwin 0.1 `driverkit-1/libDriver/Kernel/snd_server.m` 과 거의 같음(plan 1108, D030; 고지는 넣지 않음, D170)" 으로. 줄 수는 그대로 둠(다섯 줄).
+  - 근거: m68k 함수 표(§1114·§1115, 자리로 이은 재기)에서 `snd_get_stream_formats` 0.877(`snd_server.m:513`), `snd_nx_encoding` 1.000(`:60`), `snd_set_stream_format` 0.881(`:73`).
+- PROVENANCE `snd_server.c` 행: 판 칸의 "(D170: no text included)", 고지 칸의 "was a structure reference only, its text is not in the file" 를 같은 뜻으로 고치고, 경로 칸에 세 함수와 Darwin 줄을 더함(§1109 의 `video.c` 꼴). 출처 칸은 `nextmach+authored` 그대로(D030·D170: Darwin 고지 없음).
+- PROVENANCE `video.c` 행(파일은 그대로): 경로 칸은 §1109 에서 "nearly the same as Darwin 0.1 … IOFramebuffer.m" 이라 고쳤는데 고지 칸 끝에 "no Darwin text" 가 남아 있음. 같은 뜻으로 고침. 이것도 §1109 에서 빠뜨린 것임.
+- m68k `tty_pty.c`·`zs.c` 행의 "no Darwin text" 는 맞음: 자리로 이은 함수 표에서 Darwin 이 가장 가까운 함수가 없음(§1108 의 `tty_pty.c` 165 낱개는 이름으로 이은 옛 재기).
+- MODIFICATIONS 새 행 1(`snd_server.c`).
+
+### 1120.2 도구·빌드·판정(§1113·§1118 과 같은 절차)
+- `pre1120.json`·`pre1120_tree.py`. `snd_server.c` 는 m68k 스테이지에만 들어감 → `precheck_1120` 은 SPARC 스테이지가 `m3p1118-base-stage` 와 한 줄도 다르지 않음을 봄(§1113 의 꼴). 관문 `sparc1118` 은 되돌린 나무에서. m68k `M4FILES[1120]`·`EXCEPTS[1120]`.
+- 빌드: x86 `s6lu-*`·`s6p1120-ln1`, m68k `m7p1120-m68k-cc`·`-ln`, SPARC `m3p1120-cc`. **세 커널이 원본과 같아야 함.** 줄 수가 같으므로 §1118 의 객체와 견주면 `snd_server` 객체까지 같을 것으로 봄(실행 이름이 들어가는 객체는 예외).
+- 관문(약 1.6 GB, 남은 디스크 9.4 GB)과 시험(72 = 71 + `stage1120`).
+- 검증 `verify1120.py`. D246: 앞 회차의 검증기 `verify1119` 는 계획서와 git 상태를 보므로 BAD 가 나올 것(예: "git: only the expected files"). `verify1118 cc86066bb~1` 은 "no other 07 file changed", "17 rows changed", "9 rows added", "stage = today", "build guide names plan 1118" 이 BAD 가 될 것.
+- 더함(1120.3 에서): `06_reconstruction/README.md` 47 줄은 받아들인 뒤 바뀐 m68k 장부 파일로 §1106 의 넷만 적음. python 으로 장부의 기록 54 개를 지금 07 과 견주니 11 파일이 다름: §1106 의 넷과 §1109 의 일곱(`bdiv.c`·`machine_clock.c`·`shutdown.c`·`trap.c`·`udivdi3.c`·`umoddi3.c`·`video.c`; git 기록 abb2f4f03). 여기에 §1109 의 일곱과 §1120 의 `snd_server.c` 를 더하고, 옛 증거 노트 `evidence/m68k-snd_server.md`·`evidence/m68k-video.md` 3 줄의 "No Darwin text" 는 그때의 기록이며 `notices-1109.md`·`notices-1120.md` 가 고친다고 적음. 옛 노트와 옛 MODIFICATIONS 행은 고치지 않음(옛 기록은 그대로, §1106 의 선례).
+- 새 MODIFICATIONS 행에 2026-11-06 행의 "no text or notice carried" 를 이 행이 고친다고 적음.
+
+### 1120.3 codex 교차검토(코딩 전)와 판정
+내 잘못: §1118 때 사용자의 승인("네")을 결정 표에 적지 않았음 → D420 으로 적음. `video.c` 증거 노트 3 줄의 "No Darwin text" 는 §1109 에서도 빠뜨린 것임(codex 는 `snd_server` 쪽만 짚었고, 제가 같은 검사로 찾음).
+
+| codex 주장 | 제가 연 곳 | 판정 |
+|---|---|---|
+| D421 은 D170 의 결과 문장만 바꾸고 결정(고지 없음)은 그대로임 | `DECISIONS.md` D030·D170·D421 줄 | 사실, 계획 그대로 |
+| MODIFICATIONS 2026-11-06 행에 "no text or notice carried" | python: 769 번째 줄에서 그 문구를 찾음 | 채택: 새 행이 고친다고 적음(옛 행은 그대로) |
+| 증거 노트 `m68k-snd_server.md` 3 줄에 "No Darwin text" | 그 파일 3 줄 | 일부 채택: 노트는 고치지 않고 README·새 노트에 적음. 같은 문구가 `m68k-video.md` 3 줄에도 있음(python) |
+| 옛 diff 는 옛 주석을 담음 | 바꾸지 않을 기록 | 사실, 바꿀 것 없음 |
+| `snd_audio.h` 17–20 줄은 머리의 상수 이름 이야기라 고칠 것 없음 | 그 줄들 | 사실, 바꿀 것 없음 |
+| 그 밖에 Darwin 글을 부정하면서 Darwin 이 0.6 이상으로 가장 가까운 함수가 있는 행은 없음 | python: PROVENANCE 에서 Darwin 을 부정하는 행 5(`in_bootp.c`·`snd_server.c`·`video.c`·`zs.c`·m68k `tty_pty.c`)과 m68k·SPARC 함수 표를 이음 → 해당은 `snd_server.c`·`video.c` 뿐. 07 파일 머리는 `git grep` 으로 `snd_server.c:84` 하나 | 사실 |
+| 두 스테이지에 m68k `snd_server.c` 가 없음 | python: x86 일곱과 SPARC 둘의 manifest | 사실 |
+| `m4_m68k_status.py` 가 기록의 `source_sha256` 으로 글을 묶음 | 그 도구 181–186 줄(`assert sha(src) == r['source_sha256']`); 관문·시험 목록에 이 도구 없음 | 사실: 장부는 받아들인 때의 기록, README 에 적음(§1106 선례) |
+
+
+### 1120.4 결과(2026-12-23)
+- 07 `snd_server.c` 83–85 줄의 주석만 바꿈(줄 수·코드 토큰 같음). PROVENANCE 2 행(`snd_server.c`·`video.c`), MODIFICATIONS 새 행 1, `06_reconstruction/README.md` 47 줄.
+- **세 커널 모두 원본과 바이트째 같음**(x86 `s6p1120-ln1`, m68k `m7p1120-m68k-ln`, SPARC `m3p1120-cc`). §1118 의 객체와 견주어 m68k 296 객체는 모두 같은 파일(`snd_server` 포함, 예상대로), 디버그 기록만 다른 객체가 SPARC 14 · x86 15(실행 이름), 그 밖에 다른 것은 0. 커널을 설치하거나 부팅하지 않음.
+- 관문 117 모두 참(`sparc1118` 더함), 시험 72 모두 통과. 기록 `09_validation/reconstruction/m9-notices-1120-20261223.json`, 근거 노트 `06_reconstruction/evidence/notices-1120.md`. 빌드 안내(`HOWTOCOMPILE.md`)의 run 이름과 `--plan` 을 1120 으로.
+- 내 잘못: 시험 스크립트를 §1118 것에서 베낄 때 앞 시험 수(24 → 25)를 고치지 않아 `stage` 시험이 처음 한 번 `AssertionError: 25` 로 멈춤. 수를 고쳐 다시 돌려 101 시험 통과.
+- 검증: `verify1120` 22/22(제 검증기가 처음에 한글 문서를 latin1 로 읽어 빌드 안내 검사가 BAD 였음; utf-8 로 고쳐 통과). D246: `verify1119` 11/14 — BAD 는 "git: only the expected files", "the snd_server.c statement the status names is in 07 as said"(이번에 바꾼 문장 그 자체), "the copy before = HEAD plus … 1119 only"(§1119 를 커밋한 뒤라 HEAD 에 1119 가 있음); 뒤의 둘은 1120.2 에서 "등" 으로만 적고 이름을 대지 않았음. `verify1118 cc86066bb~1` 15/21 — 예상한 다섯에 더해 "changed rows keep the old text … as a prefix" 가 BAD(두 행의 칸을 다시 씀). 모두 이번 변경으로 설명됨.
+- 디스크: 관문 뒤 6.7 GB.
+
+### 1120.5 다음
+- 사용자 지시(D422): 모든 문서를 검토해 틀리거나 지금 상태와 맞지 않는 곳을 고치고, 그 뒤 `.gitignore` 를 신중히 처리함 → §1121.
