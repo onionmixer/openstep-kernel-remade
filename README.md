@@ -78,7 +78,7 @@ most generated configuration headers have no row of their own) and changes to re
   for its driverkit files, with some BSD-licensed files; CMU / Utah for Mach 4); lines taken from them inside other files are marked and the
   notice is added (decision D061).
 - **Project-authored code** — written from the original bytes where no reference text fits (D024), or
-  nearly the same as a Darwin-only file (D030); 46 of these files carry the notices of that Darwin file (D425).
+  nearly the same as a Darwin-only file (D030); 50 of these files carry the notices of that Darwin file (D425, D426).
 - The OPENSTEP 4.2 SDK header copies (`07_kernel/nextdev/`, `07_kernel/nextdev_private/`) stay local
   while their licence is undecided (D017).
 - Licence judgement is still open for several categories (recorded as `license TBD` or as the user's
