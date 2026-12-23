@@ -74,11 +74,11 @@ most generated configuration headers have no row of their own) and changes to re
 - **NeXTMach** (mk-108.1) — committed with its original notices (decision D013).
 - **4.3BSD Net/2** (University of California) — files and marked lines taken from it keep the Berkeley notice in the file
   (reference text acquired under D048 and D052, notice for copied lines D196; `net2` in the `source_id` column).
-- **Darwin 0.1** and **Mach 4** — committed with the notices their files carry (mostly APSL 1.0 for Darwin, with
-  some BSD-licensed files; CMU / Utah for Mach 4); lines taken from them inside other files are marked and the
+- **Darwin 0.1** and **Mach 4** — committed with the notices their files carry (mostly APSL 1.0 for Darwin, APSL 1.1
+  for its driverkit files, with some BSD-licensed files; CMU / Utah for Mach 4); lines taken from them inside other files are marked and the
   notice is added (decision D061).
 - **Project-authored code** — written from the original bytes where no reference text fits (D024), or
-  nearly the same as a Darwin-only file (D030).
+  nearly the same as a Darwin-only file (D030); 46 of these files carry the notices of that Darwin file (D425).
 - The OPENSTEP 4.2 SDK header copies (`07_kernel/nextdev/`, `07_kernel/nextdev_private/`) stay local
   while their licence is undecided (D017).
 - Licence judgement is still open for several categories (recorded as `license TBD` or as the user's

@@ -5890,6 +5890,35 @@ class T(unittest.TestCase):
             shutil.rmtree(alt)
             os.chdir(cwd)
 
+    def test_precheck_1126(self):                                # plan 1126 (D425): notices in 38 main files of the stage, nothing added
+        import json, re
+        here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+        cwd = os.getcwd()
+        os.chdir(here)
+        try:
+            with open(S.__file__) as f:
+                allowed = [int(x) for x in re.search(r'assert PLAN in \(([^)]*)\), PLAN', f.read()).group(1).split(',')]
+            self.assertEqual([x for x in allowed if x <= 1126][-2:], [1123, 1126])
+            some = sorted(S.want_1126())
+            self.assertEqual(len(some), 38)
+            st = '08_build/runs/tools/m3p1126-base-stage'
+            with open(st + '.manifest.json') as f:
+                good = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            pre = S.precheck_1126(st, dict(good))
+            self.assertEqual((len(pre), all(x['ok'] for x in pre)), (38, True))
+            with open(S.STAGE_1123 + '.manifest.json') as f:
+                before = {e[0]: tuple(e[:3]) for e in json.load(f)['files']}
+            old = [x for x in sorted(good) if x not in some][0]
+            for change in [{x: (x, good[x][1], '0' * 64)} for x in some] + [{x: (x, '07_kernel/other', good[x][2])} for x in some] + [{x: before[x]} for x in some] + [
+                    {old: (old, good[old][1], '0' * 64)}, {old: (old, '07_kernel/other', good[old][2])}, {'src/x.h': ('src/x.h', '07_kernel/x.h', '0' * 64)}]:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1126(st, dict(good, **change))
+            for x in [old] + some:
+                with self.assertRaises(AssertionError):
+                    S.precheck_1126(st, {a: v for a, v in good.items() if a != x})
+        finally:
+            os.chdir(cwd)
+
     def test_precheck_1123(self):                                # plan 1123 (D424): notices in one overlay file, one overlay file gone, nothing added
         import json, re
         here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
