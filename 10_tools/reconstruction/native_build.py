@@ -15,8 +15,8 @@ N = '08_build/native/'
 T = '08_build/runs/tools/'
 SDK = {'m68k': '08_build/artifacts/m0p413/sdk-m68k', 'sparc': '08_build/artifacts/m0p792/sdk-sparc'}
 GROUPS = ('g1a', 'g2aa', 'g2ba', 'g3a', 'g4a', 'g5a', 'g6a')
-STAGES = {'x86': [(g, T + 's6lz-%s-stage' % g) for g in GROUPS],
-          'm68k': [('k', T + 'm7p1131-m68k-stage')], 'sparc': [('k', T + 'm3p1131-stage')]}
+STAGES = {'x86': [(g, T + 's6ma-%s-stage' % g) for g in GROUPS],
+          'm68k': [('k', T + 'm7p1132-m68k-stage')], 'sparc': [('k', T + 'm3p1132-stage')]}
 ABS = {'x86': '/BinarySourceCache_Mario1A/mk/mk-183.34.4', 'sparc': '/private/Net/seaport/release/.sources/Sources6/mk_proj/mk-183.34'}
 
 

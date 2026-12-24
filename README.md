@@ -84,8 +84,8 @@ most generated configuration headers have no row of their own) and changes to re
 - **Motorola FPSP** (`07_kernel/motorola/fpsp/`, m68k only) — Motorola reference material on the Internet (D427);
   the files keep the Motorola notice they carry.
 - **Project-authored code** — written from the original bytes where no reference text fits (D024), or
-  nearly the same as a Darwin-only file (D030, D032); 130 of these files carry the notices of that Darwin file
-  (D425, D426, D430).
+  nearly the same as a Darwin-only file (D030, D032); 131 of these files carry the notices of that Darwin file
+  (D425, D426, D430, D431).
 - The OPENSTEP 4.2 SDK header copies (`07_kernel/nextdev/`, `08_build/native/headers/`, and the overlays in
   `07_kernel/nextdev_private/`) are here so that the kernels can be built from this repository alone (D429). They are the
   work of NeXT and others, keep the notices they came with, and their licence is undecided (D017).
