@@ -1,0 +1,11 @@
+# Plan 1131: Darwin 0.1 notices in 81 private headers (2026-12-24, D430)
+
+- Files: the 80 files of `07_kernel/nextdev_private/` whose head says "nearly the same as Darwin 0.1 <file>" (D030, D032), public since plan 1130 (D429), and `nextdev_private/bsd/i386/psl.h`, whose text is Darwin's (kind `darwin01`) but which had no notice since plan 144. The list with the reference of each file is in the record.
+- In each file, as in plan 1126: the head sentence is changed or a sentence added; lines 1-23 of the Darwin file (Apple; APSL 1.0 in 42 files, 1.1 in 39) byte for byte; the NeXT comment up to its last copyright line, byte for byte, closed with ` */`; the Modified line. Everything after the old head comment is unchanged, so are the code tokens.
+- 7 files have the Apple notice only: the Darwin file has no NeXT copyright line. In `bsd/dev/voldev.h` the NeXT line was already in the text. In `bsd/dev/i386/PCPointer.h`, `bsd/dev/sparc/PCPointer.h` and `bsd/dev/sparc/TYPE5Keyboard.h` the NeXT line is a `//` comment, as in the Darwin file and in the text of these headers.
+- `bsd/dev/sparc/PCPointer.h` and `EventSrcPCPointer.h` are nearer to the Darwin `ppc` files than to the `i386` files that their heads name; the notice lines of the two are the same.
+- Not changed: `NSPanel.h`, `TimesItalic14.h` (only the layout follows Darwin; token ratio 0.109 and 0.143) and `bsd/dev/sparc/SUNMouse.h` (its head says "near Darwin 0.1 PPCMouse.h"; 0.61).
+- Stages: SPARC 64, m68k 20 and x86 112 (seven groups) entries changed, nothing else; every source of `08_build/native/*.files` has the bytes of the new stages.
+- Build: SPARC `m3p1131-cc`, m68k `m7p1131-m68k-cc` and `-ln`, x86 `s6lz-*` and `s6p1131-ln1`; the three kernels equal the originals (33469393..., dff6c51c..., 287ababa...). Objects against plans 1127 (x86, SPARC) and 1128 (m68k): SPARC 410 objects, 356 the same file, 54 with other debug records only; m68k 296 objects, 291 the same file, 5 with other debug records only; x86 403 objects, 346 the same file, 57 with other debug records only; no other difference.
+- Gates 122, all ok; tests 77, all OK. Record `09_validation/reconstruction/m9-notices-1131-20261224.json`.
+- The notices do not settle the licence of the whole tree (D017).
