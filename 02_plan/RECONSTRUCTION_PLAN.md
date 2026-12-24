@@ -1262,20 +1262,20 @@ SHA-256 `33469393…`. SPARC·m68k 는 x86 이후(8 절).
 
 ## 현재 상태와 다음 일 (2026-12-23)
 
-- **세 아키텍처 모두 지금의 07 로 만든 커널이 원본과 바이트 단위로 같습니다**(마지막 확인 §1127). QEMU 부팅은 그 앞의 §406(x86, PIC 12 B 를 고친 판)·§788(m68k)·§1098(SPARC)에서 같은 바이트의 커널로 확인했습니다. 2026-11 의 옛 상태 기록은 보관본 `plans/RECONSTRUCTION_PLAN-state-20261103.md` 에 있습니다.
+- **세 아키텍처 모두 지금의 07 로 만든 커널이 원본과 바이트 단위로 같습니다**(마지막 확인 §1131). QEMU 부팅은 그 앞의 §406(x86, PIC 12 B 를 고친 판)·§788(m68k)·§1098(SPARC)에서 같은 바이트의 커널로 확인했습니다. 2026-11 의 옛 상태 기록은 보관본 `plans/RECONSTRUCTION_PLAN-state-20261103.md` 에 있습니다.
 
 | 아키텍처 | 지금의 07 로 만든 빌드 | QEMU 부팅 | 안내 |
 |---|---|---|---|
-| x86(mk-183.34.4) | `s6lx` 재빌드 + 링크 `s6p1127-ln1`(§1127) | Workspace(§406, PIC 12 B 고친 판) | `HOWTOCOMPILE.md` 1–9 절 |
-| m68k(mk-183.34) | `m7p1128-m68k-cc`·`m7p1128-m68k-ln`(§1128) | Workspace(§788) | 10 절 |
-| SPARC(mk-183.34) | `m3p1127-cc`(§1127) | 로그인 창(§1098) | 11 절 |
+| x86(mk-183.34.4) | `s6lz` 재빌드 + 링크 `s6p1131-ln1`(§1131) | Workspace(§406, PIC 12 B 고친 판) | `HOWTOCOMPILE.md` 1–9 절 |
+| m68k(mk-183.34) | `m7p1131-m68k-cc`·`m7p1131-m68k-ln`(§1131) | Workspace(§788) | 10 절 |
+| SPARC(mk-183.34) | `m3p1131-cc`(§1131) | 로그인 창(§1098) | 11 절 |
 
 - 로컬 전용 입력(`07_kernel/nextdev`·`nextdev_private`, SDK 사본, 바탕 스테이지)이 있어야 다시 만들 수 있습니다. 바이트 일치는 원본 소스의 증명이 아닙니다.
-- 고지와 출처: 07 의 글을 참조와 함수·줄 단위로 재어, 빠진 고지와 틀린 출처 문장을 07 에 넣었습니다(D419·D421; 보관 §1106·§1109·§1111·§1113·§1118·§1120, 그리고 §1123·§1126·§1127). 함수 ↔ 소스 표는 `06_reconstruction/functions.tsv`(x86)·`m68k-function-sources.tsv`·`sparc-function-sources.tsv` 입니다(보관 §1114–§1116).
+- 고지와 출처: 07 의 글을 참조와 함수·줄 단위로 재어, 빠진 고지와 틀린 출처 문장을 07 에 넣었습니다(D419·D421; 보관 §1106·§1109·§1111·§1113·§1118·§1120, 그리고 §1123·§1126·§1127·§1131). 함수 ↔ 소스 표는 `06_reconstruction/functions.tsv`(x86)·`m68k-function-sources.tsv`·`sparc-function-sources.tsv` 입니다(보관 §1114–§1116).
 - 현재 상태를 적은 문서와 `.gitignore` 를 고쳤습니다(D422; 보관 §1121). §1121 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`a599cfb30`).
-- D419 의 연속 회차 20 회(§1106–§1125)를 다 했습니다. §1126 은 D425, §1127 은 D426, §1128(PR #2 병합)은 D427 로 했습니다. §1127 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`ebf2d8d6d`).
-- **정해진 것(D424–D427, 2026-12-23)**: `BasicConsole.c` 의 고지와 `ip_output.c` 의 한 글(§1123), 공개 D030 파일 50 의 Darwin 고지(§1126·§1127)와 `AGENTS.md` 의 예외 문장(§1127), PR #2(m68k FPSP) 병합(§1128). 그대로 두기로 한 것: `sparcfb.c` 의 임시 이름, m68k `dword.h` 의 이름, 호스트 절대 경로(기록과 `10_tools` 도구 6 의 기본값; §1124).
-- **남은 것**: 사용자 결정을 기다리는 항목은 없습니다.
+- D419 의 연속 회차 20 회(§1106–§1125)를 다 했습니다. §1126 은 D425, §1127 은 D426, §1128(PR #2 병합)은 D427, §1129(L4 시험)는 D428, §1130(저장소만으로 하는 빌드)은 D429, §1131(비공개 머리 81 의 Darwin 고지)은 D430 으로 했습니다. §1127 까지의 커밋은 2026-12-23 에 origin 에 올렸습니다(`ebf2d8d6d`).
+- **정해진 것(D424–D427, 2026-12-23)**: `BasicConsole.c` 의 고지와 `ip_output.c` 의 한 글(§1123), D030·D032 파일 130 의 Darwin 고지(§1126·§1127·§1131)와 `AGENTS.md` 의 예외 문장(§1127), PR #2(m68k FPSP) 병합(§1128). 그대로 두기로 한 것: `sparcfb.c` 의 임시 이름, m68k `dword.h` 의 이름, 호스트 절대 경로(기록과 `10_tools` 도구 6 의 기본값; §1124).
+- **남은 것**: `nextdev_private/bsd/dev/sparc/SUNMouse.h` 에도 Darwin 고지를 넣을지(§1131.4). 그 밖에 사용자 결정을 기다리는 항목은 없습니다.
 - L4 회귀 시험은 세 기종 모두 QEMU 에서 했습니다(§1129, D428; m68k 를 미룬 D181 ① 은 끝남). 통과하지 못한 둘(m68k `V.protect`, x86 `N.host`)은 QEMU 의 한계입니다. 실기 부팅은 남은 일이 아닙니다.
 
 ## 1122. PR #2 에서 확인하지 않은 두 가지 (D424, D419 의 17 회차, 코딩 전 계획, 2026-12-23; 07 불변, 병합·댓글 없음, 실기 실행 없음)
@@ -1550,3 +1550,35 @@ D424 의 읽기 ③에 따라 항목 4–7 은 바꾸지 않고, 지금의 파�
 - 실기의 두 심볼릭 링크는 원래 값(`…/08_build/runs/ABSROOT`)으로 되돌림. 07 의 추적 파일은 바뀌지 않았고(새로 추적하는 파일만 있음) 관문의 재현 `scratch/p1123/chain.py` 는 `CHAIN OK`.
 - 내 잘못(고침): 앞 답에서 저장소만으로 빌드되지 않는 것이 SPARC 뿐이라고 했음(세 기종 모두였음). 첫 `build.sh` 는 스테이지를 `src/` 아래에 두지 않았고, `/usr/ucb/wc` 를 찾지 못한 것과 옛 `awk` 가 큰 수를 `1.11792e+06` 으로 찍는 것 때문에 두 번 같은 커널을 다르다고 판정함.
 - 남은 물음: `nextdev_private` 의 Darwin 과 거의 같은 80 파일은 D032 대로 고지 없이 올라감(파일 머리에 "nearly the same as Darwin 0.1 <file>"). D425·D426 처럼 고지를 넣을지는 사용자 결정.
+
+## 1131. `nextdev_private` 의 Darwin 과 거의 같은 80 파일과 `psl.h` 에 Darwin 고지 (D430, 코딩 전 계획, 2026-12-24; 실기는 컴파일·링크만)
+
+### 1131.1 고칠 것(주석과 문서뿐)
+1. `07_kernel/nextdev_private/` 의 80 파일(머리에 "nearly the same as Darwin 0.1 <file>"; `scratch/p1131/list.json`): §1126 의 꼴로 머리 문장을 고치고, 그 뒤에 참조 파일의 Apple 덩이(1–23 줄)와 NeXT 저작권 줄을 바이트 그대로 넣고 고친 날짜 줄. 참조 파일에 NeXT 저작권 줄이 없는 7 은 Apple 덩이만, 저작권 줄이 이미 몸통에 있는 `voldev.h` 도 Apple 덩이만.
+2. `nextdev_private/bsd/i386/psl.h`(80 밖): Darwin 0.1 의 글이고 라이선스 칸도 APSL 1.0 인데 파일에 고지가 없음(§144 부터; 짝인 `reg.h` 는 §404 에서 고침). `AGENTS.md` 의 "Darwin 0.1 text is committed only with its license notice" 에 어긋나므로 같이 고침. §1130 이 이것을 그대로 공개한 것은 내 누락.
+3. APSL 1.0 이 42, 1.1 이 39. `LICENSES/` 에 두 글이 이미 있음. PROVENANCE 81 행, MODIFICATIONS 새 행 81, 근거 노트, `AGENTS.md` 의 예외 문장(D430 을 더함), `README.md` 의 수.
+4. 고치지 않는 것: `NSPanel.h`·`TimesItalic14.h`(꼴만 참고, 토큰 비 0.109·0.143), `sparc/SUNMouse.h`(꼴이 `PPCMouse.h` 에 가까움, 0.61; 머리에 "거의 같음" 이라고 적지 않은 파일). `SUNMouse.h` 는 끝에 알림.
+
+### 1131.2 도구·빌드·판정(§1127 의 절차)
+- `pre1131.json`·`pre1131_tree.py`, `stage_sparc.py`·`stage_m68k.py` 에 `--plan 1131`, 관문 `sparc1128`, `scratch/p1123/chain.py`. SPARC 바탕 스테이지는 `m3p1128-base-stage` 와 이 파일들만(지금의 07 에서 온 것만) 달라야 하고, 나머지는 `stage_current.py refresh` 가 채움.
+- 빌드: x86 `s6lz-*`·`s6p1131-ln1`, m68k `m7p1131-m68k-cc`·`-ln`, SPARC `m3p1131-cc`. **세 커널이 원본과 바이트째 같고, 앞 빌드의 객체(x86·SPARC §1127, m68k §1128)와 코드가 다른 것이 0 이어야 함.** 아니면 07 을 되돌리고 멈춤.
+- §1130 의 실기용 목록: `native_build.py check`, 그리고 목록의 81 파일이 새 스테이지와 바이트가 같은지 봄(그러면 `build.sh` 의 입력과 이번 빌드의 입력이 같음). 디스크 약 10 GB(관문 사본 1.9 GB).
+- 검증 `verify1131.py`, D246 은 `verify1130`·`verify1128`.
+
+### 1131.3 codex 교차검토(코딩 전, 읽기 전용)와 제 확인
+| codex 주장 | 제가 확인한 것 | 판정 |
+|---|---|---|
+| 81 초안의 Apple 덩이와 저작권 줄이 모두 있고 짝이 맞음 | `draft.py` 의 단언(저작권 줄의 목록이 참조와 같음), 뒤에 따로 쓴 `verify1131.py` | 채택 |
+| `//` 줄 셋이 블록 주석만 받는 방식에서 새어 나올 수 있음; 초안 검사의 단언이 느슨함 | 세 머리의 몸통에 이미 첫 칸 `//` 줄이 8·7·2 개 있고 읽는 파일은 `.m` 과 머리뿐 | 사실은 맞으나 그대로 둠(참조의 글 그대로); 컴파일 결과로 확인 |
+| `EventShmemLock.h` 는 어셈블러에 들어가므로 전처리 결과를 견줄 것 | 넣은 것은 블록 주석뿐; 객체와 커널이 같음을 확인함 | 결과로 대신함 |
+| SPARC 스테이지가 지금의 07 에서 바로 가져오는 것은 7 | 매니페스트로 셈: 64 가운데 44(표 `stage_sparc_add/` 를 빠뜨린 수), 얼린 바탕 20 | 기각(수), 출처로 짝을 짓는 방법은 채택 |
+| `native_build.py gen` 은 옛 스테이지 이름이면 이 파일들을 빠뜨림; `check` 는 그것을 못 봄 | 코드와 같음 | 채택: 스테이지 이름을 §1131 로 고치고 목록의 바이트를 새 스테이지와 견줌 |
+| 문서의 수는 130, `psl.h` 는 따로; `LICENSE` 에 APSL 1.1 이 없음; `07_kernel/README.md` 에도 적을 것 | 네 문서를 열어 봄 | 채택 |
+
+### 1131.4 결과(2026-12-24)
+- 81 파일에 고지를 넣음(APSL 1.0 이 42, 1.1 이 39). 코드 토큰은 같음. PROVENANCE 81 행, MODIFICATIONS 새 행 81, `07_kernel/README.md` 한 문단. `AGENTS.md`·`README.md`·`LICENSE`(빠져 있던 APSL 1.1)의 글을 맞춤. 고지를 넣은 D030·D032 파일은 모두 130.
+- **세 커널이 모두 원본과 바이트까지 같음**(`s6p1131-ln1`, `m7p1131-m68k-ln`, `m3p1131-cc`). 앞 빌드의 객체와 코드가 다른 객체 0: SPARC 410 objects, 356 the same file, 54 with other debug records only; m68k 296 objects, 291 the same file, 5 with other debug records only; x86 403 objects, 346 the same file, 57 with other debug records only.
+- 실기용 목록(`08_build/native/*.files`)의 모든 원본이 이번 스테이지와 바이트가 같고 명령은 그대로이므로 `build.sh` 를 다시 돌리지는 않음.
+- 관문 122 모두 통과, 시험 77 모두 OK. 증거 `06_reconstruction/evidence/notices-1131.md`, 기록 `09_validation/reconstruction/m9-notices-1131-20261224.json`.
+- 검증 `scratch/p1131/verify1131.py` 31/31, 되돌린 나무의 사슬 `CHAIN OK`. D246: `verify1128 ebf2d8d6d` 10/18(BAD 여덟: §1130 이 더한 07 파일과 뒤의 결정 행, 이 회차가 바꾼 출처·수정 행, 스테이지·도구 해시·안내의 옛 이름, `pre1128_tree.py` 는 이제 `pre1131` 의 나무 안에서 돌아야 함). `verify1130.py` 는 커밋 직전의 색인을 보는 것이라, 이번에 바뀔 수 있는 부분(목록의 원본, SDK 사본)만 `native_build.py check` 와 `verify1131.py` 로 다시 확인함.
+- 남은 물음: `sparc/SUNMouse.h`(머리에 "near Darwin 0.1 kernel/bsd/dev/ppc/PPCMouse.h", 토큰 비 0.61)에도 고지를 넣을지.
